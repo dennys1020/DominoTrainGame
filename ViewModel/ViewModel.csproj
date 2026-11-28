@@ -95,6 +95,7 @@
     <Compile Include="Localization\ProfileMessageKeys.cs" />
     <Compile Include="Navigation\ProfileOwner.cs" />
     <Compile Include="ProfileViewModel.cs" />
+    <Compile Include="Contracts\IUserPreferencesStore.cs" />
     <Compile Include="SettingsViewModel.cs" />
     <Compile Include="SignUpViewModel.cs" />
     <Compile Include="Validation\SignUpInputStatus.cs" />

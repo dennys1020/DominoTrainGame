@@ -21,6 +21,7 @@ internal sealed class WindowFactory
     private readonly IRemoteMatchServices _matchServices;
     private readonly IRemoteSocialServices _socialServices;
     private readonly IRemoteProfileServices _profileServices;
+    private readonly IUserPreferencesStore _userPreferences;
     private readonly LocalizationViewModel _localization;
     private readonly LobbyInvitationController _invitationController;
     private readonly ConnectionLossController _connectionLossController;
@@ -64,6 +65,7 @@ internal sealed class WindowFactory
         _socialServices = remoteServices.SocialServices;
         _matchServices = remoteServices.MatchServices;
         _profileServices = remoteServices.ProfileServices;
+        _userPreferences = new UserPreferencesStore();
         _localization = localization ?? throw new ArgumentNullException(nameof(localization));
         _invitationController = new LobbyInvitationController(_gameServices, _localization);
         _connectionLossController = new ConnectionLossController(_gameServices);
@@ -191,7 +193,7 @@ internal sealed class WindowFactory
 
     private ScreenViewModel CreateSettingsViewModel(IWindowService windowService)
     {
-        ScreenViewModel screenViewModel = new SettingsViewModel(windowService);
+        ScreenViewModel screenViewModel = new SettingsViewModel(windowService, _userPreferences);
         return screenViewModel;
     }
 

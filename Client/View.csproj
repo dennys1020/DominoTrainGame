@@ -133,6 +133,7 @@
     <Compile Include="Behaviors\PasswordBoxBinding.cs" />
     <Compile Include="Behaviors\TileDragAdorner.cs" />
     <Compile Include="Behaviors\TileDragDropBehavior.cs" />
+    <Compile Include="Navigation\UserPreferencesStore.cs" />
     <Compile Include="Navigation\WindowFactory.cs" />
     <Compile Include="Navigation\WindowService.cs" />
     <Compile Include="Views\MessageWindow.xaml.cs">

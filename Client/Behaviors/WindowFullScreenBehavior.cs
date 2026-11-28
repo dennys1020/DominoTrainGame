@@ -1,5 +1,8 @@
+using System.Configuration;
 using System.Windows;
 using System.Windows.Input;
+using log4net.Ext.Trace;
+using Client.Properties;
 
 namespace DominoTrainGame.Client.View.Behaviors;
 
@@ -11,8 +14,12 @@ public static class WindowFullScreenBehavior
     public static readonly DependencyProperty IsFullScreenToggleEnabledProperty;
     public static readonly DependencyProperty IsFullScreenActiveProperty;
 
+    private static readonly ITraceLog _logger;
+
     static WindowFullScreenBehavior()
     {
+        _logger = TraceLogManager.GetLogger(typeof(WindowFullScreenBehavior));
+
         IsFullScreenToggleEnabledProperty = DependencyProperty.RegisterAttached(
             IsFullScreenToggleEnabledPropertyName,
             typeof(bool),
@@ -46,6 +53,18 @@ public static class WindowFullScreenBehavior
     public static void SetIsFullScreenActive(DependencyObject target, bool value)
     {
         target.SetValue(IsFullScreenActiveProperty, value);
+    }
+
+    public static void ApplyAndSaveFullScreenPreference(Window window, bool isFullScreenActive)
+    {
+        SetIsFullScreenActive(window, isFullScreenActive);
+        SaveFullScreenPreference(isFullScreenActive);
+    }
+
+    public static void RestoreSavedFullScreenPreference(Window window)
+    {
+        bool isFullScreenSaved = ReadSavedFullScreenPreference();
+        SetIsFullScreenActive(window, isFullScreenSaved);
     }
 
     private static void OnIsFullScreenToggleEnabledChanged(
@@ -93,8 +112,37 @@ public static class WindowFullScreenBehavior
 
         if (isFullScreenToggleKey || isFullScreenExitKey)
         {
-            SetIsFullScreenActive(window, !isFullScreenActive);
+            ApplyAndSaveFullScreenPreference(window, !isFullScreenActive);
             eventArgs.Handled = true;
+        }
+    }
+
+    private static bool ReadSavedFullScreenPreference()
+    {
+        bool isFullScreenSaved = false;
+
+        try
+        {
+            isFullScreenSaved = Settings.Default.IsFullScreenEnabled;
+        }
+        catch (ConfigurationErrorsException exception)
+        {
+            _logger.Warn("The saved full screen preference could not be read.", exception);
+        }
+
+        return isFullScreenSaved;
+    }
+
+    private static void SaveFullScreenPreference(bool isFullScreenActive)
+    {
+        try
+        {
+            Settings.Default.IsFullScreenEnabled = isFullScreenActive;
+            Settings.Default.Save();
+        }
+        catch (ConfigurationErrorsException exception)
+        {
+            _logger.Warn("The full screen preference could not be saved.", exception);
         }
     }
 
