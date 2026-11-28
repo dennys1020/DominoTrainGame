@@ -109,6 +109,17 @@ internal sealed class WindowService : IWindowService
         }
     }
 
+    public bool IsMainWindowFullScreen()
+    {
+        bool isFullScreen = WindowFullScreenBehavior.GetIsFullScreenActive(Application.Current.MainWindow);
+        return isFullScreen;
+    }
+
+    public void ChangeMainWindowFullScreen(bool isFullScreenActive)
+    {
+        WindowFullScreenBehavior.ApplyAndSaveFullScreenPreference(Application.Current.MainWindow, isFullScreenActive);
+    }
+
     public void Close()
     {
         _window.Close();

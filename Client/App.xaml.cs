@@ -7,6 +7,7 @@ using DominoTrainGame.Client.Models;
 using DominoTrainGame.Client.Models.Callbacks;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.Networking;
+using DominoTrainGame.Client.View.Behaviors;
 using DominoTrainGame.Client.View.Navigation;
 using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Navigation;
@@ -120,6 +121,7 @@ public sealed partial class App : Application
         Window loginWindow = windowFactory.Create(Screen.Login);
 
         loginWindow.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        WindowFullScreenBehavior.RestoreSavedFullScreenPreference(loginWindow);
         MainWindow = loginWindow;
         loginWindow.Show();
     }

@@ -22,5 +22,9 @@ public interface IWindowService
 
     void OpenWebPage(string address);
 
+    bool IsMainWindowFullScreen();
+
+    void ChangeMainWindowFullScreen(bool isFullScreenActive);
+
     void Close();
 }

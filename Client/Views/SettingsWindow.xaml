@@ -424,7 +424,7 @@
                                                 Height="50"
                                                 Background="{StaticResource Ink}"
                                                 Foreground="{StaticResource Glacier}"
-                                                Command="{Binding DataContext.CloseCommand,
+                                                Command="{Binding DataContext.SaveCommand,
                                                     RelativeSource={RelativeSource AncestorType=Window}}" />
                                         </Grid>
                                     </Grid>
