@@ -3206,6 +3206,144 @@ namespace DominoTrainGame.Client.Models.DominoService {
         }
     }
     
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="PasswordRecoveryCodeRequest", Namespace="http://dominotraingame/services")]
+    [System.SerializableAttribute()]
+    public partial class PasswordRecoveryCodeRequest : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+        
+        [System.NonSerializedAttribute()]
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string IdentifierField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string LanguageField;
+        
+        [global::System.ComponentModel.BrowsableAttribute(false)]
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
+            get {
+                return this.extensionDataField;
+            }
+            set {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string Identifier {
+            get {
+                return this.IdentifierField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.IdentifierField, value) != true)) {
+                    this.IdentifierField = value;
+                    this.RaisePropertyChanged("Identifier");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string Language {
+            get {
+                return this.LanguageField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.LanguageField, value) != true)) {
+                    this.LanguageField = value;
+                    this.RaisePropertyChanged("Language");
+                }
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName) {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null)) {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="PasswordResetRequest", Namespace="http://dominotraingame/services")]
+    [System.SerializableAttribute()]
+    public partial class PasswordResetRequest : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+        
+        [System.NonSerializedAttribute()]
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string IdentifierField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string NewPasswordField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string VerificationCodeField;
+        
+        [global::System.ComponentModel.BrowsableAttribute(false)]
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
+            get {
+                return this.extensionDataField;
+            }
+            set {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string Identifier {
+            get {
+                return this.IdentifierField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.IdentifierField, value) != true)) {
+                    this.IdentifierField = value;
+                    this.RaisePropertyChanged("Identifier");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string NewPassword {
+            get {
+                return this.NewPasswordField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.NewPasswordField, value) != true)) {
+                    this.NewPasswordField = value;
+                    this.RaisePropertyChanged("NewPassword");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string VerificationCode {
+            get {
+                return this.VerificationCodeField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.VerificationCodeField, value) != true)) {
+                    this.VerificationCodeField = value;
+                    this.RaisePropertyChanged("VerificationCode");
+                }
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName) {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null)) {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
+            }
+        }
+    }
+    
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     [System.ServiceModel.ServiceContractAttribute(ConfigurationName="DominoService.IConnectionService")]
     public interface IConnectionService {
@@ -3881,6 +4019,13 @@ namespace DominoTrainGame.Client.Models.DominoService {
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/GetProfile", ReplyAction="http://tempuri.org/IProfileService/GetProfileResponse")]
         System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.ProfileResponse> GetProfileAsync(DominoTrainGame.Client.Models.DominoService.ProfileRequest request);
         
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/GetOwnProfile", ReplyAction="http://tempuri.org/IProfileService/GetOwnProfileResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IProfileService/GetOwnProfileGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
+        DominoTrainGame.Client.Models.DominoService.ProfileResponse GetOwnProfile(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/GetOwnProfile", ReplyAction="http://tempuri.org/IProfileService/GetOwnProfileResponse")]
+        System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.ProfileResponse> GetOwnProfileAsync(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest request);
+        
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/UpdateBiography", ReplyAction="http://tempuri.org/IProfileService/UpdateBiographyResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IProfileService/UpdateBiographyGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
         void UpdateBiography(DominoTrainGame.Client.Models.DominoService.BiographyUpdateRequest request);
@@ -3945,6 +4090,14 @@ namespace DominoTrainGame.Client.Models.DominoService {
             return base.Channel.GetProfileAsync(request);
         }
         
+        public DominoTrainGame.Client.Models.DominoService.ProfileResponse GetOwnProfile(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest request) {
+            return base.Channel.GetOwnProfile(request);
+        }
+        
+        public System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.ProfileResponse> GetOwnProfileAsync(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest request) {
+            return base.Channel.GetOwnProfileAsync(request);
+        }
+        
         public void UpdateBiography(DominoTrainGame.Client.Models.DominoService.BiographyUpdateRequest request) {
             base.Channel.UpdateBiography(request);
         }
@@ -3975,6 +4128,70 @@ namespace DominoTrainGame.Client.Models.DominoService {
         
         public System.Threading.Tasks.Task UpdateAvatarAsync(DominoTrainGame.Client.Models.DominoService.AvatarUpdateRequest request) {
             return base.Channel.UpdateAvatarAsync(request);
+        }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    [System.ServiceModel.ServiceContractAttribute(ConfigurationName="DominoService.IPasswordRecoveryService")]
+    public interface IPasswordRecoveryService {
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPasswordRecoveryService/SendRecoveryCode", ReplyAction="http://tempuri.org/IPasswordRecoveryService/SendRecoveryCodeResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IPasswordRecoveryService/SendRecoveryCodeGameServiceFaultFault" +
+            "", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
+        void SendRecoveryCode(DominoTrainGame.Client.Models.DominoService.PasswordRecoveryCodeRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPasswordRecoveryService/SendRecoveryCode", ReplyAction="http://tempuri.org/IPasswordRecoveryService/SendRecoveryCodeResponse")]
+        System.Threading.Tasks.Task SendRecoveryCodeAsync(DominoTrainGame.Client.Models.DominoService.PasswordRecoveryCodeRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPasswordRecoveryService/ResetPassword", ReplyAction="http://tempuri.org/IPasswordRecoveryService/ResetPasswordResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IPasswordRecoveryService/ResetPasswordGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
+        void ResetPassword(DominoTrainGame.Client.Models.DominoService.PasswordResetRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPasswordRecoveryService/ResetPassword", ReplyAction="http://tempuri.org/IPasswordRecoveryService/ResetPasswordResponse")]
+        System.Threading.Tasks.Task ResetPasswordAsync(DominoTrainGame.Client.Models.DominoService.PasswordResetRequest request);
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public interface IPasswordRecoveryServiceChannel : DominoTrainGame.Client.Models.DominoService.IPasswordRecoveryService, System.ServiceModel.IClientChannel {
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public partial class PasswordRecoveryServiceClient : System.ServiceModel.ClientBase<DominoTrainGame.Client.Models.DominoService.IPasswordRecoveryService>, DominoTrainGame.Client.Models.DominoService.IPasswordRecoveryService {
+        
+        public PasswordRecoveryServiceClient() {
+        }
+        
+        public PasswordRecoveryServiceClient(string endpointConfigurationName) : 
+                base(endpointConfigurationName) {
+        }
+        
+        public PasswordRecoveryServiceClient(string endpointConfigurationName, string remoteAddress) : 
+                base(endpointConfigurationName, remoteAddress) {
+        }
+        
+        public PasswordRecoveryServiceClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(endpointConfigurationName, remoteAddress) {
+        }
+        
+        public PasswordRecoveryServiceClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(binding, remoteAddress) {
+        }
+        
+        public void SendRecoveryCode(DominoTrainGame.Client.Models.DominoService.PasswordRecoveryCodeRequest request) {
+            base.Channel.SendRecoveryCode(request);
+        }
+        
+        public System.Threading.Tasks.Task SendRecoveryCodeAsync(DominoTrainGame.Client.Models.DominoService.PasswordRecoveryCodeRequest request) {
+            return base.Channel.SendRecoveryCodeAsync(request);
+        }
+        
+        public void ResetPassword(DominoTrainGame.Client.Models.DominoService.PasswordResetRequest request) {
+            base.Channel.ResetPassword(request);
+        }
+        
+        public System.Threading.Tasks.Task ResetPasswordAsync(DominoTrainGame.Client.Models.DominoService.PasswordResetRequest request) {
+            return base.Channel.ResetPasswordAsync(request);
         }
     }
 }
