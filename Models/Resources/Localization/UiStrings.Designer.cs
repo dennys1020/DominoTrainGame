@@ -545,6 +545,14 @@ public class UiStrings
         }
     }
 
+    public static string MatchTutorialButtonLabel
+    {
+        get
+        {
+            return ResourceManager.GetString("MatchTutorialButtonLabel", _resourceCulture);
+        }
+    }
+
     public static string MaximumDoubleDescription
     {
         get

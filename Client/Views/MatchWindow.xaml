@@ -133,6 +133,14 @@
                             Style="{StaticResource MatchSmallButtonStyle}"
                             Background="{StaticResource Frost}"
                             VerticalAlignment="Center" />
+                        <Button
+                            DockPanel.Dock="Right"
+                            Margin="0,0,12,0"
+                            Content="{Binding [MatchTutorialButtonLabel], Source={StaticResource Localization}}"
+                            Command="{Binding TutorialCommand}"
+                            Style="{StaticResource MatchSmallButtonStyle}"
+                            Background="{StaticResource Frost}"
+                            VerticalAlignment="Center" />
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Rectangle
                                 Width="24"

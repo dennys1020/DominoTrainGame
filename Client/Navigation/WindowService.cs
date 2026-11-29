@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Windows;
 using log4net.Ext.Trace;
 using Microsoft.Win32;
@@ -22,6 +24,7 @@ internal sealed class WindowService : IWindowService
     private readonly Window _window;
     private readonly WindowFactory _windowFactory;
     private readonly LocalizationViewModel _localization;
+    private readonly Dictionary<Screen, Window> _floatingWindowsByScreen;
 
     static WindowService()
     {
@@ -33,6 +36,7 @@ internal sealed class WindowService : IWindowService
         _window = window ?? throw new ArgumentNullException(nameof(window));
         _windowFactory = windowFactory ?? throw new ArgumentNullException(nameof(windowFactory));
         _localization = localization ?? throw new ArgumentNullException(nameof(localization));
+        _floatingWindowsByScreen = new Dictionary<Screen, Window>();
     }
 
     public void Navigate(Screen screen)
@@ -45,6 +49,26 @@ internal sealed class WindowService : IWindowService
     {
         Window dialog = _windowFactory.CreateDialog(screen);
         ShowOwnedDialog(dialog);
+    }
+
+    public void ShowFloatingWindow(Screen screen)
+    {
+        bool isFloatingWindowOpen = _floatingWindowsByScreen.ContainsKey(screen);
+
+        if (isFloatingWindowOpen)
+        {
+            _floatingWindowsByScreen[screen].Activate();
+        }
+        else
+        {
+            Window floatingWindow = _windowFactory.CreateDialog(screen);
+            floatingWindow.Owner = _window;
+            floatingWindow.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            floatingWindow.ShowInTaskbar = false;
+            floatingWindow.Closed += HandleFloatingWindowClosed;
+            _floatingWindowsByScreen[screen] = floatingWindow;
+            floatingWindow.Show();
+        }
     }
 
     public void ShowPlayerProfile(string username)
@@ -151,6 +175,20 @@ internal sealed class WindowService : IWindowService
         dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
         dialog.ShowInTaskbar = false;
         dialog.ShowDialog();
+    }
+
+    private void HandleFloatingWindowClosed(object sender, EventArgs e)
+    {
+        Window closedWindow = (Window)sender;
+        closedWindow.Closed -= HandleFloatingWindowClosed;
+
+        foreach (Screen openScreen in _floatingWindowsByScreen.Keys.ToList())
+        {
+            if (_floatingWindowsByScreen[openScreen] == closedWindow)
+            {
+                _floatingWindowsByScreen.Remove(openScreen);
+            }
+        }
     }
 
     private bool ShowMessageWindow(string message, MessageKind kind)

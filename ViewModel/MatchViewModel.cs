@@ -53,6 +53,7 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
         DrawTileCommand = new AsyncRelayCommand(DrawTileAsync);
         PassTurnCommand = new AsyncRelayCommand(PassTurnAsync);
         LeaveMatchCommand = new AsyncRelayCommand(LeaveMatchAsync);
+        TutorialCommand = new RelayCommand(ShowTutorialWindow);
         _closeMatchCommand = new AsyncParameterRelayCommand<string>(CloseMatchAsync);
         _showRoundNoticeCommand = new AsyncRelayCommand(ShowRoundNoticeAsync);
 
@@ -191,6 +192,8 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
 
     public AsyncRelayCommand LeaveMatchCommand { get; }
 
+    public RelayCommand TutorialCommand { get; }
+
     public void Unsubscribe()
     {
         _matchEvents.MatchChanged -= HandleMatchChanged;
@@ -201,6 +204,11 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
         _matchEvents.MatchLost -= HandleMatchLost;
         _lobbyEvents.ConnectionStateChanged -= HandleConnectionStateChanged;
         Chat.Unsubscribe();
+    }
+
+    private void ShowTutorialWindow()
+    {
+        WindowService.ShowFloatingWindow(Screen.Rules);
     }
 
     private void ApplyCurrentMatch()

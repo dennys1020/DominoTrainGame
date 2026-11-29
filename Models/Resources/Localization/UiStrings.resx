@@ -700,6 +700,9 @@ en el tren</value>
   <data name="MatchLeaveButtonLabel" xml:space="preserve">
     <value>Salir</value>
   </data>
+  <data name="MatchTutorialButtonLabel" xml:space="preserve">
+    <value>Tutorial</value>
+  </data>
   <data name="MatchLeaveConfirmationMessage" xml:space="preserve">
     <value>¿Seguro que quieres salir de la partida?</value>
   </data>
