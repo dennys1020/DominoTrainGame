@@ -44,7 +44,7 @@ public sealed class LoginUseCasesTests
     {
         _playerRepository = Substitute.For<IPlayerRepository>();
         _passwordHasher = Substitute.For<IPasswordHasher>();
-        PlayerCredentials credentials = new PlayerCredentials(ExistingPlayerId, ExistingUsername, StoredPasswordHash);
+        PlayerCredentials credentials = new PlayerCredentials(ExistingPlayerId, ExistingUsername, string.Empty, StoredPasswordHash);
 
         _playerRepository.FindCredentials(Arg.Any<string>()).Returns(PlayerCredentials.Empty);
         _playerRepository.FindCredentials(ExistingUsername).Returns(credentials);

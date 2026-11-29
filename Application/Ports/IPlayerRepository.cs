@@ -3,7 +3,7 @@ using DominoTrainGame.Server.Application.Domain;
 namespace DominoTrainGame.Server.Application.Ports;
 
 /// <summary>
-/// Reads and creates the accounts of the players.
+/// Reads, creates and updates the accounts of the players.
 /// </summary>
 public interface IPlayerRepository
 {
@@ -12,7 +12,7 @@ public interface IPlayerRepository
     /// </summary>
     /// <param name="identifier">The normalized username or email.</param>
     /// <returns>
-    /// The identifier, username and password hash of the player, or <see cref="PlayerCredentials.Empty"/> when no
+    /// The identifier, username, email and password hash of the player, or <see cref="PlayerCredentials.Empty"/> when no
     /// registered player matches.
     /// </returns>
     /// <exception cref="Errors.DatabaseUnavailableException">
@@ -67,4 +67,17 @@ public interface IPlayerRepository
     /// Thrown when the database cannot be reached.
     /// </exception>
     bool IsRegistrationTaken(string username, string email);
+
+    /// <summary>
+    /// Replaces the password hash of a registered player.
+    /// </summary>
+    /// <param name="credentials">The identifier of the player and the new password hash.</param>
+    /// <returns><c>true</c> when the password was changed; <c>false</c> when no registered player matches.</returns>
+    /// <exception cref="System.ArgumentNullException">
+    /// Thrown when <paramref name="credentials"/> is null.
+    /// </exception>
+    /// <exception cref="Errors.DatabaseUnavailableException">
+    /// Thrown when the database cannot be reached.
+    /// </exception>
+    bool UpdatePasswordHash(PlayerCredentials credentials);
 }

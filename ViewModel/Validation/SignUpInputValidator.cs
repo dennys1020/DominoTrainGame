@@ -48,7 +48,7 @@ public static class SignUpInputValidator
         return hasEmptyField;
     }
 
-    private static SignUpInputStatus ValidatePasswordLength(string password)
+    public static SignUpInputStatus ValidatePasswordLength(string password)
     {
         SignUpInputStatus inputStatus = SignUpInputStatus.Valid;
 

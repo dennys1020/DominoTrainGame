@@ -17,12 +17,14 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
     private const string SignUpOperationName = "sign up";
     private const string VerifyEmailOperationName = "verify email";
     private const string ResendCodeOperationName = "resend verification code";
+    private const string PasswordRecoveryOperationName = "password recovery";
 
     private static readonly ServiceFailureMapping<ConnectionCheckResult> _connectionFailures;
     private static readonly ServiceFailureMapping<LoginResult> _loginFailures;
     private static readonly ServiceFailureMapping<SignUpResult> _signUpFailures;
     private static readonly ServiceFailureMapping<EmailVerificationResult> _verifyEmailFailures;
     private static readonly ServiceFailureMapping<EmailVerificationResult> _resendCodeFailures;
+    private static readonly ServiceFailureMapping<EmailVerificationResult> _passwordRecoveryFailures;
 
     private readonly IGameConnectionFactory _connectionFactory;
     private readonly GameChannelCloser _channelCloser;
@@ -54,6 +56,11 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
             EmailVerificationResult.ServerUnavailable);
         _resendCodeFailures = new ServiceFailureMapping<EmailVerificationResult>(
             ResendCodeOperationName,
+            FaultCodeMapper.MapEmailVerificationFault,
+            EmailVerificationResult.ServerError,
+            EmailVerificationResult.ServerUnavailable);
+        _passwordRecoveryFailures = new ServiceFailureMapping<EmailVerificationResult>(
+            PasswordRecoveryOperationName,
             FaultCodeMapper.MapEmailVerificationFault,
             EmailVerificationResult.ServerError,
             EmailVerificationResult.ServerUnavailable);
@@ -128,6 +135,74 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
             SendResendVerificationCodeAsync,
             _resendCodeFailures);
         return resending;
+    }
+
+    public Task<EmailVerificationResult> SendRecoveryCodeAsync(string identifier)
+    {
+        PasswordRecoveryCodeRequest request = new PasswordRecoveryCodeRequest
+        {
+            Identifier = identifier,
+            Language = CurrentLanguage
+        };
+        RecoveryCall<PasswordRecoveryCodeRequest> recoveryCall =
+            new RecoveryCall<PasswordRecoveryCodeRequest>(this, request, SendRecoveryCodeRequestAsync);
+        Task<EmailVerificationResult> sending = _callGuard.ExecuteAsync(
+            recoveryCall.SendAsync,
+            _passwordRecoveryFailures);
+        return sending;
+    }
+
+    public Task<EmailVerificationResult> ResetPasswordAsync(
+        string identifier,
+        string verificationCode,
+        string newPassword)
+    {
+        PasswordResetRequest request = new PasswordResetRequest
+        {
+            Identifier = identifier,
+            VerificationCode = verificationCode,
+            NewPassword = newPassword
+        };
+        RecoveryCall<PasswordResetRequest> recoveryCall =
+            new RecoveryCall<PasswordResetRequest>(this, request, SendPasswordResetRequestAsync);
+        Task<EmailVerificationResult> resetting = _callGuard.ExecuteAsync(
+            recoveryCall.SendAsync,
+            _passwordRecoveryFailures);
+        return resetting;
+    }
+
+    private static Task SendRecoveryCodeRequestAsync(
+        PasswordRecoveryServiceClient recoveryClient,
+        PasswordRecoveryCodeRequest request)
+    {
+        Task sending = recoveryClient.SendRecoveryCodeAsync(request);
+        return sending;
+    }
+
+    private static Task SendPasswordResetRequestAsync(
+        PasswordRecoveryServiceClient recoveryClient,
+        PasswordResetRequest request)
+    {
+        Task sending = recoveryClient.ResetPasswordAsync(request);
+        return sending;
+    }
+
+    private async Task<EmailVerificationResult> CallPasswordRecoveryServiceAsync<TRequest>(
+        Func<PasswordRecoveryServiceClient, TRequest, Task> call,
+        TRequest request)
+    {
+        PasswordRecoveryServiceClient recoveryClient = _connectionFactory.CreatePasswordRecoveryClient();
+
+        try
+        {
+            await call(recoveryClient, request).ConfigureAwait(false);
+        }
+        finally
+        {
+            _channelCloser.Close(recoveryClient);
+        }
+
+        return EmailVerificationResult.Success;
     }
 
     private async Task<LoginResult> RunLoginAsync(Func<Task<LoginResult>> authenticate)
@@ -394,6 +469,30 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
         {
             Task<SignUpResult> signUp = _authenticationServices.SendSignUpAsync(_username, _email, _password);
             return signUp;
+        }
+    }
+
+    private sealed class RecoveryCall<TRequest>
+    {
+        private readonly RemoteAuthenticationServices _authenticationServices;
+        private readonly TRequest _request;
+        private readonly Func<PasswordRecoveryServiceClient, TRequest, Task> _call;
+
+        public RecoveryCall(
+            RemoteAuthenticationServices authenticationServices,
+            TRequest request,
+            Func<PasswordRecoveryServiceClient, TRequest, Task> call)
+        {
+            _authenticationServices = authenticationServices;
+            _request = request;
+            _call = call;
+        }
+
+        public Task<EmailVerificationResult> SendAsync()
+        {
+            Task<EmailVerificationResult> sending =
+                _authenticationServices.CallPasswordRecoveryServiceAsync(_call, _request);
+            return sending;
         }
     }
 }

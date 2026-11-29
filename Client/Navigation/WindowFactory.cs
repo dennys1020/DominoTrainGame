@@ -72,6 +72,7 @@ internal sealed class WindowFactory
         {
             [Screen.Login] = windowService => new LoginViewModel(windowService, _authenticationServices),
             [Screen.SignUp] = windowService => new SignUpViewModel(windowService, _authenticationServices),
+            [Screen.RecoverPassword] = CreateRecoverPasswordViewModel,
             [Screen.Verification] = CreateVerificationViewModel,
             [Screen.Main] = CreateMainMenuViewModel,
             [Screen.NewGame] = windowService => new NewGameViewModel(windowService, _gameServices),
@@ -124,6 +125,15 @@ internal sealed class WindowFactory
     private ScreenViewModel CreateVerificationViewModel(IWindowService windowService)
     {
         ScreenViewModel viewModel = new VerificationCodeViewModel(
+            windowService,
+            _authenticationServices,
+            _localization);
+        return viewModel;
+    }
+
+    private ScreenViewModel CreateRecoverPasswordViewModel(IWindowService windowService)
+    {
+        ScreenViewModel viewModel = new RecoverPasswordViewModel(
             windowService,
             _authenticationServices,
             _localization);

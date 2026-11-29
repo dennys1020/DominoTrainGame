@@ -57,6 +57,7 @@
   <ItemGroup>
     <Compile Include="Contracts\IMatchService.cs" />
     <Compile Include="GameServices\MatchService.cs" />
+    <Compile Include="Contracts\IPasswordRecoveryService.cs" />
     <Compile Include="Contracts\IProfileService.cs" />
     <Compile Include="DataContracts\AvatarUpdateRequest.cs" />
     <Compile Include="DataContracts\BiographyUpdateRequest.cs" />
@@ -64,6 +65,7 @@
     <Compile Include="DataContracts\ProfileResponse.cs" />
     <Compile Include="DataContracts\SocialLinksUpdateRequest.cs" />
     <Compile Include="DataContracts\UsernameChangeRequest.cs" />
+    <Compile Include="GameServices\PasswordRecoveryService.cs" />
     <Compile Include="GameServices\ProfileService.cs" />
     <Compile Include="Sessions\PlayerSession.cs" />
     <Compile Include="Sessions\PlayerSessionEventArgs.cs" />
@@ -88,6 +90,7 @@
     <Compile Include="Faults\GameServiceFault.cs" />
     <Compile Include="Faults\GameServiceFaultCode.cs" />
     <Compile Include="Faults\ServiceFaultTranslator.cs" />
+    <Compile Include="Faults\VerificationFaultCodes.cs" />
     <Compile Include="DataContracts\JoinLobbyRequest.cs" />
     <Compile Include="DataContracts\LobbyPlayer.cs" />
     <Compile Include="DataContracts\LobbyResponse.cs" />
@@ -122,6 +125,8 @@
     <Compile Include="DataContracts\SignUpRequest.cs" />
     <Compile Include="DataContracts\VerifyEmailRequest.cs" />
     <Compile Include="DataContracts\ResendVerificationCodeRequest.cs" />
+    <Compile Include="DataContracts\PasswordRecoveryCodeRequest.cs" />
+    <Compile Include="DataContracts\PasswordResetRequest.cs" />
     <Compile Include="GameServices\AuthenticationService.cs" />
     <Compile Include="GameServices\ConnectionService.cs" />
     <Compile Include="Callbacks\CallbackGameNotifier.cs" />

@@ -895,4 +895,19 @@ on the train</value>
   <data name="ViewProfileButtonLabel" xml:space="preserve">
     <value>Profile</value>
   </data>
+  <data name="RecoveryCodeLabel" xml:space="preserve">
+    <value>Verification code</value>
+  </data>
+  <data name="RecoveryCodeSentMessage" xml:space="preserve">
+    <value>We sent a code to your email. Enter it with your new password.</value>
+  </data>
+  <data name="RecoveryAccountNotFoundMessage" xml:space="preserve">
+    <value>There is no registered account with that username or email.</value>
+  </data>
+  <data name="PasswordMismatchMessage" xml:space="preserve">
+    <value>The passwords do not match.</value>
+  </data>
+  <data name="PasswordChangedMessage" xml:space="preserve">
+    <value>Your password was changed. You can log in now.</value>
+  </data>
 </root>

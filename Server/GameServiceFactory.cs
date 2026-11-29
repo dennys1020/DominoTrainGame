@@ -35,13 +35,22 @@ internal static class GameServiceFactory
         ILoginUseCases loginUseCases = new LoginUseCases(playerRepository, passwordHasher);
         IGuestUsernameGenerator guestUsernameGenerator = new GuestUsernameGenerator();
         IGuestLoginUseCases guestLoginUseCases = new GuestLoginUseCases(playerRepository, guestUsernameGenerator);
-        PendingSignUpRegistry pendingSignUps = new PendingSignUpRegistry(clock);
+        IVerificationCodeGenerator codeGenerator = new VerificationCodeGenerator();
+        IEmailSender emailSender = new SmtpEmailSender();
+        PendingEmailCodeRegistry pendingSignUps = new PendingEmailCodeRegistry(clock);
         ISignUpUseCases signUpUseCases = new SignUpUseCases(
             playerRepository,
             passwordHasher,
             pendingSignUps,
-            new VerificationCodeGenerator(),
-            new SmtpEmailSender());
+            codeGenerator,
+            emailSender);
+        PendingEmailCodeRegistry pendingRecoveries = new PendingEmailCodeRegistry(clock);
+        IPasswordRecoveryUseCases passwordRecoveryUseCases = new PasswordRecoveryUseCases(
+            playerRepository,
+            passwordHasher,
+            pendingRecoveries,
+            codeGenerator,
+            emailSender);
 
         PlayerSessionRegistry<IGameClientCallback> lobbySessions = new PlayerSessionRegistry<IGameClientCallback>();
         IGameNotifier gameNotifier = new CallbackGameNotifier(lobbySessions);
@@ -126,6 +135,9 @@ internal static class GameServiceFactory
             sessionTokens,
             faultTranslator);
         ProfileService profileService = new ProfileService(profileUseCases, sessionTokens, faultTranslator);
+        PasswordRecoveryService passwordRecoveryService = new PasswordRecoveryService(
+            passwordRecoveryUseCases,
+            faultTranslator);
 
         IErrorHandler errorHandler = new GameErrorHandler();
         List<ServiceHost> serviceHosts = new List<ServiceHost>
@@ -135,7 +147,8 @@ internal static class GameServiceFactory
             new GameServiceHost(lobbyService, errorHandler),
             new GameServiceHost(friendService, errorHandler),
             new GameServiceHost(matchService, errorHandler),
-            new GameServiceHost(profileService, errorHandler)
+            new GameServiceHost(profileService, errorHandler),
+            new GameServiceHost(passwordRecoveryService, errorHandler)
         };
 
         return serviceHosts;

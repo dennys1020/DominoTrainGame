@@ -5,6 +5,8 @@ namespace DominoTrainGame.Client.ViewModel.Localization;
 
 public static class SignUpMessageKeys
 {
+    public const string IncompleteCodeMessageKey = "VerificationCodeIncompleteMessage";
+
     private const string UsernameTooLongMessageKey = "UsernameTooLongMessage";
     private const string EmailTooLongMessageKey = "EmailTooLongMessage";
     private const string EmailInvalidMessageKey = "EmailInvalidMessage";

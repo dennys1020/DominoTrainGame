@@ -14,6 +14,7 @@ public sealed class GameConnectionFactory : IGameConnectionFactory
     private const string FriendEndpointName = "NetTcpBinding_IFriendService";
     private const string MatchEndpointName = "NetTcpBinding_IMatchService";
     private const string ProfileEndpointName = "NetTcpBinding_IProfileService";
+    private const string PasswordRecoveryEndpointName = "NetTcpBinding_IPasswordRecoveryService";
 
     public ConnectionServiceClient CreateConnectionClient()
     {
@@ -61,5 +62,11 @@ public sealed class GameConnectionFactory : IGameConnectionFactory
     {
         ProfileServiceClient profileClient = new ProfileServiceClient(ProfileEndpointName);
         return profileClient;
+    }
+
+    public PasswordRecoveryServiceClient CreatePasswordRecoveryClient()
+    {
+        PasswordRecoveryServiceClient recoveryClient = new PasswordRecoveryServiceClient(PasswordRecoveryEndpointName);
+        return recoveryClient;
     }
 }

@@ -7,13 +7,14 @@ public sealed class PlayerCredentials
 {
     static PlayerCredentials()
     {
-        Empty = new PlayerCredentials(StateIdentifiers.EmptyPlayerId, string.Empty, string.Empty);
+        Empty = new PlayerCredentials(StateIdentifiers.EmptyPlayerId, string.Empty, string.Empty, string.Empty);
     }
 
-    public PlayerCredentials(int playerId, string username, string passwordHash)
+    public PlayerCredentials(int playerId, string username, string email, string passwordHash)
     {
         PlayerId = playerId;
         Username = username ?? string.Empty;
+        Email = email ?? string.Empty;
         PasswordHash = passwordHash ?? string.Empty;
     }
 
@@ -22,6 +23,8 @@ public sealed class PlayerCredentials
     public int PlayerId { get; }
 
     public string Username { get; }
+
+    public string Email { get; }
 
     public string PasswordHash { get; }
 

@@ -65,7 +65,10 @@ public sealed class AuthenticationService : IAuthenticationService
         VerifyEmailStatus status = _faultTranslator.Execute(
             () => _signUpUseCases.VerifyEmail(request?.Email, request?.VerificationCode));
 
-        GameFaultFactory.ThrowIfRejected(status, VerifyEmailStatus.Success, MapVerifyEmailFaultCode);
+        GameFaultFactory.ThrowIfRejected(
+            status,
+            VerifyEmailStatus.Success,
+            VerificationFaultCodes.FromVerifyEmailStatus);
     }
 
     public void ResendVerificationCode(ResendVerificationCodeRequest request)
@@ -73,56 +76,10 @@ public sealed class AuthenticationService : IAuthenticationService
         ResendVerificationCodeStatus resendStatus = _faultTranslator.Execute(
             () => _signUpUseCases.ResendVerificationCode(request?.Email, request?.Language));
 
-        GameFaultFactory.ThrowIfRejected(resendStatus, ResendVerificationCodeStatus.Success, MapResendFaultCode);
-    }
-
-    private static GameServiceFaultCode MapResendFaultCode(ResendVerificationCodeStatus resendStatus)
-    {
-        GameServiceFaultCode faultCode;
-
-        switch (resendStatus)
-        {
-            case ResendVerificationCodeStatus.RegistrationNotFound:
-                faultCode = GameServiceFaultCode.VerificationNotFound;
-                break;
-            case ResendVerificationCodeStatus.TooSoon:
-                faultCode = GameServiceFaultCode.ResendTooSoon;
-                break;
-            default:
-                faultCode = GameServiceFaultCode.InvalidInput;
-                break;
-        }
-
-        return faultCode;
-    }
-
-    private static GameServiceFaultCode MapVerifyEmailFaultCode(VerifyEmailStatus status)
-    {
-        GameServiceFaultCode faultCode;
-
-        switch (status)
-        {
-            case VerifyEmailStatus.RegistrationNotFound:
-                faultCode = GameServiceFaultCode.VerificationNotFound;
-                break;
-            case VerifyEmailStatus.InvalidCode:
-                faultCode = GameServiceFaultCode.InvalidVerificationCode;
-                break;
-            case VerifyEmailStatus.CodeExpired:
-                faultCode = GameServiceFaultCode.VerificationCodeExpired;
-                break;
-            case VerifyEmailStatus.TooManyAttempts:
-                faultCode = GameServiceFaultCode.TooManyVerificationAttempts;
-                break;
-            case VerifyEmailStatus.AlreadyRegistered:
-                faultCode = GameServiceFaultCode.AccountAlreadyExists;
-                break;
-            default:
-                faultCode = GameServiceFaultCode.InvalidInput;
-                break;
-        }
-
-        return faultCode;
+        GameFaultFactory.ThrowIfRejected(
+            resendStatus,
+            ResendVerificationCodeStatus.Success,
+            VerificationFaultCodes.FromResendStatus);
     }
 
     private static LoginResponse CreateRejectedLoginResponse()
