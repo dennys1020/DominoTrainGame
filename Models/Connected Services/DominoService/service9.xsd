@@ -15,10 +15,24 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+  <xs:element name="GetOwnProfile">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q3="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q3:SessionTokenRequest" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetOwnProfileResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element xmlns:q4="http://dominotraingame/services" minOccurs="0" name="GetOwnProfileResult" nillable="true" type="q4:ProfileResponse" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="UpdateBiography">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q3="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q3:BiographyUpdateRequest" />
+        <xs:element xmlns:q5="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q5:BiographyUpdateRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -30,7 +44,7 @@
   <xs:element name="ChangeUsername">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q4="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q4:UsernameChangeRequest" />
+        <xs:element xmlns:q6="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q6:UsernameChangeRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -42,7 +56,7 @@
   <xs:element name="UpdateSocialLinks">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q5="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q5:SocialLinksUpdateRequest" />
+        <xs:element xmlns:q7="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q7:SocialLinksUpdateRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -54,7 +68,7 @@
   <xs:element name="UpdateAvatar">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q6="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q6:AvatarUpdateRequest" />
+        <xs:element xmlns:q8="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q8:AvatarUpdateRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>

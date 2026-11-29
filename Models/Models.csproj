@@ -161,6 +161,12 @@
     <None Include="Connected Services\DominoService\service1.xsd">
       <SubType>Designer</SubType>
     </None>
+    <None Include="Connected Services\DominoService\service10.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\DominoService\service101.xsd">
+      <SubType>Designer</SubType>
+    </None>
     <None Include="Connected Services\DominoService\service2.wsdl" />
     <None Include="Connected Services\DominoService\service2.xsd">
       <SubType>Designer</SubType>
@@ -177,6 +183,7 @@
     <None Include="Connected Services\DominoService\service5.xsd">
       <SubType>Designer</SubType>
     </None>
+    <None Include="Connected Services\DominoService\service6.wsdl" />
     <None Include="Connected Services\DominoService\service6.xsd">
       <SubType>Designer</SubType>
     </None>
@@ -211,6 +218,9 @@
       <SubType>Designer</SubType>
     </None>
     <None Include="Connected Services\DominoService\services5.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\DominoService\services6.xsd">
       <SubType>Designer</SubType>
     </None>
     <None Include="packages.config" />

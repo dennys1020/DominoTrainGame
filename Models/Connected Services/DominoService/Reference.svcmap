@@ -52,6 +52,10 @@
     <MetadataFile FileName="service9.xsd" MetadataType="Schema" ID="10a4baaa-6745-4ee3-8742-952b9529192c" SourceId="6" SourceUrl="http://localhost:8080/ProfileService/mex" />
     <MetadataFile FileName="service91.xsd" MetadataType="Schema" ID="da7dd5d3-93d7-4316-95e1-cb55c46a8ab4" SourceId="6" SourceUrl="http://localhost:8080/ProfileService/mex" />
     <MetadataFile FileName="services5.xsd" MetadataType="Schema" ID="4f03d11c-7a11-4045-9b6a-0983ce49b008" SourceId="6" SourceUrl="http://localhost:8080/ProfileService/mex" />
+    <MetadataFile FileName="service6.wsdl" MetadataType="Wsdl" ID="36f14644-6357-4188-b44f-0ca87499b64e" SourceId="7" SourceUrl="http://localhost:8080/PasswordRecoveryService/mex" />
+    <MetadataFile FileName="service10.xsd" MetadataType="Schema" ID="a4c58d2f-bd23-427b-a4da-20b73ed67a0c" SourceId="7" SourceUrl="http://localhost:8080/PasswordRecoveryService/mex" />
+    <MetadataFile FileName="service101.xsd" MetadataType="Schema" ID="38ccba67-793d-486e-a847-d3310cacc53d" SourceId="7" SourceUrl="http://localhost:8080/PasswordRecoveryService/mex" />
+    <MetadataFile FileName="services6.xsd" MetadataType="Schema" ID="4be459da-deb2-464c-9bcb-1e711a89bab8" SourceId="7" SourceUrl="http://localhost:8080/PasswordRecoveryService/mex" />
   </Metadata>
   <Extensions>
     <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />
