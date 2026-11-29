@@ -134,6 +134,7 @@
     <Compile Include="Behaviors\TileDragAdorner.cs" />
     <Compile Include="Behaviors\TileDragDropBehavior.cs" />
     <Compile Include="Navigation\UserPreferencesStore.cs" />
+    <Compile Include="Audio\AudioPlayer.cs" />
     <Compile Include="Navigation\WindowFactory.cs" />
     <Compile Include="Navigation\WindowService.cs" />
     <Compile Include="Views\MessageWindow.xaml.cs">
@@ -263,6 +264,9 @@
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
     <Resource Include="assets\Fonts\PressStart2P-Regular.ttf" />
+    <Content Include="assets\Audio\*.mp3;assets\Audio\*.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>

@@ -5,6 +5,7 @@ using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.View.Behaviors;
 using DominoTrainGame.Client.View.Views;
 using DominoTrainGame.Client.ViewModel;
+using DominoTrainGame.Client.ViewModel.Audio;
 using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
@@ -22,6 +23,7 @@ internal sealed class WindowFactory
     private readonly IRemoteSocialServices _socialServices;
     private readonly IRemoteProfileServices _profileServices;
     private readonly IUserPreferencesStore _userPreferences;
+    private readonly IAudioPlayer _audioPlayer;
     private readonly LocalizationViewModel _localization;
     private readonly LobbyInvitationController _invitationController;
     private readonly ConnectionLossController _connectionLossController;
@@ -53,7 +55,8 @@ internal sealed class WindowFactory
 
     public WindowFactory(
         RemoteServices remoteServices,
-        LocalizationViewModel localization)
+        LocalizationViewModel localization,
+        IAudioPlayer audioPlayer)
     {
         if (remoteServices == null)
         {
@@ -67,8 +70,15 @@ internal sealed class WindowFactory
         _profileServices = remoteServices.ProfileServices;
         _userPreferences = new UserPreferencesStore();
         _localization = localization ?? throw new ArgumentNullException(nameof(localization));
+        _audioPlayer = audioPlayer ?? throw new ArgumentNullException(nameof(audioPlayer));
         _invitationController = new LobbyInvitationController(_gameServices, _localization);
         _connectionLossController = new ConnectionLossController(_gameServices);
+
+        MatchSoundController matchSoundController = new MatchSoundController(
+            _gameServices,
+            _matchServices,
+            _audioPlayer);
+        matchSoundController.StartListening();
 
         _viewModelsByScreen = new Dictionary<Screen, Func<IWindowService, ScreenViewModel>>
         {
@@ -203,7 +213,7 @@ internal sealed class WindowFactory
 
     private ScreenViewModel CreateSettingsViewModel(IWindowService windowService)
     {
-        ScreenViewModel screenViewModel = new SettingsViewModel(windowService, _userPreferences);
+        ScreenViewModel screenViewModel = new SettingsViewModel(windowService, _userPreferences, _audioPlayer);
         return screenViewModel;
     }
 
@@ -217,6 +227,7 @@ internal sealed class WindowFactory
     {
         Window closedWindow = (Window)sender;
         UnsubscribeViewModel(closedWindow.DataContext);
+        RestoreSavedVolumes(closedWindow.DataContext);
     }
 
     private static void UnsubscribeViewModel(object viewModel)
@@ -224,6 +235,14 @@ internal sealed class WindowFactory
         if (viewModel is ISubscribingViewModel subscribingViewModel)
         {
             subscribingViewModel.Unsubscribe();
+        }
+    }
+
+    private static void RestoreSavedVolumes(object viewModel)
+    {
+        if (viewModel is SettingsViewModel settingsViewModel)
+        {
+            settingsViewModel.RestoreSavedVolumes();
         }
     }
 

@@ -8,14 +8,19 @@ namespace DominoTrainGame.Client.ViewModel;
 public sealed class SettingsViewModel : ScreenViewModel
 {
     private readonly IUserPreferencesStore _userPreferences;
+    private readonly IAudioPlayer _audioPlayer;
 
     private double _musicVolume;
     private double _soundEffectsVolume;
     private bool _isFullScreenEnabled;
 
-    public SettingsViewModel(IWindowService windowService, IUserPreferencesStore userPreferences) : base(windowService)
+    public SettingsViewModel(
+        IWindowService windowService,
+        IUserPreferencesStore userPreferences,
+        IAudioPlayer audioPlayer) : base(windowService)
     {
         _userPreferences = userPreferences ?? throw new ArgumentNullException(nameof(userPreferences));
+        _audioPlayer = audioPlayer ?? throw new ArgumentNullException(nameof(audioPlayer));
         _musicVolume = _userPreferences.MusicVolume;
         _soundEffectsVolume = _userPreferences.SoundEffectsVolume;
         _isFullScreenEnabled = WindowService.IsMainWindowFullScreen();
@@ -30,7 +35,12 @@ public sealed class SettingsViewModel : ScreenViewModel
         }
         set
         {
-            SetProperty(ref _musicVolume, value);
+            bool hasChanged = SetProperty(ref _musicVolume, value);
+
+            if (hasChanged)
+            {
+                ApplyCurrentVolumes();
+            }
         }
     }
 
@@ -42,7 +52,12 @@ public sealed class SettingsViewModel : ScreenViewModel
         }
         set
         {
-            SetProperty(ref _soundEffectsVolume, value);
+            bool hasChanged = SetProperty(ref _soundEffectsVolume, value);
+
+            if (hasChanged)
+            {
+                ApplyCurrentVolumes();
+            }
         }
     }
 
@@ -59,6 +74,16 @@ public sealed class SettingsViewModel : ScreenViewModel
     }
 
     public RelayCommand SaveCommand { get; }
+
+    public void RestoreSavedVolumes()
+    {
+        _audioPlayer.ChangeVolumes(_userPreferences.MusicVolume, _userPreferences.SoundEffectsVolume);
+    }
+
+    private void ApplyCurrentVolumes()
+    {
+        _audioPlayer.ChangeVolumes(MusicVolume, SoundEffectsVolume);
+    }
 
     private void SaveAndApplySettings()
     {

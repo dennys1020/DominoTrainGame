@@ -1,14 +1,19 @@
 using System;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models;
 using DominoTrainGame.Client.Models.Callbacks;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.Networking;
+using DominoTrainGame.Client.View.Audio;
 using DominoTrainGame.Client.View.Behaviors;
 using DominoTrainGame.Client.View.Navigation;
+using DominoTrainGame.Client.ViewModel.Audio;
+using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Navigation;
 using DominoTrainGame.Shared.Logging;
@@ -23,6 +28,7 @@ public sealed partial class App : Application
     private static readonly ITraceLog _logger;
 
     private WindowFactory _windowFactory;
+    private IAudioPlayer _audioPlayer;
 
     static App()
     {
@@ -39,8 +45,13 @@ public sealed partial class App : Application
         IGameConnectionFactory connectionFactory = new GameConnectionFactory();
         RemoteServices remoteServices = CreateRemoteServices(connectionFactory, channelCloser);
         LocalizationViewModel localization = LocalizationViewModel.Instance;
-        _windowFactory = new WindowFactory(remoteServices, localization);
+        _audioPlayer = StartAudio();
+        _windowFactory = new WindowFactory(remoteServices, localization, _audioPlayer);
 
+        EventManager.RegisterClassHandler(
+            typeof(Button),
+            ButtonBase.ClickEvent,
+            new RoutedEventHandler(HandleButtonClick));
         ShowLoginWindow(_windowFactory);
     }
 
@@ -81,6 +92,16 @@ public sealed partial class App : Application
         return remoteServices;
     }
 
+    private static IAudioPlayer StartAudio()
+    {
+        IUserPreferencesStore userPreferences = new UserPreferencesStore();
+        IAudioPlayer audioPlayer = new AudioPlayer();
+
+        audioPlayer.ChangeVolumes(userPreferences.MusicVolume, userPreferences.SoundEffectsVolume);
+        audioPlayer.PlayBackgroundMusic();
+        return audioPlayer;
+    }
+
     private static void HandleUnobservedTaskException(object sender, UnobservedTaskExceptionEventArgs eventArgs)
     {
         _logger.Error("A background task failed and nobody observed its error.", eventArgs.Exception);
@@ -89,6 +110,11 @@ public sealed partial class App : Application
     private static void HandleDomainUnhandledException(object sender, UnhandledExceptionEventArgs eventArgs)
     {
         _logger.FatalFormat("An unhandled error is closing the game. Error: {0}", eventArgs.ExceptionObject);
+    }
+
+    private void HandleButtonClick(object sender, RoutedEventArgs e)
+    {
+        _audioPlayer.PlaySoundEffect(SoundEffect.ButtonClick);
     }
 
     private void RegisterUnhandledErrorLogging()
