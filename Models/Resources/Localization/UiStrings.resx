@@ -854,7 +854,7 @@ en el tren</value>
     <value>Este jugador no agregó esa red social.</value>
   </data>
   <data name="ProfileInvalidInputMessage" xml:space="preserve">
-    <value>Revisa tus datos: el nombre de usuario debe tener al menos 3 caracteres, la biografía hasta 255, Instagram hasta 30 (letras, números, punto o guion bajo), Facebook de 5 a 50 (letras, números o punto) y X hasta 15 (letras, números o guion bajo).</value>
+    <value>Revisa tus datos: el nombre de usuario debe tener al menos 3 caracteres, la biografía hasta 255, Instagram hasta 30 (letras, números, punto o guion bajo) y X hasta 15 (letras, números o guion bajo).</value>
   </data>
   <data name="ProfileUsernameTakenMessage" xml:space="preserve">
     <value>Ese nombre de usuario ya está en uso. Elige otro.</value>
@@ -888,9 +888,6 @@ en el tren</value>
   </data>
   <data name="InstagramLabel" xml:space="preserve">
     <value>Instagram</value>
-  </data>
-  <data name="FacebookLabel" xml:space="preserve">
-    <value>Facebook</value>
   </data>
   <data name="TwitterLabel" xml:space="preserve">
     <value>X (Twitter)</value>

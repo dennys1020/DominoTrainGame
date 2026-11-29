@@ -12,6 +12,14 @@
         <Style x:Key="ProfileLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource PixelTextStyle}">
             <Setter Property="Foreground" Value="{StaticResource Ink}" />
         </Style>
+        <Style x:Key="ProfileSocialTextStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Consolas" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Padding" Value="14,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
         <Style x:Key="ProfileTextBoxStyle" TargetType="TextBox">
             <Setter Property="FontFamily" Value="Consolas" />
             <Setter Property="FontSize" Value="16" />
@@ -345,7 +353,6 @@
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
@@ -354,20 +361,7 @@
                                                 Style="{StaticResource ProfileTextBoxStyle}"
                                                 Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"
                                                 IsReadOnly="{Binding IsViewing}" />
-                                            <Button
-                                                Grid.Column="1"
-                                                Margin="14,0,0,0"
-                                                Style="{StaticResource ProfileIconButtonStyle}"
-                                                Visibility="{Binding IsEditButtonVisible,
-                                                    Converter={StaticResource ProfileVisibility}}"
-                                                Command="{Binding EditCommand}">
-                                                <Rectangle
-                                                    Width="20"
-                                                    Height="20"
-                                                    Fill="{StaticResource EditBrush}"
-                                                    Style="{StaticResource PixelArtStyle}" />
-                                            </Button>
-                                            <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="28,0,0,0">
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="28,0,0,0">
                                                 <Button
                                                     Style="{StaticResource ProfileIconButtonStyle}"
                                                     Margin="0,0,14,0"
@@ -382,7 +376,6 @@
                                                 </Button>
                                                 <Button
                                                     Style="{StaticResource ProfileIconButtonStyle}"
-                                                    Margin="0,0,14,0"
                                                     ToolTip="{Binding [TwitterLabel],
                                                         Source={StaticResource Localization}}"
                                                     Command="{Binding XCommand}">
@@ -392,20 +385,9 @@
                                                         Fill="{StaticResource CancelBrush}"
                                                         Style="{StaticResource PixelArtStyle}" />
                                                 </Button>
-                                                <Button
-                                                    Style="{StaticResource ProfileIconButtonStyle}"
-                                                    ToolTip="{Binding [FacebookLabel],
-                                                        Source={StaticResource Localization}}"
-                                                    Command="{Binding FacebookCommand}">
-                                                    <Rectangle
-                                                        Width="22"
-                                                        Height="22"
-                                                        Fill="{StaticResource SocialBrush}"
-                                                        Style="{StaticResource PixelArtStyle}" />
-                                                </Button>
                                             </StackPanel>
                                             <Button
-                                                Grid.Column="4"
+                                                Grid.Column="3"
                                                 Style="{StaticResource ProfileIconButtonStyle}"
                                                 IsCancel="True"
                                                 Command="{Binding CloseCommand}">
@@ -464,8 +446,6 @@
                                                 <RowDefinition Height="44" />
                                                 <RowDefinition Height="16" />
                                                 <RowDefinition Height="44" />
-                                                <RowDefinition Height="16" />
-                                                <RowDefinition Height="44" />
                                             </Grid.RowDefinitions>
                                             <TextBlock
                                                 Text="{Binding [InstagramLabel],
@@ -477,33 +457,35 @@
                                                 Grid.Column="1"
                                                 Style="{StaticResource ProfileTextBoxStyle}"
                                                 Text="{Binding InstagramUsername, UpdateSourceTrigger=PropertyChanged}"
-                                                IsReadOnly="{Binding IsViewing}" />
+                                                Visibility="{Binding IsEditing,
+                                                    Converter={StaticResource ProfileVisibility}}" />
                                             <TextBlock
-                                                Grid.Row="2"
-                                                Text="{Binding [FacebookLabel],
-                                                    Source={StaticResource Localization}}"
-                                                Style="{StaticResource ProfileLabelStyle}"
-                                                FontSize="9"
-                                                VerticalAlignment="Center" />
-                                            <TextBox
-                                                Grid.Row="2"
                                                 Grid.Column="1"
-                                                Style="{StaticResource ProfileTextBoxStyle}"
-                                                Text="{Binding FacebookUsername, UpdateSourceTrigger=PropertyChanged}"
-                                                IsReadOnly="{Binding IsViewing}" />
+                                                Style="{StaticResource ProfileSocialTextStyle}"
+                                                Text="{Binding InstagramUsername}"
+                                                Visibility="{Binding IsViewing,
+                                                    Converter={StaticResource ProfileVisibility}}" />
                                             <TextBlock
-                                                Grid.Row="4"
+                                                Grid.Row="2"
                                                 Text="{Binding [TwitterLabel],
                                                     Source={StaticResource Localization}}"
                                                 Style="{StaticResource ProfileLabelStyle}"
                                                 FontSize="9"
                                                 VerticalAlignment="Center" />
                                             <TextBox
-                                                Grid.Row="4"
+                                                Grid.Row="2"
                                                 Grid.Column="1"
                                                 Style="{StaticResource ProfileTextBoxStyle}"
                                                 Text="{Binding XUsername, UpdateSourceTrigger=PropertyChanged}"
-                                                IsReadOnly="{Binding IsViewing}" />
+                                                Visibility="{Binding IsEditing,
+                                                    Converter={StaticResource ProfileVisibility}}" />
+                                            <TextBlock
+                                                Grid.Row="2"
+                                                Grid.Column="1"
+                                                Style="{StaticResource ProfileSocialTextStyle}"
+                                                Text="{Binding XUsername}"
+                                                Visibility="{Binding IsViewing,
+                                                    Converter={StaticResource ProfileVisibility}}" />
                                         </Grid>
                                     </Grid>
                                     <Rectangle Grid.Column="1" Fill="{StaticResource Ink}" />

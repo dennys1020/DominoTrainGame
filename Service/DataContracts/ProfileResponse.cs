@@ -19,9 +19,6 @@ public sealed class ProfileResponse
     public string InstagramUsername { get; set; }
 
     [DataMember]
-    public string FacebookUsername { get; set; }
-
-    [DataMember]
     public string TwitterUsername { get; set; }
 
     [DataMember]

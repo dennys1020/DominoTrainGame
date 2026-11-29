@@ -289,14 +289,6 @@ public class UiStrings
         }
     }
 
-    public static string FacebookLabel
-    {
-        get
-        {
-            return ResourceManager.GetString("FacebookLabel", _resourceCulture);
-        }
-    }
-
     public static string ForgotPasswordLabel
     {
         get

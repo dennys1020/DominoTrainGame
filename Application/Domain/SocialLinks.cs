@@ -4,21 +4,18 @@ public sealed class SocialLinks
 {
     static SocialLinks()
     {
-        Empty = new SocialLinks(string.Empty, string.Empty, string.Empty);
+        Empty = new SocialLinks(string.Empty, string.Empty);
     }
 
-    public SocialLinks(string instagramUsername, string facebookUsername, string twitterUsername)
+    public SocialLinks(string instagramUsername, string twitterUsername)
     {
         InstagramUsername = instagramUsername ?? string.Empty;
-        FacebookUsername = facebookUsername ?? string.Empty;
         TwitterUsername = twitterUsername ?? string.Empty;
     }
 
     public static SocialLinks Empty { get; }
 
     public string InstagramUsername { get; }
-
-    public string FacebookUsername { get; }
 
     public string TwitterUsername { get; }
 

@@ -854,7 +854,7 @@ on the train</value>
     <value>This player has not added that social network.</value>
   </data>
   <data name="ProfileInvalidInputMessage" xml:space="preserve">
-    <value>Check your data: the username needs at least 3 characters, the biography up to 255, Instagram up to 30 (letters, digits, dot or underscore), Facebook 5 to 50 (letters, digits or dot) and X up to 15 (letters, digits or underscore).</value>
+    <value>Check your data: the username needs at least 3 characters, the biography up to 255, Instagram up to 30 (letters, digits, dot or underscore) and X up to 15 (letters, digits or underscore).</value>
   </data>
   <data name="ProfileUsernameTakenMessage" xml:space="preserve">
     <value>That username is already taken. Choose another one.</value>
@@ -888,9 +888,6 @@ on the train</value>
   </data>
   <data name="InstagramLabel" xml:space="preserve">
     <value>Instagram</value>
-  </data>
-  <data name="FacebookLabel" xml:space="preserve">
-    <value>Facebook</value>
   </data>
   <data name="TwitterLabel" xml:space="preserve">
     <value>X (Twitter)</value>

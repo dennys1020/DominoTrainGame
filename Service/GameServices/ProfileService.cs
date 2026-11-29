@@ -87,7 +87,6 @@ public sealed class ProfileService : IProfileService
             socialLinksRequest?.SessionToken);
         SocialLinks socialLinks = new SocialLinks(
             socialLinksRequest?.InstagramUsername,
-            socialLinksRequest?.FacebookUsername,
             socialLinksRequest?.TwitterUsername);
         bool isUpdated = _faultTranslator.Execute(
             () => _profileUseCases.UpdateProfileSocialLinks(caller.PlayerId, socialLinks));
@@ -132,7 +131,6 @@ public sealed class ProfileService : IProfileService
             Biography = profile.Details.Biography,
             AvatarImage = avatarImage,
             InstagramUsername = profile.SocialLinks.InstagramUsername,
-            FacebookUsername = profile.SocialLinks.FacebookUsername,
             TwitterUsername = profile.SocialLinks.TwitterUsername,
             MemberSince = profile.Details.MemberSince,
             GamesPlayed = statistics.GamesPlayed,

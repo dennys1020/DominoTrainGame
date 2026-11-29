@@ -111,22 +111,13 @@
                         Height="50"
                         Margin="0,0,0,12" />
                     <Button
-                        Content="{Binding [MatchResultsTitle], Source={StaticResource Localization}}"
-                        Command="{Binding DataContext.ResultsCommand,
-                            RelativeSource={RelativeSource AncestorType=Window}}"
-                        Style="{StaticResource PixelButtonStyle}"
-                        FontSize="9"
-                        Width="250"
-                        Height="50" />
-                    <Button
                         Content="{Binding [LeaderboardTitle], Source={StaticResource Localization}}"
                         Command="{Binding DataContext.LeaderboardCommand,
                             RelativeSource={RelativeSource AncestorType=Window}}"
                         Style="{StaticResource PixelButtonStyle}"
                         FontSize="9"
                         Width="222"
-                        Height="50"
-                        Margin="0,12,0,0" />
+                        Height="50" />
                 </StackPanel>
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,100,0,0">
                     <Grid Height="66">

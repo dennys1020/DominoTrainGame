@@ -40,11 +40,10 @@ public sealed class ProfileUseCasesTests
     private const string Biography = "Me gusta el domino.";
     private const string PaddedBiography = "  Me gusta el domino.  ";
     private const string InstagramUsername = "denisse.uv";
-    private const string FacebookUsername = "denisse.juarez";
     private const string TwitterUsername = "denisse_x";
     private const string PrefixedTwitterUsername = "@denisse_x";
+    private const string SpacedTwitterUsername = "denisse x";
     private const string InvalidInstagramUsername = "denisse uv";
-    private const string InvalidFacebookUsername = "abc";
     private const string InvalidTwitterUsername = "denisse_twitter_x";
     private const string CurrentAvatarFileName = "0123456789abcdef0123456789abcdef.png";
     private const string NewAvatarFileName = "fedcba9876543210fedcba9876543210.png";
@@ -114,7 +113,7 @@ public sealed class ProfileUseCasesTests
         _username = Username;
         _biography = Biography;
         _newUsername = NewUsername;
-        _socialLinks = new SocialLinks(InstagramUsername, FacebookUsername, TwitterUsername);
+        _socialLinks = new SocialLinks(InstagramUsername, TwitterUsername);
         _imageBytes = _pngImageBytes;
         _profile = _existingProfile;
         _caughtException = null;
@@ -417,7 +416,7 @@ public sealed class ProfileUseCasesTests
     [Test]
     public void Test_UpdateProfileSocialLinks_PrefixedUsername_StoresUsernameWithoutPrefix()
     {
-        SocialLinks prefixedLinks = new SocialLinks(InstagramUsername, FacebookUsername, PrefixedTwitterUsername);
+        SocialLinks prefixedLinks = new SocialLinks(InstagramUsername, PrefixedTwitterUsername);
         _profileRepository.UpdateSocialLinks(PlayerId, Arg.Any<SocialLinks>()).Returns(CaptureStoredSocialLinks);
 
         _profileUseCases.UpdateProfileSocialLinks(PlayerId, prefixedLinks);
@@ -425,15 +424,14 @@ public sealed class ProfileUseCasesTests
         Assert.That(_storedSocialLinks.TwitterUsername, Is.EqualTo(TwitterUsername));
     }
 
-    [TestCase(InvalidInstagramUsername, FacebookUsername, TwitterUsername)]
-    [TestCase(InstagramUsername, InvalidFacebookUsername, TwitterUsername)]
-    [TestCase(InstagramUsername, FacebookUsername, InvalidTwitterUsername)]
+    [TestCase(InvalidInstagramUsername, TwitterUsername)]
+    [TestCase(InstagramUsername, InvalidTwitterUsername)]
+    [TestCase(InstagramUsername, SpacedTwitterUsername)]
     public void Test_UpdateProfileSocialLinks_InvalidSocialUsername_ThrowsArgumentException(
         string instagramUsername,
-        string facebookUsername,
         string twitterUsername)
     {
-        _socialLinks = new SocialLinks(instagramUsername, facebookUsername, twitterUsername);
+        _socialLinks = new SocialLinks(instagramUsername, twitterUsername);
 
         Assert.Throws<ArgumentException>(UpdateSocialLinksWithArrangedData);
     }
@@ -442,7 +440,7 @@ public sealed class ProfileUseCasesTests
     public void Test_UpdateProfileSocialLinks_TooLongInstagramUsername_ThrowsArgumentException()
     {
         string tooLongInstagramUsername = new string(FillerCharacter, TooLongInstagramUsernameLength);
-        _socialLinks = new SocialLinks(tooLongInstagramUsername, FacebookUsername, TwitterUsername);
+        _socialLinks = new SocialLinks(tooLongInstagramUsername, TwitterUsername);
 
         Assert.Throws<ArgumentException>(UpdateSocialLinksWithArrangedData);
     }
@@ -671,7 +669,7 @@ public sealed class ProfileUseCasesTests
     {
         PlayerIdentity player = new PlayerIdentity(PlayerId, Username);
         ProfileDetails details = new ProfileDetails(Biography, avatarFileName, _memberSince);
-        SocialLinks socialLinks = new SocialLinks(InstagramUsername, FacebookUsername, TwitterUsername);
+        SocialLinks socialLinks = new SocialLinks(InstagramUsername, TwitterUsername);
         PlayerProfileSummary profile = new PlayerProfileSummary(player, details, socialLinks);
 
         return profile;

@@ -24,7 +24,6 @@ public sealed class ProfileRepositoryTests
     private const string NewUsername = "denisse_uv";
     private const string Biography = "Me gusta el domino.";
     private const string InstagramUsername = "denisse.uv";
-    private const string FacebookUsername = "denisse.juarez";
     private const string TwitterUsername = "denisse_x";
     private const string AvatarFileName = "0123456789abcdef0123456789abcdef.png";
 
@@ -130,7 +129,7 @@ public sealed class ProfileRepositoryTests
     public void Test_UpdateSocialLinks_RegisteredPlayer_StoresTwitterUsername()
     {
         int playerId = RegisterPlayer(Username, Email);
-        SocialLinks socialLinks = new SocialLinks(InstagramUsername, FacebookUsername, TwitterUsername);
+        SocialLinks socialLinks = new SocialLinks(InstagramUsername, TwitterUsername);
         _profileRepository.UpdateSocialLinks(playerId, socialLinks);
 
         PlayerProfileSummary profile = _profileRepository.FindProfileByPlayerId(playerId);
