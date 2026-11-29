@@ -154,7 +154,11 @@ internal sealed class WindowFactory
 
     private ScreenViewModel CreateMainMenuViewModel(IWindowService windowService)
     {
-        ScreenViewModel viewModel = new MainMenuViewModel(windowService, _authenticationServices, _socialServices);
+        ScreenViewModel viewModel = new MainMenuViewModel(
+            windowService,
+            _authenticationServices,
+            _socialServices,
+            CreateAvatarLoader());
         return viewModel;
     }
 
@@ -169,8 +173,15 @@ internal sealed class WindowFactory
             windowService,
             _gameServices,
             inviteFriendsViewModel,
-            CreateLobbyChatViewModel(windowService));
+            CreateLobbyChatViewModel(windowService),
+            CreateAvatarLoader());
         return viewModel;
+    }
+
+    private PlayerAvatarLoader CreateAvatarLoader()
+    {
+        PlayerAvatarLoader avatarLoader = new PlayerAvatarLoader(_profileServices, _authenticationServices);
+        return avatarLoader;
     }
 
     private ScreenViewModel CreateMatchViewModel(IWindowService windowService)

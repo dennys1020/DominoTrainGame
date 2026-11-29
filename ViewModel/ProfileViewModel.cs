@@ -28,7 +28,6 @@ public sealed class ProfileViewModel : ScreenViewModel
     private string _instagramUsername;
     private string _xUsername;
     private string _memberSince;
-    private byte[] _avatarImage;
     private int _gamesPlayed;
     private int _wins;
     private int _totalPoints;
@@ -47,7 +46,7 @@ public sealed class ProfileViewModel : ScreenViewModel
         _instagramUsername = string.Empty;
         _xUsername = string.Empty;
         _memberSince = string.Empty;
-        _avatarImage = Array.Empty<byte>();
+        Avatar = new AvatarViewModel();
 
         EditCommand = new RelayCommand(StartEditingProfile);
         CancelEditingCommand = new RelayCommand(CancelEditingProfile);
@@ -143,24 +142,7 @@ public sealed class ProfileViewModel : ScreenViewModel
         }
     }
 
-    public byte[] AvatarImage
-    {
-        get
-        {
-            return _avatarImage;
-        }
-        private set
-        {
-            bool hasChanged = SetProperty(ref _avatarImage, value);
-
-            if (hasChanged)
-            {
-                OnPropertyChanged(nameof(HasAvatarImage));
-            }
-        }
-    }
-
-    public bool HasAvatarImage => _avatarImage.Any();
+    public AvatarViewModel Avatar { get; }
 
     public int GamesPlayed
     {
@@ -234,7 +216,7 @@ public sealed class ProfileViewModel : ScreenViewModel
     private void ShowLoadedProfile(PlayerProfile profile)
     {
         _loadedProfile = profile;
-        AvatarImage = profile.AvatarImage;
+        Avatar.Image = profile.AvatarImage;
         MemberSince = profile.MemberSince.ToString(MemberSinceDateFormat, CultureInfo.CurrentUICulture);
         GamesPlayed = profile.Statistics.GamesPlayed;
         Wins = profile.Statistics.Wins;
@@ -324,7 +306,7 @@ public sealed class ProfileViewModel : ScreenViewModel
     {
         if (avatarResult == ProfileActionResult.Success)
         {
-            AvatarImage = imageBytes;
+            Avatar.Image = imageBytes;
             WindowService.ShowMessage(AvatarUpdateMessageKey);
         }
         else

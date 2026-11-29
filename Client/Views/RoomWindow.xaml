@@ -329,13 +329,11 @@
                                                                     <ColumnDefinition Width="*" />
                                                                     <ColumnDefinition Width="Auto" />
                                                                 </Grid.ColumnDefinitions>
-                                                                <Rectangle
+                                                                <controls:PlayerAvatar
                                                                     Width="30"
                                                                     Height="34"
-                                                                    RenderOptions.BitmapScalingMode="NearestNeighbor"
                                                                     HorizontalAlignment="Left"
-                                                                    Fill="{StaticResource DefaultAvatarBrush}"
-                                                                    Style="{StaticResource PixelArtStyle}" />
+                                                                    DataContext="{Binding Avatar}" />
                                                                 <StackPanel
                                                                     Grid.Column="1"
                                                                     VerticalAlignment="Center"

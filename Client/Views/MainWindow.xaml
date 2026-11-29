@@ -74,12 +74,11 @@
                             RelativeSource={RelativeSource AncestorType=Window},
                             Converter={StaticResource AccountFeaturesVisibility}}"
                         ToolTip="{Binding [ProfileLabel], Source={StaticResource Localization}}">
-                        <Rectangle
+                        <controls:PlayerAvatar
                             Width="41"
                             Height="43"
-                            RenderOptions.BitmapScalingMode="NearestNeighbor"
-                            Fill="{StaticResource DefaultAvatarBrush}"
-                            Style="{StaticResource PixelArtStyle}" />
+                            DataContext="{Binding DataContext.Avatar,
+                                RelativeSource={RelativeSource AncestorType=Window}}" />
                     </Button>
                     <Button
                         Style="{StaticResource MenuIconButtonStyle}"
