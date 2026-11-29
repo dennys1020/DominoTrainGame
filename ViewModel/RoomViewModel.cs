@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -20,6 +21,8 @@ public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
     private readonly IRemoteGameServices _gameServices;
     private readonly ILobbyEvents _lobbyEvents;
     private readonly Screen _previousScreen;
+    private readonly PlayerAvatarLoader _avatarLoader;
+    private readonly AsyncRelayCommand _loadPlayerAvatarsCommand;
     private bool _canStartMatch;
     private bool _isHost;
     private bool _isReconnecting;
@@ -31,12 +34,15 @@ public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
         IWindowService windowService,
         IRemoteGameServices gameServices,
         InviteFriendsViewModel inviteFriends,
-        LobbyChatViewModel chat) : base(windowService)
+        LobbyChatViewModel chat,
+        PlayerAvatarLoader avatarLoader) : base(windowService)
     {
         _gameServices = gameServices ?? throw new ArgumentNullException(nameof(gameServices));
         _lobbyEvents = _gameServices.LobbyEvents;
         InviteFriends = inviteFriends ?? throw new ArgumentNullException(nameof(inviteFriends));
         Chat = chat ?? throw new ArgumentNullException(nameof(chat));
+        _avatarLoader = avatarLoader ?? throw new ArgumentNullException(nameof(avatarLoader));
+        _loadPlayerAvatarsCommand = new AsyncRelayCommand(LoadPlayerAvatarsAsync);
 
         BackCommand = new AsyncRelayCommand(LeaveRoomAsync);
         ToggleReadyCommand = new AsyncRelayCommand(ToggleReadyAsync);
@@ -189,6 +195,17 @@ public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
         MaximumPlayers = lobby.MaximumPlayers;
         IsHost = lobby.HostPlayerId == _gameServices.CurrentPlayerId;
         RefreshStartAvailability();
+        _loadPlayerAvatarsCommand.Execute(null);
+    }
+
+    private async Task LoadPlayerAvatarsAsync()
+    {
+        List<RoomPlayerViewModel> shownPlayers = Players.ToList();
+
+        foreach (RoomPlayerViewModel player in shownPlayers)
+        {
+            player.Avatar.Image = await _avatarLoader.LoadAvatarAsync(player.Username);
+        }
     }
 
     private void HandleLobbyChanged(object sender, EventArgs eventArgs)

@@ -55,7 +55,9 @@
     <Compile Include="Commands\AsyncRelayCommand.cs" />
     <Compile Include="Commands\AsyncParameterRelayCommand.cs" />
     <Compile Include="Commands\RelayCommand.cs" />
+    <Compile Include="Common\AvatarViewModel.cs" />
     <Compile Include="Common\ObservableViewModel.cs" />
+    <Compile Include="Common\PlayerAvatarLoader.cs" />
     <Compile Include="Common\ScreenViewModel.cs" />
     <Compile Include="Common\UsernameList.cs" />
     <Compile Include="Contracts\IWindowService.cs" />

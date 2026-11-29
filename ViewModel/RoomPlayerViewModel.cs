@@ -1,5 +1,6 @@
 using System;
 using DominoTrainGame.Client.Models.Contracts;
+using DominoTrainGame.Client.ViewModel.Common;
 
 namespace DominoTrainGame.Client.ViewModel;
 
@@ -16,6 +17,7 @@ public sealed class RoomPlayerViewModel
         IsReady = player.IsReady;
         IsCurrentPlayer = player.PlayerId == currentPlayerId;
         IsHost = player.PlayerId == hostPlayerId;
+        Avatar = new AvatarViewModel();
     }
 
     public string Username { get; }
@@ -25,4 +27,6 @@ public sealed class RoomPlayerViewModel
     public bool IsReady { get; }
 
     public bool IsHost { get; }
+
+    public AvatarViewModel Avatar { get; }
 }
