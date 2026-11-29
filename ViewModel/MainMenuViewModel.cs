@@ -24,7 +24,6 @@ public sealed class MainMenuViewModel : ScreenViewModel
         _socialServices = socialServices ?? throw new ArgumentNullException(nameof(socialServices));
 
         NewGameCommand = new RelayCommand(() => WindowService.Navigate(Screen.NewGame));
-        ResultsCommand = new RelayCommand(() => WindowService.Navigate(Screen.MatchResults));
         LogOutCommand = new RelayCommand(LogOut);
         LeaderboardCommand = new RelayCommand(() => WindowService.ShowDialog(Screen.Leaderboard));
         ProfileCommand = new RelayCommand(() => WindowService.ShowDialog(Screen.Profile));
@@ -42,8 +41,6 @@ public sealed class MainMenuViewModel : ScreenViewModel
     public bool AreAccountFeaturesAvailable { get; }
 
     public RelayCommand NewGameCommand { get; }
-
-    public RelayCommand ResultsCommand { get; }
 
     public RelayCommand LogOutCommand { get; }
 

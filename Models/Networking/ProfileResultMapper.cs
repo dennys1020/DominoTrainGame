@@ -71,7 +71,6 @@ internal static class ProfileResultMapper
     {
         ProfileSocialLinks socialLinks = new ProfileSocialLinks(
             response.InstagramUsername,
-            response.FacebookUsername,
             response.TwitterUsername);
         ProfileStatistics statistics = new ProfileStatistics(
             response.GamesPlayed,

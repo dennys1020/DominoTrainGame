@@ -94,7 +94,6 @@ public sealed class RemoteProfileServices : IRemoteProfileServices
         {
             SessionToken = _session.SessionToken,
             InstagramUsername = socialLinks.InstagramUsername,
-            FacebookUsername = socialLinks.FacebookUsername,
             TwitterUsername = socialLinks.TwitterUsername
         };
         ProfileCall<SocialLinksUpdateRequest, ProfileActionResult> socialLinksCall =

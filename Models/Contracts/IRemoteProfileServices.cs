@@ -41,7 +41,7 @@ public interface IRemoteProfileServices
     /// <summary>
     /// Replaces the social network usernames of the signed in player.
     /// </summary>
-    /// <param name="socialLinks">The Instagram, Facebook and X usernames. Any of them can be empty.</param>
+    /// <param name="socialLinks">The Instagram and X usernames. Either of them can be empty.</param>
     /// <returns><see cref="ProfileActionResult.Success"/> or the reason of the failure.</returns>
     Task<ProfileActionResult> UpdateSocialLinksAsync(ProfileSocialLinks socialLinks);
 

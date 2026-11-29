@@ -17,7 +17,6 @@ public sealed class ProfileViewModel : ScreenViewModel
     private const string AvatarUpdateMessageKey = "ProfileAvatarUpdateMessage";
     private const string SocialLinkMissingMessageKey = "ProfileSocialLinkMissingMessage";
     private const string InstagramAddressFormat = "https://www.instagram.com/{0}";
-    private const string FacebookAddressFormat = "https://www.facebook.com/{0}";
     private const string XAddressFormat = "https://x.com/{0}";
     private const string MemberSinceDateFormat = "d";
 
@@ -27,7 +26,6 @@ public sealed class ProfileViewModel : ScreenViewModel
     private string _username;
     private string _biography;
     private string _instagramUsername;
-    private string _facebookUsername;
     private string _xUsername;
     private string _memberSince;
     private byte[] _avatarImage;
@@ -47,7 +45,6 @@ public sealed class ProfileViewModel : ScreenViewModel
         _username = string.Empty;
         _biography = string.Empty;
         _instagramUsername = string.Empty;
-        _facebookUsername = string.Empty;
         _xUsername = string.Empty;
         _memberSince = string.Empty;
         _avatarImage = Array.Empty<byte>();
@@ -57,7 +54,6 @@ public sealed class ProfileViewModel : ScreenViewModel
         SaveCommand = new AsyncRelayCommand(SaveProfileChangesAsync);
         ChangeAvatarCommand = new AsyncRelayCommand(ChangeAvatarImageAsync);
         InstagramCommand = new RelayCommand(OpenInstagramProfile);
-        FacebookCommand = new RelayCommand(OpenFacebookProfile);
         XCommand = new RelayCommand(OpenXProfile);
         RefreshCommand = new AsyncRelayCommand(LoadProfileAsync);
         RefreshCommand.Execute(null);
@@ -120,18 +116,6 @@ public sealed class ProfileViewModel : ScreenViewModel
         set
         {
             SetProperty(ref _instagramUsername, value ?? string.Empty);
-        }
-    }
-
-    public string FacebookUsername
-    {
-        get
-        {
-            return _facebookUsername;
-        }
-        set
-        {
-            SetProperty(ref _facebookUsername, value ?? string.Empty);
         }
     }
 
@@ -224,8 +208,6 @@ public sealed class ProfileViewModel : ScreenViewModel
 
     public RelayCommand InstagramCommand { get; }
 
-    public RelayCommand FacebookCommand { get; }
-
     public RelayCommand XCommand { get; }
 
     public AsyncRelayCommand RefreshCommand { get; }
@@ -265,7 +247,6 @@ public sealed class ProfileViewModel : ScreenViewModel
         Username = _loadedProfile.Username;
         Biography = _loadedProfile.Biography;
         InstagramUsername = _loadedProfile.SocialLinks.InstagramUsername;
-        FacebookUsername = _loadedProfile.SocialLinks.FacebookUsername;
         XUsername = _loadedProfile.SocialLinks.TwitterUsername;
     }
 
@@ -318,7 +299,6 @@ public sealed class ProfileViewModel : ScreenViewModel
         {
             ProfileSocialLinks socialLinks = new ProfileSocialLinks(
                 InstagramUsername,
-                FacebookUsername,
                 XUsername);
             saveResult = await _profileServices.UpdateSocialLinksAsync(socialLinks);
         }
@@ -356,11 +336,6 @@ public sealed class ProfileViewModel : ScreenViewModel
     private void OpenInstagramProfile()
     {
         OpenSocialProfile(InstagramAddressFormat, InstagramUsername);
-    }
-
-    private void OpenFacebookProfile()
-    {
-        OpenSocialProfile(FacebookAddressFormat, FacebookUsername);
     }
 
     private void OpenXProfile()

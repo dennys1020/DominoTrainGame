@@ -13,26 +13,21 @@ public static class ProfileInputValidator
     public const int MaximumBiographyLength = 255;
     public const int MinimumUsernameLength = 3;
     public const int MaximumInstagramUsernameLength = 30;
-    public const int MinimumFacebookUsernameLength = 5;
-    public const int MaximumFacebookUsernameLength = 50;
     public const int MaximumTwitterUsernameLength = 15;
 
     private const string LettersDigitsUnderscorePattern = "^[A-Za-z0-9_]+$";
     private const string InstagramUsernamePattern = "^[A-Za-z0-9._]+$";
-    private const string FacebookUsernamePattern = "^[A-Za-z0-9.]+$";
     private const string SocialUsernamePrefix = "@";
 
     private static readonly ITraceLog _logger;
     private static readonly Regex _lettersDigitsUnderscoreRegex;
     private static readonly Regex _instagramUsernameRegex;
-    private static readonly Regex _facebookUsernameRegex;
 
     static ProfileInputValidator()
     {
         _logger = TraceLogManager.GetLogger(typeof(ProfileInputValidator));
         _lettersDigitsUnderscoreRegex = InputText.CreateRegex(LettersDigitsUnderscorePattern);
         _instagramUsernameRegex = InputText.CreateRegex(InstagramUsernamePattern);
-        _facebookUsernameRegex = InputText.CreateRegex(FacebookUsernamePattern);
     }
 
     public static string NormalizeBiography(string biography)
@@ -74,33 +69,12 @@ public static class ProfileInputValidator
                 socialLinks.InstagramUsername,
                 _instagramUsernameRegex,
                 MaximumInstagramUsernameLength),
-            NormalizeFacebookUsername(socialLinks.FacebookUsername),
             NormalizeSocialUsername(
                 socialLinks.TwitterUsername,
                 _lettersDigitsUnderscoreRegex,
                 MaximumTwitterUsernameLength));
 
         return normalizedSocialLinks;
-    }
-
-    private static string NormalizeFacebookUsername(string facebookUsername)
-    {
-        string normalizedUsername = NormalizeSocialUsername(
-            facebookUsername,
-            _facebookUsernameRegex,
-            MaximumFacebookUsernameLength);
-        bool isRemoved = normalizedUsername.Length == InputText.EmptyLength;
-        bool isTooShort = normalizedUsername.Length < MinimumFacebookUsernameLength;
-
-        if (!isRemoved && isTooShort)
-        {
-            _logger.Warn("A Facebook username shorter than the minimum length was rejected.");
-            throw new ArgumentException(
-                "A social network username does not have a valid format.",
-                nameof(facebookUsername));
-        }
-
-        return normalizedUsername;
     }
 
     private static string NormalizeSocialUsername(string socialUsername, Regex usernameRegex, int maximumLength)

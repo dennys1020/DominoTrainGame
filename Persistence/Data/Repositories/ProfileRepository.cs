@@ -107,7 +107,6 @@ public sealed class ProfileRepository : IProfileRepository
             storedProfile.CreatedAt);
         SocialLinks socialLinks = new SocialLinks(
             storedProfile.InstagramUsername,
-            storedProfile.FacebookUsername,
             storedProfile.TwitterUsername);
         PlayerProfileSummary profile = new PlayerProfileSummary(player, details, socialLinks);
 
@@ -159,7 +158,6 @@ public sealed class ProfileRepository : IProfileRepository
         foreach (PlayerProfile profile in profiles)
         {
             profile.InstagramUsername = socialLinks.InstagramUsername;
-            profile.FacebookUsername = socialLinks.FacebookUsername;
             profile.TwitterUsername = socialLinks.TwitterUsername;
         }
 
