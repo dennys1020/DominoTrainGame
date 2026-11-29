@@ -62,14 +62,39 @@ public sealed class PlayerRepository : IPlayerRepository
         return isTaken;
     }
 
+    public bool UpdatePasswordHash(PlayerCredentials credentials)
+    {
+        if (credentials == null)
+        {
+            throw new ArgumentNullException(nameof(credentials));
+        }
+
+        bool isUpdated = _databaseExecutor.Execute<PlayerCredentials, bool>(SavePasswordHash, credentials);
+        return isUpdated;
+    }
+
+    private static bool SavePasswordHash(DominoGameDBEntities context, PlayerCredentials credentials)
+    {
+        Player player = context.Players.Find(credentials.PlayerId);
+        bool isRegisteredPlayer = player != null && player.IsGuest == PlayerTypeFlags.Registered;
+
+        if (isRegisteredPlayer)
+        {
+            player.PasswordHash = credentials.PasswordHash;
+            context.SaveChanges();
+        }
+
+        return isRegisteredPlayer;
+    }
+
     private static List<PlayerCredentials> QueryCredentials(DominoGameDBEntities context, string identifier)
     {
         List<PlayerCredentials> matches = PlayerTypeFlags.OnlyRegistered(context.Players.AsNoTracking())
             .Where(player => player.Username == identifier || player.Email == identifier)
-            .Select(player => new { player.PlayerId, player.Username, player.PasswordHash })
+            .Select(player => new { player.PlayerId, player.Username, player.Email, player.PasswordHash })
             .Take(MaximumMatches)
             .AsEnumerable()
-            .Select(row => new PlayerCredentials(row.PlayerId, row.Username, row.PasswordHash))
+            .Select(row => new PlayerCredentials(row.PlayerId, row.Username, row.Email, row.PasswordHash))
             .ToList();
         return matches;
     }

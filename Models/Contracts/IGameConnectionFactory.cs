@@ -16,4 +16,6 @@ public interface IGameConnectionFactory
     MatchServiceClient CreateMatchClient();
 
     ProfileServiceClient CreateProfileClient();
+
+    PasswordRecoveryServiceClient CreatePasswordRecoveryClient();
 }

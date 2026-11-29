@@ -22,7 +22,6 @@ public sealed class VerificationCodeViewModel : ScreenViewModel
     private const int NoRemainingSeconds = 0;
     private const string CountdownTimeFormat = @"m\:ss";
     private const string InstructionFormatKey = "VerificationInstructionFormat";
-    private const string IncompleteCodeMessageKey = "VerificationCodeIncompleteMessage";
     private const string AccountVerifiedMessageKey = "AccountVerifiedMessage";
     private const string CodeResentMessageKey = "VerificationCodeResentMessage";
     private const string ResendCodeLabelKey = "ResendCodeButtonLabel";
@@ -136,7 +135,7 @@ public sealed class VerificationCodeViewModel : ScreenViewModel
         }
         else
         {
-            Message = _localization[IncompleteCodeMessageKey];
+            Message = _localization[SignUpMessageKeys.IncompleteCodeMessageKey];
         }
     }
 

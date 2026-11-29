@@ -1,0 +1,92 @@
+using System;
+using System.ServiceModel;
+using log4net.Ext.Trace;
+using DominoTrainGame.Server.Application.Guards;
+using DominoTrainGame.Server.Application.Results;
+using DominoTrainGame.Server.Application.UseCases;
+using DominoTrainGame.Server.Service.Contracts;
+using DominoTrainGame.Server.Service.DataContracts;
+using DominoTrainGame.Server.Service.Faults;
+
+namespace DominoTrainGame.Server.Service.GameServices;
+
+[ServiceBehavior(InstanceContextMode = InstanceContextMode.Single, ConcurrencyMode = ConcurrencyMode.Multiple)]
+public sealed class PasswordRecoveryService : IPasswordRecoveryService
+{
+    private static readonly ITraceLog _logger;
+
+    private readonly IPasswordRecoveryUseCases _recoveryUseCases;
+    private readonly ServiceFaultTranslator _faultTranslator;
+
+    static PasswordRecoveryService()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(PasswordRecoveryService));
+    }
+
+    public PasswordRecoveryService(
+        IPasswordRecoveryUseCases recoveryUseCases,
+        ServiceFaultTranslator faultTranslator)
+    {
+        _recoveryUseCases = ArgumentGuard.NotNull(recoveryUseCases, nameof(recoveryUseCases), _logger);
+        _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator), _logger);
+    }
+
+    public void SendRecoveryCode(PasswordRecoveryCodeRequest request)
+    {
+        RecoveryCall<PasswordRecoveryCodeRequest, ResendVerificationCodeStatus> recoveryCall =
+            new RecoveryCall<PasswordRecoveryCodeRequest, ResendVerificationCodeStatus>(request, RequestRecoveryCode);
+        ResendVerificationCodeStatus sendStatus = _faultTranslator.Execute(recoveryCall.Run);
+
+        GameFaultFactory.ThrowIfRejected(
+            sendStatus,
+            ResendVerificationCodeStatus.Success,
+            VerificationFaultCodes.FromResendStatus);
+    }
+
+    public void ResetPassword(PasswordResetRequest request)
+    {
+        RecoveryCall<PasswordResetRequest, VerifyEmailStatus> recoveryCall =
+            new RecoveryCall<PasswordResetRequest, VerifyEmailStatus>(request, RequestReset);
+        VerifyEmailStatus resetStatus = _faultTranslator.Execute(recoveryCall.Run);
+
+        GameFaultFactory.ThrowIfRejected(
+            resetStatus,
+            VerifyEmailStatus.Success,
+            VerificationFaultCodes.FromVerifyEmailStatus);
+    }
+
+    private ResendVerificationCodeStatus RequestRecoveryCode(PasswordRecoveryCodeRequest request)
+    {
+        ResendVerificationCodeStatus sendStatus = _recoveryUseCases.SendRecoveryCode(
+            request?.Identifier,
+            request?.Language);
+        return sendStatus;
+    }
+
+    private VerifyEmailStatus RequestReset(PasswordResetRequest request)
+    {
+        VerifyEmailStatus resetStatus = _recoveryUseCases.ResetPassword(
+            request?.Identifier,
+            request?.VerificationCode,
+            request?.NewPassword);
+        return resetStatus;
+    }
+
+    private sealed class RecoveryCall<TRequest, TStatus>
+    {
+        private readonly TRequest _request;
+        private readonly Func<TRequest, TStatus> _operation;
+
+        public RecoveryCall(TRequest request, Func<TRequest, TStatus> operation)
+        {
+            _request = request;
+            _operation = operation;
+        }
+
+        public TStatus Run()
+        {
+            TStatus status = _operation(_request);
+            return status;
+        }
+    }
+}

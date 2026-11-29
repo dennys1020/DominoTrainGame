@@ -47,7 +47,7 @@ public sealed class SignUpUseCasesTests
     private IVerificationCodeGenerator _codeGenerator;
     private IEmailSender _emailSender;
     private IClock _clock;
-    private PendingSignUpRegistry _pendingSignUps;
+    private PendingEmailCodeRegistry _pendingSignUps;
     private SignUpUseCases _signUpUseCases;
     private string _username;
     private string _email;
@@ -72,7 +72,7 @@ public sealed class SignUpUseCasesTests
         _passwordHasher.Hash(Arg.Any<string>()).Returns(StoredPasswordHash);
         _codeGenerator.Generate().Returns(VerificationCode);
         _clock.UtcNow.Returns(_currentTime);
-        _pendingSignUps = new PendingSignUpRegistry(_clock);
+        _pendingSignUps = new PendingEmailCodeRegistry(_clock);
 
         _username = NewUsername;
         _email = NewEmail;
@@ -611,7 +611,7 @@ public sealed class SignUpUseCasesTests
 
     private PlayerRegistration FindPendingRegistration()
     {
-        PendingSignUp pendingSignUp = _pendingSignUps.FindPendingSignUpByEmail(NewEmail);
+        PendingEmailCode pendingSignUp = _pendingSignUps.FindPendingCodeByEmail(NewEmail);
         PlayerRegistration registration = pendingSignUp.Registration;
         return registration;
     }

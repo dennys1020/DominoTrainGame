@@ -21,4 +21,8 @@ public interface IRemoteAuthenticationServices
     Task<EmailVerificationResult> VerifyEmailAsync(string verificationCode);
 
     Task<EmailVerificationResult> ResendVerificationCodeAsync();
+
+    Task<EmailVerificationResult> SendRecoveryCodeAsync(string identifier);
+
+    Task<EmailVerificationResult> ResetPasswordAsync(string identifier, string verificationCode, string newPassword);
 }

@@ -5,7 +5,7 @@ using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Server.Application.State;
 
-public sealed class PendingSignUp
+public sealed class PendingEmailCode
 {
     private const int MaximumFailedAttempts = 5;
     private const int CodeLifetimeMinutes = 10;
@@ -16,15 +16,15 @@ public sealed class PendingSignUp
 
     private int _failedAttempts;
 
-    static PendingSignUp()
+    static PendingEmailCode()
     {
-        Empty = new PendingSignUp(
+        Empty = new PendingEmailCode(
             new PlayerRegistration(string.Empty, string.Empty, string.Empty),
             string.Empty,
             DateTime.MinValue);
     }
 
-    public PendingSignUp(PlayerRegistration playerRegistration, string verificationCode, DateTime sentAt)
+    public PendingEmailCode(PlayerRegistration playerRegistration, string verificationCode, DateTime sentAt)
     {
         Registration = playerRegistration ?? throw new ArgumentNullException(nameof(playerRegistration));
         _verificationCode = verificationCode ?? string.Empty;
@@ -32,7 +32,7 @@ public sealed class PendingSignUp
         _resendAvailableAt = GameRules.CalculateResendAvailableAt(sentAt);
     }
 
-    public static PendingSignUp Empty { get; }
+    public static PendingEmailCode Empty { get; }
 
     public bool IsEmpty => ReferenceEquals(this, Empty);
 

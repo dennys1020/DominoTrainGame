@@ -895,4 +895,19 @@ en el tren</value>
   <data name="ViewProfileButtonLabel" xml:space="preserve">
     <value>Perfil</value>
   </data>
+  <data name="RecoveryCodeLabel" xml:space="preserve">
+    <value>Código de verificación</value>
+  </data>
+  <data name="RecoveryCodeSentMessage" xml:space="preserve">
+    <value>Te enviamos un código a tu correo. Escríbelo junto con tu nueva contraseña.</value>
+  </data>
+  <data name="RecoveryAccountNotFoundMessage" xml:space="preserve">
+    <value>No hay una cuenta registrada con ese usuario o correo.</value>
+  </data>
+  <data name="PasswordMismatchMessage" xml:space="preserve">
+    <value>Las contraseñas no coinciden.</value>
+  </data>
+  <data name="PasswordChangedMessage" xml:space="preserve">
+    <value>Tu contraseña se cambió. Ya puedes iniciar sesión.</value>
+  </data>
 </root>

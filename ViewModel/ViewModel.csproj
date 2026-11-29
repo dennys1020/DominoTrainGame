@@ -91,6 +91,7 @@
     <Compile Include="InvitableFriendViewModel.cs" />
     <Compile Include="RoomPlayerViewModel.cs" />
     <Compile Include="LobbyChatViewModel.cs" />
+    <Compile Include="RecoverPasswordViewModel.cs" />
     <Compile Include="RoomChatMessageViewModel.cs" />
     <Compile Include="Localization\ProfileMessageKeys.cs" />
     <Compile Include="Navigation\ProfileOwner.cs" />

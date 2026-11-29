@@ -17,9 +17,8 @@ public sealed class SignUpUseCases : ISignUpUseCases
 
     private readonly IPlayerRepository _playerRepository;
     private readonly IPasswordHasher _passwordHasher;
-    private readonly PendingSignUpRegistry _pendingSignUps;
-    private readonly IVerificationCodeGenerator _codeGenerator;
-    private readonly IEmailSender _emailSender;
+    private readonly PendingEmailCodeRegistry _pendingSignUps;
+    private readonly EmailCodeIssuer _codeIssuer;
 
     static SignUpUseCases()
     {
@@ -29,15 +28,14 @@ public sealed class SignUpUseCases : ISignUpUseCases
     public SignUpUseCases(
         IPlayerRepository playerRepository,
         IPasswordHasher passwordHasher,
-        PendingSignUpRegistry pendingSignUps,
+        PendingEmailCodeRegistry pendingSignUps,
         IVerificationCodeGenerator codeGenerator,
         IEmailSender emailSender)
     {
         _playerRepository = playerRepository ?? throw new ArgumentNullException(nameof(playerRepository));
         _passwordHasher = passwordHasher ?? throw new ArgumentNullException(nameof(passwordHasher));
         _pendingSignUps = pendingSignUps ?? throw new ArgumentNullException(nameof(pendingSignUps));
-        _codeGenerator = codeGenerator ?? throw new ArgumentNullException(nameof(codeGenerator));
-        _emailSender = emailSender ?? throw new ArgumentNullException(nameof(emailSender));
+        _codeIssuer = new EmailCodeIssuer(codeGenerator, emailSender, _pendingSignUps);
     }
 
     public bool SignUp(SignUpDetails details, string language)
@@ -60,7 +58,7 @@ public sealed class SignUpUseCases : ISignUpUseCases
             string passwordHash = _passwordHasher.Hash(details.Password);
             PlayerRegistration registration = new PlayerRegistration(normalizedUsername, normalizedEmail, passwordHash);
 
-            SendVerificationCode(registration, language);
+            _codeIssuer.Issue(registration, language);
         }
 
         LogVerificationCodeRequest(isAvailable);
@@ -71,7 +69,7 @@ public sealed class SignUpUseCases : ISignUpUseCases
     {
         string normalizedEmail = InputText.Normalize(email);
         string normalizedCode = InputText.Normalize(verificationCode);
-        VerifyEmailStatus emailStatus = _pendingSignUps.VerifyPendingSignUpCode(normalizedEmail, normalizedCode);
+        VerifyEmailStatus emailStatus = _pendingSignUps.VerifyPendingCode(normalizedEmail, normalizedCode);
         bool isCodeAccepted = emailStatus == VerifyEmailStatus.Success;
 
         if (isCodeAccepted)
@@ -86,13 +84,13 @@ public sealed class SignUpUseCases : ISignUpUseCases
     public ResendVerificationCodeStatus ResendVerificationCode(string email, string language)
     {
         string normalizedEmail = InputText.Normalize(email);
-        PendingSignUp pendingSignUp = _pendingSignUps.FindPendingSignUpByEmail(normalizedEmail);
+        PendingEmailCode pendingSignUp = _pendingSignUps.FindPendingCodeByEmail(normalizedEmail);
         ResendVerificationCodeStatus resendStatus = GetResendStatus(pendingSignUp);
         bool canResend = resendStatus == ResendVerificationCodeStatus.Success;
 
         if (canResend)
         {
-            SendVerificationCode(pendingSignUp.Registration, language);
+            _codeIssuer.Issue(pendingSignUp.Registration, language);
         }
 
         _logger.InfoFormat("A verification code resend finished. Status: {0}.", resendStatus);
@@ -142,15 +140,7 @@ public sealed class SignUpUseCases : ISignUpUseCases
         }
     }
 
-    private void SendVerificationCode(PlayerRegistration registration, string language)
-    {
-        string verificationCode = _codeGenerator.Generate();
-
-        _emailSender.SendVerificationCode(registration.Email, verificationCode, language);
-        _pendingSignUps.StorePendingSignUp(registration, verificationCode);
-    }
-
-    private ResendVerificationCodeStatus GetResendStatus(PendingSignUp pendingSignUp)
+    private ResendVerificationCodeStatus GetResendStatus(PendingEmailCode pendingSignUp)
     {
         ResendVerificationCodeStatus resendStatus = ResendVerificationCodeStatus.RegistrationNotFound;
 
@@ -165,7 +155,7 @@ public sealed class SignUpUseCases : ISignUpUseCases
 
     private VerifyEmailStatus RegisterVerifiedPlayer(string email)
     {
-        PendingSignUp pendingSignUp = _pendingSignUps.FindPendingSignUpByEmail(email);
+        PendingEmailCode pendingSignUp = _pendingSignUps.FindPendingCodeByEmail(email);
         bool isRegistered = false;
 
         if (!pendingSignUp.IsEmpty)
@@ -173,7 +163,7 @@ public sealed class SignUpUseCases : ISignUpUseCases
             isRegistered = _playerRepository.CreatePlayer(pendingSignUp.Registration);
         }
 
-        _pendingSignUps.RemovePendingSignUp(email);
+        _pendingSignUps.RemovePendingCode(email);
 
         VerifyEmailStatus status = isRegistered ? VerifyEmailStatus.Success : VerifyEmailStatus.AlreadyRegistered;
         return status;
