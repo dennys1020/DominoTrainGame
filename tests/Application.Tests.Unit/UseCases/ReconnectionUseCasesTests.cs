@@ -18,7 +18,7 @@ public sealed class ReconnectionUseCasesTests
     private const int OpponentPlayerId = 12;
     private const int PlayerWithoutMatchId = 40;
     private const int ExpectedCallCount = 1;
-    private const int GracePeriodSeconds = 60;
+    private const int GracePeriodSeconds = 120;
     private const int ExpireArgumentIndex = 2;
     private const int DealtTileCount = 14;
     private const int FirstPassNumber = 0;
