@@ -36,43 +36,43 @@ public sealed class ProfileService : IProfileService
         _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator), _logger);
     }
 
-    public ProfileResponse GetProfile(ProfileRequest profileRequest)
+    public ProfileResponse GetProfile(ProfileRequest request)
     {
-        string username = profileRequest?.Username;
-        TokenCallerResolver.ResolveRegisteredCaller(_sessionTokens, profileRequest?.SessionToken);
+        string username = request?.Username;
+        TokenCallerResolver.ResolveRegisteredCaller(_sessionTokens, request?.SessionToken);
         ProfileResponse profileResponse = FindProfileResponseByUsername(username);
 
         return profileResponse;
     }
 
-    public ProfileResponse GetOwnProfile(SessionTokenRequest ownProfileRequest)
+    public ProfileResponse GetOwnProfile(SessionTokenRequest request)
     {
         PlayerIdentity caller = TokenCallerResolver.ResolveRegisteredCaller(
             _sessionTokens,
-            ownProfileRequest?.SessionToken);
+            request?.SessionToken);
         ProfileResponse profileResponse = FindProfileResponseByUsername(caller.Username);
 
         return profileResponse;
     }
 
-    public void UpdateBiography(BiographyUpdateRequest biographyRequest)
+    public void UpdateBiography(BiographyUpdateRequest request)
     {
-        string biography = biographyRequest?.Biography;
+        string biography = request?.Biography;
         PlayerIdentity caller = TokenCallerResolver.ResolveRegisteredCaller(
             _sessionTokens,
-            biographyRequest?.SessionToken);
+            request?.SessionToken);
         bool isUpdated = _faultTranslator.Execute(
             () => _profileUseCases.UpdateProfileBiography(caller.PlayerId, biography));
 
         GameFaultFactory.ThrowIfRejected(isUpdated, GameServiceFaultCode.GuestNotAllowed);
     }
 
-    public void ChangeUsername(UsernameChangeRequest usernameRequest)
+    public void ChangeUsername(UsernameChangeRequest request)
     {
-        string newUsername = InputText.Normalize(usernameRequest?.NewUsername);
+        string newUsername = InputText.Normalize(request?.NewUsername);
         PlayerIdentity caller = TokenCallerResolver.ResolveRegisteredCaller(
             _sessionTokens,
-            usernameRequest?.SessionToken);
+            request?.SessionToken);
         ChangeUsernameStatus changeUsernameStatus = _faultTranslator.Execute(
             () => _profileUseCases.ChangeProfileUsername(caller.PlayerId, newUsername));
 
@@ -83,26 +83,26 @@ public sealed class ProfileService : IProfileService
         _sessionTokens.UpdateUsername(caller.PlayerId, newUsername);
     }
 
-    public void UpdateSocialLinks(SocialLinksUpdateRequest socialLinksRequest)
+    public void UpdateSocialLinks(SocialLinksUpdateRequest request)
     {
         PlayerIdentity caller = TokenCallerResolver.ResolveRegisteredCaller(
             _sessionTokens,
-            socialLinksRequest?.SessionToken);
+            request?.SessionToken);
         SocialLinks socialLinks = new SocialLinks(
-            socialLinksRequest?.InstagramUsername,
-            socialLinksRequest?.TwitterUsername);
+            request?.InstagramUsername,
+            request?.TwitterUsername);
         bool isUpdated = _faultTranslator.Execute(
             () => _profileUseCases.UpdateProfileSocialLinks(caller.PlayerId, socialLinks));
 
         GameFaultFactory.ThrowIfRejected(isUpdated, GameServiceFaultCode.GuestNotAllowed);
     }
 
-    public void UpdateAvatar(AvatarUpdateRequest avatarRequest)
+    public void UpdateAvatar(AvatarUpdateRequest request)
     {
-        byte[] imageBytes = avatarRequest?.ImageBytes;
+        byte[] imageBytes = request?.ImageBytes;
         PlayerIdentity caller = TokenCallerResolver.ResolveRegisteredCaller(
             _sessionTokens,
-            avatarRequest?.SessionToken);
+            request?.SessionToken);
         bool isUpdated = _faultTranslator.Execute(
             () => _profileUseCases.UpdateProfileAvatar(caller.PlayerId, imageBytes));
 

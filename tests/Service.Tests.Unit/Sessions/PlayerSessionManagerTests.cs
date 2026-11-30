@@ -1,13 +1,13 @@
 using System;
 using System.ServiceModel;
+using NSubstitute;
+using NUnit.Framework;
+using NUnit.Framework.Constraints;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Service.Contracts;
 using DominoTrainGame.Server.Service.Faults;
 using DominoTrainGame.Server.Service.Sessions;
-using NSubstitute;
-using NUnit.Framework;
-using NUnit.Framework.Constraints;
 
 namespace DominoTrainGame.Server.Service.Tests.Unit.Sessions;
 
@@ -28,7 +28,7 @@ public sealed class PlayerSessionManagerTests
     private const string FaultDetailPropertyName = nameof(FaultException<GameServiceFault>.Detail);
     private const string FaultCodePropertyName = nameof(GameServiceFault.Code);
 
-    private static readonly DateTime _issuedAt = new DateTime(IssueYear, IssueMonth, IssueDay);
+    private static readonly DateTime _issuedAt;
 
     private IClock _clock;
     private PlayerSessionRegistry<ISocialClientCallback> _sessions;
@@ -36,6 +36,11 @@ public sealed class PlayerSessionManagerTests
     private PlayerSessionManager<ISocialClientCallback> _sessionManager;
     private PlayerIdentity _player;
     private string _sessionToken;
+
+    static PlayerSessionManagerTests()
+    {
+        _issuedAt = new DateTime(IssueYear, IssueMonth, IssueDay);
+    }
 
     [SetUp]
     public void SetUp()
@@ -72,6 +77,7 @@ public sealed class PlayerSessionManagerTests
         string sessionToken = _sessionManager.IssueToken(_player);
 
         PlayerIdentity tokenOwner = _sessionTokens.Resolve(sessionToken);
+
         Assert.That(tokenOwner.PlayerId, Is.EqualTo(PlayerId));
     }
 

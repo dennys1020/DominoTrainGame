@@ -8,10 +8,10 @@ namespace DominoTrainGame.Shared.Guards;
 
 public static class ArgumentGuard
 {
-    private const string MissingFormat = "A required argument is missing. Parameter: {0}";
+    private const string MissingFormat = "A required argument is missing. Parameter: {0}.";
     private const string MissingFromSourceFormat = "A required argument is missing. Parameter: {0}. Source: {1}.";
-    private const string EmptyFormat = "A required text argument is empty. Parameter: {0}";
-    private const string EmptyMessage = "The argument cannot be empty";
+    private const string EmptyFormat = "A required text argument is empty. Parameter: {0}.";
+    private const string EmptyMessage = "The argument cannot be empty.";
     private const string InvalidFormat = "An argument was rejected. Parameter: {0}. Reason: {1}";
     private const string OutOfRangeFormat = "An argument is out of range. Parameter: {0}. Reason: {1}";
     private const string InvalidStateFormat = "An operation was rejected by the current state. Reason: {0}";

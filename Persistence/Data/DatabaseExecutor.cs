@@ -18,14 +18,19 @@ public sealed class DatabaseExecutor
     private const int DuplicateConstraintKeyErrorNumber = 2627;
     private const int TruncatedValueErrorNumber = 8152;
 
-    private static readonly HashSet<int> _integrityErrorNumbers = new HashSet<int>
+    private static readonly HashSet<int> _integrityErrorNumbers;
+
+    static DatabaseExecutor()
     {
-        NullValueErrorNumber,
-        ConstraintConflictErrorNumber,
-        DuplicateIndexKeyErrorNumber,
-        DuplicateConstraintKeyErrorNumber,
-        TruncatedValueErrorNumber
-    };
+        _integrityErrorNumbers = new HashSet<int>
+        {
+            NullValueErrorNumber,
+            ConstraintConflictErrorNumber,
+            DuplicateIndexKeyErrorNumber,
+            DuplicateConstraintKeyErrorNumber,
+            TruncatedValueErrorNumber
+        };
+    }
 
     public TResult Execute<TResult>(Func<DominoGameDBEntities, TResult> operation)
     {

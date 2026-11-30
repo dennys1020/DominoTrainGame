@@ -1,9 +1,9 @@
 using System;
+using NSubstitute;
+using NUnit.Framework;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Service.Sessions;
-using NSubstitute;
-using NUnit.Framework;
 
 namespace DominoTrainGame.Server.Service.Tests.Unit.Sessions;
 
@@ -28,12 +28,17 @@ public sealed class SessionTokenRegistryTests
     private const string UnknownToken = "bm90LWFuLWlzc3VlZC10b2tlbg==";
     private const string EmptyText = "";
 
-    private static readonly DateTime _issuedAt = new DateTime(IssueYear, IssueMonth, IssueDay);
+    private static readonly DateTime _issuedAt;
 
     private IClock _clock;
     private SessionTokenRegistry _sessionTokens;
     private PlayerIdentity _player;
     private string _sessionToken;
+
+    static SessionTokenRegistryTests()
+    {
+        _issuedAt = new DateTime(IssueYear, IssueMonth, IssueDay);
+    }
 
     [SetUp]
     public void SetUp()

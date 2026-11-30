@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
-using System.Linq.Expressions;
 using System.Transactions;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
@@ -79,7 +78,7 @@ public sealed class FriendshipRepository : IFriendshipRepository
     public IReadOnlyList<int> AcceptRequest(int requestId, int addresseePlayerId)
     {
         List<int> requesterPlayerIds = _databaseExecutor.Execute(
-            context => ChangePendingStatus(context, IsRequestFor(requestId, addresseePlayerId), AcceptedStatusId));
+            context => AcceptPendingRequest(context, requestId, addresseePlayerId));
 
         return requesterPlayerIds;
     }
@@ -87,7 +86,7 @@ public sealed class FriendshipRepository : IFriendshipRepository
     public bool RejectRequest(int requestId, int addresseePlayerId)
     {
         List<int> requesterPlayerIds = _databaseExecutor.Execute(
-            context => ChangePendingStatus(context, IsRequestFor(requestId, addresseePlayerId), RejectedStatusId));
+            context => RejectPendingRequest(context, requestId, addresseePlayerId));
         bool isRejected = requesterPlayerIds.Any();
 
         return isRejected;
@@ -249,23 +248,44 @@ public sealed class FriendshipRepository : IFriendshipRepository
         return friendshipRequest;
     }
 
-    private static Expression<Func<FriendshipRequest, bool>> IsRequestFor(int requestId, int addresseePlayerId)
+    private static List<int> AcceptPendingRequest(
+        DominoGameDBEntities context,
+        int requestId,
+        int addresseePlayerId)
     {
-        Expression<Func<FriendshipRequest, bool>> predicate =
-            request => request.FriendshipRequestsID == requestId && request.AddresseePlayerId == addresseePlayerId;
-        return predicate;
+        List<FriendshipRequest> pendingRequests = FindRequestsToAnswer(context, requestId, addresseePlayerId);
+        List<int> requesterPlayerIds = ChangeStatus(context, pendingRequests, AcceptedStatusId);
+        return requesterPlayerIds;
     }
 
-    private static List<int> ChangePendingStatus(
+    private static List<int> RejectPendingRequest(
         DominoGameDBEntities context,
-        Expression<Func<FriendshipRequest, bool>> requestFilter,
-        int newStatusId)
+        int requestId,
+        int addresseePlayerId)
+    {
+        List<FriendshipRequest> pendingRequests = FindRequestsToAnswer(context, requestId, addresseePlayerId);
+        List<int> requesterPlayerIds = ChangeStatus(context, pendingRequests, RejectedStatusId);
+        return requesterPlayerIds;
+    }
+
+    private static List<FriendshipRequest> FindRequestsToAnswer(
+        DominoGameDBEntities context,
+        int requestId,
+        int addresseePlayerId)
     {
         List<FriendshipRequest> pendingRequests = context.FriendshipRequests
-            .Where(requestFilter)
+            .Where(request => request.FriendshipRequestsID == requestId)
+            .Where(request => request.AddresseePlayerId == addresseePlayerId)
             .Where(request => request.IdStatus == PendingStatusId)
             .ToList();
+        return pendingRequests;
+    }
 
+    private static List<int> ChangeStatus(
+        DominoGameDBEntities context,
+        List<FriendshipRequest> pendingRequests,
+        int newStatusId)
+    {
         foreach (FriendshipRequest pendingRequest in pendingRequests)
         {
             pendingRequest.IdStatus = newStatusId;

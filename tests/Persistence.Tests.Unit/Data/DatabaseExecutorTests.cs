@@ -3,9 +3,9 @@ using System.Configuration;
 using System.Data.Entity.Core;
 using System.Data.Entity.Infrastructure;
 using System.Data.Entity.Validation;
+using NUnit.Framework;
 using DominoTrainGame.Server.Application.Errors;
 using DominoTrainGame.Server.Persistence.Data;
-using NUnit.Framework;
 
 namespace DominoTrainGame.Server.Persistence.Tests.Unit.Data;
 

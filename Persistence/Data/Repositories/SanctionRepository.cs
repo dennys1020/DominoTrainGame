@@ -45,19 +45,18 @@ public sealed class SanctionRepository : ISanctionRepository
 
     private static List<Ban> FindActiveBans(DominoGameDBEntities context, int playerId, DateTime now)
     {
-        List<Ban> activeBans = (from ban in context.Bans
-                                where ban.PlayerId == playerId
-                                    && (ban.ExpiresAt == null || ban.ExpiresAt > now)
-                                select ban).ToList();
+        List<Ban> activeBans = context.Bans
+            .Where(ban => ban.PlayerId == playerId)
+            .Where(ban => ban.ExpiresAt == null || ban.ExpiresAt > now)
+            .ToList();
         return activeBans;
     }
 
     private static int CountChatSanctions(DominoGameDBEntities context, int playerId)
     {
-        int sanctionCount = (from ban in context.Bans
-                             where ban.PlayerId == playerId
-                                 && (ban.BanType == ChatMuteBanType || ban.BanType == GameBanType)
-                             select ban).Count();
+        int sanctionCount = context.Bans
+            .Where(ban => ban.PlayerId == playerId)
+            .Count(ban => ban.BanType == ChatMuteBanType || ban.BanType == GameBanType);
         return sanctionCount;
     }
 

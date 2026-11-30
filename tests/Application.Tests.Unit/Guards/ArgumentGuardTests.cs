@@ -1,8 +1,8 @@
 using System;
-using DominoTrainGame.Shared.Guards;
-using log4net;
 using NSubstitute;
 using NUnit.Framework;
+using log4net;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Tests.Unit.Guards;
 
@@ -16,8 +16,8 @@ public sealed class ArgumentGuardTests
     private const string ValidText = "ABC123";
     private const string EmptyText = "";
     private const string WhitespaceText = "   ";
-    private const string MissingArgumentFormat = "A required argument is missing. Parameter: {0}";
-    private const string EmptyArgumentFormat = "A required text argument is empty. Parameter: {0}";
+    private const string MissingArgumentFormat = "A required argument is missing. Parameter: {0}.";
+    private const string EmptyArgumentFormat = "A required text argument is empty. Parameter: {0}.";
     private const string RejectionReason = "The value is not accepted.";
 
     private ILog _logger;

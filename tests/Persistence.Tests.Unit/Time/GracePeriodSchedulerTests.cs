@@ -1,7 +1,7 @@
 using System;
 using System.Threading;
-using DominoTrainGame.Server.Persistence.Time;
 using NUnit.Framework;
+using DominoTrainGame.Server.Persistence.Time;
 
 namespace DominoTrainGame.Server.Persistence.Tests.Unit.Time;
 
@@ -14,14 +14,21 @@ public sealed class GracePeriodSchedulerTests
     private const int PendingGracePeriodMinutes = 10;
     private const int ExpirationTimeoutSeconds = 5;
 
-    private static readonly TimeSpan _pendingGracePeriod = TimeSpan.FromMinutes(PendingGracePeriodMinutes);
-    private static readonly TimeSpan _elapsedGracePeriod = TimeSpan.Zero;
-    private static readonly TimeSpan _expirationTimeout = TimeSpan.FromSeconds(ExpirationTimeoutSeconds);
+    private static readonly TimeSpan _pendingGracePeriod;
+    private static readonly TimeSpan _elapsedGracePeriod;
+    private static readonly TimeSpan _expirationTimeout;
 
     private GracePeriodScheduler _gracePeriodScheduler;
     private ManualResetEventSlim _expirationSignal;
     private Action<int> _expire;
     private int _expiredPlayerId;
+
+    static GracePeriodSchedulerTests()
+    {
+        _pendingGracePeriod = TimeSpan.FromMinutes(PendingGracePeriodMinutes);
+        _elapsedGracePeriod = TimeSpan.Zero;
+        _expirationTimeout = TimeSpan.FromSeconds(ExpirationTimeoutSeconds);
+    }
 
     [SetUp]
     public void SetUp()

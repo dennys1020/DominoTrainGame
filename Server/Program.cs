@@ -55,7 +55,7 @@ internal static class Program
 
     private static void HandleUnhandledException(object sender, UnhandledExceptionEventArgs eventArgs)
     {
-        _logger.FatalFormat("An unhandled error is stopping the server. Error: {0}", eventArgs.ExceptionObject);
+        _logger.Fatal("An unhandled error is stopping the server.", eventArgs.ExceptionObject as Exception);
     }
 
     private static void RunServer()
@@ -103,21 +103,33 @@ internal static class Program
 
     private static void WaitForStopRequest()
     {
-        using (ManualResetEventSlim stopSignal = new ManualResetEventSlim())
+        using (StopRequest stopRequest = new StopRequest())
         {
-            ConsoleCancelEventHandler cancelKeyPressHandler =
-                (sender, eventArgs) => RequestStop(eventArgs, stopSignal);
-
-            Console.CancelKeyPress += cancelKeyPressHandler;
+            Console.CancelKeyPress += stopRequest.HandleCancelKeyPress;
             _logger.Info("Domino Train server is running. Press Ctrl+C to stop it.");
-            stopSignal.Wait();
-            Console.CancelKeyPress -= cancelKeyPressHandler;
+            stopRequest.Wait();
+            Console.CancelKeyPress -= stopRequest.HandleCancelKeyPress;
         }
     }
 
-    private static void RequestStop(ConsoleCancelEventArgs cancelEventArgs, ManualResetEventSlim stopSignal)
+    private sealed class StopRequest : IDisposable
     {
-        cancelEventArgs.Cancel = true;
-        stopSignal.Set();
+        private readonly ManualResetEventSlim _stopSignal = new ManualResetEventSlim();
+
+        public void HandleCancelKeyPress(object sender, ConsoleCancelEventArgs eventArgs)
+        {
+            eventArgs.Cancel = true;
+            _stopSignal.Set();
+        }
+
+        public void Wait()
+        {
+            _stopSignal.Wait();
+        }
+
+        public void Dispose()
+        {
+            _stopSignal.Dispose();
+        }
     }
 }

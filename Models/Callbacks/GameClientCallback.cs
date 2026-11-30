@@ -9,7 +9,7 @@ using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.Models.Callbacks;
 
-[CallbackBehavior(UseSynchronizationContext = true)]
+[CallbackBehavior(UseSynchronizationContext = true, ConcurrencyMode = ConcurrencyMode.Multiple)]
 public sealed class GameClientCallback : ILobbyServiceCallback, ILobbyEvents, IMatchEvents
 {
     private static readonly ITraceLog _logger;

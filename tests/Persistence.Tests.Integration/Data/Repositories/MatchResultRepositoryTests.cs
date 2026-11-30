@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Transactions;
+using NUnit.Framework;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Errors;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Persistence.Data;
 using DominoTrainGame.Server.Persistence.Data.Repositories;
 using DominoTrainGame.Server.Persistence.Time;
-using NUnit.Framework;
 
 namespace DominoTrainGame.Server.Persistence.Tests.Integration.Data.Repositories;
 
@@ -91,6 +91,7 @@ public sealed class MatchResultRepositoryTests
         _matchResultRepository.SaveMatchResults(_finishedMatch);
 
         int lobbyCount = _databaseExecutor.Execute(CountLobbiesByCode, LobbyCode);
+
         Assert.That(lobbyCount, Is.EqualTo(SingleCount));
     }
 
@@ -215,9 +216,7 @@ public sealed class MatchResultRepositoryTests
 
     private static int CountLobbiesByCode(DominoGameDBEntities context, string lobbyCode)
     {
-        int lobbyCount = (from lobby in context.Lobbies
-                          where lobby.Token == lobbyCode
-                          select lobby).Count();
+        int lobbyCount = context.Lobbies.Count(lobby => lobby.Token == lobbyCode);
         return lobbyCount;
     }
 

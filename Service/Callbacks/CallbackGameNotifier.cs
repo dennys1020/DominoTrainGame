@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Service.Contracts;
@@ -11,7 +12,17 @@ namespace DominoTrainGame.Server.Service.Callbacks;
 
 public sealed class CallbackGameNotifier : IGameNotifier
 {
+    private const string UnknownEndReasonMessage =
+        "A match notice was rejected because its end reason is unknown. Parameter: endReason.";
+
+    private static readonly ITraceLog _logger;
+
     private readonly PlayerSessionRegistry<IGameClientCallback> _lobbySessions;
+
+    static CallbackGameNotifier()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(CallbackGameNotifier));
+    }
 
     public CallbackGameNotifier(PlayerSessionRegistry<IGameClientCallback> lobbySessions)
     {
@@ -189,6 +200,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
                 endReasonCode = RoundEndReasonCode.Blocked;
                 break;
             default:
+                _logger.Warn(UnknownEndReasonMessage);
                 throw new ArgumentOutOfRangeException(nameof(endReason));
         }
 
@@ -208,6 +220,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
                 endReasonCode = MatchEndReasonCode.NotEnoughPlayers;
                 break;
             default:
+                _logger.Warn(UnknownEndReasonMessage);
                 throw new ArgumentOutOfRangeException(nameof(endReason));
         }
 

@@ -12,7 +12,7 @@ using DominoTrainGame.Server.Service.Faults;
 using DominoTrainGame.Server.Service.Sessions;
 using DominoTrainGame.Shared.Guards;
 
-namespace DominoTrainGame.Server.Service.Implementation;
+namespace DominoTrainGame.Server.Service.GameServices;
 
 [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single, ConcurrencyMode = ConcurrencyMode.Multiple)]
 public sealed class FriendService : IFriendService
@@ -29,6 +29,8 @@ public sealed class FriendService : IFriendService
         _friendUseCases = ArgumentGuard.NotNull(friendUseCases, nameof(friendUseCases));
         _socialSessionManager = ArgumentGuard.NotNull(socialSessionManager, nameof(socialSessionManager));
         _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator));
+        _socialSessionManager.PlayerConnected += HandlePlayerConnected;
+        _socialSessionManager.PlayerDisconnected += HandlePlayerDisconnected;
     }
 
     public void Connect(SessionTokenRequest request)
@@ -192,5 +194,15 @@ public sealed class FriendService : IFriendService
         }
 
         return faultCode;
+    }
+
+    private void HandlePlayerConnected(object sender, PlayerSessionEventArgs eventArgs)
+    {
+        _friendUseCases.PublishStatus(eventArgs.PlayerId);
+    }
+
+    private void HandlePlayerDisconnected(object sender, PlayerSessionEventArgs eventArgs)
+    {
+        _friendUseCases.PublishStatus(eventArgs.PlayerId);
     }
 }
