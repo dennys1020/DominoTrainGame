@@ -17,6 +17,5 @@ public enum Screen
     Profile,
     Friends,
     ChangePassword,
-    DeleteAccount,
     Leaderboard
 }

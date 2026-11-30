@@ -9,7 +9,7 @@ namespace DominoTrainGame.Server.Application.UseCases;
 
 public sealed class ReconnectionUseCases : IReconnectionUseCases
 {
-    private const int GracePeriodSeconds = 60;
+    private const int GracePeriodSeconds = 120;
 
     private static readonly ITraceLog _logger;
     private static readonly TimeSpan _gracePeriod;
