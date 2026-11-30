@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -57,6 +58,7 @@ public sealed class FriendsViewModel : ScreenViewModel, ISubscribingViewModel
         _searchCommand = new AsyncRelayCommand(SearchPlayersAsync);
         _socialServices.FriendEvents.FriendStatusChanged += HandleFriendStatusChanged;
         _socialServices.FriendEvents.FriendsChanged += HandleFriendsChanged;
+        PropertyChanged += HandlePropertyChanged;
         RefreshCommand.Execute(null);
     }
 
@@ -68,12 +70,7 @@ public sealed class FriendsViewModel : ScreenViewModel, ISubscribingViewModel
         }
         set
         {
-            bool hasChanged = SetProperty(ref _isFriendsSelected, value);
-
-            if (hasChanged && value)
-            {
-                RefreshCommand.Execute(null);
-            }
+            SetProperty(ref _isFriendsSelected, value);
         }
     }
 
@@ -85,12 +82,7 @@ public sealed class FriendsViewModel : ScreenViewModel, ISubscribingViewModel
         }
         set
         {
-            bool hasChanged = SetProperty(ref _isRequestsSelected, value);
-
-            if (hasChanged && value)
-            {
-                RefreshCommand.Execute(null);
-            }
+            SetProperty(ref _isRequestsSelected, value);
         }
     }
 
@@ -102,12 +94,7 @@ public sealed class FriendsViewModel : ScreenViewModel, ISubscribingViewModel
         }
         set
         {
-            bool hasChanged = SetProperty(ref _friendUsername, value ?? string.Empty);
-
-            if (hasChanged)
-            {
-                RestartSearch();
-            }
+            SetProperty(ref _friendUsername, value ?? string.Empty);
         }
     }
 
@@ -132,7 +119,34 @@ public sealed class FriendsViewModel : ScreenViewModel, ISubscribingViewModel
     {
         _socialServices.FriendEvents.FriendStatusChanged -= HandleFriendStatusChanged;
         _socialServices.FriendEvents.FriendsChanged -= HandleFriendsChanged;
+        PropertyChanged -= HandlePropertyChanged;
         _searchCancellation.Cancel();
+    }
+
+    private void HandlePropertyChanged(object sender, PropertyChangedEventArgs eventArgs)
+    {
+        switch (eventArgs.PropertyName)
+        {
+            case nameof(IsFriendsSelected):
+                RefreshWhenSelected(IsFriendsSelected);
+                break;
+            case nameof(IsRequestsSelected):
+                RefreshWhenSelected(IsRequestsSelected);
+                break;
+            case nameof(FriendUsername):
+                RestartSearch();
+                break;
+            default:
+                break;
+        }
+    }
+
+    private void RefreshWhenSelected(bool isSelected)
+    {
+        if (isSelected)
+        {
+            RefreshCommand.Execute(null);
+        }
     }
 
     private async Task RefreshFriendsAsync()

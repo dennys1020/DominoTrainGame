@@ -11,7 +11,7 @@ internal sealed class DuplexClientSlot<TClient>
     where TClient : class, ICommunicationObject
 {
     private readonly GameChannelCloser _channelCloser;
-    private readonly object _clientSyncRoot = new object();
+    private readonly object _clientLock = new object();
     private TClient _client;
     private string _sessionToken = string.Empty;
 
@@ -42,7 +42,7 @@ internal sealed class DuplexClientSlot<TClient>
         TClient client;
         bool isReusable;
 
-        lock (_clientSyncRoot)
+        lock (_clientLock)
         {
             client = _client;
             isReusable = client?.State == CommunicationState.Opened
@@ -95,7 +95,7 @@ internal sealed class DuplexClientSlot<TClient>
     {
         List<TClient> detachedClients = new List<TClient>();
 
-        lock (_clientSyncRoot)
+        lock (_clientLock)
         {
             if (_client != null)
             {
@@ -116,7 +116,7 @@ internal sealed class DuplexClientSlot<TClient>
         client.Faulted += HandleClientEnded;
         client.Closed += HandleClientEnded;
 
-        lock (_clientSyncRoot)
+        lock (_clientLock)
         {
             previousClient = _client;
             _client = client;
@@ -134,7 +134,7 @@ internal sealed class DuplexClientSlot<TClient>
         TClient endedClient;
         bool isCurrentClient;
 
-        lock (_clientSyncRoot)
+        lock (_clientLock)
         {
             endedClient = _client;
             isCurrentClient = ReferenceEquals(sender, endedClient);

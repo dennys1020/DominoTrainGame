@@ -9,7 +9,7 @@ namespace DominoTrainGame.Client.Models.Networking;
 
 public sealed class ClientSession
 {
-    private readonly object _sessionSyncRoot = new object();
+    private readonly object _sessionLock = new object();
     private readonly List<Func<LobbyResult, LobbyResult>> _pendingLobbyUpdates =
         new List<Func<LobbyResult, LobbyResult>>();
     private LobbyResult _currentLobby = LobbyResult.Empty;
@@ -30,7 +30,7 @@ public sealed class ClientSession
         {
             LobbyResult currentLobby;
 
-            lock (_sessionSyncRoot)
+            lock (_sessionLock)
             {
                 currentLobby = _currentLobby;
             }
@@ -45,7 +45,7 @@ public sealed class ClientSession
         {
             MatchSnapshot match;
 
-            lock (_sessionSyncRoot)
+            lock (_sessionLock)
             {
                 match = _matchSnapshot;
             }
@@ -60,7 +60,7 @@ public sealed class ClientSession
         {
             PlayerHand playerHand;
 
-            lock (_sessionSyncRoot)
+            lock (_sessionLock)
             {
                 playerHand = _playerHand;
             }
@@ -75,7 +75,7 @@ public sealed class ClientSession
         {
             string currentMatchCode;
 
-            lock (_sessionSyncRoot)
+            lock (_sessionLock)
             {
                 currentMatchCode = _currentMatchCode;
             }
@@ -90,7 +90,7 @@ public sealed class ClientSession
         {
             int currentPlayerId;
 
-            lock (_sessionSyncRoot)
+            lock (_sessionLock)
             {
                 currentPlayerId = _currentPlayerId;
             }
@@ -105,7 +105,7 @@ public sealed class ClientSession
         {
             string sessionToken;
 
-            lock (_sessionSyncRoot)
+            lock (_sessionLock)
             {
                 sessionToken = _sessionToken;
             }
@@ -120,7 +120,7 @@ public sealed class ClientSession
         {
             string currentUsername;
 
-            lock (_sessionSyncRoot)
+            lock (_sessionLock)
             {
                 currentUsername = _currentUsername;
             }
@@ -135,7 +135,7 @@ public sealed class ClientSession
         {
             bool isGuest;
 
-            lock (_sessionSyncRoot)
+            lock (_sessionLock)
             {
                 isGuest = _isGuest;
             }
@@ -150,7 +150,7 @@ public sealed class ClientSession
         {
             string pendingVerificationEmail;
 
-            lock (_sessionSyncRoot)
+            lock (_sessionLock)
             {
                 pendingVerificationEmail = _pendingVerificationEmail;
             }
@@ -165,7 +165,7 @@ public sealed class ClientSession
         {
             SynchronizationContext callerContext;
 
-            lock (_sessionSyncRoot)
+            lock (_sessionLock)
             {
                 callerContext = _callerContext;
             }
@@ -180,7 +180,7 @@ public sealed class ClientSession
         {
             IReadOnlyList<RoundSummary> roundHistory;
 
-            lock (_sessionSyncRoot)
+            lock (_sessionLock)
             {
                 roundHistory = new List<RoundSummary>(_roundHistory);
             }
@@ -191,7 +191,7 @@ public sealed class ClientSession
 
     public void Store(int playerId, string sessionToken, SynchronizationContext callerContext)
     {
-        lock (_sessionSyncRoot)
+        lock (_sessionLock)
         {
             _callerContext = callerContext ?? _callerContext;
             _currentPlayerId = playerId;
@@ -202,7 +202,7 @@ public sealed class ClientSession
 
     public void StoreUsername(string username)
     {
-        lock (_sessionSyncRoot)
+        lock (_sessionLock)
         {
             _currentUsername = username ?? string.Empty;
         }
@@ -210,7 +210,7 @@ public sealed class ClientSession
 
     public void StorePendingVerificationEmail(string email)
     {
-        lock (_sessionSyncRoot)
+        lock (_sessionLock)
         {
             _pendingVerificationEmail = email ?? string.Empty;
         }
@@ -218,7 +218,7 @@ public sealed class ClientSession
 
     public void MarkAsGuest()
     {
-        lock (_sessionSyncRoot)
+        lock (_sessionLock)
         {
             _isGuest = true;
         }
@@ -226,7 +226,7 @@ public sealed class ClientSession
 
     public void Forget()
     {
-        lock (_sessionSyncRoot)
+        lock (_sessionLock)
         {
             _sessionToken = string.Empty;
             _currentUsername = string.Empty;
@@ -241,7 +241,7 @@ public sealed class ClientSession
 
         LobbyResult currentLobby;
 
-        lock (_sessionSyncRoot)
+        lock (_sessionLock)
         {
             _currentLobby = lobby;
 
@@ -259,7 +259,7 @@ public sealed class ClientSession
 
     public void StoreMatchCode(string matchCode)
     {
-        lock (_sessionSyncRoot)
+        lock (_sessionLock)
         {
             _currentMatchCode = matchCode ?? string.Empty;
         }
@@ -267,7 +267,7 @@ public sealed class ClientSession
 
     public void ForgetMatch()
     {
-        lock (_sessionSyncRoot)
+        lock (_sessionLock)
         {
             _currentMatchCode = string.Empty;
         }
@@ -277,7 +277,7 @@ public sealed class ClientSession
     {
         ArgumentGuard.ThrowIfNull(matchSnapshot, nameof(matchSnapshot));
 
-        lock (_sessionSyncRoot)
+        lock (_sessionLock)
         {
             _matchSnapshot = matchSnapshot;
         }
@@ -287,7 +287,7 @@ public sealed class ClientSession
     {
         ArgumentGuard.ThrowIfNull(roundSummary, nameof(roundSummary));
 
-        lock (_sessionSyncRoot)
+        lock (_sessionLock)
         {
             _roundHistory.Add(roundSummary);
         }
@@ -295,7 +295,7 @@ public sealed class ClientSession
 
     public void ClearRoundHistory()
     {
-        lock (_sessionSyncRoot)
+        lock (_sessionLock)
         {
             _roundHistory = new List<RoundSummary>();
         }
@@ -305,7 +305,7 @@ public sealed class ClientSession
     {
         ArgumentGuard.ThrowIfNull(hand, nameof(hand));
 
-        lock (_sessionSyncRoot)
+        lock (_sessionLock)
         {
             _playerHand = hand;
         }
@@ -313,7 +313,7 @@ public sealed class ClientSession
 
     public void ClearLobby()
     {
-        lock (_sessionSyncRoot)
+        lock (_sessionLock)
         {
             _currentLobby = LobbyResult.Empty;
             _currentMatchCode = string.Empty;
@@ -330,7 +330,7 @@ public sealed class ClientSession
 
         bool wasApplied;
 
-        lock (_sessionSyncRoot)
+        lock (_sessionLock)
         {
             bool hasLobby = _currentLobby.Status == LobbyActionResult.Success;
             wasApplied = hasLobby && version > _currentLobby.Version;
@@ -352,7 +352,7 @@ public sealed class ClientSession
     {
         ReconnectionPlan reconnectionPlan;
 
-        lock (_sessionSyncRoot)
+        lock (_sessionLock)
         {
             bool canReconnect = !string.IsNullOrEmpty(_sessionToken);
             string lobbyCode = canReconnect ? _currentLobby.Code : string.Empty;

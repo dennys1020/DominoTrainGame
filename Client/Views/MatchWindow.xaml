@@ -30,6 +30,7 @@
         <DataTemplate x:Key="HandTileTemplate">
             <Border
                 Style="{StaticResource HandTileBorderStyle}"
+                Tag="{Binding TileId}"
                 behaviors:TileDragDropBehavior.IsTileSource="True">
                 <Grid>
                     <Grid.RowDefinitions>

@@ -50,13 +50,14 @@ public interface IWindowService
     /// <param name="messageKey">The resource key of the question.</param>
     /// <returns><c>true</c> when the player accepts.</returns>
     bool ConfirmMessage(string messageKey);
-    
+
     /// <summary>
-    /// Asks the player to confirm an action with a message that is already translated.
+    /// Asks the player to confirm an action with a message that includes a value.
     /// </summary>
-    /// <param name="message">The translated question.</param>
+    /// <param name="messageKey">The resource key of the question.</param>
+    /// <param name="messageArgument">The value that completes the question.</param>
     /// <returns><c>true</c> when the player accepts.</returns>
-    bool Confirm(string message);
+    bool ConfirmMessageWith(string messageKey, string messageArgument);
 
     /// <summary>
     /// Lets the player choose a PNG or JPG image for the avatar and reads its content.

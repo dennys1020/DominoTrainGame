@@ -141,7 +141,7 @@
         <TextBlock
             Grid.Row="4"
             Text="{Binding [LeaderboardEmptyMessage], Source={StaticResource Localization}}"
-            Visibility="{Binding HasNoEntries, Converter={StaticResource EmptyLeaderboardVisibility}}"
+            Visibility="{Binding IsLeaderboardEmpty, Converter={StaticResource EmptyLeaderboardVisibility}}"
             Foreground="{StaticResource Ink}"
             FontSize="14"
             TextWrapping="Wrap"

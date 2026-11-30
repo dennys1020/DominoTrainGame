@@ -188,8 +188,9 @@ public sealed class RemoteSocialServices : IRemoteSocialServices
         Func<FriendActionResult, TResult> createFailure)
     {
         string sessionToken = _gameServices.SessionToken;
+        FriendCallAttempt<TResult> callAttempt = new FriendCallAttempt<TResult>(this, sessionToken, call);
         Task<TResult> invocation = _callGuard.ExecuteAsync(
-            () => _friendClientSlot.CallAsync(sessionToken, call, () => OpenAndCallAsync(sessionToken, call)),
+            callAttempt.RunAsync,
             _friendFailures,
             failureStatus => ReleaseClientWhenUnavailable(failureStatus, createFailure));
         return invocation;
@@ -230,5 +231,37 @@ public sealed class RemoteSocialServices : IRemoteSocialServices
     private void HandleFriendClientEnded(object sender, EventArgs eventArgs)
     {
         _logger.Warn("The friends channel ended. It will be opened again on the next friends request.");
+    }
+
+    private sealed class FriendCallAttempt<TResult>
+    {
+        private readonly RemoteSocialServices _socialServices;
+        private readonly string _sessionToken;
+        private readonly Func<FriendServiceClient, Task<TResult>> _call;
+
+        public FriendCallAttempt(
+            RemoteSocialServices socialServices,
+            string sessionToken,
+            Func<FriendServiceClient, Task<TResult>> call)
+        {
+            _socialServices = socialServices;
+            _sessionToken = sessionToken;
+            _call = call;
+        }
+
+        public Task<TResult> RunAsync()
+        {
+            Task<TResult> callTask = _socialServices._friendClientSlot.CallAsync(
+                _sessionToken,
+                _call,
+                OpenAndCallAsync);
+            return callTask;
+        }
+
+        private Task<TResult> OpenAndCallAsync()
+        {
+            Task<TResult> callTask = _socialServices.OpenAndCallAsync(_sessionToken, _call);
+            return callTask;
+        }
     }
 }

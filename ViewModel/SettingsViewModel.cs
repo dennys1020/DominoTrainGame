@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
@@ -25,6 +26,7 @@ public sealed class SettingsViewModel : ScreenViewModel
         _soundEffectsVolume = _userPreferences.SoundEffectsVolume;
         _isFullScreenEnabled = WindowService.IsMainWindowFullScreen();
         SaveCommand = new RelayCommand(SaveAndApplySettings);
+        PropertyChanged += HandlePropertyChanged;
     }
 
     public double MusicVolume
@@ -35,12 +37,7 @@ public sealed class SettingsViewModel : ScreenViewModel
         }
         set
         {
-            bool hasChanged = SetProperty(ref _musicVolume, value);
-
-            if (hasChanged)
-            {
-                ApplyCurrentVolumes();
-            }
+            SetProperty(ref _musicVolume, value);
         }
     }
 
@@ -52,12 +49,7 @@ public sealed class SettingsViewModel : ScreenViewModel
         }
         set
         {
-            bool hasChanged = SetProperty(ref _soundEffectsVolume, value);
-
-            if (hasChanged)
-            {
-                ApplyCurrentVolumes();
-            }
+            SetProperty(ref _soundEffectsVolume, value);
         }
     }
 
@@ -78,6 +70,17 @@ public sealed class SettingsViewModel : ScreenViewModel
     public void RestoreSavedVolumes()
     {
         _audioPlayer.ChangeVolumes(_userPreferences.MusicVolume, _userPreferences.SoundEffectsVolume);
+    }
+
+    private void HandlePropertyChanged(object sender, PropertyChangedEventArgs eventArgs)
+    {
+        bool hasMusicChanged = eventArgs.PropertyName == nameof(MusicVolume);
+        bool hasEffectsChanged = eventArgs.PropertyName == nameof(SoundEffectsVolume);
+
+        if (hasMusicChanged || hasEffectsChanged)
+        {
+            ApplyCurrentVolumes();
+        }
     }
 
     private void ApplyCurrentVolumes()

@@ -20,7 +20,8 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
     private const string LeaveConfirmationMessageKey = "MatchLeaveConfirmationMessage";
     private const string MatchAbandonedMessageKey = "MatchAbandonedMessage";
     private const int RoundNoticeSeconds = 3;
-    private static readonly TimeSpan _roundNoticeDuration = TimeSpan.FromSeconds(RoundNoticeSeconds);
+
+    private static readonly TimeSpan _roundNoticeDuration;
 
     private readonly IRemoteGameServices _gameServices;
     private readonly IRemoteMatchServices _matchServices;
@@ -38,6 +39,11 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
     private bool _isReconnecting;
     private string _turnPlayerUsername = string.Empty;
     private string _lastRoundWinnerUsername = string.Empty;
+
+    static MatchViewModel()
+    {
+        _roundNoticeDuration = TimeSpan.FromSeconds(RoundNoticeSeconds);
+    }
 
     public MatchViewModel(
         IWindowService windowService,

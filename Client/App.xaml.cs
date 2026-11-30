@@ -109,7 +109,7 @@ public sealed partial class App : Application
 
     private static void HandleDomainUnhandledException(object sender, UnhandledExceptionEventArgs eventArgs)
     {
-        _logger.FatalFormat("An unhandled error is closing the game. Error: {0}", eventArgs.ExceptionObject);
+        _logger.Fatal("An unhandled error is closing the game.", eventArgs.ExceptionObject as Exception);
     }
 
     private void HandleButtonClick(object sender, RoutedEventArgs eventArgs)

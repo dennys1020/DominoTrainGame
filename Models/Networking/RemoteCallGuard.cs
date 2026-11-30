@@ -72,7 +72,7 @@ internal sealed class RemoteCallGuard
         }
         catch (FaultException<GameServiceFault> exception)
         {
-            _logger.WarnFormat(RejectedMessageFormat, failures.OperationName, exception.Detail.Code);
+            _logger.InfoFormat(RejectedMessageFormat, failures.OperationName, exception.Detail.Code);
             result = createFailure(failures.MapFault(exception.Detail.Code));
         }
         catch (FaultException exception)
