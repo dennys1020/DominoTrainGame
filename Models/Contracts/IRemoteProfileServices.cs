@@ -43,6 +43,9 @@ public interface IRemoteProfileServices
     /// </summary>
     /// <param name="socialLinks">The Instagram and X usernames. Either of them can be empty.</param>
     /// <returns><see cref="ProfileActionResult.Success"/> or the reason of the failure.</returns>
+    /// <exception cref="System.ArgumentNullException">
+    /// Thrown when <paramref name="socialLinks"/> is null.
+    /// </exception>
     Task<ProfileActionResult> UpdateSocialLinksAsync(ProfileSocialLinks socialLinks);
 
     /// <summary>

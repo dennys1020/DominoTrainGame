@@ -11,8 +11,11 @@ public interface IAvatarStorage
     /// <param name="imageBytes">The content of the image.</param>
     /// <param name="fileExtension">The extension that matches the image format, such as <c>.png</c>.</param>
     /// <returns>The generated name of the saved file.</returns>
+    /// <exception cref="System.ArgumentNullException">
+    /// Thrown when <paramref name="imageBytes"/> is null.
+    /// </exception>
     /// <exception cref="System.ArgumentException">
-    /// Thrown when <paramref name="imageBytes"/> is empty.
+    /// Thrown when <paramref name="fileExtension"/> is not <c>.png</c> or <c>.jpg</c>.
     /// </exception>
     /// <exception cref="Errors.AvatarStorageUnavailableException">
     /// Thrown when the file could not be written.
