@@ -82,20 +82,20 @@ public sealed class LeaderboardViewModel : ScreenViewModel
     {
         Entries.Clear();
 
-        foreach (LeaderboardEntryResult entry in _leaderboard)
+        foreach (LeaderboardEntryResult leaderboardEntry in _leaderboard)
         {
-            if (MatchesFilter(entry))
+            if (MatchesFilter(leaderboardEntry))
             {
-                Entries.Add(entry);
+                Entries.Add(leaderboardEntry);
             }
         }
 
         HasNoEntries = !Entries.Any();
     }
 
-    private bool MatchesFilter(LeaderboardEntryResult entry)
+    private bool MatchesFilter(LeaderboardEntryResult leaderboardEntry)
     {
-        int filterIndex = entry.Username.IndexOf(_playerFilter.Trim(), StringComparison.OrdinalIgnoreCase);
+        int filterIndex = leaderboardEntry.Username.IndexOf(_playerFilter.Trim(), StringComparison.OrdinalIgnoreCase);
         bool matchesFilter = CollectionIndex.IsFound(filterIndex);
 
         return matchesFilter;

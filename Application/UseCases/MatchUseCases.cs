@@ -73,7 +73,7 @@ public sealed class MatchUseCases : IMatchUseCases
             throw new ArgumentNullException(nameof(tile));
         }
 
-        PlayTileStatus status = PlayTileStatus.MatchNotFound;
+        PlayTileStatus playTileStatus = PlayTileStatus.MatchNotFound;
         MatchState matchState = _matchRegistry.FindByPlayer(playerId);
         bool hasEndedRound = false;
 
@@ -81,55 +81,55 @@ public sealed class MatchUseCases : IMatchUseCases
         {
             lock (matchState.SyncRoot)
             {
-                status = matchState.IsFinished
+                playTileStatus = matchState.IsFinished
                     ? PlayTileStatus.MatchNotFound
                     : matchState.CurrentRound.PlayTile(playerId, tile, trainOwnerId);
-                hasEndedRound = status == PlayTileStatus.Success && CloseRoundIfFinished(matchState);
+                hasEndedRound = playTileStatus == PlayTileStatus.Success && CloseRoundIfFinished(matchState);
             }
         }
 
-        if (status == PlayTileStatus.Success)
+        if (playTileStatus == PlayTileStatus.Success)
         {
             NotifyTurnResult(matchState, new List<int> { playerId }, hasEndedRound);
         }
         else
         {
-            _logger.InfoFormat("A tile play was rejected. PlayerId: {0}. Status: {1}.", playerId, status);
+            _logger.InfoFormat("A tile play was rejected. PlayerId: {0}. Status: {1}.", playerId, playTileStatus);
         }
 
-        return status;
+        return playTileStatus;
     }
 
     public DrawTileStatus DrawTile(int playerId)
     {
-        DrawTileStatus status = DrawTileStatus.MatchNotFound;
+        DrawTileStatus drawTileStatus = DrawTileStatus.MatchNotFound;
         MatchState matchState = _matchRegistry.FindByPlayer(playerId);
 
         if (!matchState.IsEmpty)
         {
             lock (matchState.SyncRoot)
             {
-                status = matchState.IsFinished
+                drawTileStatus = matchState.IsFinished
                     ? DrawTileStatus.MatchNotFound
                     : matchState.CurrentRound.DrawTile(playerId);
             }
         }
 
-        if (status == DrawTileStatus.Success)
+        if (drawTileStatus == DrawTileStatus.Success)
         {
             NotifyUpdates(matchState, matchState.PlayerIds, new List<int> { playerId });
         }
         else
         {
-            _logger.InfoFormat("A tile draw was rejected. PlayerId: {0}. Status: {1}.", playerId, status);
+            _logger.InfoFormat("A tile draw was rejected. PlayerId: {0}. Status: {1}.", playerId, drawTileStatus);
         }
 
-        return status;
+        return drawTileStatus;
     }
 
     public PassTurnStatus PassTurn(int playerId)
     {
-        PassTurnStatus status = PassTurnStatus.MatchNotFound;
+        PassTurnStatus passTurnStatus = PassTurnStatus.MatchNotFound;
         MatchState matchState = _matchRegistry.FindByPlayer(playerId);
         bool hasEndedRound = false;
 
@@ -137,23 +137,23 @@ public sealed class MatchUseCases : IMatchUseCases
         {
             lock (matchState.SyncRoot)
             {
-                status = matchState.IsFinished
+                passTurnStatus = matchState.IsFinished
                     ? PassTurnStatus.MatchNotFound
                     : matchState.CurrentRound.PassTurn(playerId);
-                hasEndedRound = status == PassTurnStatus.Success && CloseRoundIfFinished(matchState);
+                hasEndedRound = passTurnStatus == PassTurnStatus.Success && CloseRoundIfFinished(matchState);
             }
         }
 
-        if (status == PassTurnStatus.Success)
+        if (passTurnStatus == PassTurnStatus.Success)
         {
             NotifyTurnResult(matchState, new List<int>(), hasEndedRound);
         }
         else
         {
-            _logger.InfoFormat("A turn pass was rejected. PlayerId: {0}. Status: {1}.", playerId, status);
+            _logger.InfoFormat("A turn pass was rejected. PlayerId: {0}. Status: {1}.", playerId, passTurnStatus);
         }
 
-        return status;
+        return passTurnStatus;
     }
 
     public bool SendMatchState(int playerId)

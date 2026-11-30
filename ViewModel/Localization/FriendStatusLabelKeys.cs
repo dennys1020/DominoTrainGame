@@ -22,10 +22,10 @@ public static class FriendStatusLabelKeys
         };
     }
 
-    public static string GetLabelKey(FriendStatus status)
+    public static string GetLabelKey(FriendStatus friendStatus)
     {
-        string labelKey = _labelKeysByStatus.ContainsKey(status)
-            ? _labelKeysByStatus[status]
+        string labelKey = _labelKeysByStatus.ContainsKey(friendStatus)
+            ? _labelKeysByStatus[friendStatus]
             : OfflineLabelKey;
         return labelKey;
     }

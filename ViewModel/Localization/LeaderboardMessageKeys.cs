@@ -6,11 +6,11 @@ public static class LeaderboardMessageKeys
 {
     private const string LeaderboardServerErrorMessageKey = "LeaderboardServerErrorMessage";
 
-    public static string GetMessageKey(LeaderboardStatus status)
+    public static string GetMessageKey(LeaderboardStatus leaderboardStatus)
     {
         string messageKey;
 
-        switch (status)
+        switch (leaderboardStatus)
         {
             case LeaderboardStatus.SessionNotFound:
                 messageKey = LocalizationViewModel.SessionExpiredMessageKey;

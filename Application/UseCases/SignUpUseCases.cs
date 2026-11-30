@@ -164,7 +164,9 @@ public sealed class SignUpUseCases : ISignUpUseCases
 
         _pendingSignUps.RemovePendingCode(email);
 
-        VerifyEmailStatus status = isRegistered ? VerifyEmailStatus.Success : VerifyEmailStatus.AlreadyRegistered;
-        return status;
+        VerifyEmailStatus verifyEmailStatus = isRegistered
+            ? VerifyEmailStatus.Success
+            : VerifyEmailStatus.AlreadyRegistered;
+        return verifyEmailStatus;
     }
 }

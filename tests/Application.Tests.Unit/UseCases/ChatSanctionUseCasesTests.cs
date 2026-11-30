@@ -160,9 +160,9 @@ public sealed class ChatSanctionUseCasesTests
     [Test]
     public void Test_RegisterInfraction_FirstInfraction_ReturnsSuccess()
     {
-        ChatInfractionStatus status = _chatSanctionUseCases.RegisterInfraction(PlayerId);
+        ChatInfractionStatus chatInfractionStatus = _chatSanctionUseCases.RegisterInfraction(PlayerId);
 
-        Assert.That(status, Is.EqualTo(ChatInfractionStatus.Success));
+        Assert.That(chatInfractionStatus, Is.EqualTo(ChatInfractionStatus.Success));
     }
 
     [Test]
@@ -178,9 +178,9 @@ public sealed class ChatSanctionUseCasesTests
     {
         RegisterInfractions(PlayerId, InfractionsBeforeLastSuccess);
 
-        ChatInfractionStatus status = _chatSanctionUseCases.RegisterInfraction(PlayerId);
+        ChatInfractionStatus chatInfractionStatus = _chatSanctionUseCases.RegisterInfraction(PlayerId);
 
-        Assert.That(status, Is.EqualTo(ChatInfractionStatus.Success));
+        Assert.That(chatInfractionStatus, Is.EqualTo(ChatInfractionStatus.Success));
     }
 
     [Test]
@@ -188,9 +188,9 @@ public sealed class ChatSanctionUseCasesTests
     {
         RegisterInfractions(PlayerId, InfractionsBeforeWarning);
 
-        ChatInfractionStatus status = _chatSanctionUseCases.RegisterInfraction(PlayerId);
+        ChatInfractionStatus chatInfractionStatus = _chatSanctionUseCases.RegisterInfraction(PlayerId);
 
-        Assert.That(status, Is.EqualTo(ChatInfractionStatus.Warned));
+        Assert.That(chatInfractionStatus, Is.EqualTo(ChatInfractionStatus.Warned));
     }
 
     [Test]
@@ -198,9 +198,9 @@ public sealed class ChatSanctionUseCasesTests
     {
         RegisterInfractions(PlayerId, InfractionsBeforeLastWarning);
 
-        ChatInfractionStatus status = _chatSanctionUseCases.RegisterInfraction(PlayerId);
+        ChatInfractionStatus chatInfractionStatus = _chatSanctionUseCases.RegisterInfraction(PlayerId);
 
-        Assert.That(status, Is.EqualTo(ChatInfractionStatus.Warned));
+        Assert.That(chatInfractionStatus, Is.EqualTo(ChatInfractionStatus.Warned));
     }
 
     [Test]
@@ -216,9 +216,9 @@ public sealed class ChatSanctionUseCasesTests
     {
         RegisterInfractions(PlayerId, InfractionsBeforeSanction);
 
-        ChatInfractionStatus status = _chatSanctionUseCases.RegisterInfraction(PlayerId);
+        ChatInfractionStatus chatInfractionStatus = _chatSanctionUseCases.RegisterInfraction(PlayerId);
 
-        Assert.That(status, Is.EqualTo(ChatInfractionStatus.ChatBlocked));
+        Assert.That(chatInfractionStatus, Is.EqualTo(ChatInfractionStatus.ChatBlocked));
     }
 
     [Test]
@@ -278,9 +278,9 @@ public sealed class ChatSanctionUseCasesTests
         _sanctionRepository.CountSanctions(PlayerId).Returns(OnePreviousSanction);
         RegisterInfractions(PlayerId, InfractionsBeforeSanction);
 
-        ChatInfractionStatus status = _chatSanctionUseCases.RegisterInfraction(PlayerId);
+        ChatInfractionStatus chatInfractionStatus = _chatSanctionUseCases.RegisterInfraction(PlayerId);
 
-        Assert.That(status, Is.EqualTo(ChatInfractionStatus.ChatBlocked));
+        Assert.That(chatInfractionStatus, Is.EqualTo(ChatInfractionStatus.ChatBlocked));
     }
 
     [Test]
@@ -301,9 +301,9 @@ public sealed class ChatSanctionUseCasesTests
         _sanctionRepository.CountSanctions(PlayerId).Returns(ManyPreviousSanctions);
         RegisterInfractions(PlayerId, InfractionsBeforeSanction);
 
-        ChatInfractionStatus status = _chatSanctionUseCases.RegisterInfraction(PlayerId);
+        ChatInfractionStatus chatInfractionStatus = _chatSanctionUseCases.RegisterInfraction(PlayerId);
 
-        Assert.That(status, Is.EqualTo(ChatInfractionStatus.GameBanned));
+        Assert.That(chatInfractionStatus, Is.EqualTo(ChatInfractionStatus.GameBanned));
     }
 
     [Test]
@@ -335,9 +335,9 @@ public sealed class ChatSanctionUseCasesTests
         RegisterInfractions(PlayerId, InfractionsBeforeSanction);
         _chatSanctionUseCases.RegisterInfraction(PlayerId);
 
-        ChatInfractionStatus status = _chatSanctionUseCases.RegisterInfraction(PlayerId);
+        ChatInfractionStatus chatInfractionStatus = _chatSanctionUseCases.RegisterInfraction(PlayerId);
 
-        Assert.That(status, Is.EqualTo(ChatInfractionStatus.Success));
+        Assert.That(chatInfractionStatus, Is.EqualTo(ChatInfractionStatus.Success));
     }
 
     [Test]
@@ -345,9 +345,9 @@ public sealed class ChatSanctionUseCasesTests
     {
         RegisterInfractions(OtherPlayerId, InfractionsBeforeSanction);
 
-        ChatInfractionStatus status = _chatSanctionUseCases.RegisterInfraction(PlayerId);
+        ChatInfractionStatus chatInfractionStatus = _chatSanctionUseCases.RegisterInfraction(PlayerId);
 
-        Assert.That(status, Is.EqualTo(ChatInfractionStatus.Success));
+        Assert.That(chatInfractionStatus, Is.EqualTo(ChatInfractionStatus.Success));
     }
 
     [Test]

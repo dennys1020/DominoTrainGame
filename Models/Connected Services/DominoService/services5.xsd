@@ -11,7 +11,6 @@
     <xs:sequence>
       <xs:element minOccurs="0" name="AvatarImage" nillable="true" type="xs:base64Binary" />
       <xs:element minOccurs="0" name="Biography" nillable="true" type="xs:string" />
-      <xs:element minOccurs="0" name="FacebookUsername" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="GamesPlayed" type="xs:int" />
       <xs:element minOccurs="0" name="InstagramUsername" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="MemberSince" type="xs:dateTime" />
@@ -98,7 +97,6 @@
   <xs:element name="UsernameChangeRequest" nillable="true" type="tns:UsernameChangeRequest" />
   <xs:complexType name="SocialLinksUpdateRequest">
     <xs:sequence>
-      <xs:element minOccurs="0" name="FacebookUsername" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="InstagramUsername" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="SessionToken" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="TwitterUsername" nillable="true" type="xs:string" />

@@ -55,20 +55,20 @@ public sealed class PasswordRecoveryService : IPasswordRecoveryService
             VerificationFaultCodes.FromVerifyEmailStatus);
     }
 
-    private ResendVerificationCodeStatus RequestRecoveryCode(PasswordRecoveryCodeRequest request)
+    private ResendVerificationCodeStatus RequestRecoveryCode(PasswordRecoveryCodeRequest passwordRecoveryCodeRequest)
     {
         ResendVerificationCodeStatus sendStatus = _recoveryUseCases.SendRecoveryCode(
-            request?.Identifier,
-            request?.Language);
+            passwordRecoveryCodeRequest?.Identifier,
+            passwordRecoveryCodeRequest?.Language);
         return sendStatus;
     }
 
-    private VerifyEmailStatus RequestReset(PasswordResetRequest request)
+    private VerifyEmailStatus RequestReset(PasswordResetRequest passwordResetRequest)
     {
         VerifyEmailStatus resetStatus = _recoveryUseCases.ResetPassword(
-            request?.Identifier,
-            request?.VerificationCode,
-            request?.NewPassword);
+            passwordResetRequest?.Identifier,
+            passwordResetRequest?.VerificationCode,
+            passwordResetRequest?.NewPassword);
         return resetStatus;
     }
 

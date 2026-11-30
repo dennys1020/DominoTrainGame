@@ -99,11 +99,11 @@ public sealed class RemoteMatchServices : IRemoteMatchServices
 
     public Task<LeaderboardResult> GetLeaderboardAsync()
     {
-        Task<LeaderboardResult> request = _callGuard.ExecuteAsync(
+        Task<LeaderboardResult> loading = _callGuard.ExecuteAsync(
             SendLeaderboardRequestAsync,
             _leaderboardFailures,
             LeaderboardResult.CreateFailure);
-        return request;
+        return loading;
     }
 
     private static ServiceFailureMapping<MatchMoveResult> CreateFailures(string operationName)
@@ -132,22 +132,24 @@ public sealed class RemoteMatchServices : IRemoteMatchServices
     {
         LeaderboardEntryData[] responses =
             await matchClient.GetLeaderboardAsync(leaderboardRequest).ConfigureAwait(false);
-        LeaderboardResult result = new LeaderboardResult(LeaderboardStatus.Success, ToLeaderboardEntries(responses));
+        LeaderboardResult leaderboardResult = new LeaderboardResult(
+            LeaderboardStatus.Success,
+            ToLeaderboardEntries(responses));
 
-        return result;
+        return leaderboardResult;
     }
 
     private static List<LeaderboardEntryResult> ToLeaderboardEntries(LeaderboardEntryData[] responses)
     {
         List<LeaderboardEntryResult> entries = new List<LeaderboardEntryResult>();
 
-        foreach (LeaderboardEntryData response in responses ?? Array.Empty<LeaderboardEntryData>())
+        foreach (LeaderboardEntryData leaderboardEntryData in responses ?? Array.Empty<LeaderboardEntryData>())
         {
             entries.Add(new LeaderboardEntryResult(
-                response.Rank,
-                response.Username,
-                response.Wins,
-                response.GamesPlayed));
+                leaderboardEntryData.Rank,
+                leaderboardEntryData.Username,
+                leaderboardEntryData.Wins,
+                leaderboardEntryData.GamesPlayed));
         }
 
         return entries;
@@ -170,7 +172,7 @@ public sealed class RemoteMatchServices : IRemoteMatchServices
 
     private Task<MatchMoveResult> SendPlayTileAsync(TileSummary tile, int trainId)
     {
-        PlayTileRequest request = new PlayTileRequest
+        PlayTileRequest playTileRequest = new PlayTileRequest
         {
             SessionToken = _session.SessionToken,
             Tile = new TileData
@@ -180,7 +182,7 @@ public sealed class RemoteMatchServices : IRemoteMatchServices
             },
             TrainOwnerId = trainId
         };
-        Task<MatchMoveResult> playing = SendMoveAsync(matchClient => matchClient.PlayTileAsync(request));
+        Task<MatchMoveResult> playing = SendMoveAsync(matchClient => matchClient.PlayTileAsync(playTileRequest));
 
         return playing;
     }
@@ -208,8 +210,8 @@ public sealed class RemoteMatchServices : IRemoteMatchServices
 
     private Task<LeaderboardResult> SendLeaderboardRequestAsync()
     {
-        Task<LeaderboardResult> request = CallMatchServiceAsync(RequestLeaderboardAsync, CreateSessionTokenRequest());
-        return request;
+        Task<LeaderboardResult> sending = CallMatchServiceAsync(RequestLeaderboardAsync, CreateSessionTokenRequest());
+        return sending;
     }
 
     private Task<MatchMoveResult> SendMoveAsync(Func<MatchServiceClient, Task> sendMove)
@@ -239,11 +241,11 @@ public sealed class RemoteMatchServices : IRemoteMatchServices
 
     private SessionTokenRequest CreateSessionTokenRequest()
     {
-        SessionTokenRequest request = new SessionTokenRequest
+        SessionTokenRequest sessionTokenRequest = new SessionTokenRequest
         {
             SessionToken = _session.SessionToken
         };
-        return request;
+        return sessionTokenRequest;
     }
 
     private sealed class TilePlay

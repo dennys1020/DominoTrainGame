@@ -32,7 +32,7 @@ public sealed class MatchSoundController
         _matchServices.MatchEvents.MatchFinished += HandleMatchFinished;
     }
 
-    private void HandleMatchChanged(object sender, EventArgs e)
+    private void HandleMatchChanged(object sender, EventArgs eventArgs)
     {
         MatchSnapshot match = _matchServices.CurrentMatch;
         int playedTileCount = match.Trains.Sum(train => train.Tiles.Count);
@@ -54,12 +54,12 @@ public sealed class MatchSoundController
         }
     }
 
-    private void HandleRoundEnded(object sender, EventArgs e)
+    private void HandleRoundEnded(object sender, EventArgs eventArgs)
     {
         _audioPlayer.PlaySoundEffect(SoundEffect.RoundEnded);
     }
 
-    private void HandleMatchFinished(object sender, EventArgs e)
+    private void HandleMatchFinished(object sender, EventArgs eventArgs)
     {
         _lastTurnPlayerId = StateIdentifiers.EmptyPlayerId;
         _audioPlayer.PlaySoundEffect(SoundEffect.MatchFinished);

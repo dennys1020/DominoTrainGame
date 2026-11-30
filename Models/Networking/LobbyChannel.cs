@@ -57,11 +57,14 @@ public sealed class LobbyChannel
     public Task OpenAsync(string sessionToken)
     {
         LobbyServiceClient lobbyClient = _connectionFactory.CreateLobbyClient(_callback);
-        SessionTokenRequest request = new SessionTokenRequest
+        SessionTokenRequest sessionTokenRequest = new SessionTokenRequest
         {
             SessionToken = sessionToken
         };
-        Task opening = _lobbyClientSlot.OpenAsync(lobbyClient, sessionToken, client => client.ConnectAsync(request));
+        Task opening = _lobbyClientSlot.OpenAsync(
+            lobbyClient,
+            sessionToken,
+            client => client.ConnectAsync(sessionTokenRequest));
 
         return opening;
     }
@@ -161,25 +164,25 @@ public sealed class LobbyChannel
 
     private Task<LobbyResult> RequestJoinLobbyAsync(LobbyServiceClient lobbyClient, string code)
     {
-        JoinLobbyRequest request = new JoinLobbyRequest
+        JoinLobbyRequest joinLobbyRequest = new JoinLobbyRequest
         {
             Code = code
         };
-        Task<LobbyResult> joinTask = StoreLobbyResponseAsync(lobbyClient.JoinLobbyAsync(request));
+        Task<LobbyResult> joinTask = StoreLobbyResponseAsync(lobbyClient.JoinLobbyAsync(joinLobbyRequest));
         return joinTask;
     }
 
     private async Task<LobbyResult> StoreLobbyResponseAsync(Task<LobbyResponse> responseTask)
     {
-        LobbyResponse response = await responseTask.ConfigureAwait(false);
-        LobbyResult result = LobbyResultMapper.MapLobbyResponse(response);
+        LobbyResponse lobbyResponse = await responseTask.ConfigureAwait(false);
+        LobbyResult lobbyResult = LobbyResultMapper.MapLobbyResponse(lobbyResponse);
 
-        if (result.Status == LobbyActionResult.Success)
+        if (lobbyResult.Status == LobbyActionResult.Success)
         {
-            result = _session.StoreLobby(result);
+            lobbyResult = _session.StoreLobby(lobbyResult);
         }
 
-        return result;
+        return lobbyResult;
     }
 
     private void HandleLobbyClientEnded(object sender, EventArgs eventArgs)
@@ -283,12 +286,12 @@ public sealed class LobbyChannel
 
     private Task<LobbyActionResult> RequestMatchReconnectionAsync(LobbyServiceClient lobbyClient)
     {
-        ReconnectRequest request = new ReconnectRequest
+        ReconnectRequest reconnectRequest = new ReconnectRequest
         {
             MatchCode = _session.CurrentMatchCode
         };
         Task<LobbyActionResult> reconnecting = RemoteCallGuard.CompleteCommandAsync(
-            lobbyClient.ReconnectAsync(request),
+            lobbyClient.ReconnectAsync(reconnectRequest),
             LobbyActionResult.Success);
 
         return reconnecting;

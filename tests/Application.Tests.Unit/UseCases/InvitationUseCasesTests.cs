@@ -101,9 +101,9 @@ public sealed class InvitationUseCasesTests
     {
         PlayerIdentity guest = PlayerIdentity.CreateGuest(InviterPlayerId, GuestUsername);
 
-        InviteFriendStatus status = _invitationUseCases.InviteFriend(guest, FriendUsername);
+        InviteFriendStatus inviteFriendStatus = _invitationUseCases.InviteFriend(guest, FriendUsername);
 
-        Assert.That(status, Is.EqualTo(InviteFriendStatus.GuestNotAllowed));
+        Assert.That(inviteFriendStatus, Is.EqualTo(InviteFriendStatus.GuestNotAllowed));
     }
 
     [Test]
@@ -131,9 +131,9 @@ public sealed class InvitationUseCasesTests
     {
         PlayerIdentity guest = PlayerIdentity.CreateGuest(InviterPlayerId, GuestUsername);
 
-        InviteFriendStatus status = _invitationUseCases.InviteFriend(guest, null);
+        InviteFriendStatus inviteFriendStatus = _invitationUseCases.InviteFriend(guest, null);
 
-        Assert.That(status, Is.EqualTo(InviteFriendStatus.GuestNotAllowed));
+        Assert.That(inviteFriendStatus, Is.EqualTo(InviteFriendStatus.GuestNotAllowed));
     }
 
     [Test]
@@ -141,9 +141,9 @@ public sealed class InvitationUseCasesTests
     {
         PlayerIdentity playerWithoutLobby = new PlayerIdentity(PlayerWithoutLobbyId, InviterUsername);
 
-        InviteFriendStatus status = _invitationUseCases.InviteFriend(playerWithoutLobby, FriendUsername);
+        InviteFriendStatus inviteFriendStatus = _invitationUseCases.InviteFriend(playerWithoutLobby, FriendUsername);
 
-        Assert.That(status, Is.EqualTo(InviteFriendStatus.LobbyNotFound));
+        Assert.That(inviteFriendStatus, Is.EqualTo(InviteFriendStatus.LobbyNotFound));
     }
 
     [Test]
@@ -161,9 +161,9 @@ public sealed class InvitationUseCasesTests
     {
         FillInviterLobby();
 
-        InviteFriendStatus status = _invitationUseCases.InviteFriend(_inviter, FriendUsername);
+        InviteFriendStatus inviteFriendStatus = _invitationUseCases.InviteFriend(_inviter, FriendUsername);
 
-        Assert.That(status, Is.EqualTo(InviteFriendStatus.LobbyFull));
+        Assert.That(inviteFriendStatus, Is.EqualTo(InviteFriendStatus.LobbyFull));
     }
 
     [Test]
@@ -179,9 +179,9 @@ public sealed class InvitationUseCasesTests
     [Test]
     public void Test_InviteFriend_UnknownPlayer_ReturnsPlayerNotFound()
     {
-        InviteFriendStatus status = _invitationUseCases.InviteFriend(_inviter, UnknownUsername);
+        InviteFriendStatus inviteFriendStatus = _invitationUseCases.InviteFriend(_inviter, UnknownUsername);
 
-        Assert.That(status, Is.EqualTo(InviteFriendStatus.PlayerNotFound));
+        Assert.That(inviteFriendStatus, Is.EqualTo(InviteFriendStatus.PlayerNotFound));
     }
 
     [Test]
@@ -236,9 +236,9 @@ public sealed class InvitationUseCasesTests
     [Test]
     public void Test_InviteFriend_ConnectedFriend_ReturnsSuccess()
     {
-        InviteFriendStatus status = _invitationUseCases.InviteFriend(_inviter, FriendUsername);
+        InviteFriendStatus inviteFriendStatus = _invitationUseCases.InviteFriend(_inviter, FriendUsername);
 
-        Assert.That(status, Is.EqualTo(InviteFriendStatus.Success));
+        Assert.That(inviteFriendStatus, Is.EqualTo(InviteFriendStatus.Success));
     }
 
     [Test]
@@ -278,9 +278,9 @@ public sealed class InvitationUseCasesTests
     {
         _gameNotifier.TryNotifyLobbyInvitation(Arg.Any<LobbyInvitationNotice>()).Returns(false);
 
-        InviteFriendStatus status = _invitationUseCases.InviteFriend(_inviter, FriendUsername);
+        InviteFriendStatus inviteFriendStatus = _invitationUseCases.InviteFriend(_inviter, FriendUsername);
 
-        Assert.That(status, Is.EqualTo(InviteFriendStatus.PlayerOffline));
+        Assert.That(inviteFriendStatus, Is.EqualTo(InviteFriendStatus.PlayerOffline));
     }
 
     [Test]
@@ -288,9 +288,9 @@ public sealed class InvitationUseCasesTests
     {
         _friendshipRepository.GetFriendshipState(InviterPlayerId, FriendPlayerId).Returns(FriendshipState.None);
 
-        InviteFriendStatus status = _invitationUseCases.InviteFriend(_inviter, FriendUsername);
+        InviteFriendStatus inviteFriendStatus = _invitationUseCases.InviteFriend(_inviter, FriendUsername);
 
-        Assert.That(status, Is.EqualTo(InviteFriendStatus.NotFriends));
+        Assert.That(inviteFriendStatus, Is.EqualTo(InviteFriendStatus.NotFriends));
     }
 
     [Test]
@@ -298,9 +298,9 @@ public sealed class InvitationUseCasesTests
     {
         _friendshipRepository.GetFriendshipState(InviterPlayerId, FriendPlayerId).Returns(FriendshipState.Pending);
 
-        InviteFriendStatus status = _invitationUseCases.InviteFriend(_inviter, FriendUsername);
+        InviteFriendStatus inviteFriendStatus = _invitationUseCases.InviteFriend(_inviter, FriendUsername);
 
-        Assert.That(status, Is.EqualTo(InviteFriendStatus.NotFriends));
+        Assert.That(inviteFriendStatus, Is.EqualTo(InviteFriendStatus.NotFriends));
     }
 
     [Test]
@@ -308,9 +308,9 @@ public sealed class InvitationUseCasesTests
     {
         _friendshipRepository.GetFriendshipState(InviterPlayerId, FriendPlayerId).Returns(FriendshipState.Rejected);
 
-        InviteFriendStatus status = _invitationUseCases.InviteFriend(_inviter, FriendUsername);
+        InviteFriendStatus inviteFriendStatus = _invitationUseCases.InviteFriend(_inviter, FriendUsername);
 
-        Assert.That(status, Is.EqualTo(InviteFriendStatus.NotFriends));
+        Assert.That(inviteFriendStatus, Is.EqualTo(InviteFriendStatus.NotFriends));
     }
 
     [Test]
@@ -318,9 +318,9 @@ public sealed class InvitationUseCasesTests
     {
         _friendshipRepository.GetFriendshipState(InviterPlayerId, FriendPlayerId).Returns(FriendshipState.Blocked);
 
-        InviteFriendStatus status = _invitationUseCases.InviteFriend(_inviter, FriendUsername);
+        InviteFriendStatus inviteFriendStatus = _invitationUseCases.InviteFriend(_inviter, FriendUsername);
 
-        Assert.That(status, Is.EqualTo(InviteFriendStatus.NotFriends));
+        Assert.That(inviteFriendStatus, Is.EqualTo(InviteFriendStatus.NotFriends));
     }
 
     [Test]

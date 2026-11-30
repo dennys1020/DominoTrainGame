@@ -29,8 +29,8 @@ public sealed class SocialClientCallback : IFriendServiceCallback, IFriendEvents
         }
         else
         {
-            FriendStatus status = FriendStatusCodes.ToFriendStatus(message.Status);
-            OnFriendStatusChanged(new FriendStatusChangedEventArgs(message.PlayerId, status));
+            FriendStatus friendStatus = FriendStatusCodes.ToFriendStatus(message.Status);
+            OnFriendStatusChanged(new FriendStatusChangedEventArgs(message.PlayerId, friendStatus));
         }
     }
 

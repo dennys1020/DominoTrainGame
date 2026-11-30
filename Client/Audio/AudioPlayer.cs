@@ -78,12 +78,14 @@ internal sealed class AudioPlayer : IAudioPlayer
         return mediaPlayer;
     }
 
-    private static void HandleMediaFailed(object sender, ExceptionEventArgs e)
+    private static void HandleMediaFailed(object sender, ExceptionEventArgs eventArgs)
     {
-        _logger.Warn("An audio file could not be played. The game continues without that sound.", e.ErrorException);
+        _logger.Warn(
+            "An audio file could not be played. The game continues without that sound.",
+            eventArgs.ErrorException);
     }
 
-    private void HandleMusicEnded(object sender, EventArgs e)
+    private void HandleMusicEnded(object sender, EventArgs eventArgs)
     {
         _musicPlayer.Position = TimeSpan.Zero;
         _musicPlayer.Play();

@@ -24,11 +24,11 @@ internal static class VerificationFaultCodes
         return faultCode;
     }
 
-    public static GameServiceFaultCode FromVerifyEmailStatus(VerifyEmailStatus status)
+    public static GameServiceFaultCode FromVerifyEmailStatus(VerifyEmailStatus verifyEmailStatus)
     {
         GameServiceFaultCode faultCode;
 
-        switch (status)
+        switch (verifyEmailStatus)
         {
             case VerifyEmailStatus.RegistrationNotFound:
                 faultCode = GameServiceFaultCode.VerificationNotFound;

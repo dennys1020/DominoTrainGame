@@ -310,21 +310,21 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
     private static List<TrainData> ToTrainData(IReadOnlyList<TrainSnapshot> trains)
     {
-        List<TrainData> trainData = new List<TrainData>();
+        List<TrainData> convertedTrains = new List<TrainData>();
 
         foreach (TrainSnapshot train in trains)
         {
-            TrainData data = new TrainData
+            TrainData trainData = new TrainData
             {
                 OwnerId = train.OwnerId,
                 IsOpen = train.IsOpen,
                 Tiles = ToTileData(train.Tiles)
             };
 
-            trainData.Add(data);
+            convertedTrains.Add(trainData);
         }
 
-        return trainData;
+        return convertedTrains;
     }
 
     private void Broadcast(IReadOnlyList<int> recipientPlayerIds, Action<IGameClientCallback> send)

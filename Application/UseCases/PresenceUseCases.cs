@@ -20,17 +20,17 @@ public sealed class PresenceUseCases : IPresenceUseCases
     {
         bool isInLobby = !_lobbyRegistry.FindLobbyOfPlayer(playerId).IsEmpty;
         bool isOnline = _presenceTracker.IsOnline(playerId);
-        PlayerStatus status = PlayerStatus.Offline;
+        PlayerStatus playerStatus = PlayerStatus.Offline;
 
         if (isInLobby)
         {
-            status = PlayerStatus.InLobby;
+            playerStatus = PlayerStatus.InLobby;
         }
         else if (isOnline)
         {
-            status = PlayerStatus.Online;
+            playerStatus = PlayerStatus.Online;
         }
 
-        return status;
+        return playerStatus;
     }
 }

@@ -37,7 +37,7 @@ public sealed class DatabaseExecutor
         return result;
     }
 
-    public TResult Execute<TData, TResult>(Func<DominoGameDBEntities, TData, TResult> operation, TData data)
+    public TResult Execute<TData, TResult>(Func<DominoGameDBEntities, TData, TResult> operation, TData operationInput)
     {
         if (operation == null)
         {
@@ -50,7 +50,7 @@ public sealed class DatabaseExecutor
         {
             using (DominoGameDBEntities context = DatabaseContextFactory.Create())
             {
-                result = operation(context, data);
+                result = operation(context, operationInput);
             }
         }
         catch (DbEntityValidationException exception)

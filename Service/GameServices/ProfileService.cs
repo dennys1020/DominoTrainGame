@@ -40,9 +40,9 @@ public sealed class ProfileService : IProfileService
     {
         string username = profileRequest?.Username;
         TokenCallerResolver.ResolveRegisteredCaller(_sessionTokens, profileRequest?.SessionToken);
-        ProfileResponse response = FindProfileResponseByUsername(username);
+        ProfileResponse profileResponse = FindProfileResponseByUsername(username);
 
-        return response;
+        return profileResponse;
     }
 
     public ProfileResponse GetOwnProfile(SessionTokenRequest ownProfileRequest)
@@ -50,9 +50,9 @@ public sealed class ProfileService : IProfileService
         PlayerIdentity caller = TokenCallerResolver.ResolveRegisteredCaller(
             _sessionTokens,
             ownProfileRequest?.SessionToken);
-        ProfileResponse response = FindProfileResponseByUsername(caller.Username);
+        ProfileResponse profileResponse = FindProfileResponseByUsername(caller.Username);
 
-        return response;
+        return profileResponse;
     }
 
     public void UpdateBiography(BiographyUpdateRequest biographyRequest)
@@ -73,10 +73,13 @@ public sealed class ProfileService : IProfileService
         PlayerIdentity caller = TokenCallerResolver.ResolveRegisteredCaller(
             _sessionTokens,
             usernameRequest?.SessionToken);
-        ChangeUsernameStatus status = _faultTranslator.Execute(
+        ChangeUsernameStatus changeUsernameStatus = _faultTranslator.Execute(
             () => _profileUseCases.ChangeProfileUsername(caller.PlayerId, newUsername));
 
-        GameFaultFactory.ThrowIfRejected(status, ChangeUsernameStatus.Success, MapChangeUsernameFaultCode);
+        GameFaultFactory.ThrowIfRejected(
+            changeUsernameStatus,
+            ChangeUsernameStatus.Success,
+            MapChangeUsernameFaultCode);
         _sessionTokens.UpdateUsername(caller.PlayerId, newUsername);
     }
 
@@ -115,9 +118,9 @@ public sealed class ProfileService : IProfileService
         PlayerProfileStatistics statistics = _faultTranslator.Execute(
             () => _profileUseCases.GetProfileStatistics(profile.Player.PlayerId));
         byte[] avatarImage = _faultTranslator.Execute(() => _profileUseCases.LoadProfileAvatarImage(profile));
-        ProfileResponse response = ToProfileResponse(profile, statistics, avatarImage);
+        ProfileResponse profileResponse = ToProfileResponse(profile, statistics, avatarImage);
 
-        return response;
+        return profileResponse;
     }
 
     private static ProfileResponse ToProfileResponse(
@@ -125,7 +128,7 @@ public sealed class ProfileService : IProfileService
         PlayerProfileStatistics statistics,
         byte[] avatarImage)
     {
-        ProfileResponse response = new ProfileResponse
+        ProfileResponse profileResponse = new ProfileResponse
         {
             Username = profile.Player.Username,
             Biography = profile.Details.Biography,
@@ -138,14 +141,14 @@ public sealed class ProfileService : IProfileService
             TotalPoints = statistics.TotalPoints
         };
 
-        return response;
+        return profileResponse;
     }
 
-    private static GameServiceFaultCode MapChangeUsernameFaultCode(ChangeUsernameStatus status)
+    private static GameServiceFaultCode MapChangeUsernameFaultCode(ChangeUsernameStatus changeUsernameStatus)
     {
         GameServiceFaultCode faultCode;
 
-        switch (status)
+        switch (changeUsernameStatus)
         {
             case ChangeUsernameStatus.UsernameTaken:
                 faultCode = GameServiceFaultCode.UsernameAlreadyTaken;

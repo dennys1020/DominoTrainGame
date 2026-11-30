@@ -177,7 +177,7 @@ internal sealed class WindowService : IWindowService
         dialog.ShowDialog();
     }
 
-    private void HandleFloatingWindowClosed(object sender, EventArgs e)
+    private void HandleFloatingWindowClosed(object sender, EventArgs eventArgs)
     {
         Window closedWindow = (Window)sender;
         closedWindow.Closed -= HandleFloatingWindowClosed;

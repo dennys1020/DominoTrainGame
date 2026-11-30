@@ -140,19 +140,19 @@ public sealed class LobbyRegistry
     {
         LobbyState currentLobby = FindLobbyByCode(code);
         LobbyState joinedLobby = LobbyState.Empty;
-        JoinLobbyStatus status = JoinLobbyStatus.Success;
+        JoinLobbyStatus joinLobbyStatus = JoinLobbyStatus.Success;
 
         if (!FindLobby(member.PlayerId).IsEmpty)
         {
-            status = JoinLobbyStatus.AlreadyInLobby;
+            joinLobbyStatus = JoinLobbyStatus.AlreadyInLobby;
         }
         else if (currentLobby.IsEmpty)
         {
-            status = JoinLobbyStatus.LobbyNotFound;
+            joinLobbyStatus = JoinLobbyStatus.LobbyNotFound;
         }
         else if (currentLobby.IsFull)
         {
-            status = JoinLobbyStatus.LobbyFull;
+            joinLobbyStatus = JoinLobbyStatus.LobbyFull;
         }
         else
         {
@@ -160,7 +160,7 @@ public sealed class LobbyRegistry
             _lobbiesByCode[code] = joinedLobby;
         }
 
-        LobbyOutcome<JoinLobbyStatus> lobbyJoin = new LobbyOutcome<JoinLobbyStatus>(status, joinedLobby);
+        LobbyOutcome<JoinLobbyStatus> lobbyJoin = new LobbyOutcome<JoinLobbyStatus>(joinLobbyStatus, joinedLobby);
         return lobbyJoin;
     }
 
@@ -168,19 +168,19 @@ public sealed class LobbyRegistry
     {
         LobbyState currentLobby = FindLobby(playerId);
         LobbyState updatedLobby = LobbyState.Empty;
-        SelectDominoSetStatus status = SelectDominoSetStatus.Success;
+        SelectDominoSetStatus selectDominoSetStatus = SelectDominoSetStatus.Success;
 
         if (currentLobby.IsEmpty)
         {
-            status = SelectDominoSetStatus.LobbyNotFound;
+            selectDominoSetStatus = SelectDominoSetStatus.LobbyNotFound;
         }
         else if (currentLobby.Roster.HostPlayerId != playerId)
         {
-            status = SelectDominoSetStatus.NotLobbyHost;
+            selectDominoSetStatus = SelectDominoSetStatus.NotLobbyHost;
         }
         else if (!currentLobby.FitsDominoSet(dominoSet))
         {
-            status = SelectDominoSetStatus.DominoSetTooSmall;
+            selectDominoSetStatus = SelectDominoSetStatus.DominoSetTooSmall;
         }
         else
         {
@@ -189,7 +189,7 @@ public sealed class LobbyRegistry
         }
 
         LobbyOutcome<SelectDominoSetStatus> dominoSetSelection = new LobbyOutcome<SelectDominoSetStatus>(
-            status,
+            selectDominoSetStatus,
             updatedLobby);
         return dominoSetSelection;
     }

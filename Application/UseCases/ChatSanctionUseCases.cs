@@ -49,23 +49,23 @@ public sealed class ChatSanctionUseCases : IChatSanctionUseCases
     public ChatInfractionStatus RegisterInfraction(int playerId)
     {
         int infractionCount = _infractionRegistry.Add(playerId);
-        ChatInfractionStatus status = ChatInfractionStatus.Success;
+        ChatInfractionStatus chatInfractionStatus = ChatInfractionStatus.Success;
 
         if (infractionCount >= SanctionThreshold)
         {
-            status = ApplySanction(playerId);
+            chatInfractionStatus = ApplySanction(playerId);
         }
         else if (infractionCount >= WarningThreshold)
         {
-            status = ChatInfractionStatus.Warned;
+            chatInfractionStatus = ChatInfractionStatus.Warned;
         }
 
         _logger.WarnFormat(
             "A chat infraction was registered. PlayerId: {0}. Count: {1}. Status: {2}.",
             playerId,
             infractionCount,
-            status);
-        return status;
+            chatInfractionStatus);
+        return chatInfractionStatus;
     }
 
     public bool IsBannedFromPlaying(int playerId)
@@ -108,9 +108,9 @@ public sealed class ChatSanctionUseCases : IChatSanctionUseCases
             playerId,
             sanction.Type);
 
-        ChatInfractionStatus status = sanction.Type == SanctionType.GameBan
+        ChatInfractionStatus chatInfractionStatus = sanction.Type == SanctionType.GameBan
             ? ChatInfractionStatus.GameBanned
             : ChatInfractionStatus.ChatBlocked;
-        return status;
+        return chatInfractionStatus;
     }
 }

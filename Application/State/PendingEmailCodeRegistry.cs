@@ -35,7 +35,7 @@ public sealed class PendingEmailCodeRegistry
     public VerifyEmailStatus VerifyPendingCode(string email, string verificationCode)
     {
         DateTime currentTime = _clock.UtcNow;
-        VerifyEmailStatus status = VerifyEmailStatus.RegistrationNotFound;
+        VerifyEmailStatus verifyEmailStatus = VerifyEmailStatus.RegistrationNotFound;
 
         lock (_pendingCodesLock)
         {
@@ -43,11 +43,11 @@ public sealed class PendingEmailCodeRegistry
 
             if (!pendingCode.IsEmpty)
             {
-                status = pendingCode.VerifyCode(verificationCode, currentTime);
+                verifyEmailStatus = pendingCode.VerifyCode(verificationCode, currentTime);
             }
         }
 
-        return status;
+        return verifyEmailStatus;
     }
 
     public bool IsResendAvailable(PendingEmailCode pendingCode)

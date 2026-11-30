@@ -171,7 +171,7 @@ public sealed class FriendsViewModel : ScreenViewModel, ISubscribingViewModel
 
     private void HandleFriendStatusChanged(object sender, FriendStatusChangedEventArgs eventArgs)
     {
-        FriendItemViewModel friendItem = Friends.FirstOrDefault(item => item.PlayerId == eventArgs.PlayerId);
+        FriendItemViewModel friendItem = Friends.FirstOrDefault(friend => friend.PlayerId == eventArgs.PlayerId);
 
         if (friendItem != null)
         {
@@ -191,10 +191,13 @@ public sealed class FriendsViewModel : ScreenViewModel, ISubscribingViewModel
         {
             PendingRequests.Clear();
 
-            foreach (PendingFriendshipResult request in requestsResult.Requests)
+            foreach (PendingFriendshipResult pendingFriendshipResult in requestsResult.Requests)
             {
                 PendingRequests.Add(
-                    new PendingFriendshipItemViewModel(request, AcceptRequestAsync, RejectRequestAsync));
+                    new PendingFriendshipItemViewModel(
+                        pendingFriendshipResult,
+                        AcceptRequestAsync,
+                        RejectRequestAsync));
             }
         }
         else
@@ -304,17 +307,17 @@ public sealed class FriendsViewModel : ScreenViewModel, ISubscribingViewModel
         await ShowResultAndRefreshAsync(actionResult, FriendRemovedMessageKey);
     }
 
-    private async Task AcceptRequestAsync(PendingFriendshipResult request)
+    private async Task AcceptRequestAsync(PendingFriendshipResult pendingFriendshipResult)
     {
         FriendActionResult actionResult = await RunWhileBusyAsync(
-            () => _socialServices.AcceptFriendRequestAsync(request.RequestId));
+            () => _socialServices.AcceptFriendRequestAsync(pendingFriendshipResult.RequestId));
         await ShowResultAndRefreshAsync(actionResult, FriendRequestAcceptedMessageKey);
     }
 
-    private async Task RejectRequestAsync(PendingFriendshipResult request)
+    private async Task RejectRequestAsync(PendingFriendshipResult pendingFriendshipResult)
     {
         FriendActionResult actionResult = await RunWhileBusyAsync(
-            () => _socialServices.RejectFriendRequestAsync(request.RequestId));
+            () => _socialServices.RejectFriendRequestAsync(pendingFriendshipResult.RequestId));
         await ShowResultAndRefreshAsync(actionResult, FriendRequestRejectedMessageKey);
     }
 

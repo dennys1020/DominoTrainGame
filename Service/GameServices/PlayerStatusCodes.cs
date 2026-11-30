@@ -19,10 +19,10 @@ internal static class PlayerStatusCodes
         };
     }
 
-    public static PlayerStatusCode FromStatus(PlayerStatus status)
+    public static PlayerStatusCode FromStatus(PlayerStatus playerStatus)
     {
-        PlayerStatusCode statusCode = _statusCodesByStatus.ContainsKey(status)
-            ? _statusCodesByStatus[status]
+        PlayerStatusCode statusCode = _statusCodesByStatus.ContainsKey(playerStatus)
+            ? _statusCodesByStatus[playerStatus]
             : PlayerStatusCode.Offline;
         return statusCode;
     }

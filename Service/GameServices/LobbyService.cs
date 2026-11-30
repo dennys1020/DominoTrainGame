@@ -50,8 +50,8 @@ public sealed class LobbyService : ILobbyService
             GameServiceFaultCode.InvalidLobbyRequest);
 
         GameFaultFactory.ThrowIfRejected(lobbyCreation.Status, CreateLobbyStatus.Success, MapCreateFaultCode);
-        LobbyResponse response = ToLobbyResponse(lobbyCreation.Lobby);
-        return response;
+        LobbyResponse lobbyResponse = ToLobbyResponse(lobbyCreation.Lobby);
+        return lobbyResponse;
     }
 
     public LobbyResponse JoinLobby(JoinLobbyRequest request)
@@ -62,8 +62,8 @@ public sealed class LobbyService : ILobbyService
             GameServiceFaultCode.InvalidLobbyRequest);
 
         GameFaultFactory.ThrowIfRejected(lobbyJoin.Status, JoinLobbyStatus.Success, MapJoinFaultCode);
-        LobbyResponse response = ToLobbyResponse(lobbyJoin.Lobby);
-        return response;
+        LobbyResponse lobbyResponse = ToLobbyResponse(lobbyJoin.Lobby);
+        return lobbyResponse;
     }
 
     public void LeaveLobby()
@@ -85,38 +85,41 @@ public sealed class LobbyService : ILobbyService
     {
         int highestDouble = request?.HighestDouble ?? default;
         PlayerIdentity caller = _lobbySessionManager.ResolveCaller();
-        SelectDominoSetStatus status = _faultTranslator.Execute(
+        SelectDominoSetStatus selectDominoSetStatus = _faultTranslator.Execute(
             () => _lobbyUseCases.SelectDominoSet(caller.PlayerId, highestDouble));
 
-        GameFaultFactory.ThrowIfRejected(status, SelectDominoSetStatus.Success, MapSelectDominoSetFaultCode);
+        GameFaultFactory.ThrowIfRejected(
+            selectDominoSetStatus,
+            SelectDominoSetStatus.Success,
+            MapSelectDominoSetFaultCode);
     }
 
     public void SendLobbyMessage(SendLobbyMessageRequest request)
     {
         PlayerIdentity caller = _lobbySessionManager.ResolveCaller();
-        SendMessageStatus status = _faultTranslator.Execute(
+        SendMessageStatus sendMessageStatus = _faultTranslator.Execute(
             () => _lobbyUseCases.SendMessage(caller.PlayerId, request?.Text));
 
-        GameFaultFactory.ThrowIfRejected(status, SendMessageStatus.Success, MapSendMessageFaultCode);
+        GameFaultFactory.ThrowIfRejected(sendMessageStatus, SendMessageStatus.Success, MapSendMessageFaultCode);
     }
 
     public void StartMatch()
     {
         PlayerIdentity caller = _lobbySessionManager.ResolveCaller();
-        StartMatchStatus status = _faultTranslator.Execute(
+        StartMatchStatus startMatchStatus = _faultTranslator.Execute(
             () => _lobbyUseCases.StartMatch(caller.PlayerId),
             GameServiceFaultCode.InvalidLobbyRequest);
 
-        GameFaultFactory.ThrowIfRejected(status, StartMatchStatus.Success, MapStartFaultCode);
+        GameFaultFactory.ThrowIfRejected(startMatchStatus, StartMatchStatus.Success, MapStartFaultCode);
     }
 
     public void InviteFriend(FriendUsernameRequest request)
     {
         PlayerIdentity caller = _lobbySessionManager.ResolveCaller();
-        InviteFriendStatus status = _faultTranslator.Execute(
+        InviteFriendStatus inviteFriendStatus = _faultTranslator.Execute(
             () => _invitationUseCases.InviteFriend(caller, request?.Username));
 
-        GameFaultFactory.ThrowIfRejected(status, InviteFriendStatus.Success, MapInviteFaultCode);
+        GameFaultFactory.ThrowIfRejected(inviteFriendStatus, InviteFriendStatus.Success, MapInviteFaultCode);
     }
 
     public void Reconnect(ReconnectRequest request)
@@ -157,7 +160,7 @@ public sealed class LobbyService : ILobbyService
             players.Add(lobbyPlayer);
         }
 
-        LobbyResponse response = new LobbyResponse
+        LobbyResponse lobbyResponse = new LobbyResponse
         {
             Code = lobby.Code,
             MaximumPlayers = lobby.MaximumPlayers,
@@ -167,14 +170,14 @@ public sealed class LobbyService : ILobbyService
             HighestDouble = lobby.DominoSet.HighestDouble
         };
 
-        return response;
+        return lobbyResponse;
     }
 
-    private static GameServiceFaultCode MapCreateFaultCode(CreateLobbyStatus status)
+    private static GameServiceFaultCode MapCreateFaultCode(CreateLobbyStatus createLobbyStatus)
     {
         GameServiceFaultCode faultCode;
 
-        switch (status)
+        switch (createLobbyStatus)
         {
             case CreateLobbyStatus.AlreadyInLobby:
                 faultCode = GameServiceFaultCode.LobbyConflict;
@@ -190,11 +193,11 @@ public sealed class LobbyService : ILobbyService
         return faultCode;
     }
 
-    private static GameServiceFaultCode MapJoinFaultCode(JoinLobbyStatus status)
+    private static GameServiceFaultCode MapJoinFaultCode(JoinLobbyStatus joinLobbyStatus)
     {
         GameServiceFaultCode faultCode;
 
-        switch (status)
+        switch (joinLobbyStatus)
         {
             case JoinLobbyStatus.LobbyNotFound:
                 faultCode = GameServiceFaultCode.LobbyNotFound;
@@ -216,11 +219,11 @@ public sealed class LobbyService : ILobbyService
         return faultCode;
     }
 
-    private static GameServiceFaultCode MapSelectDominoSetFaultCode(SelectDominoSetStatus status)
+    private static GameServiceFaultCode MapSelectDominoSetFaultCode(SelectDominoSetStatus selectDominoSetStatus)
     {
         GameServiceFaultCode faultCode;
 
-        switch (status)
+        switch (selectDominoSetStatus)
         {
             case SelectDominoSetStatus.LobbyNotFound:
                 faultCode = GameServiceFaultCode.LobbyNotFound;
@@ -239,11 +242,11 @@ public sealed class LobbyService : ILobbyService
         return faultCode;
     }
 
-    private static GameServiceFaultCode MapSendMessageFaultCode(SendMessageStatus status)
+    private static GameServiceFaultCode MapSendMessageFaultCode(SendMessageStatus sendMessageStatus)
     {
         GameServiceFaultCode faultCode;
 
-        switch (status)
+        switch (sendMessageStatus)
         {
             case SendMessageStatus.Warned:
                 faultCode = GameServiceFaultCode.ChatWarning;
@@ -259,11 +262,11 @@ public sealed class LobbyService : ILobbyService
         return faultCode;
     }
 
-    private static GameServiceFaultCode MapInviteFaultCode(InviteFriendStatus status)
+    private static GameServiceFaultCode MapInviteFaultCode(InviteFriendStatus inviteFriendStatus)
     {
         GameServiceFaultCode faultCode;
 
-        switch (status)
+        switch (inviteFriendStatus)
         {
             case InviteFriendStatus.LobbyNotFound:
                 faultCode = GameServiceFaultCode.LobbyNotFound;
@@ -291,11 +294,11 @@ public sealed class LobbyService : ILobbyService
         return faultCode;
     }
 
-    private static GameServiceFaultCode MapStartFaultCode(StartMatchStatus status)
+    private static GameServiceFaultCode MapStartFaultCode(StartMatchStatus startMatchStatus)
     {
         GameServiceFaultCode faultCode;
 
-        switch (status)
+        switch (startMatchStatus)
         {
             case StartMatchStatus.LobbyNotFound:
                 faultCode = GameServiceFaultCode.LobbyNotFound;

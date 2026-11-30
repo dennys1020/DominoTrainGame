@@ -51,23 +51,25 @@ public sealed class RemoteGameServices : IRemoteGameServices
 
     public Task<LobbyActionResult> SetReadyAsync(bool isReady)
     {
-        SetReadyRequest request = new SetReadyRequest
+        SetReadyRequest setReadyRequest = new SetReadyRequest
         {
             IsReady = isReady
         };
-        LobbyCommand<SetReadyRequest> readyCommand = new LobbyCommand<SetReadyRequest>(request, SendReadyStateAsync);
+        LobbyCommand<SetReadyRequest> readyCommand = new LobbyCommand<SetReadyRequest>(
+            setReadyRequest,
+            SendReadyStateAsync);
         Task<LobbyActionResult> command = _lobbyChannel.SendCommandAsync(readyCommand.SendAsync);
         return command;
     }
 
     public Task<LobbyActionResult> SelectDominoSetAsync(int highestDouble)
     {
-        SelectDominoSetRequest request = new SelectDominoSetRequest
+        SelectDominoSetRequest selectDominoSetRequest = new SelectDominoSetRequest
         {
             HighestDouble = highestDouble
         };
         LobbyCommand<SelectDominoSetRequest> selectionCommand = new LobbyCommand<SelectDominoSetRequest>(
-            request,
+            selectDominoSetRequest,
             SendDominoSetSelectionAsync);
         Task<LobbyActionResult> command = _lobbyChannel.SendCommandAsync(selectionCommand.SendAsync);
         return command;
@@ -75,12 +77,12 @@ public sealed class RemoteGameServices : IRemoteGameServices
 
     public Task<LobbyActionResult> SendLobbyMessageAsync(string text)
     {
-        SendLobbyMessageRequest request = new SendLobbyMessageRequest
+        SendLobbyMessageRequest sendLobbyMessageRequest = new SendLobbyMessageRequest
         {
             Text = text
         };
         LobbyCommand<SendLobbyMessageRequest> messageCommand = new LobbyCommand<SendLobbyMessageRequest>(
-            request,
+            sendLobbyMessageRequest,
             SendMessageRequestAsync);
         Task<LobbyActionResult> command = _lobbyChannel.SendCommandAsync(messageCommand.SendAsync);
         return command;
@@ -94,12 +96,12 @@ public sealed class RemoteGameServices : IRemoteGameServices
 
     public Task<LobbyActionResult> InviteFriendAsync(string username)
     {
-        FriendUsernameRequest request = new FriendUsernameRequest
+        FriendUsernameRequest friendUsernameRequest = new FriendUsernameRequest
         {
             Username = username
         };
         LobbyCommand<FriendUsernameRequest> invitationCommand = new LobbyCommand<FriendUsernameRequest>(
-            request,
+            friendUsernameRequest,
             SendInvitationAsync);
         Task<LobbyActionResult> command = _lobbyChannel.SendCommandAsync(invitationCommand.SendAsync);
         return command;
@@ -117,27 +119,31 @@ public sealed class RemoteGameServices : IRemoteGameServices
         return starting;
     }
 
-    private static Task SendReadyStateAsync(LobbyServiceClient lobbyClient, SetReadyRequest request)
+    private static Task SendReadyStateAsync(LobbyServiceClient lobbyClient, SetReadyRequest setReadyRequest)
     {
-        Task sending = lobbyClient.SetReadyAsync(request);
+        Task sending = lobbyClient.SetReadyAsync(setReadyRequest);
         return sending;
     }
 
-    private static Task SendDominoSetSelectionAsync(LobbyServiceClient lobbyClient, SelectDominoSetRequest request)
+    private static Task SendDominoSetSelectionAsync(
+        LobbyServiceClient lobbyClient,
+        SelectDominoSetRequest selectDominoSetRequest)
     {
-        Task sending = lobbyClient.SelectDominoSetAsync(request);
+        Task sending = lobbyClient.SelectDominoSetAsync(selectDominoSetRequest);
         return sending;
     }
 
-    private static Task SendMessageRequestAsync(LobbyServiceClient lobbyClient, SendLobbyMessageRequest request)
+    private static Task SendMessageRequestAsync(
+        LobbyServiceClient lobbyClient,
+        SendLobbyMessageRequest sendLobbyMessageRequest)
     {
-        Task sending = lobbyClient.SendLobbyMessageAsync(request);
+        Task sending = lobbyClient.SendLobbyMessageAsync(sendLobbyMessageRequest);
         return sending;
     }
 
-    private static Task SendInvitationAsync(LobbyServiceClient lobbyClient, FriendUsernameRequest request)
+    private static Task SendInvitationAsync(LobbyServiceClient lobbyClient, FriendUsernameRequest friendUsernameRequest)
     {
-        Task sending = lobbyClient.InviteFriendAsync(request);
+        Task sending = lobbyClient.InviteFriendAsync(friendUsernameRequest);
         return sending;
     }
 

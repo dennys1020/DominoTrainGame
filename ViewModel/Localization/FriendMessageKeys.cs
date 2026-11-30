@@ -12,11 +12,11 @@ public static class FriendMessageKeys
     private const string RequestNotFoundMessageKey = "FriendRequestNotFoundMessage";
     private const string ServerErrorMessageKey = "FriendServerErrorMessage";
 
-    public static string GetMessageKey(FriendActionResult status)
+    public static string GetMessageKey(FriendActionResult friendActionResult)
     {
         string messageKey;
 
-        switch (status)
+        switch (friendActionResult)
         {
             case FriendActionResult.InvalidInput:
                 messageKey = InvalidInputMessageKey;
@@ -34,18 +34,18 @@ public static class FriendMessageKeys
                 messageKey = LocalizationViewModel.GuestNotAllowedMessageKey;
                 break;
             default:
-                messageKey = GetFriendshipMessageKey(status);
+                messageKey = GetFriendshipMessageKey(friendActionResult);
                 break;
         }
 
         return messageKey;
     }
 
-    private static string GetFriendshipMessageKey(FriendActionResult status)
+    private static string GetFriendshipMessageKey(FriendActionResult friendActionResult)
     {
         string messageKey;
 
-        switch (status)
+        switch (friendActionResult)
         {
             case FriendActionResult.PlayerNotFound:
                 messageKey = LocalizationViewModel.FriendPlayerNotFoundMessageKey;

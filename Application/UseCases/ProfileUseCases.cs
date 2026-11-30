@@ -120,33 +120,36 @@ public sealed class ProfileUseCases : IProfileUseCases
         }
     }
 
-    private static void LogUsernameChange(int playerId, ChangeUsernameStatus status)
+    private static void LogUsernameChange(int playerId, ChangeUsernameStatus changeUsernameStatus)
     {
-        if (status == ChangeUsernameStatus.Success)
+        if (changeUsernameStatus == ChangeUsernameStatus.Success)
         {
             _logger.InfoFormat("A username was changed. PlayerId: {0}.", playerId);
         }
         else
         {
-            _logger.InfoFormat("A username change was rejected. PlayerId: {0}. Status: {1}.", playerId, status);
+            _logger.InfoFormat(
+                "A username change was rejected. PlayerId: {0}. Status: {1}.",
+                playerId,
+                changeUsernameStatus);
         }
     }
 
     private ChangeUsernameStatus SaveNewUsername(int playerId, string normalizedUsername)
     {
-        ChangeUsernameStatus status;
+        ChangeUsernameStatus changeUsernameStatus;
 
         try
         {
-            status = _profileRepository.ChangeUsername(playerId, normalizedUsername);
+            changeUsernameStatus = _profileRepository.ChangeUsername(playerId, normalizedUsername);
         }
         catch (DataIntegrityException exception)
         {
             _logger.Info("A username change lost the race for the same name against another player.", exception);
-            status = ChangeUsernameStatus.UsernameTaken;
+            changeUsernameStatus = ChangeUsernameStatus.UsernameTaken;
         }
 
-        return status;
+        return changeUsernameStatus;
     }
 
     private byte[] LoadStoredAvatarImage(string avatarFileName)

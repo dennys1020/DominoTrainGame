@@ -19,11 +19,11 @@ public static class LobbyResultMessageKeys
     private const string ChatBlockedMessageKey = "ChatBlockedMessage";
     private const string PlayerBannedMessageKey = "PlayerBannedMessage";
 
-    public static string GetMessageKey(LobbyActionResult status)
+    public static string GetMessageKey(LobbyActionResult lobbyActionResult)
     {
         string messageKey;
 
-        switch (status)
+        switch (lobbyActionResult)
         {
             case LobbyActionResult.InvalidCode:
                 messageKey = InvalidLobbyCodeMessageKey;
@@ -50,18 +50,18 @@ public static class LobbyResultMessageKeys
                 messageKey = LocalizationViewModel.DatabaseErrorMessageKey;
                 break;
             default:
-                messageKey = GetMatchStartMessageKey(status);
+                messageKey = GetMatchStartMessageKey(lobbyActionResult);
                 break;
         }
 
         return messageKey;
     }
 
-    private static string GetMatchStartMessageKey(LobbyActionResult status)
+    private static string GetMatchStartMessageKey(LobbyActionResult lobbyActionResult)
     {
         string messageKey;
 
-        switch (status)
+        switch (lobbyActionResult)
         {
             case LobbyActionResult.NotLobbyHost:
                 messageKey = NotLobbyHostMessageKey;
@@ -76,18 +76,18 @@ public static class LobbyResultMessageKeys
                 messageKey = DominoSetTooSmallMessageKey;
                 break;
             default:
-                messageKey = GetInvitationMessageKey(status);
+                messageKey = GetInvitationMessageKey(lobbyActionResult);
                 break;
         }
 
         return messageKey;
     }
 
-    private static string GetInvitationMessageKey(LobbyActionResult status)
+    private static string GetInvitationMessageKey(LobbyActionResult lobbyActionResult)
     {
         string messageKey;
 
-        switch (status)
+        switch (lobbyActionResult)
         {
             case LobbyActionResult.PlayerNotFound:
                 messageKey = LocalizationViewModel.FriendPlayerNotFoundMessageKey;
@@ -102,18 +102,18 @@ public static class LobbyResultMessageKeys
                 messageKey = LocalizationViewModel.GuestNotAllowedMessageKey;
                 break;
             default:
-                messageKey = GetChatMessageKey(status);
+                messageKey = GetChatMessageKey(lobbyActionResult);
                 break;
         }
 
         return messageKey;
     }
 
-    private static string GetChatMessageKey(LobbyActionResult status)
+    private static string GetChatMessageKey(LobbyActionResult lobbyActionResult)
     {
         string messageKey;
 
-        switch (status)
+        switch (lobbyActionResult)
         {
             case LobbyActionResult.ChatWarning:
                 messageKey = ChatWarningMessageKey;

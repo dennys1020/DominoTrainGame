@@ -139,13 +139,16 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
 
     public Task<EmailVerificationResult> SendRecoveryCodeAsync(string identifier)
     {
-        PasswordRecoveryCodeRequest request = new PasswordRecoveryCodeRequest
+        PasswordRecoveryCodeRequest passwordRecoveryCodeRequest = new PasswordRecoveryCodeRequest
         {
             Identifier = identifier,
             Language = CurrentLanguage
         };
         RecoveryCall<PasswordRecoveryCodeRequest> recoveryCall =
-            new RecoveryCall<PasswordRecoveryCodeRequest>(this, request, SendRecoveryCodeRequestAsync);
+            new RecoveryCall<PasswordRecoveryCodeRequest>(
+                this,
+                passwordRecoveryCodeRequest,
+                SendRecoveryCodeRequestAsync);
         Task<EmailVerificationResult> sending = _callGuard.ExecuteAsync(
             recoveryCall.SendAsync,
             _passwordRecoveryFailures);
@@ -157,14 +160,14 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
         string verificationCode,
         string newPassword)
     {
-        PasswordResetRequest request = new PasswordResetRequest
+        PasswordResetRequest passwordResetRequest = new PasswordResetRequest
         {
             Identifier = identifier,
             VerificationCode = verificationCode,
             NewPassword = newPassword
         };
         RecoveryCall<PasswordResetRequest> recoveryCall =
-            new RecoveryCall<PasswordResetRequest>(this, request, SendPasswordResetRequestAsync);
+            new RecoveryCall<PasswordResetRequest>(this, passwordResetRequest, SendPasswordResetRequestAsync);
         Task<EmailVerificationResult> resetting = _callGuard.ExecuteAsync(
             recoveryCall.SendAsync,
             _passwordRecoveryFailures);
@@ -222,8 +225,8 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
         string password,
         SynchronizationContext callerContext)
     {
-        LoginResponse response = await SendLogInAsync(identifier, password);
-        bool isAuthenticated = await OpenSessionAsync(response, callerContext);
+        LoginResponse loginResponse = await SendLogInAsync(identifier, password);
+        bool isAuthenticated = await OpenSessionAsync(loginResponse, callerContext);
         LoginResult loginResult = isAuthenticated ? LoginResult.Success : LoginResult.InvalidCredentials;
 
         return loginResult;
@@ -232,8 +235,8 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
     private async Task<LoginResult> AuthenticateGuestAsync(SynchronizationContext callerContext)
     {
         LoginResult loginResult = LoginResult.GuestUnavailable;
-        LoginResponse response = await SendLogInAsGuestAsync();
-        bool isAuthenticated = await OpenSessionAsync(response, callerContext);
+        LoginResponse loginResponse = await SendLogInAsGuestAsync();
+        bool isAuthenticated = await OpenSessionAsync(loginResponse, callerContext);
 
         if (isAuthenticated)
         {
@@ -244,15 +247,15 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
         return loginResult;
     }
 
-    private async Task<bool> OpenSessionAsync(LoginResponse response, SynchronizationContext callerContext)
+    private async Task<bool> OpenSessionAsync(LoginResponse loginResponse, SynchronizationContext callerContext)
     {
-        bool isAuthenticated = response?.IsAuthenticated ?? false;
+        bool isAuthenticated = loginResponse?.IsAuthenticated ?? false;
 
         if (isAuthenticated)
         {
-            _session.Store(response.PlayerId, response.SessionToken, callerContext);
-            _session.StoreUsername(response.Username);
-            await _lobbyChannel.OpenAsync(response.SessionToken);
+            _session.Store(loginResponse.PlayerId, loginResponse.SessionToken, callerContext);
+            _session.StoreUsername(loginResponse.Username);
+            await _lobbyChannel.OpenAsync(loginResponse.SessionToken);
         }
 
         return isAuthenticated;
@@ -261,41 +264,41 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
     private async Task<LoginResponse> SendLogInAsync(string identifier, string password)
     {
         AuthenticationServiceClient authenticationClient = _connectionFactory.CreateAuthenticationClient();
-        LoginResponse response;
+        LoginResponse loginResponse;
 
         try
         {
-            LoginRequest request = new LoginRequest
+            LoginRequest loginRequest = new LoginRequest
             {
                 Identifier = identifier,
                 Password = password
             };
 
-            response = await authenticationClient.LogInAsync(request).ConfigureAwait(false);
+            loginResponse = await authenticationClient.LogInAsync(loginRequest).ConfigureAwait(false);
         }
         finally
         {
             _channelCloser.Close(authenticationClient);
         }
 
-        return response;
+        return loginResponse;
     }
 
     private async Task<LoginResponse> SendLogInAsGuestAsync()
     {
         AuthenticationServiceClient authenticationClient = _connectionFactory.CreateAuthenticationClient();
-        LoginResponse response;
+        LoginResponse loginResponse;
 
         try
         {
-            response = await authenticationClient.LogInAsGuestAsync().ConfigureAwait(false);
+            loginResponse = await authenticationClient.LogInAsGuestAsync().ConfigureAwait(false);
         }
         finally
         {
             _channelCloser.Close(authenticationClient);
         }
 
-        return response;
+        return loginResponse;
     }
 
     private async Task<ConnectionCheckResult> SendCheckConnectionAsync()
@@ -323,7 +326,7 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
 
         try
         {
-            SignUpRequest request = new SignUpRequest
+            SignUpRequest signUpRequest = new SignUpRequest
             {
                 Username = username,
                 Email = email,
@@ -331,7 +334,7 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
                 Language = CurrentLanguage
             };
 
-            bool isRegistered = await authenticationClient.SignUpAsync(request).ConfigureAwait(false);
+            bool isRegistered = await authenticationClient.SignUpAsync(signUpRequest).ConfigureAwait(false);
             signUpResult = isRegistered
                 ? SignUpResult.Success
                 : SignUpResult.AlreadyExists;
@@ -355,13 +358,13 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
 
         try
         {
-            VerifyEmailRequest request = new VerifyEmailRequest
+            VerifyEmailRequest verifyEmailRequest = new VerifyEmailRequest
             {
                 Email = _session.PendingVerificationEmail,
                 VerificationCode = verificationCode
             };
 
-            await authenticationClient.VerifyEmailAsync(request).ConfigureAwait(false);
+            await authenticationClient.VerifyEmailAsync(verifyEmailRequest).ConfigureAwait(false);
             _session.StorePendingVerificationEmail(string.Empty);
         }
         finally
@@ -378,13 +381,13 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
 
         try
         {
-            ResendVerificationCodeRequest request = new ResendVerificationCodeRequest
+            ResendVerificationCodeRequest resendVerificationCodeRequest = new ResendVerificationCodeRequest
             {
                 Email = _session.PendingVerificationEmail,
                 Language = CurrentLanguage
             };
 
-            await authenticationClient.ResendVerificationCodeAsync(request).ConfigureAwait(false);
+            await authenticationClient.ResendVerificationCodeAsync(resendVerificationCodeRequest).ConfigureAwait(false);
         }
         finally
         {
