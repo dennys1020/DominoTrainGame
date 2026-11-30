@@ -89,13 +89,6 @@ public class UiStrings
         }
     }
 
-    public static string AvatarSectionLabel
-    {
-        get
-        {
-            return ResourceManager.GetString("AvatarSectionLabel", _resourceCulture);
-        }
-    }
 
     public static string BackButtonLabel
     {
@@ -1430,22 +1423,6 @@ public class UiStrings
         get
         {
             return ResourceManager.GetString("MatchScoreboardLabel", _resourceCulture);
-        }
-    }
-
-    public static string MatchPlaceholderDescription
-    {
-        get
-        {
-            return ResourceManager.GetString("MatchPlaceholderDescription", _resourceCulture);
-        }
-    }
-
-    public static string ViewResultsButtonLabel
-    {
-        get
-        {
-            return ResourceManager.GetString("ViewResultsButtonLabel", _resourceCulture);
         }
     }
 }

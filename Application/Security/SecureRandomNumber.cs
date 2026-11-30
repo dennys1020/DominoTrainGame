@@ -6,7 +6,6 @@ namespace DominoTrainGame.Server.Application.Security;
 
 internal static class SecureRandomNumber
 {
-
     public static uint Next(uint exclusiveUpperBound)
     {
         byte[] randomBytes = new byte[sizeof(uint)];

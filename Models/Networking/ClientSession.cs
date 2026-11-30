@@ -8,7 +8,6 @@ namespace DominoTrainGame.Client.Models.Networking;
 
 public sealed class ClientSession
 {
-
     private readonly object _sessionSyncRoot = new object();
     private readonly List<Func<LobbyResult, LobbyResult>> _pendingLobbyUpdates =
         new List<Func<LobbyResult, LobbyResult>>();

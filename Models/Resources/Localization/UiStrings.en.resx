@@ -439,9 +439,6 @@ on the train</value>
   <data name="ScoreNoPlayersLabel" xml:space="preserve">
     <value>No players or results to display yet.</value>
   </data>
-  <data name="AvatarSectionLabel" xml:space="preserve">
-    <value>Avatar</value>
-  </data>
   <data name="BiographyLabel" xml:space="preserve">
     <value>Biography</value>
   </data>
@@ -661,12 +658,6 @@ on the train</value>
   <data name="MatchTitle" xml:space="preserve">
     <value>Match in progress</value>
   </data>
-  <data name="MatchPlaceholderDescription" xml:space="preserve">
-    <value>The game board will be available soon.</value>
-  </data>
-  <data name="ViewResultsButtonLabel" xml:space="preserve">
-    <value>View results</value>
-  </data>
   <data name="MatchBoneyardLabel" xml:space="preserve">
     <value>Boneyard</value>
   </data>
@@ -678,9 +669,6 @@ on the train</value>
   </data>
   <data name="MatchOpenTrainLabel" xml:space="preserve">
     <value>Open to everyone</value>
-  </data>
-  <data name="MatchPlayHereButtonLabel" xml:space="preserve">
-    <value>Play here</value>
   </data>
   <data name="MatchYourTurnLabel" xml:space="preserve">
     <value>Your turn!</value>
@@ -706,9 +694,6 @@ on the train</value>
     <data name="MatchLeaveConfirmationMessage" xml:space="preserve">
         <value>Are you sure you want to leave the match?</value>
     </data>
-  <data name="MatchTileNotSelectedMessage" xml:space="preserve">
-    <value>Select a tile from your hand first.</value>
-  </data>
   <data name="MatchBoneyardEmptyMessage" xml:space="preserve">
     <value>The boneyard is empty. Pass your turn.</value>
   </data>

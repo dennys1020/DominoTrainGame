@@ -94,14 +94,28 @@ public static class SignUpMessageKeys
             case EmailVerificationResult.TooManyAttempts:
                 messageKey = TooManyVerificationAttemptsMessageKey;
                 break;
-            case EmailVerificationResult.EmailUnavailable:
-                messageKey = EmailUnavailableMessageKey;
-                break;
             case EmailVerificationResult.RegistrationNotFound:
                 messageKey = VerificationNotFoundMessageKey;
                 break;
             case EmailVerificationResult.ResendTooSoon:
                 messageKey = ResendTooSoonMessageKey;
+                break;
+            default:
+                messageKey = GetVerificationFailureMessageKey(verificationResult);
+                break;
+        }
+
+        return messageKey;
+    }
+
+    private static string GetVerificationFailureMessageKey(EmailVerificationResult verificationResult)
+    {
+        string messageKey;
+
+        switch (verificationResult)
+        {
+            case EmailVerificationResult.EmailUnavailable:
+                messageKey = EmailUnavailableMessageKey;
                 break;
             case EmailVerificationResult.AlreadyExists:
                 messageKey = AccountAlreadyExistsMessageKey;

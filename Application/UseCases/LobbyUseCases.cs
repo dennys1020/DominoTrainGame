@@ -12,7 +12,6 @@ namespace DominoTrainGame.Server.Application.UseCases;
 
 public sealed class LobbyUseCases : ILobbyUseCases
 {
-
     private static readonly ITraceLog _logger;
 
     private readonly LobbyRegistry _lobbyRegistry;
