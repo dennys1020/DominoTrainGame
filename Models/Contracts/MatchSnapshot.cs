@@ -10,7 +10,9 @@ public sealed class MatchSnapshot
 
     static MatchSnapshot()
     {
-        MatchTurnSummary emptyTurn = new MatchTurnSummary(StateIdentifiers.EmptyVersion, StateIdentifiers.EmptyPlayerId);
+        MatchTurnSummary emptyTurn = new MatchTurnSummary(
+            StateIdentifiers.EmptyVersion,
+            StateIdentifiers.EmptyPlayerId);
         MatchTableSummary emptyTable = new MatchTableSummary(
             EmptyTableValue,
             EmptyTableValue,

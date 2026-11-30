@@ -6,10 +6,12 @@ namespace DominoTrainGame.Client.Models.Contracts;
 
 public sealed class LobbyRoster
 {
-
     static LobbyRoster()
     {
-        Empty = new LobbyRoster(StateIdentifiers.EmptyVersion, StateIdentifiers.EmptyPlayerId, Array.Empty<LobbyPlayerResult>());
+        Empty = new LobbyRoster(
+            StateIdentifiers.EmptyVersion,
+            StateIdentifiers.EmptyPlayerId,
+            Array.Empty<LobbyPlayerResult>());
     }
 
     public LobbyRoster(long version, int hostPlayerId, IReadOnlyList<LobbyPlayerResult> players)

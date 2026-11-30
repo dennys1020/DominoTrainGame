@@ -12,8 +12,8 @@ public interface IPlayerRepository
     /// </summary>
     /// <param name="identifier">The normalized username or email.</param>
     /// <returns>
-    /// The identifier, username, email and password hash of the player, or <see cref="PlayerCredentials.Empty"/> when no
-    /// registered player matches.
+    /// The identifier, username, email and password hash of the player,
+    /// or <see cref="PlayerCredentials.Empty"/> when no registered player matches.
     /// </returns>
     /// <exception cref="Errors.DatabaseUnavailableException">
     /// Thrown when the database cannot be reached.

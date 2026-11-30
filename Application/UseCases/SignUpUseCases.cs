@@ -12,7 +12,6 @@ namespace DominoTrainGame.Server.Application.UseCases;
 
 public sealed class SignUpUseCases : ISignUpUseCases
 {
-
     private static readonly ITraceLog _logger;
 
     private readonly IPlayerRepository _playerRepository;

@@ -7,7 +7,6 @@ namespace DominoTrainGame.Client.ViewModel.Validation;
 
 public static class SignUpInputValidator
 {
-
     public static SignUpInputStatus Validate(string username, string email, string password)
     {
         string normalizedUsername = InputText.Normalize(username);

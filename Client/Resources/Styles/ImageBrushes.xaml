@@ -399,16 +399,6 @@
             <GeometryDrawing Brush="{StaticResource Ink}" Geometry="{StaticResource CancelGeometry}" />
         </DrawingBrush.Drawing>
     </DrawingBrush>
-    <GeometryGroup FillRule="Nonzero" x:Key="SocialGeometry">
-        <RectangleGeometry Rect="5,2,2,8" />
-        <RectangleGeometry Rect="3,4,5,2" />
-        <RectangleGeometry Rect="5,1,4,2" />
-    </GeometryGroup>
-    <DrawingBrush x:Key="SocialBrush" Stretch="Uniform">
-        <DrawingBrush.Drawing>
-            <GeometryDrawing Brush="{StaticResource Ink}" Geometry="{StaticResource SocialGeometry}" />
-        </DrawingBrush.Drawing>
-    </DrawingBrush>
     <GeometryGroup FillRule="Nonzero" x:Key="CloseGeometry">
         <RectangleGeometry Rect="1,1,2,2" />
         <RectangleGeometry Rect="5,1,2,2" />
@@ -437,11 +427,4 @@
             <GeometryDrawing Brush="{StaticResource Ink}" Geometry="{StaticResource SoundGeometry}" />
         </DrawingBrush.Drawing>
     </DrawingBrush>
-    <DataTemplate x:Key="AvatarPreviewTemplate">
-        <Rectangle Width="80" Height="80" RenderOptions.BitmapScalingMode="NearestNeighbor">
-            <Rectangle.Fill>
-                <ImageBrush ImageSource="{Binding}" Stretch="Uniform" />
-            </Rectangle.Fill>
-        </Rectangle>
-    </DataTemplate>
 </ResourceDictionary>
