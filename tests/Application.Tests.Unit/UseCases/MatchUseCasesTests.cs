@@ -10,6 +10,7 @@ using DominoTrainGame.Server.Application.Errors;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.State;
 using DominoTrainGame.Server.Application.UseCases;
+using DominoTrainGame.Server.Application.Results;
 
 namespace DominoTrainGame.Server.Application.Tests.Unit.UseCases;
 
@@ -22,6 +23,7 @@ public sealed class MatchUseCasesTests
     private const int PlayerWithoutMatchId = 40;
     private const int ExpectedCallCount = 1;
     private const int FirstArgumentIndex = 0;
+    private const int HandSizeAfterDraw = 6;
     private const string MatchCode = "ABC123";
     private const string DatabaseErrorMessage = "The database is unavailable.";
     private const string DataIntegrityErrorMessage = "The match results violate the database rules.";
@@ -321,6 +323,46 @@ public sealed class MatchUseCasesTests
 
         _gameNotifier.Received(ExpectedCallCount)
             .NotifyMatchEnded(Arg.Is<MatchEndedNotice>(notice => notice.EndReason == MatchEndReason.NotEnoughPlayers));
+    }
+
+    [Test]
+    public void Test_DrawTile_PlayerTurn_ReturnsSuccess()
+    {
+        DrawTileStatus drawTileStatus = _matchUseCases.DrawTile(FirstPlayerId);
+
+        Assert.That(drawTileStatus, Is.EqualTo(DrawTileStatus.Success));
+    }
+
+    [Test]
+    public void Test_DrawTile_PlayerTurn_AddsTileToHand()
+    {
+        RoundState round = _matchRegistry.FindByPlayer(FirstPlayerId).CurrentRound;
+
+        _matchUseCases.DrawTile(FirstPlayerId);
+
+        IReadOnlyList<Tile> hand = round.GetHand(FirstPlayerId);
+
+        Assert.That(hand, Has.Count.EqualTo(HandSizeAfterDraw));
+    }
+
+    [Test]
+    public void Test_DrawTile_PlayerTurn_ReturnAlreadyDrewTile()
+    {
+        _matchUseCases.DrawTile(FirstPlayerId);
+
+        DrawTileStatus drawTileStatus = _matchUseCases.DrawTile(FirstPlayerId);
+
+        Assert.That(drawTileStatus, Is.EqualTo(DrawTileStatus.AlreadyDrewTile));
+    }
+
+    [Test]
+    public void Test_DrawTile_PlayerTurn_SendsBoardToAllPlayer()
+    {
+        _matchUseCases.DrawTile(FirstPlayerId);
+
+        MatchUpdatedNotice boardNotice = FindNotices<MatchUpdatedNotice>().Single();
+
+        Assert.That(boardNotice.RecipientPlayerIds, Is.EqualTo(new[] { FirstPlayerId, SecondPlayerId, ThirdPlayerId }));
     }
 
     private void CreateMatchUseCases()
