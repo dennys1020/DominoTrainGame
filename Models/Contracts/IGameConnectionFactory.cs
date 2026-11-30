@@ -26,6 +26,9 @@ public interface IGameConnectionFactory
     /// </summary>
     /// <param name="callback">The object that receives the lobby and match notifications.</param>
     /// <returns>A new lobby service client.</returns>
+    /// <exception cref="System.ArgumentNullException">
+    /// Thrown when <paramref name="callback"/> is null.
+    /// </exception>
     LobbyServiceClient CreateLobbyClient(GameClientCallback callback);
 
     /// <summary>
@@ -33,6 +36,9 @@ public interface IGameConnectionFactory
     /// </summary>
     /// <param name="callback">The object that receives the friend notifications.</param>
     /// <returns>A new friend service client.</returns>
+    /// <exception cref="System.ArgumentNullException">
+    /// Thrown when <paramref name="callback"/> is null.
+    /// </exception>
     FriendServiceClient CreateFriendClient(SocialClientCallback callback);
 
     /// <summary>
