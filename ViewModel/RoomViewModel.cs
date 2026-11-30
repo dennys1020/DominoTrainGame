@@ -16,7 +16,6 @@ namespace DominoTrainGame.Client.ViewModel;
 
 public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
 {
-    private const int MinimumPlayersToStart = 2;
     private const string RoomLostAfterReconnectMessageKey = "RoomLostAfterReconnectMessage";
 
     private readonly IRemoteGameServices _gameServices;
@@ -226,7 +225,7 @@ public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
 
     private void RefreshStartAvailability()
     {
-        bool hasMinimumPlayers = Players.Count >= MinimumPlayersToStart;
+        bool hasMinimumPlayers = Players.Count >= MatchRules.MinimumPlayerCount;
         bool areAllPlayersReady = Players.All(player => player.IsReady);
         CanStartMatch = IsHost && hasMinimumPlayers && areAllPlayersReady;
     }

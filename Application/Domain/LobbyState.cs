@@ -1,4 +1,5 @@
 using DominoTrainGame.Shared.Guards;
+using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Server.Application.Domain;
 
@@ -32,7 +33,7 @@ public sealed class LobbyState
 
     public bool HasPlayers => Roster.HasPlayers;
 
-    public bool HasMinimumPlayers => Roster.Count >= DominoSet.MinimumPlayerCount;
+    public bool HasMinimumPlayers => Roster.Count >= MatchRules.MinimumPlayerCount;
 
     public static LobbyState CreateWithHost(string code, PlayerIdentity host)
     {

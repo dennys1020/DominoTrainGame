@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using DominoTrainGame.Shared.Guards;
+using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Server.Application.Domain;
 
@@ -72,7 +73,7 @@ public sealed class MatchState
 
     public IReadOnlyDictionary<int, int> LastRoundScoresByPlayerId => _lastRoundScoresByPlayerId;
 
-    public bool HasEnoughPlayers => _playerIds.Count >= DominoSet.MinimumPlayerCount;
+    public bool HasEnoughPlayers => _playerIds.Count >= MatchRules.MinimumPlayerCount;
 
     public bool HasNextRound => CurrentRound.EngineTile.LeftPips > Tile.MinimumPips;
 
