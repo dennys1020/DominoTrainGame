@@ -4,6 +4,7 @@ using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.UseCases.Validation;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Server.Application.UseCases;
@@ -24,8 +25,8 @@ public sealed class LoginUseCases : ILoginUseCases
 
     public LoginUseCases(IPlayerRepository playerRepository, IPasswordHasher passwordHasher)
     {
-        _playerRepository = playerRepository ?? throw new ArgumentNullException(nameof(playerRepository));
-        _passwordHasher = passwordHasher ?? throw new ArgumentNullException(nameof(passwordHasher));
+        _playerRepository = ArgumentGuard.NotNull(playerRepository, nameof(playerRepository), _logger);
+        _passwordHasher = ArgumentGuard.NotNull(passwordHasher, nameof(passwordHasher), _logger);
     }
 
     public PlayerIdentity LogIn(string identifier, string password)
@@ -46,6 +47,7 @@ public sealed class LoginUseCases : ILoginUseCases
 
         if (!isIdentifierValid)
         {
+            _logger.Warn("A login identifier that is empty or too long was rejected.");
             throw new ArgumentException(
                 "The identifier is empty or exceeds the maximum allowed length.",
                 nameof(identifier));

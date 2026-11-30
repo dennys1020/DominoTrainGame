@@ -1,7 +1,7 @@
-using System;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.State;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.UseCases;
 
@@ -12,8 +12,8 @@ public sealed class PresenceUseCases : IPresenceUseCases
 
     public PresenceUseCases(IPresenceTracker presenceTracker, LobbyRegistry lobbyRegistry)
     {
-        _presenceTracker = presenceTracker ?? throw new ArgumentNullException(nameof(presenceTracker));
-        _lobbyRegistry = lobbyRegistry ?? throw new ArgumentNullException(nameof(lobbyRegistry));
+        _presenceTracker = ArgumentGuard.NotNull(presenceTracker, nameof(presenceTracker));
+        _lobbyRegistry = ArgumentGuard.NotNull(lobbyRegistry, nameof(lobbyRegistry));
     }
 
     public PlayerStatus GetStatus(int playerId)

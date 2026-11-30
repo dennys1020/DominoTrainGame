@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel.Commands;
 
@@ -9,7 +10,7 @@ public sealed class AsyncParameterRelayCommand<TParameter> : AsyncCommand
 
     public AsyncParameterRelayCommand(Func<TParameter, Task> execute)
     {
-        _execute = execute ?? throw new ArgumentNullException(nameof(execute));
+        _execute = ArgumentGuard.NotNull(execute, nameof(execute));
     }
 
     public override bool CanExecute(object parameter)

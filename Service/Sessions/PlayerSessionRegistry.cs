@@ -5,6 +5,7 @@ using System.ServiceModel;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Service.Sessions;
 
@@ -31,10 +32,7 @@ public sealed class PlayerSessionRegistry<TCallback> : IPresenceTracker
 
     public bool TryAdd(PlayerSession<TCallback> session)
     {
-        if (session == null)
-        {
-            throw new ArgumentNullException(nameof(session));
-        }
+        ArgumentGuard.ThrowIfNull(session, nameof(session), _logger);
 
         bool wasAdded;
 
@@ -66,10 +64,7 @@ public sealed class PlayerSessionRegistry<TCallback> : IPresenceTracker
 
     public PlayerIdentity FindPlayer(string sessionId)
     {
-        if (sessionId == null)
-        {
-            throw new ArgumentNullException(nameof(sessionId));
-        }
+        ArgumentGuard.ThrowIfNull(sessionId, nameof(sessionId), _logger);
 
         PlayerIdentity player = PlayerIdentity.Empty;
 
@@ -86,10 +81,7 @@ public sealed class PlayerSessionRegistry<TCallback> : IPresenceTracker
 
     public bool TrySend(int playerId, Action<TCallback> send)
     {
-        if (send == null)
-        {
-            throw new ArgumentNullException(nameof(send));
-        }
+        ArgumentGuard.ThrowIfNull(send, nameof(send), _logger);
 
         List<TCallback> callbacks = FindCallbacks(playerId);
 
@@ -128,10 +120,7 @@ public sealed class PlayerSessionRegistry<TCallback> : IPresenceTracker
 
     public bool Remove(PlayerSession<TCallback> session)
     {
-        if (session == null)
-        {
-            throw new ArgumentNullException(nameof(session));
-        }
+        ArgumentGuard.ThrowIfNull(session, nameof(session), _logger);
 
         bool wasRemoved;
 

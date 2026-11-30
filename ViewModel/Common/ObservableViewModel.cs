@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel.Common;
 
@@ -54,10 +55,7 @@ public abstract class ObservableViewModel : INotifyPropertyChanged
 
     protected Task<TResult> RunWhileBusyAsync<TResult>(Func<Task<TResult>> operation)
     {
-        if (operation == null)
-        {
-            throw new ArgumentNullException(nameof(operation));
-        }
+        ArgumentGuard.ThrowIfNull(operation, nameof(operation));
 
         Task<TResult> busyOperation = RunWhileBusyCoreAsync(operation);
         return busyOperation;
@@ -67,10 +65,7 @@ public abstract class ObservableViewModel : INotifyPropertyChanged
         Func<TArgument, Task<TResult>> operation,
         TArgument argument)
     {
-        if (operation == null)
-        {
-            throw new ArgumentNullException(nameof(operation));
-        }
+        ArgumentGuard.ThrowIfNull(operation, nameof(operation));
 
         Task<TResult> busyOperation = RunWhileBusyCoreAsync(operation, argument);
         return busyOperation;

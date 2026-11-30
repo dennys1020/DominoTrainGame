@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.DominoService;
+using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Client.Models.Networking;
@@ -13,15 +14,8 @@ internal static class MatchSnapshotMapper
 
     public static MatchSnapshot ToMatchSnapshot(MatchSnapshotMessage message, LobbyResult lobby)
     {
-        if (message == null)
-        {
-            throw new ArgumentNullException(nameof(message));
-        }
-
-        if (lobby == null)
-        {
-            throw new ArgumentNullException(nameof(lobby));
-        }
+        ArgumentGuard.ThrowIfNull(message, nameof(message));
+        ArgumentGuard.ThrowIfNull(lobby, nameof(lobby));
 
         MatchTurnSummary turn = new MatchTurnSummary(MatchSnapshot.Empty.Version, message.CurrentPlayerId);
         MatchTableSummary table = new MatchTableSummary(
@@ -35,10 +29,7 @@ internal static class MatchSnapshotMapper
 
     public static PlayerHand ToPlayerHand(HandMessage message)
     {
-        if (message == null)
-        {
-            throw new ArgumentNullException(nameof(message));
-        }
+        ArgumentGuard.ThrowIfNull(message, nameof(message));
 
         PlayerHand hand = new PlayerHand(PlayerHand.Empty.Version, MapTiles(message.Tiles));
 
@@ -47,10 +38,7 @@ internal static class MatchSnapshotMapper
 
     public static RoundSummary ToRoundSummary(RoundEndedMessage roundEndedMessage)
     {
-        if (roundEndedMessage == null)
-        {
-            throw new ArgumentNullException(nameof(roundEndedMessage));
-        }
+        ArgumentGuard.ThrowIfNull(roundEndedMessage, nameof(roundEndedMessage));
 
         Dictionary<int, int> scoresByPlayerId = (roundEndedMessage.RoundScores ?? Enumerable.Empty<PlayerScoreData>())
             .Where(scoreData => scoreData != null)

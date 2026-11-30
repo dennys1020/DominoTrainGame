@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
@@ -6,6 +5,7 @@ using System.Transactions;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Persistence.Data.Repositories;
 
@@ -18,8 +18,8 @@ public sealed class PlayerRepository : IPlayerRepository
 
     public PlayerRepository(DatabaseExecutor databaseExecutor, IClock clock)
     {
-        _databaseExecutor = databaseExecutor ?? throw new ArgumentNullException(nameof(databaseExecutor));
-        _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+        _databaseExecutor = ArgumentGuard.NotNull(databaseExecutor, nameof(databaseExecutor));
+        _clock = ArgumentGuard.NotNull(clock, nameof(clock));
     }
 
     public PlayerCredentials FindCredentials(string identifier)
@@ -34,10 +34,7 @@ public sealed class PlayerRepository : IPlayerRepository
 
     public bool CreatePlayer(PlayerRegistration registration)
     {
-        if (registration == null)
-        {
-            throw new ArgumentNullException(nameof(registration));
-        }
+        ArgumentGuard.ThrowIfNull(registration, nameof(registration));
 
         bool isRegistered = _databaseExecutor.Execute(
             context => RegisterPlayer(context, registration));
@@ -46,10 +43,10 @@ public sealed class PlayerRepository : IPlayerRepository
 
     public PlayerIdentity CreateGuest(string username)
     {
-        if (string.IsNullOrWhiteSpace(username))
-        {
-            throw new ArgumentException("The guest username cannot be empty.", nameof(username));
-        }
+        ArgumentGuard.ThrowIfInvalid(
+            string.IsNullOrWhiteSpace(username),
+            nameof(username),
+            "The guest username cannot be empty.");
 
         GuestPlayerCreation guestCreation = new GuestPlayerCreation(username);
         PlayerIdentity guest = _databaseExecutor.Execute(guestCreation.Create);
@@ -64,10 +61,7 @@ public sealed class PlayerRepository : IPlayerRepository
 
     public bool UpdatePasswordHash(PlayerCredentials credentials)
     {
-        if (credentials == null)
-        {
-            throw new ArgumentNullException(nameof(credentials));
-        }
+        ArgumentGuard.ThrowIfNull(credentials, nameof(credentials));
 
         bool isUpdated = _databaseExecutor.Execute<PlayerCredentials, bool>(SavePasswordHash, credentials);
         return isUpdated;

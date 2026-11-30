@@ -7,6 +7,7 @@ using DominoTrainGame.Server.Service.Contracts;
 using DominoTrainGame.Server.Service.DataContracts;
 using DominoTrainGame.Server.Service.Faults;
 using DominoTrainGame.Server.Service.Sessions;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Service.Implementation;
 
@@ -26,11 +27,11 @@ public sealed class AuthenticationService : IAuthenticationService
         PlayerSessionManager<IGameClientCallback> lobbySessionManager,
         ServiceFaultTranslator faultTranslator)
     {
-        _loginUseCases = loginUseCases ?? throw new ArgumentNullException(nameof(loginUseCases));
-        _guestLoginUseCases = guestLoginUseCases ?? throw new ArgumentNullException(nameof(guestLoginUseCases));
-        _signUpUseCases = signUpUseCases ?? throw new ArgumentNullException(nameof(signUpUseCases));
-        _lobbySessionManager = lobbySessionManager ?? throw new ArgumentNullException(nameof(lobbySessionManager));
-        _faultTranslator = faultTranslator ?? throw new ArgumentNullException(nameof(faultTranslator));
+        _loginUseCases = ArgumentGuard.NotNull(loginUseCases, nameof(loginUseCases));
+        _guestLoginUseCases = ArgumentGuard.NotNull(guestLoginUseCases, nameof(guestLoginUseCases));
+        _signUpUseCases = ArgumentGuard.NotNull(signUpUseCases, nameof(signUpUseCases));
+        _lobbySessionManager = ArgumentGuard.NotNull(lobbySessionManager, nameof(lobbySessionManager));
+        _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator));
     }
 
     public LoginResponse LogIn(LoginRequest request)

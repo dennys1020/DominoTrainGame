@@ -11,6 +11,7 @@ using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Navigation;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel;
 
@@ -44,9 +45,9 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
         IRemoteMatchServices matchServices,
         LobbyChatViewModel chat) : base(windowService)
     {
-        _gameServices = gameServices ?? throw new ArgumentNullException(nameof(gameServices));
-        _matchServices = matchServices ?? throw new ArgumentNullException(nameof(matchServices));
-        Chat = chat ?? throw new ArgumentNullException(nameof(chat));
+        _gameServices = ArgumentGuard.NotNull(gameServices, nameof(gameServices));
+        _matchServices = ArgumentGuard.NotNull(matchServices, nameof(matchServices));
+        Chat = ArgumentGuard.NotNull(chat, nameof(chat));
         _matchEvents = _matchServices.MatchEvents;
         _lobbyEvents = _gameServices.LobbyEvents;
 

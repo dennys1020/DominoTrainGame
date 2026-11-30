@@ -12,6 +12,7 @@ using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Navigation;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Client.ViewModel;
@@ -46,9 +47,8 @@ public sealed class VerificationCodeViewModel : ScreenViewModel
         IRemoteAuthenticationServices authenticationServices,
         LocalizationViewModel localization) : base(windowService)
     {
-        _authenticationServices = authenticationServices
-            ?? throw new ArgumentNullException(nameof(authenticationServices));
-        _localization = localization ?? throw new ArgumentNullException(nameof(localization));
+        _authenticationServices = ArgumentGuard.NotNull(authenticationServices, nameof(authenticationServices));
+        _localization = ArgumentGuard.NotNull(localization, nameof(localization));
 
         List<VerificationDigitViewModel> digits = Enumerable
             .Range(CollectionIndex.First, GameRules.VerificationCodeLength)

@@ -6,6 +6,7 @@ using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Server.Application.State;
 using DominoTrainGame.Server.Application.UseCases.Validation;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Server.Application.UseCases;
@@ -31,18 +32,15 @@ public sealed class SignUpUseCases : ISignUpUseCases
         IVerificationCodeGenerator codeGenerator,
         IEmailSender emailSender)
     {
-        _playerRepository = playerRepository ?? throw new ArgumentNullException(nameof(playerRepository));
-        _passwordHasher = passwordHasher ?? throw new ArgumentNullException(nameof(passwordHasher));
-        _pendingSignUps = pendingSignUps ?? throw new ArgumentNullException(nameof(pendingSignUps));
+        _playerRepository = ArgumentGuard.NotNull(playerRepository, nameof(playerRepository), _logger);
+        _passwordHasher = ArgumentGuard.NotNull(passwordHasher, nameof(passwordHasher), _logger);
+        _pendingSignUps = ArgumentGuard.NotNull(pendingSignUps, nameof(pendingSignUps), _logger);
         _codeIssuer = new EmailCodeIssuer(codeGenerator, emailSender, _pendingSignUps);
     }
 
     public bool SignUp(SignUpDetails details, string language)
     {
-        if (details == null)
-        {
-            throw new ArgumentNullException(nameof(details));
-        }
+        ArgumentGuard.ThrowIfNull(details, nameof(details), _logger);
 
         string normalizedUsername = PlayerInputValidator.NormalizeUsername(details.Username);
         string normalizedEmail = InputText.Normalize(details.Email);
@@ -104,6 +102,7 @@ public sealed class SignUpUseCases : ISignUpUseCases
 
         if (!isEmailValid)
         {
+            _logger.Warn("A sign up email that is empty, malformed or too long was rejected.");
             throw new ArgumentException(
                 "The email is empty, malformed or exceeds the maximum allowed length.",
                 nameof(email));

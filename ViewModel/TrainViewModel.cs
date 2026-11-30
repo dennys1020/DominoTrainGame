@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Windows.Input;
 using DominoTrainGame.Client.Models.Contracts;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel;
 
@@ -12,10 +13,7 @@ public sealed class TrainViewModel
 
     public TrainViewModel(TrainSummary train, bool isLocalPlayerTrain, bool canReceiveTile, ICommand dropTileCommand)
     {
-        if (train == null)
-        {
-            throw new ArgumentNullException(nameof(train));
-        }
+        ArgumentGuard.ThrowIfNull(train, nameof(train));
 
         TrainId = train.TrainId;
         OwnerUsername = train.Owner.Username;
@@ -25,7 +23,7 @@ public sealed class TrainViewModel
         HiddenTileCount = Math.Max(NoHiddenTiles, train.Tiles.Count - MaxVisibleTiles);
         VisibleTiles = SelectVisibleTiles(train.Tiles, HiddenTileCount);
         CanReceiveTile = canReceiveTile;
-        DropTileCommand = dropTileCommand ?? throw new ArgumentNullException(nameof(dropTileCommand));
+        DropTileCommand = ArgumentGuard.NotNull(dropTileCommand, nameof(dropTileCommand));
     }
 
     public int TrainId { get; }

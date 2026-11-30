@@ -5,6 +5,7 @@ using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Service.Contracts;
 using DominoTrainGame.Server.Service.DataContracts;
 using DominoTrainGame.Server.Service.Sessions;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Service.Callbacks;
 
@@ -14,15 +15,12 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
     public CallbackGameNotifier(PlayerSessionRegistry<IGameClientCallback> lobbySessions)
     {
-        _lobbySessions = lobbySessions ?? throw new ArgumentNullException(nameof(lobbySessions));
+        _lobbySessions = ArgumentGuard.NotNull(lobbySessions, nameof(lobbySessions));
     }
 
     public void NotifyPlayerJoined(PlayerJoinedNotice notice)
     {
-        if (notice == null)
-        {
-            throw new ArgumentNullException(nameof(notice));
-        }
+        ArgumentGuard.ThrowIfNull(notice, nameof(notice));
 
         PlayerJoinedMessage message = new PlayerJoinedMessage
         {
@@ -39,10 +37,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
     public void NotifyPlayerLeft(PlayerLeftNotice notice)
     {
-        if (notice == null)
-        {
-            throw new ArgumentNullException(nameof(notice));
-        }
+        ArgumentGuard.ThrowIfNull(notice, nameof(notice));
 
         PlayerLeftMessage message = new PlayerLeftMessage
         {
@@ -56,10 +51,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
     public void NotifyPlayerReadyChanged(PlayerReadyChangedNotice notice)
     {
-        if (notice == null)
-        {
-            throw new ArgumentNullException(nameof(notice));
-        }
+        ArgumentGuard.ThrowIfNull(notice, nameof(notice));
 
         PlayerReadyChangedMessage message = new PlayerReadyChangedMessage
         {
@@ -73,10 +65,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
     public void NotifyDominoSetChanged(DominoSetChangedNotice notice)
     {
-        if (notice == null)
-        {
-            throw new ArgumentNullException(nameof(notice));
-        }
+        ArgumentGuard.ThrowIfNull(notice, nameof(notice));
 
         DominoSetChangedMessage message = new DominoSetChangedMessage
         {
@@ -90,10 +79,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
     public void NotifyLobbyMessage(LobbyMessageNotice notice)
     {
-        if (notice == null)
-        {
-            throw new ArgumentNullException(nameof(notice));
-        }
+        ArgumentGuard.ThrowIfNull(notice, nameof(notice));
 
         LobbyChatMessage message = new LobbyChatMessage
         {
@@ -107,10 +93,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
     public void NotifyMatchStarting(MatchStartingNotice notice)
     {
-        if (notice == null)
-        {
-            throw new ArgumentNullException(nameof(notice));
-        }
+        ArgumentGuard.ThrowIfNull(notice, nameof(notice));
 
         MatchStartingMessage message = new MatchStartingMessage
         {
@@ -122,10 +105,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
     public bool TryNotifyLobbyInvitation(LobbyInvitationNotice notice)
     {
-        if (notice == null)
-        {
-            throw new ArgumentNullException(nameof(notice));
-        }
+        ArgumentGuard.ThrowIfNull(notice, nameof(notice));
 
         LobbyInvitationMessage message = new LobbyInvitationMessage
         {
@@ -142,10 +122,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
     public void NotifyMatchUpdated(MatchUpdatedNotice notice)
     {
-        if (notice == null)
-        {
-            throw new ArgumentNullException(nameof(notice));
-        }
+        ArgumentGuard.ThrowIfNull(notice, nameof(notice));
 
         MatchSnapshotMessage message = new MatchSnapshotMessage
         {
@@ -162,10 +139,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
     public void NotifyHandUpdated(HandUpdatedNotice notice)
     {
-        if (notice == null)
-        {
-            throw new ArgumentNullException(nameof(notice));
-        }
+        ArgumentGuard.ThrowIfNull(notice, nameof(notice));
 
         HandMessage message = new HandMessage
         {
@@ -178,10 +152,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
     public void NotifyRoundEnded(RoundEndedNotice notice)
     {
-        if (notice == null)
-        {
-            throw new ArgumentNullException(nameof(notice));
-        }
+        ArgumentGuard.ThrowIfNull(notice, nameof(notice));
 
         RoundEndedMessage message = new RoundEndedMessage
         {
@@ -195,10 +166,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
     public void NotifyMatchEnded(MatchEndedNotice notice)
     {
-        if (notice == null)
-        {
-            throw new ArgumentNullException(nameof(notice));
-        }
+        ArgumentGuard.ThrowIfNull(notice, nameof(notice));
 
         MatchEndedMessage message = new MatchEndedMessage
         {

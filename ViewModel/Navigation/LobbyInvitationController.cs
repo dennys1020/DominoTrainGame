@@ -1,10 +1,10 @@
-using System;
 using System.Globalization;
 using System.Threading.Tasks;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel.Navigation;
 
@@ -18,14 +18,14 @@ public sealed class LobbyInvitationController
 
     public LobbyInvitationController(IRemoteGameServices gameServices, LocalizationViewModel localization)
     {
-        _gameServices = gameServices ?? throw new ArgumentNullException(nameof(gameServices));
-        _localization = localization ?? throw new ArgumentNullException(nameof(localization));
+        _gameServices = ArgumentGuard.NotNull(gameServices, nameof(gameServices));
+        _localization = ArgumentGuard.NotNull(localization, nameof(localization));
         _gameServices.LobbyEvents.LobbyInvitationReceived += HandleLobbyInvitationReceived;
     }
 
     public void Attach(IWindowService windowService)
     {
-        _windowService = windowService ?? throw new ArgumentNullException(nameof(windowService));
+        _windowService = ArgumentGuard.NotNull(windowService, nameof(windowService));
     }
 
     private void HandleLobbyInvitationReceived(object sender, LobbyInvitationReceivedEventArgs eventArgs)

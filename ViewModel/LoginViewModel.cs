@@ -1,4 +1,3 @@
-using System;
 using System.Threading.Tasks;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.ViewModel.Commands;
@@ -7,6 +6,7 @@ using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Navigation;
 using DominoTrainGame.Client.ViewModel.Validation;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel;
 
@@ -20,8 +20,7 @@ public sealed class LoginViewModel : ScreenViewModel
         IWindowService windowService,
         IRemoteAuthenticationServices authenticationServices) : base(windowService)
     {
-        _authenticationServices = authenticationServices
-            ?? throw new ArgumentNullException(nameof(authenticationServices));
+        _authenticationServices = ArgumentGuard.NotNull(authenticationServices, nameof(authenticationServices));
         _usernameOrEmail = string.Empty;
         _password = string.Empty;
 

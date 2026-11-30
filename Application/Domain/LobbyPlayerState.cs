@@ -1,4 +1,4 @@
-using System;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Domain;
 
@@ -13,7 +13,7 @@ public sealed class LobbyPlayerState
 
     public LobbyPlayerState(PlayerIdentity member, bool isReady)
     {
-        Member = member ?? throw new ArgumentNullException(nameof(member));
+        Member = ArgumentGuard.NotNull(member, nameof(member));
         IsReady = isReady;
     }
 

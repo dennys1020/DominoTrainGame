@@ -1,6 +1,7 @@
 using System;
 using System.ServiceModel;
 using log4net.Ext.Trace;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Shared.Networking;
 
@@ -15,10 +16,7 @@ public sealed class GameChannelCloser
 
     public void Close(ICommunicationObject channel)
     {
-        if (channel == null)
-        {
-            throw new ArgumentNullException(nameof(channel));
-        }
+        ArgumentGuard.ThrowIfNull(channel, nameof(channel), _logger);
 
         try
         {

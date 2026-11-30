@@ -1,5 +1,6 @@
 using System;
 using DominoTrainGame.Server.Application.Domain;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Results;
 
@@ -9,7 +10,7 @@ public sealed class LobbyOutcome<TStatus>
     public LobbyOutcome(TStatus status, LobbyState lobby)
     {
         Status = status;
-        Lobby = lobby ?? throw new ArgumentNullException(nameof(lobby));
+        Lobby = ArgumentGuard.NotNull(lobby, nameof(lobby));
     }
 
     public TStatus Status { get; }

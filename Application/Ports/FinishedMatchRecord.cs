@@ -1,6 +1,6 @@
-using System;
 using System.Collections.Generic;
 using DominoTrainGame.Server.Application.Domain;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Ports;
 
@@ -8,8 +8,8 @@ public sealed class FinishedMatchRecord
 {
     public FinishedMatchRecord(string lobbyCode, IReadOnlyList<PlayerMatchResult> playerResults)
     {
-        LobbyCode = lobbyCode ?? throw new ArgumentNullException(nameof(lobbyCode));
-        PlayerResults = playerResults ?? throw new ArgumentNullException(nameof(playerResults));
+        LobbyCode = ArgumentGuard.NotNull(lobbyCode, nameof(lobbyCode));
+        PlayerResults = ArgumentGuard.NotNull(playerResults, nameof(playerResults));
     }
 
     public string LobbyCode { get; }

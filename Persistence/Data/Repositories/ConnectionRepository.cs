@@ -1,6 +1,6 @@
-using System;
 using System.Data;
 using DominoTrainGame.Server.Application.Ports;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Persistence.Data.Repositories;
 
@@ -10,7 +10,7 @@ public sealed class ConnectionRepository : IConnectionRepository
 
     public ConnectionRepository(DatabaseExecutor databaseExecutor)
     {
-        _databaseExecutor = databaseExecutor ?? throw new ArgumentNullException(nameof(databaseExecutor));
+        _databaseExecutor = ArgumentGuard.NotNull(databaseExecutor, nameof(databaseExecutor));
     }
 
     public bool CanConnect()

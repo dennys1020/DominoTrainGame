@@ -1,5 +1,5 @@
-using System;
 using DominoTrainGame.Server.Application.Domain;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Ports;
 
@@ -8,7 +8,7 @@ public sealed class LobbyInvitationNotice
     public LobbyInvitationNotice(int recipientPlayerId, PlayerIdentity inviter, string code)
     {
         RecipientPlayerId = recipientPlayerId;
-        Inviter = inviter ?? throw new ArgumentNullException(nameof(inviter));
+        Inviter = ArgumentGuard.NotNull(inviter, nameof(inviter));
         Code = code ?? string.Empty;
     }
 

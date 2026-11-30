@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
@@ -6,6 +5,7 @@ using DominoTrainGame.Server.Application.Errors;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Server.Application.State;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.UseCases;
 
@@ -29,19 +29,15 @@ public sealed class MatchUseCases : IMatchUseCases
         IGameNotifier gameNotifier,
         IMatchResultRepository matchResultRepository)
     {
-        _matchRegistry = matchRegistry ?? throw new ArgumentNullException(nameof(matchRegistry));
-        _tileShuffler = tileShuffler ?? throw new ArgumentNullException(nameof(tileShuffler));
-        _gameNotifier = gameNotifier ?? throw new ArgumentNullException(nameof(gameNotifier));
-        _matchResultRepository = matchResultRepository
-            ?? throw new ArgumentNullException(nameof(matchResultRepository));
+        _matchRegistry = ArgumentGuard.NotNull(matchRegistry, nameof(matchRegistry), _logger);
+        _tileShuffler = ArgumentGuard.NotNull(tileShuffler, nameof(tileShuffler), _logger);
+        _gameNotifier = ArgumentGuard.NotNull(gameNotifier, nameof(gameNotifier), _logger);
+        _matchResultRepository = ArgumentGuard.NotNull(matchResultRepository, nameof(matchResultRepository), _logger);
     }
 
     public bool StartMatch(string code, IReadOnlyList<int> playerIds, DominoSet dominoSet)
     {
-        if (dominoSet == null)
-        {
-            throw new ArgumentNullException(nameof(dominoSet));
-        }
+        ArgumentGuard.ThrowIfNull(dominoSet, nameof(dominoSet), _logger);
 
         MatchState matchState = new MatchState(code, playerIds, dominoSet, ShuffleTiles(dominoSet));
         bool wasStarted;
@@ -68,10 +64,7 @@ public sealed class MatchUseCases : IMatchUseCases
 
     public PlayTileStatus PlayTile(int playerId, Tile tile, int trainOwnerId)
     {
-        if (tile == null)
-        {
-            throw new ArgumentNullException(nameof(tile));
-        }
+        ArgumentGuard.ThrowIfNull(tile, nameof(tile), _logger);
 
         PlayTileStatus playTileStatus = PlayTileStatus.MatchNotFound;
         MatchState matchState = _matchRegistry.FindByPlayer(playerId);

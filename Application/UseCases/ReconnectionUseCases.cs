@@ -1,9 +1,9 @@
 using System;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
-using DominoTrainGame.Server.Application.Guards;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.State;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.UseCases;
 

@@ -6,6 +6,7 @@ using System.Linq.Expressions;
 using System.Transactions;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Persistence.Data.Repositories;
 
@@ -22,8 +23,8 @@ public sealed class FriendshipRepository : IFriendshipRepository
 
     public FriendshipRepository(DatabaseExecutor databaseExecutor, IClock clock)
     {
-        _databaseExecutor = databaseExecutor ?? throw new ArgumentNullException(nameof(databaseExecutor));
-        _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+        _databaseExecutor = ArgumentGuard.NotNull(databaseExecutor, nameof(databaseExecutor));
+        _clock = ArgumentGuard.NotNull(clock, nameof(clock));
     }
 
     public PlayerIdentity FindRegisteredPlayer(string username)

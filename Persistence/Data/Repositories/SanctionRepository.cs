@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Persistence.Data.Repositories;
 
@@ -17,7 +18,7 @@ public sealed class SanctionRepository : ISanctionRepository
 
     public SanctionRepository(DatabaseExecutor databaseExecutor)
     {
-        _databaseExecutor = databaseExecutor ?? throw new ArgumentNullException(nameof(databaseExecutor));
+        _databaseExecutor = ArgumentGuard.NotNull(databaseExecutor, nameof(databaseExecutor));
     }
 
     public PlayerSanction FindActiveSanction(int playerId, DateTime now)
@@ -36,10 +37,7 @@ public sealed class SanctionRepository : ISanctionRepository
 
     public bool AddSanction(SanctionRecord sanctionRecord)
     {
-        if (sanctionRecord == null)
-        {
-            throw new ArgumentNullException(nameof(sanctionRecord));
-        }
+        ArgumentGuard.ThrowIfNull(sanctionRecord, nameof(sanctionRecord));
 
         bool wasSaved = _databaseExecutor.Execute(context => InsertBan(context, sanctionRecord));
         return wasSaved;

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Security;
 
@@ -18,10 +19,7 @@ public sealed class ChatMessageFilter : IChatMessageFilter
 
     public ChatMessageFilter(IForbiddenWordSource forbiddenWordSource)
     {
-        if (forbiddenWordSource == null)
-        {
-            throw new ArgumentNullException(nameof(forbiddenWordSource));
-        }
+        ArgumentGuard.ThrowIfNull(forbiddenWordSource, nameof(forbiddenWordSource));
 
         foreach (string forbiddenEntry in forbiddenWordSource.LoadEntries())
         {

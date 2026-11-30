@@ -6,6 +6,7 @@ using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.DominoService;
 using DominoTrainGame.Client.Models.Networking;
 using DominoTrainGame.Client.Models.Resources.Localization;
+using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Networking;
 
 namespace DominoTrainGame.Client.Models;
@@ -72,10 +73,10 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
         LobbyChannel lobbyChannel,
         ClientSession session)
     {
-        _connectionFactory = connectionFactory ?? throw new ArgumentNullException(nameof(connectionFactory));
-        _channelCloser = channelCloser ?? throw new ArgumentNullException(nameof(channelCloser));
-        _lobbyChannel = lobbyChannel ?? throw new ArgumentNullException(nameof(lobbyChannel));
-        _session = session ?? throw new ArgumentNullException(nameof(session));
+        _connectionFactory = ArgumentGuard.NotNull(connectionFactory, nameof(connectionFactory));
+        _channelCloser = ArgumentGuard.NotNull(channelCloser, nameof(channelCloser));
+        _lobbyChannel = ArgumentGuard.NotNull(lobbyChannel, nameof(lobbyChannel));
+        _session = ArgumentGuard.NotNull(session, nameof(session));
         _callGuard = new RemoteCallGuard();
     }
 
@@ -410,8 +411,7 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
             string password,
             SynchronizationContext callerContext)
         {
-            _authenticationServices = authenticationServices
-                ?? throw new ArgumentNullException(nameof(authenticationServices));
+            _authenticationServices = ArgumentGuard.NotNull(authenticationServices, nameof(authenticationServices));
             _identifier = identifier;
             _password = password;
             _callerContext = callerContext;
@@ -436,8 +436,7 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
             RemoteAuthenticationServices authenticationServices,
             SynchronizationContext callerContext)
         {
-            _authenticationServices = authenticationServices
-                ?? throw new ArgumentNullException(nameof(authenticationServices));
+            _authenticationServices = ArgumentGuard.NotNull(authenticationServices, nameof(authenticationServices));
             _callerContext = callerContext;
         }
 
@@ -461,8 +460,7 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
             string email,
             string password)
         {
-            _authenticationServices = authenticationServices
-                ?? throw new ArgumentNullException(nameof(authenticationServices));
+            _authenticationServices = ArgumentGuard.NotNull(authenticationServices, nameof(authenticationServices));
             _username = username;
             _email = email;
             _password = password;

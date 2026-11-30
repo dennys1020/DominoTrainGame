@@ -1,6 +1,6 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
+using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Server.Application.Domain;
@@ -40,10 +40,7 @@ public sealed class Train
 
     public bool CanAccept(Tile tile)
     {
-        if (tile == null)
-        {
-            throw new ArgumentNullException(nameof(tile));
-        }
+        ArgumentGuard.ThrowIfNull(tile, nameof(tile));
 
         bool canAccept = tile.HasPips(EndPips);
         return canAccept;
@@ -58,10 +55,7 @@ public sealed class Train
 
     public void AddTile(Tile tile)
     {
-        if (!CanAccept(tile))
-        {
-            throw new InvalidOperationException("The tile does not match the end of the train.");
-        }
+        ArgumentGuard.ThrowIfInvalidState(!CanAccept(tile), "The tile does not match the end of the train.");
 
         Tile orientedTile = new Tile(EndPips, tile.GetOppositePips(EndPips));
         EndPips = orientedTile.RightPips;

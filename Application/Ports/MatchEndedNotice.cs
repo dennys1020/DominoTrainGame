@@ -1,6 +1,6 @@
-using System;
 using System.Collections.Generic;
 using DominoTrainGame.Server.Application.Domain;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Ports;
 
@@ -8,7 +8,7 @@ public sealed class MatchEndedNotice
 {
     public MatchEndedNotice(IReadOnlyList<int> recipientPlayerIds, MatchEndReason endReason)
     {
-        RecipientPlayerIds = recipientPlayerIds ?? throw new ArgumentNullException(nameof(recipientPlayerIds));
+        RecipientPlayerIds = ArgumentGuard.NotNull(recipientPlayerIds, nameof(recipientPlayerIds));
         EndReason = endReason;
     }
 

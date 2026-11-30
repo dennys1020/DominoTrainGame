@@ -7,6 +7,7 @@ using DominoTrainGame.Client.Models.Callbacks;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.DominoService;
 using DominoTrainGame.Client.Models.Networking;
+using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Networking;
 
 namespace DominoTrainGame.Client.Models;
@@ -40,9 +41,9 @@ public sealed class RemoteSocialServices : IRemoteSocialServices
         IRemoteGameServices gameServices,
         SocialClientCallback callback)
     {
-        _connectionFactory = connectionFactory ?? throw new ArgumentNullException(nameof(connectionFactory));
-        _gameServices = gameServices ?? throw new ArgumentNullException(nameof(gameServices));
-        _callback = callback ?? throw new ArgumentNullException(nameof(callback));
+        _connectionFactory = ArgumentGuard.NotNull(connectionFactory, nameof(connectionFactory), _logger);
+        _gameServices = ArgumentGuard.NotNull(gameServices, nameof(gameServices), _logger);
+        _callback = ArgumentGuard.NotNull(callback, nameof(callback), _logger);
         _friendClientSlot = new DuplexClientSlot<FriendServiceClient>(channelCloser);
         _callGuard = new RemoteCallGuard();
         _friendClientSlot.ClientEnded += HandleFriendClientEnded;

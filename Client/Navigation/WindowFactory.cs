@@ -4,12 +4,13 @@ using System.Windows;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.View.Behaviors;
 using DominoTrainGame.Client.View.Views;
-using DominoTrainGame.Client.ViewModel;
 using DominoTrainGame.Client.ViewModel.Audio;
 using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Navigation;
+using DominoTrainGame.Client.ViewModel;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.View.Navigation;
 
@@ -58,10 +59,7 @@ internal sealed class WindowFactory
         LocalizationViewModel localization,
         IAudioPlayer audioPlayer)
     {
-        if (remoteServices == null)
-        {
-            throw new ArgumentNullException(nameof(remoteServices));
-        }
+        ArgumentGuard.ThrowIfNull(remoteServices, nameof(remoteServices));
 
         _authenticationServices = remoteServices.AuthenticationServices;
         _gameServices = remoteServices.GameServices;
@@ -69,8 +67,8 @@ internal sealed class WindowFactory
         _matchServices = remoteServices.MatchServices;
         _profileServices = remoteServices.ProfileServices;
         _userPreferences = new UserPreferencesStore();
-        _localization = localization ?? throw new ArgumentNullException(nameof(localization));
-        _audioPlayer = audioPlayer ?? throw new ArgumentNullException(nameof(audioPlayer));
+        _localization = ArgumentGuard.NotNull(localization, nameof(localization));
+        _audioPlayer = ArgumentGuard.NotNull(audioPlayer, nameof(audioPlayer));
         _invitationController = new LobbyInvitationController(_gameServices, _localization);
         _connectionLossController = new ConnectionLossController(_gameServices);
 
@@ -259,10 +257,10 @@ internal sealed class WindowFactory
 
     private static Window CreateWindow(Screen screen)
     {
-        if (!_windowsByScreen.ContainsKey(screen))
-        {
-            throw new ArgumentOutOfRangeException(nameof(screen));
-        }
+        ArgumentGuard.ThrowIfOutOfRange(
+            !_windowsByScreen.ContainsKey(screen),
+            nameof(screen),
+            "The screen has no window to create.");
 
         Func<Window> createWindow = _windowsByScreen[screen];
         Window window = createWindow();

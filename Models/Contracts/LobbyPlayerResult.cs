@@ -1,4 +1,4 @@
-using System;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.Models.Contracts;
 
@@ -6,7 +6,7 @@ public sealed class LobbyPlayerResult
 {
     public LobbyPlayerResult(PlayerSummary member, bool isReady)
     {
-        Member = member ?? throw new ArgumentNullException(nameof(member));
+        Member = ArgumentGuard.NotNull(member, nameof(member));
         IsReady = isReady;
     }
 

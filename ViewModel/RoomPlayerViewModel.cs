@@ -1,6 +1,6 @@
-using System;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.ViewModel.Common;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel;
 
@@ -8,10 +8,7 @@ public sealed class RoomPlayerViewModel
 {
     public RoomPlayerViewModel(LobbyPlayerResult player, int currentPlayerId, int hostPlayerId)
     {
-        if (player == null)
-        {
-            throw new ArgumentNullException(nameof(player));
-        }
+        ArgumentGuard.ThrowIfNull(player, nameof(player));
 
         Username = player.Username;
         IsReady = player.IsReady;

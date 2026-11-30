@@ -5,6 +5,7 @@ using System.ServiceModel.Security;
 using System.Threading.Tasks;
 using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.DominoService;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.Models.Networking;
 
@@ -50,20 +51,9 @@ internal sealed class RemoteCallGuard
         ServiceFailureMapping<TStatus> failures,
         Func<TStatus, TResult> createFailure)
     {
-        if (call == null)
-        {
-            throw new ArgumentNullException(nameof(call));
-        }
-
-        if (failures == null)
-        {
-            throw new ArgumentNullException(nameof(failures));
-        }
-
-        if (createFailure == null)
-        {
-            throw new ArgumentNullException(nameof(createFailure));
-        }
+        ArgumentGuard.ThrowIfNull(call, nameof(call), _logger);
+        ArgumentGuard.ThrowIfNull(failures, nameof(failures), _logger);
+        ArgumentGuard.ThrowIfNull(createFailure, nameof(createFailure), _logger);
 
         Task<TResult> execution = ExecuteCoreAsync(call, failures, createFailure);
         return execution;

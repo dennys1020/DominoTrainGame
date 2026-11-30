@@ -3,6 +3,7 @@ using System.Globalization;
 using System.ServiceModel;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Errors;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Service.Faults;
 
@@ -34,10 +35,7 @@ public sealed class ServiceFaultTranslator
 
     public TResult Execute<TResult>(Func<TResult> operation, GameServiceFaultCode invalidInputFaultCode)
     {
-        if (operation == null)
-        {
-            throw new ArgumentNullException(nameof(operation));
-        }
+        ArgumentGuard.ThrowIfNull(operation, nameof(operation), _logger);
 
         TResult result;
 
@@ -76,10 +74,7 @@ public sealed class ServiceFaultTranslator
         ArgumentException exception,
         GameServiceFaultCode invalidInputFaultCode)
     {
-        if (exception == null)
-        {
-            throw new ArgumentNullException(nameof(exception));
-        }
+        ArgumentGuard.ThrowIfNull(exception, nameof(exception), _logger);
 
         _logger.Warn(CreateLogMessage(InvalidInputMessageFormat), exception);
         FaultException<GameServiceFault> fault = GameFaultFactory.Create(invalidInputFaultCode);
@@ -89,10 +84,7 @@ public sealed class ServiceFaultTranslator
 
     public FaultException<GameServiceFault> TranslateDatabaseUnavailable(DatabaseUnavailableException exception)
     {
-        if (exception == null)
-        {
-            throw new ArgumentNullException(nameof(exception));
-        }
+        ArgumentGuard.ThrowIfNull(exception, nameof(exception), _logger);
 
         FaultException<GameServiceFault> fault = CreateLoggedFault(
             DatabaseUnavailableMessageFormat,
@@ -104,10 +96,7 @@ public sealed class ServiceFaultTranslator
 
     public FaultException<GameServiceFault> TranslateEmailUnavailable(EmailUnavailableException exception)
     {
-        if (exception == null)
-        {
-            throw new ArgumentNullException(nameof(exception));
-        }
+        ArgumentGuard.ThrowIfNull(exception, nameof(exception), _logger);
 
         FaultException<GameServiceFault> fault = CreateLoggedFault(
             EmailUnavailableMessageFormat,

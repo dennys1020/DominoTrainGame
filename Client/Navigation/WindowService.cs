@@ -11,6 +11,7 @@ using DominoTrainGame.Client.View.Behaviors;
 using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Navigation;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.View.Navigation;
 
@@ -33,9 +34,9 @@ internal sealed class WindowService : IWindowService
 
     public WindowService(Window window, WindowFactory windowFactory, LocalizationViewModel localization)
     {
-        _window = window ?? throw new ArgumentNullException(nameof(window));
-        _windowFactory = windowFactory ?? throw new ArgumentNullException(nameof(windowFactory));
-        _localization = localization ?? throw new ArgumentNullException(nameof(localization));
+        _window = ArgumentGuard.NotNull(window, nameof(window), _logger);
+        _windowFactory = ArgumentGuard.NotNull(windowFactory, nameof(windowFactory), _logger);
+        _localization = ArgumentGuard.NotNull(localization, nameof(localization), _logger);
         _floatingWindowsByScreen = new Dictionary<Screen, Window>();
     }
 

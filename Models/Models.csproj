@@ -98,6 +98,9 @@
     <Compile Include="..\Shared\Common\InputText.cs">
       <Link>Shared\InputText.cs</Link>
     </Compile>
+    <Compile Include="..\Shared\Guards\ArgumentGuard.cs">
+      <Link>Shared\ArgumentGuard.cs</Link>
+    </Compile>
     <Compile Include="..\Shared\Common\GameLanguage.cs">
       <Link>Shared\GameLanguage.cs</Link>
     </Compile>

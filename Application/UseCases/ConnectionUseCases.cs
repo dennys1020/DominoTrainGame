@@ -1,6 +1,6 @@
-using System;
 using DominoTrainGame.Server.Application.Errors;
 using DominoTrainGame.Server.Application.Ports;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.UseCases;
 
@@ -10,8 +10,7 @@ public sealed class ConnectionUseCases : IConnectionUseCases
 
     public ConnectionUseCases(IConnectionRepository connectionRepository)
     {
-        _connectionRepository = connectionRepository
-            ?? throw new ArgumentNullException(nameof(connectionRepository));
+        _connectionRepository = ArgumentGuard.NotNull(connectionRepository, nameof(connectionRepository));
     }
 
     public void VerifyDatabaseConnection()

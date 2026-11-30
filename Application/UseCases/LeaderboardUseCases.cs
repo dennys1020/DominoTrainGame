@@ -1,7 +1,7 @@
-using System;
 using System.Collections.Generic;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.UseCases;
 
@@ -13,8 +13,7 @@ public sealed class LeaderboardUseCases : ILeaderboardUseCases
 
     public LeaderboardUseCases(IMatchResultRepository matchResultRepository)
     {
-        _matchResultRepository = matchResultRepository
-            ?? throw new ArgumentNullException(nameof(matchResultRepository));
+        _matchResultRepository = ArgumentGuard.NotNull(matchResultRepository, nameof(matchResultRepository));
     }
 
     public IReadOnlyList<LeaderboardEntry> GetLeaderboard()

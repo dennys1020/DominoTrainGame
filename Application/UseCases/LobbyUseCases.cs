@@ -6,6 +6,7 @@ using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Server.Application.State;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Server.Application.UseCases;
@@ -34,21 +35,17 @@ public sealed class LobbyUseCases : ILobbyUseCases
         IFriendUseCases friendUseCases,
         IMatchUseCases matchUseCases)
     {
-        _lobbyRegistry = lobbyRegistry ?? throw new ArgumentNullException(nameof(lobbyRegistry));
-        _gameNotifier = gameNotifier ?? throw new ArgumentNullException(nameof(gameNotifier));
-        _chatMessageFilter = chatMessageFilter ?? throw new ArgumentNullException(nameof(chatMessageFilter));
-        _chatSanctionUseCases = chatSanctionUseCases
-            ?? throw new ArgumentNullException(nameof(chatSanctionUseCases));
-        _friendUseCases = friendUseCases ?? throw new ArgumentNullException(nameof(friendUseCases));
-        _matchUseCases = matchUseCases ?? throw new ArgumentNullException(nameof(matchUseCases));
+        _lobbyRegistry = ArgumentGuard.NotNull(lobbyRegistry, nameof(lobbyRegistry), _logger);
+        _gameNotifier = ArgumentGuard.NotNull(gameNotifier, nameof(gameNotifier), _logger);
+        _chatMessageFilter = ArgumentGuard.NotNull(chatMessageFilter, nameof(chatMessageFilter), _logger);
+        _chatSanctionUseCases = ArgumentGuard.NotNull(chatSanctionUseCases, nameof(chatSanctionUseCases), _logger);
+        _friendUseCases = ArgumentGuard.NotNull(friendUseCases, nameof(friendUseCases), _logger);
+        _matchUseCases = ArgumentGuard.NotNull(matchUseCases, nameof(matchUseCases), _logger);
     }
 
     public LobbyOutcome<CreateLobbyStatus> CreateLobby(PlayerIdentity host)
     {
-        if (host == null)
-        {
-            throw new ArgumentNullException(nameof(host));
-        }
+        ArgumentGuard.ThrowIfNull(host, nameof(host), _logger);
 
         LobbyState lobby = LobbyState.Empty;
         CreateLobbyStatus createLobbyStatus = CreateLobbyStatus.PlayerBanned;
@@ -79,10 +76,7 @@ public sealed class LobbyUseCases : ILobbyUseCases
 
     public LobbyOutcome<JoinLobbyStatus> JoinLobby(PlayerIdentity member, string code)
     {
-        if (member == null)
-        {
-            throw new ArgumentNullException(nameof(member));
-        }
+        ArgumentGuard.ThrowIfNull(member, nameof(member), _logger);
 
         string normalizedCode = _lobbyRegistry.NormalizeCode(code);
         LobbyOutcome<JoinLobbyStatus> lobbyJoin = new LobbyOutcome<JoinLobbyStatus>(

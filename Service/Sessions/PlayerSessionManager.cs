@@ -3,6 +3,7 @@ using System.ServiceModel;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Service.Faults;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Service.Sessions;
 
@@ -23,8 +24,8 @@ public sealed class PlayerSessionManager<TCallback>
 
     public PlayerSessionManager(PlayerSessionRegistry<TCallback> sessions, SessionTokenRegistry sessionTokens)
     {
-        _sessions = sessions ?? throw new ArgumentNullException(nameof(sessions));
-        _sessionTokens = sessionTokens ?? throw new ArgumentNullException(nameof(sessionTokens));
+        _sessions = ArgumentGuard.NotNull(sessions, nameof(sessions), _logger);
+        _sessionTokens = ArgumentGuard.NotNull(sessionTokens, nameof(sessionTokens), _logger);
     }
 
     public event EventHandler<PlayerSessionEventArgs> PlayerConnected;
@@ -33,10 +34,7 @@ public sealed class PlayerSessionManager<TCallback>
 
     public string IssueToken(PlayerIdentity player)
     {
-        if (player == null)
-        {
-            throw new ArgumentNullException(nameof(player));
-        }
+        ArgumentGuard.ThrowIfNull(player, nameof(player), _logger);
 
         bool isAlreadyConnected = _sessions.IsOnline(player.PlayerId);
 

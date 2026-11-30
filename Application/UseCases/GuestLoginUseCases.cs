@@ -1,7 +1,7 @@
-using System;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.UseCases;
 
@@ -22,9 +22,11 @@ public sealed class GuestLoginUseCases : IGuestLoginUseCases
 
     public GuestLoginUseCases(IPlayerRepository playerRepository, IGuestUsernameGenerator guestUsernameGenerator)
     {
-        _playerRepository = playerRepository ?? throw new ArgumentNullException(nameof(playerRepository));
-        _guestUsernameGenerator = guestUsernameGenerator
-            ?? throw new ArgumentNullException(nameof(guestUsernameGenerator));
+        _playerRepository = ArgumentGuard.NotNull(playerRepository, nameof(playerRepository), _logger);
+        _guestUsernameGenerator = ArgumentGuard.NotNull(
+            guestUsernameGenerator,
+            nameof(guestUsernameGenerator),
+            _logger);
     }
 
     public PlayerIdentity LogInAsGuest()

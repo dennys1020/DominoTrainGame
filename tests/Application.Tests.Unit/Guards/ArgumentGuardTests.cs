@@ -1,5 +1,5 @@
 using System;
-using DominoTrainGame.Server.Application.Guards;
+using DominoTrainGame.Shared.Guards;
 using log4net;
 using NSubstitute;
 using NUnit.Framework;
@@ -18,10 +18,12 @@ public sealed class ArgumentGuardTests
     private const string WhitespaceText = "   ";
     private const string MissingArgumentFormat = "A required argument is missing. Parameter: {0}";
     private const string EmptyArgumentFormat = "A required text argument is empty. Parameter: {0}";
+    private const string RejectionReason = "The value is not accepted.";
 
     private ILog _logger;
     private object _argument;
     private string _text;
+    private bool _isConditionRejected;
 
     [SetUp]
     public void SetUp()
@@ -29,6 +31,7 @@ public sealed class ArgumentGuardTests
         _logger = Substitute.For<ILog>();
         _argument = new object();
         _text = ValidText;
+        _isConditionRejected = false;
     }
 
     [Test]
@@ -133,6 +136,80 @@ public sealed class ArgumentGuardTests
         _logger.Received(ExpectedCallCount).WarnFormat(EmptyArgumentFormat, TextParameterName);
     }
 
+    [Test]
+    public void Test_NotNull_NullArgumentWithoutLogger_ThrowsArgumentNullException()
+    {
+        _argument = null;
+
+        Assert.Throws<ArgumentNullException>(GuardNotNullArgumentWithoutLogger);
+    }
+
+    [Test]
+    public void Test_ThrowIfNull_NullArgumentWithoutLogger_ThrowsArgumentNullException()
+    {
+        _argument = null;
+
+        Assert.Throws<ArgumentNullException>(GuardArrangedArgumentWithoutLogger);
+    }
+
+    [Test]
+    public void Test_ThrowIfNull_PresentArgumentWithoutLogger_DoesNotThrow()
+    {
+        Assert.DoesNotThrow(GuardArrangedArgumentWithoutLogger);
+    }
+
+    [Test]
+    public void Test_ThrowIfInvalid_AcceptedCondition_DoesNotThrow()
+    {
+        Assert.DoesNotThrow(GuardArrangedCondition);
+    }
+
+    [Test]
+    public void Test_ThrowIfInvalid_RejectedCondition_ThrowsArgumentException()
+    {
+        _isConditionRejected = true;
+
+        Assert.Throws<ArgumentException>(GuardArrangedCondition);
+    }
+
+    [Test]
+    public void Test_ThrowIfInvalid_RejectedCondition_NamesRejectedParameter()
+    {
+        _isConditionRejected = true;
+
+        Assert.That(
+            GuardArrangedCondition,
+            Throws.ArgumentException.With.Property(ParameterNamePropertyName).EqualTo(ParameterName));
+    }
+
+    [Test]
+    public void Test_ThrowIfOutOfRange_AcceptedCondition_DoesNotThrow()
+    {
+        Assert.DoesNotThrow(GuardArrangedRange);
+    }
+
+    [Test]
+    public void Test_ThrowIfOutOfRange_RejectedCondition_ThrowsArgumentOutOfRangeException()
+    {
+        _isConditionRejected = true;
+
+        Assert.Throws<ArgumentOutOfRangeException>(GuardArrangedRange);
+    }
+
+    [Test]
+    public void Test_ThrowIfInvalidState_AcceptedCondition_DoesNotThrow()
+    {
+        Assert.DoesNotThrow(GuardArrangedState);
+    }
+
+    [Test]
+    public void Test_ThrowIfInvalidState_RejectedCondition_ThrowsInvalidOperationException()
+    {
+        _isConditionRejected = true;
+
+        Assert.Throws<InvalidOperationException>(GuardArrangedState);
+    }
+
     private static bool IsRejected(Action guard)
     {
         bool isRejected = false;
@@ -162,5 +239,30 @@ public sealed class ArgumentGuardTests
     private void GuardArrangedText()
     {
         ArgumentGuard.ThrowIfEmpty(_text, TextParameterName, _logger);
+    }
+
+    private void GuardNotNullArgumentWithoutLogger()
+    {
+        ArgumentGuard.NotNull(_argument, ParameterName);
+    }
+
+    private void GuardArrangedArgumentWithoutLogger()
+    {
+        ArgumentGuard.ThrowIfNull(_argument, ParameterName);
+    }
+
+    private void GuardArrangedCondition()
+    {
+        ArgumentGuard.ThrowIfInvalid(_isConditionRejected, ParameterName, RejectionReason);
+    }
+
+    private void GuardArrangedRange()
+    {
+        ArgumentGuard.ThrowIfOutOfRange(_isConditionRejected, ParameterName, RejectionReason);
+    }
+
+    private void GuardArrangedState()
+    {
+        ArgumentGuard.ThrowIfInvalidState(_isConditionRejected, RejectionReason);
     }
 }

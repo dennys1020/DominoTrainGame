@@ -4,6 +4,7 @@ using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.DominoService;
 using DominoTrainGame.Client.Models.Networking;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Networking;
 
 namespace DominoTrainGame.Client.Models;
@@ -33,9 +34,9 @@ public sealed class RemoteProfileServices : IRemoteProfileServices
         GameChannelCloser channelCloser,
         ClientSession session)
     {
-        _connectionFactory = connectionFactory ?? throw new ArgumentNullException(nameof(connectionFactory));
-        _channelCloser = channelCloser ?? throw new ArgumentNullException(nameof(channelCloser));
-        _session = session ?? throw new ArgumentNullException(nameof(session));
+        _connectionFactory = ArgumentGuard.NotNull(connectionFactory, nameof(connectionFactory));
+        _channelCloser = ArgumentGuard.NotNull(channelCloser, nameof(channelCloser));
+        _session = ArgumentGuard.NotNull(session, nameof(session));
         _callGuard = new RemoteCallGuard();
     }
 
@@ -91,10 +92,7 @@ public sealed class RemoteProfileServices : IRemoteProfileServices
 
     public Task<ProfileActionResult> UpdateSocialLinksAsync(ProfileSocialLinks socialLinks)
     {
-        if (socialLinks == null)
-        {
-            throw new ArgumentNullException(nameof(socialLinks));
-        }
+        ArgumentGuard.ThrowIfNull(socialLinks, nameof(socialLinks));
 
         SocialLinksUpdateRequest socialLinksUpdateRequest = new SocialLinksUpdateRequest
         {
@@ -204,9 +202,9 @@ public sealed class RemoteProfileServices : IRemoteProfileServices
             TRequest request,
             Func<ProfileServiceClient, TRequest, Task<TResult>> call)
         {
-            _profileServices = profileServices ?? throw new ArgumentNullException(nameof(profileServices));
+            _profileServices = ArgumentGuard.NotNull(profileServices, nameof(profileServices));
             _request = request;
-            _call = call ?? throw new ArgumentNullException(nameof(call));
+            _call = ArgumentGuard.NotNull(call, nameof(call));
         }
 
         public Task<TResult> SendAsync()

@@ -1,6 +1,6 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Domain;
 
@@ -24,22 +24,14 @@ public sealed class MatchState
         DominoSet dominoSet,
         IReadOnlyList<Tile> shuffledTiles)
     {
-        if (playerIds == null)
-        {
-            throw new ArgumentNullException(nameof(playerIds));
-        }
+        ArgumentGuard.ThrowIfNull(playerIds, nameof(playerIds));
+        ArgumentGuard.ThrowIfNull(dominoSet, nameof(dominoSet));
+        ArgumentGuard.ThrowIfOutOfRange(
+            !dominoSet.SupportsPlayerCount(playerIds.Count),
+            nameof(playerIds),
+            "The domino set does not support that number of players.");
 
-        if (dominoSet == null)
-        {
-            throw new ArgumentNullException(nameof(dominoSet));
-        }
-
-        if (!dominoSet.SupportsPlayerCount(playerIds.Count))
-        {
-            throw new ArgumentOutOfRangeException(nameof(playerIds));
-        }
-
-        Code = code ?? throw new ArgumentNullException(nameof(code));
+        Code = ArgumentGuard.NotNull(code, nameof(code));
         DominoSet = dominoSet;
         _playerIds = new List<int>(playerIds);
         SyncRoot = new object();
@@ -100,10 +92,7 @@ public sealed class MatchState
 
     public void StartNextRound(IReadOnlyList<Tile> shuffledTiles)
     {
-        if (shuffledTiles == null)
-        {
-            throw new ArgumentNullException(nameof(shuffledTiles));
-        }
+        ArgumentGuard.ThrowIfNull(shuffledTiles, nameof(shuffledTiles));
 
         bool canStartNextRound = CurrentRound.IsFinished && HasNextRound;
 

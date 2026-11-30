@@ -1,7 +1,7 @@
-using System;
 using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel;
 
@@ -19,8 +19,8 @@ public sealed class SettingsViewModel : ScreenViewModel
         IUserPreferencesStore userPreferences,
         IAudioPlayer audioPlayer) : base(windowService)
     {
-        _userPreferences = userPreferences ?? throw new ArgumentNullException(nameof(userPreferences));
-        _audioPlayer = audioPlayer ?? throw new ArgumentNullException(nameof(audioPlayer));
+        _userPreferences = ArgumentGuard.NotNull(userPreferences, nameof(userPreferences));
+        _audioPlayer = ArgumentGuard.NotNull(audioPlayer, nameof(audioPlayer));
         _musicVolume = _userPreferences.MusicVolume;
         _soundEffectsVolume = _userPreferences.SoundEffectsVolume;
         _isFullScreenEnabled = WindowService.IsMainWindowFullScreen();

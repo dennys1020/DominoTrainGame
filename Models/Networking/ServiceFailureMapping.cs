@@ -1,5 +1,6 @@
 using System;
 using DominoTrainGame.Client.Models.DominoService;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.Models.Networking;
 
@@ -13,8 +14,8 @@ internal sealed class ServiceFailureMapping<TStatus>
         TStatus serverError,
         TStatus serverUnavailable)
     {
-        OperationName = operationName ?? throw new ArgumentNullException(nameof(operationName));
-        _mapFault = mapFault ?? throw new ArgumentNullException(nameof(mapFault));
+        OperationName = ArgumentGuard.NotNull(operationName, nameof(operationName));
+        _mapFault = ArgumentGuard.NotNull(mapFault, nameof(mapFault));
         ServerError = serverError;
         ServerUnavailable = serverUnavailable;
     }

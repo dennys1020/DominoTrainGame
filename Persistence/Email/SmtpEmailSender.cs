@@ -1,10 +1,10 @@
-using System;
 using System.Globalization;
 using System.Net.Mail;
 using System.Resources;
 using DominoTrainGame.Server.Application.Errors;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Persistence.Email;
 
@@ -25,15 +25,14 @@ public sealed class SmtpEmailSender : IEmailSender
 
     public void SendVerificationCode(string recipientEmail, string verificationCode, string language)
     {
-        if (string.IsNullOrWhiteSpace(recipientEmail))
-        {
-            throw new ArgumentException("The recipient email cannot be empty.", nameof(recipientEmail));
-        }
-
-        if (string.IsNullOrWhiteSpace(verificationCode))
-        {
-            throw new ArgumentException("The verification code cannot be empty.", nameof(verificationCode));
-        }
+        ArgumentGuard.ThrowIfInvalid(
+            string.IsNullOrWhiteSpace(recipientEmail),
+            nameof(recipientEmail),
+            "The recipient email cannot be empty.");
+        ArgumentGuard.ThrowIfInvalid(
+            string.IsNullOrWhiteSpace(verificationCode),
+            nameof(verificationCode),
+            "The verification code cannot be empty.");
 
         CultureInfo emailCulture = ResolveCulture(language);
 
@@ -69,10 +68,9 @@ public sealed class SmtpEmailSender : IEmailSender
     {
         string template = _emailTemplates.GetString(templateKey, emailCulture);
 
-        if (string.IsNullOrEmpty(template))
-        {
-            throw new InvalidOperationException("The email template is missing from the resources.");
-        }
+        ArgumentGuard.ThrowIfInvalidState(
+            string.IsNullOrEmpty(template),
+            "The email template is missing from the resources.");
 
         return template;
     }

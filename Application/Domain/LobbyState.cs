@@ -1,4 +1,4 @@
-using System;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Domain;
 
@@ -11,9 +11,9 @@ public sealed class LobbyState
 
     public LobbyState(string code, LobbyRoster roster, DominoSet dominoSet)
     {
-        Code = code ?? throw new ArgumentNullException(nameof(code));
-        Roster = roster ?? throw new ArgumentNullException(nameof(roster));
-        DominoSet = dominoSet ?? throw new ArgumentNullException(nameof(dominoSet));
+        Code = ArgumentGuard.NotNull(code, nameof(code));
+        Roster = ArgumentGuard.NotNull(roster, nameof(roster));
+        DominoSet = ArgumentGuard.NotNull(dominoSet, nameof(dominoSet));
     }
 
     public static LobbyState Empty { get; }
@@ -68,10 +68,7 @@ public sealed class LobbyState
 
     public bool FitsDominoSet(DominoSet dominoSet)
     {
-        if (dominoSet == null)
-        {
-            throw new ArgumentNullException(nameof(dominoSet));
-        }
+        ArgumentGuard.ThrowIfNull(dominoSet, nameof(dominoSet));
 
         bool fitsDominoSet = Roster.Count <= dominoSet.MaximumPlayerCount;
         return fitsDominoSet;

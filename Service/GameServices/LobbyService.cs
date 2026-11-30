@@ -8,6 +8,7 @@ using DominoTrainGame.Server.Service.Contracts;
 using DominoTrainGame.Server.Service.DataContracts;
 using DominoTrainGame.Server.Service.Faults;
 using DominoTrainGame.Server.Service.Sessions;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Service.Implementation;
 
@@ -27,12 +28,11 @@ public sealed class LobbyService : ILobbyService
         PlayerSessionManager<IGameClientCallback> lobbySessionManager,
         ServiceFaultTranslator faultTranslator)
     {
-        _lobbyUseCases = lobbyUseCases ?? throw new ArgumentNullException(nameof(lobbyUseCases));
-        _invitationUseCases = invitationUseCases ?? throw new ArgumentNullException(nameof(invitationUseCases));
-        _reconnectionUseCases = reconnectionUseCases
-            ?? throw new ArgumentNullException(nameof(reconnectionUseCases));
-        _lobbySessionManager = lobbySessionManager ?? throw new ArgumentNullException(nameof(lobbySessionManager));
-        _faultTranslator = faultTranslator ?? throw new ArgumentNullException(nameof(faultTranslator));
+        _lobbyUseCases = ArgumentGuard.NotNull(lobbyUseCases, nameof(lobbyUseCases));
+        _invitationUseCases = ArgumentGuard.NotNull(invitationUseCases, nameof(invitationUseCases));
+        _reconnectionUseCases = ArgumentGuard.NotNull(reconnectionUseCases, nameof(reconnectionUseCases));
+        _lobbySessionManager = ArgumentGuard.NotNull(lobbySessionManager, nameof(lobbySessionManager));
+        _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator));
         _lobbySessionManager.PlayerDisconnected += HandlePlayerDisconnected;
     }
 

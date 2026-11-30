@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Ports;
 
@@ -10,9 +11,9 @@ public sealed class PlayerLeftNotice
         int playerId,
         DominoTrainGame.Server.Application.Domain.LobbyRoster roster)
     {
-        RecipientPlayerIds = recipientPlayerIds ?? throw new ArgumentNullException(nameof(recipientPlayerIds));
+        RecipientPlayerIds = ArgumentGuard.NotNull(recipientPlayerIds, nameof(recipientPlayerIds));
         PlayerId = playerId;
-        Roster = roster ?? throw new ArgumentNullException(nameof(roster));
+        Roster = ArgumentGuard.NotNull(roster, nameof(roster));
     }
 
     public IReadOnlyList<int> RecipientPlayerIds { get; }

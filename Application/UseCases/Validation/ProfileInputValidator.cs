@@ -2,8 +2,8 @@ using System;
 using System.Text.RegularExpressions;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
-using DominoTrainGame.Server.Application.Guards;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Server.Application.UseCases.Validation;
@@ -113,8 +113,9 @@ public static class ProfileInputValidator
         {
             isMatch = formatRegex.IsMatch(value);
         }
-        catch (RegexMatchTimeoutException)
+        catch (RegexMatchTimeoutException exception)
         {
+            _logger.Warn("A format check took longer than its timeout, so the value was rejected.", exception);
             isMatch = false;
         }
 

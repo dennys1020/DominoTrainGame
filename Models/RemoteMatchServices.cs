@@ -6,6 +6,7 @@ using DominoTrainGame.Client.Models.Callbacks;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.DominoService;
 using DominoTrainGame.Client.Models.Networking;
+using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Networking;
 
 namespace DominoTrainGame.Client.Models;
@@ -50,10 +51,10 @@ public sealed class RemoteMatchServices : IRemoteMatchServices
         ClientSession session,
         GameClientCallback callback)
     {
-        _connectionFactory = connectionFactory ?? throw new ArgumentNullException(nameof(connectionFactory));
-        _channelCloser = channelCloser ?? throw new ArgumentNullException(nameof(channelCloser));
-        _session = session ?? throw new ArgumentNullException(nameof(session));
-        _callback = callback ?? throw new ArgumentNullException(nameof(callback));
+        _connectionFactory = ArgumentGuard.NotNull(connectionFactory, nameof(connectionFactory));
+        _channelCloser = ArgumentGuard.NotNull(channelCloser, nameof(channelCloser));
+        _session = ArgumentGuard.NotNull(session, nameof(session));
+        _callback = ArgumentGuard.NotNull(callback, nameof(callback));
         _callGuard = new RemoteCallGuard();
     }
 
@@ -256,8 +257,8 @@ public sealed class RemoteMatchServices : IRemoteMatchServices
 
         public TilePlay(RemoteMatchServices matchServices, TileSummary tile, int trainId)
         {
-            _matchServices = matchServices ?? throw new ArgumentNullException(nameof(matchServices));
-            _tile = tile ?? throw new ArgumentNullException(nameof(tile));
+            _matchServices = ArgumentGuard.NotNull(matchServices, nameof(matchServices));
+            _tile = ArgumentGuard.NotNull(tile, nameof(tile));
             _trainId = trainId;
         }
 

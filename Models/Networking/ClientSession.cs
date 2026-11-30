@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.Models.Networking;
 
@@ -221,10 +222,7 @@ public sealed class ClientSession
 
     public LobbyResult StoreLobby(LobbyResult lobby)
     {
-        if (lobby == null)
-        {
-            throw new ArgumentNullException(nameof(lobby));
-        }
+        ArgumentGuard.ThrowIfNull(lobby, nameof(lobby));
 
         LobbyResult currentLobby;
 
@@ -262,10 +260,7 @@ public sealed class ClientSession
 
     public void StoreMatch(MatchSnapshot matchSnapshot)
     {
-        if (matchSnapshot == null)
-        {
-            throw new ArgumentNullException(nameof(matchSnapshot));
-        }
+        ArgumentGuard.ThrowIfNull(matchSnapshot, nameof(matchSnapshot));
 
         lock (_sessionSyncRoot)
         {
@@ -290,10 +285,7 @@ public sealed class ClientSession
 
     public void StoreRound(RoundSummary roundSummary)
     {
-        if (roundSummary == null)
-        {
-            throw new ArgumentNullException(nameof(roundSummary));
-        }
+        ArgumentGuard.ThrowIfNull(roundSummary, nameof(roundSummary));
 
         lock (_sessionSyncRoot)
         {
@@ -311,10 +303,7 @@ public sealed class ClientSession
 
     public void StoreHand(PlayerHand hand)
     {
-        if (hand == null)
-        {
-            throw new ArgumentNullException(nameof(hand));
-        }
+        ArgumentGuard.ThrowIfNull(hand, nameof(hand));
 
         lock (_sessionSyncRoot)
         {
@@ -337,10 +326,7 @@ public sealed class ClientSession
 
     public bool TryApplyLobbyUpdate(long version, Func<LobbyResult, LobbyResult> update)
     {
-        if (update == null)
-        {
-            throw new ArgumentNullException(nameof(update));
-        }
+        ArgumentGuard.ThrowIfNull(update, nameof(update));
 
         bool wasApplied;
 

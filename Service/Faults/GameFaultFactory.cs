@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ServiceModel;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Service.Faults;
 
@@ -22,10 +23,7 @@ internal static class GameFaultFactory
         TStatus successStatus,
         Func<TStatus, GameServiceFaultCode> mapFaultCode)
     {
-        if (mapFaultCode == null)
-        {
-            throw new ArgumentNullException(nameof(mapFaultCode));
-        }
+        ArgumentGuard.ThrowIfNull(mapFaultCode, nameof(mapFaultCode));
 
         bool isRejected = !EqualityComparer<TStatus>.Default.Equals(status, successStatus);
 

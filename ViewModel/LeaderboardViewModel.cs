@@ -9,6 +9,7 @@ using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel;
 
@@ -23,7 +24,7 @@ public sealed class LeaderboardViewModel : ScreenViewModel
     public LeaderboardViewModel(IWindowService windowService, IRemoteMatchServices matchServices)
         : base(windowService)
     {
-        _matchServices = matchServices ?? throw new ArgumentNullException(nameof(matchServices));
+        _matchServices = ArgumentGuard.NotNull(matchServices, nameof(matchServices));
         RefreshCommand = new AsyncRelayCommand(RefreshAsync);
         RefreshCommand.Execute(null);
     }

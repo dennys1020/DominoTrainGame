@@ -9,6 +9,7 @@ using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Navigation;
+using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Client.ViewModel;
@@ -37,11 +38,11 @@ public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
         LobbyChatViewModel chat,
         PlayerAvatarLoader avatarLoader) : base(windowService)
     {
-        _gameServices = gameServices ?? throw new ArgumentNullException(nameof(gameServices));
+        _gameServices = ArgumentGuard.NotNull(gameServices, nameof(gameServices));
         _lobbyEvents = _gameServices.LobbyEvents;
-        InviteFriends = inviteFriends ?? throw new ArgumentNullException(nameof(inviteFriends));
-        Chat = chat ?? throw new ArgumentNullException(nameof(chat));
-        _avatarLoader = avatarLoader ?? throw new ArgumentNullException(nameof(avatarLoader));
+        InviteFriends = ArgumentGuard.NotNull(inviteFriends, nameof(inviteFriends));
+        Chat = ArgumentGuard.NotNull(chat, nameof(chat));
+        _avatarLoader = ArgumentGuard.NotNull(avatarLoader, nameof(avatarLoader));
         _loadPlayerAvatarsCommand = new AsyncRelayCommand(LoadPlayerAvatarsAsync);
 
         BackCommand = new AsyncRelayCommand(LeaveRoomAsync);

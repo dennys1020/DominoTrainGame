@@ -8,6 +8,7 @@ using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Navigation;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel;
 
@@ -38,8 +39,8 @@ public sealed class ProfileViewModel : ScreenViewModel
         IRemoteProfileServices profileServices,
         ProfileOwner profileOwner) : base(windowService)
     {
-        _profileServices = profileServices ?? throw new ArgumentNullException(nameof(profileServices));
-        _profileOwner = profileOwner ?? throw new ArgumentNullException(nameof(profileOwner));
+        _profileServices = ArgumentGuard.NotNull(profileServices, nameof(profileServices));
+        _profileOwner = ArgumentGuard.NotNull(profileOwner, nameof(profileOwner));
         _loadedProfile = PlayerProfile.Empty;
         _username = string.Empty;
         _biography = string.Empty;

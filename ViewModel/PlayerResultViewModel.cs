@@ -1,17 +1,14 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using DominoTrainGame.Client.Models.Contracts;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel;
 public sealed class PlayerResultViewModel
 {
     public PlayerResultViewModel(PlayerSummary player, IReadOnlyList<int> roundScores, int winningTotal)
     {
-        if (player == null)
-        {
-            throw new ArgumentNullException(nameof(player));
-        }
+        ArgumentGuard.ThrowIfNull(player, nameof(player));
 
         Username = player.Username;
         Scores = roundScores ?? new List<int>();

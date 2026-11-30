@@ -1,5 +1,5 @@
-using System;
 using System.Collections.Generic;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Domain;
 
@@ -11,7 +11,7 @@ public sealed class Boneyard
 
     public Boneyard(IEnumerable<Tile> tiles)
     {
-        _tiles = new Queue<Tile>(tiles ?? throw new ArgumentNullException(nameof(tiles)));
+        _tiles = new Queue<Tile>(ArgumentGuard.NotNull(tiles, nameof(tiles)));
     }
 
     public int Count => _tiles.Count;
@@ -20,10 +20,7 @@ public sealed class Boneyard
 
     public Tile Draw()
     {
-        if (!HasTiles)
-        {
-            throw new InvalidOperationException("The boneyard is empty.");
-        }
+        ArgumentGuard.ThrowIfInvalidState(!HasTiles, "The boneyard is empty.");
 
         Tile tile = _tiles.Dequeue();
         return tile;
@@ -31,10 +28,7 @@ public sealed class Boneyard
 
     public void ReturnTiles(IEnumerable<Tile> tiles)
     {
-        if (tiles == null)
-        {
-            throw new ArgumentNullException(nameof(tiles));
-        }
+        ArgumentGuard.ThrowIfNull(tiles, nameof(tiles));
 
         foreach (Tile tile in tiles)
         {
