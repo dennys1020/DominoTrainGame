@@ -5,7 +5,7 @@ namespace DominoTrainGame.Server.Application.Domain;
 public sealed class Tile
 {
     public const int MinimumPips = 0;
-    private const int EmptyPips = -1;
+    public const int EmptyPips = -1;
 
     static Tile()
     {

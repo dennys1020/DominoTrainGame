@@ -7,13 +7,13 @@ namespace DominoTrainGame.Server.Application.Domain;
 
 public sealed class Train
 {
-    private const int EmptyValue = -1;
+    private const int EmptyOwnerId = -1;
 
     private readonly List<Tile> _tiles;
 
     static Train()
     {
-        Empty = new Train(EmptyValue, EmptyValue);
+        Empty = new Train(EmptyOwnerId, Tile.EmptyPips);
     }
 
     public Train(int ownerId, int enginePips)

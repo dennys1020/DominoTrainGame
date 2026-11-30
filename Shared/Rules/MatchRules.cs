@@ -6,6 +6,7 @@ public static class MatchRules
     public const int DoubleNinePips = 9;
     public const int DoubleTwelvePips = 12;
     public const int MexicanTrainOwnerId = 0;
+    public const int MinimumPlayerCount = 2;
 
     public static bool IsMexicanTrain(int trainOwnerId)
     {

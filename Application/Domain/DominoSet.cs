@@ -6,7 +6,6 @@ namespace DominoTrainGame.Server.Application.Domain;
 
 public sealed class DominoSet
 {
-    public const int MinimumPlayerCount = 2;
     private const int LastHandSizeOffset = 1;
     private const int StandardHandSize = 15;
     private const int DoubleNineThreePlayerHandSize = 13;
@@ -51,7 +50,8 @@ public sealed class DominoSet
 
     public int HighestDouble { get; }
 
-    public int MaximumPlayerCount => MinimumPlayerCount + _handSizesFromMinimumPlayers.Count - LastHandSizeOffset;
+    public int MaximumPlayerCount =>
+        MatchRules.MinimumPlayerCount + _handSizesFromMinimumPlayers.Count - LastHandSizeOffset;
 
     public static DominoSet FromHighestDouble(int highestDouble)
     {
@@ -66,7 +66,7 @@ public sealed class DominoSet
 
     public bool SupportsPlayerCount(int playerCount)
     {
-        bool isSupported = playerCount >= MinimumPlayerCount && playerCount <= MaximumPlayerCount;
+        bool isSupported = playerCount >= MatchRules.MinimumPlayerCount && playerCount <= MaximumPlayerCount;
         return isSupported;
     }
 
@@ -77,7 +77,7 @@ public sealed class DominoSet
             nameof(playerCount),
             "The domino set has no hand size for that number of players.");
 
-        int handSize = _handSizesFromMinimumPlayers[playerCount - MinimumPlayerCount];
+        int handSize = _handSizesFromMinimumPlayers[playerCount - MatchRules.MinimumPlayerCount];
         return handSize;
     }
 
