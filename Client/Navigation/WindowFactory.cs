@@ -49,7 +49,6 @@ internal sealed class WindowFactory
             [Screen.Profile] = typeof(ProfileWindow),
             [Screen.Friends] = typeof(FriendsListWindow),
             [Screen.ChangePassword] = typeof(ChangePasswordWindow),
-            [Screen.DeleteAccount] = typeof(DeleteAccountWindow),
             [Screen.Leaderboard] = typeof(LeaderboardWindow)
         };
     }

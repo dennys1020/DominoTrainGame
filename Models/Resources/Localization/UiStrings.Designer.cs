@@ -170,54 +170,6 @@ public class UiStrings
         }
     }
 
-    public static string DeleteAccountConfirmationLabel
-    {
-        get
-        {
-            return ResourceManager.GetString("DeleteAccountConfirmationLabel", _resourceCulture);
-        }
-    }
-
-    public static string DeleteAccountDescription
-    {
-        get
-        {
-            return ResourceManager.GetString("DeleteAccountDescription", _resourceCulture);
-        }
-    }
-
-    public static string DeleteAccountPasswordHint
-    {
-        get
-        {
-            return ResourceManager.GetString("DeleteAccountPasswordHint", _resourceCulture);
-        }
-    }
-
-    public static string DeleteAccountTitle
-    {
-        get
-        {
-            return ResourceManager.GetString("DeleteAccountTitle", _resourceCulture);
-        }
-    }
-
-    public static string DeleteAccountWarningDescription
-    {
-        get
-        {
-            return ResourceManager.GetString("DeleteAccountWarningDescription", _resourceCulture);
-        }
-    }
-
-    public static string DeleteAccountWarningTitle
-    {
-        get
-        {
-            return ResourceManager.GetString("DeleteAccountWarningTitle", _resourceCulture);
-        }
-    }
-
     public static string DisplaySectionLabel
     {
         get
