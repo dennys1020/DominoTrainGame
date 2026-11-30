@@ -1,7 +1,7 @@
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Service.Contracts;
 using DominoTrainGame.Server.Service.DataContracts;
-using DominoTrainGame.Server.Service.Implementation;
+using DominoTrainGame.Server.Service.GameServices;
 using DominoTrainGame.Server.Service.Sessions;
 using DominoTrainGame.Shared.Guards;
 

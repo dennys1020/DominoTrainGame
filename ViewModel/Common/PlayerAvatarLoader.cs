@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Shared.Guards;
-using log4net.Ext.Trace;
 
 namespace DominoTrainGame.Client.ViewModel.Common;
 

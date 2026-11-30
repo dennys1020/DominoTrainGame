@@ -4,12 +4,12 @@ using System.Windows;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.View.Behaviors;
 using DominoTrainGame.Client.View.Views;
+using DominoTrainGame.Client.ViewModel;
 using DominoTrainGame.Client.ViewModel.Audio;
 using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Navigation;
-using DominoTrainGame.Client.ViewModel;
 using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.View.Navigation;

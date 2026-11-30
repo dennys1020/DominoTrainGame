@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NSubstitute;
+using NSubstitute.Core;
+using NSubstitute.ExceptionExtensions;
+using NUnit.Framework;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Errors;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Server.Application.UseCases;
 using DominoTrainGame.Shared.Rules;
-using NSubstitute;
-using NSubstitute.Core;
-using NSubstitute.ExceptionExtensions;
-using NUnit.Framework;
 
 namespace DominoTrainGame.Server.Application.Tests.Unit.UseCases;
 

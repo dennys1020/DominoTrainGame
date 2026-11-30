@@ -1,26 +1,29 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NSubstitute;
+using NSubstitute.Core;
+using NSubstitute.ExceptionExtensions;
+using NUnit.Framework;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Errors;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Server.Application.State;
 using DominoTrainGame.Server.Application.UseCases;
-using NSubstitute;
-using NSubstitute.Core;
-using NSubstitute.ExceptionExtensions;
-using NUnit.Framework;
 
 namespace DominoTrainGame.Server.Application.Tests.Unit.UseCases;
 
 [TestFixture]
 public sealed class ChatSanctionUseCasesTests
 {
+    private const int CurrentYear = 2026;
+    private const int CurrentMonth = 11;
+    private const int CurrentDay = 24;
     private const int PlayerId = 21;
     private const int OtherPlayerId = 22;
     private const int NoPreviousSanctions = 0;
-    private const int OnePreviousSanction = 1;
+    private const int SingleCount = 1;
     private const int ManyPreviousSanctions = 3;
     private const int InfractionsBeforeLastSuccess = 5;
     private const int InfractionsBeforeWarning = 6;
@@ -43,7 +46,7 @@ public sealed class ChatSanctionUseCasesTests
         _sanctionRepository = Substitute.For<ISanctionRepository>();
         _infractionRegistry = new ChatInfractionRegistry();
         _clock = Substitute.For<IClock>();
-        _now = DateTime.UtcNow;
+        _now = new DateTime(CurrentYear, CurrentMonth, CurrentDay);
 
         _clock.UtcNow.Returns(_now);
         _sanctionRepository.FindActiveSanction(Arg.Any<int>(), Arg.Any<DateTime>()).Returns(PlayerSanction.Empty);
@@ -110,7 +113,7 @@ public sealed class ChatSanctionUseCasesTests
     {
         _chatSanctionUseCases.CanChat(PlayerId);
 
-        _sanctionRepository.Received().FindActiveSanction(PlayerId, _now);
+        _sanctionRepository.Received(SingleCount).FindActiveSanction(PlayerId, _now);
     }
 
     [Test]
@@ -228,7 +231,9 @@ public sealed class ChatSanctionUseCasesTests
 
         _chatSanctionUseCases.RegisterInfraction(PlayerId);
 
-        Assert.That(GetAddedSanctions(), Has.One.Items);
+        List<SanctionRecord> addedSanctions = GetAddedSanctions();
+
+        Assert.That(addedSanctions, Has.One.Items);
     }
 
     [Test]
@@ -275,7 +280,7 @@ public sealed class ChatSanctionUseCasesTests
     [Test]
     public void Test_RegisterInfraction_SanctionThresholdWithOnePreviousSanction_ReturnsChatBlocked()
     {
-        _sanctionRepository.CountSanctions(PlayerId).Returns(OnePreviousSanction);
+        _sanctionRepository.CountSanctions(PlayerId).Returns(SingleCount);
         RegisterInfractions(PlayerId, InfractionsBeforeSanction);
 
         ChatInfractionStatus chatInfractionStatus = _chatSanctionUseCases.RegisterInfraction(PlayerId);
@@ -286,7 +291,7 @@ public sealed class ChatSanctionUseCasesTests
     [Test]
     public void Test_RegisterInfraction_SanctionThresholdWithOnePreviousSanction_ExpiresAfterSecondMute()
     {
-        _sanctionRepository.CountSanctions(PlayerId).Returns(OnePreviousSanction);
+        _sanctionRepository.CountSanctions(PlayerId).Returns(SingleCount);
         RegisterInfractions(PlayerId, InfractionsBeforeSanction);
 
         _chatSanctionUseCases.RegisterInfraction(PlayerId);

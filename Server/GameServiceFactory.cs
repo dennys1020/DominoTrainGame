@@ -7,8 +7,8 @@ using DominoTrainGame.Server.Application.Security;
 using DominoTrainGame.Server.Application.State;
 using DominoTrainGame.Server.Application.UseCases;
 using DominoTrainGame.Server.Host.Properties;
-using DominoTrainGame.Server.Persistence.Data.Repositories;
 using DominoTrainGame.Server.Persistence.Data;
+using DominoTrainGame.Server.Persistence.Data.Repositories;
 using DominoTrainGame.Server.Persistence.Email;
 using DominoTrainGame.Server.Persistence.Storage;
 using DominoTrainGame.Server.Persistence.Time;
@@ -16,7 +16,6 @@ using DominoTrainGame.Server.Service.Callbacks;
 using DominoTrainGame.Server.Service.Contracts;
 using DominoTrainGame.Server.Service.Faults;
 using DominoTrainGame.Server.Service.GameServices;
-using DominoTrainGame.Server.Service.Implementation;
 using DominoTrainGame.Server.Service.Sessions;
 
 namespace DominoTrainGame.Server.Host;
@@ -109,13 +108,8 @@ internal static class GameServiceFactory
         PlayerSessionManager<ISocialClientCallback> socialSessionManager =
             new PlayerSessionManager<ISocialClientCallback>(socialSessions, sessionTokens);
 
-        socialSessionManager.PlayerConnected +=
-            (sender, eventArgs) => friendUseCases.PublishStatus(eventArgs.PlayerId);
-        socialSessionManager.PlayerDisconnected +=
-            (sender, eventArgs) => friendUseCases.PublishStatus(eventArgs.PlayerId);
-
         ServiceFaultTranslator faultTranslator = new ServiceFaultTranslator();
-        ConnectionService connectionService = new ConnectionService(connectionUseCases);
+        ConnectionService connectionService = new ConnectionService(connectionUseCases, faultTranslator);
         AuthenticationService authenticationService = new AuthenticationService(
             loginUseCases,
             guestLoginUseCases,

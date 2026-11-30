@@ -1,6 +1,6 @@
 using System;
-using DominoTrainGame.Server.Persistence.Email;
 using NUnit.Framework;
+using DominoTrainGame.Server.Persistence.Email;
 
 namespace DominoTrainGame.Server.Persistence.Tests.Unit.Email;
 

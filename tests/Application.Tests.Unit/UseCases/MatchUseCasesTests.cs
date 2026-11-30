@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NSubstitute;
+using NSubstitute.Core;
+using NSubstitute.ExceptionExtensions;
+using NUnit.Framework;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Errors;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.State;
 using DominoTrainGame.Server.Application.UseCases;
-using NSubstitute;
-using NSubstitute.Core;
-using NSubstitute.ExceptionExtensions;
-using NUnit.Framework;
 
 namespace DominoTrainGame.Server.Application.Tests.Unit.UseCases;
 
@@ -97,6 +97,7 @@ public sealed class MatchUseCasesTests
         _matchUseCases.SendMatchState(FirstPlayerId);
 
         MatchUpdatedNotice boardNotice = FindNotices<MatchUpdatedNotice>().Single();
+
         Assert.That(boardNotice.RecipientPlayerIds, Is.EqualTo(new[] { FirstPlayerId }));
     }
 
@@ -106,6 +107,7 @@ public sealed class MatchUseCasesTests
         _matchUseCases.SendMatchState(FirstPlayerId);
 
         HandUpdatedNotice handNotice = FindNotices<HandUpdatedNotice>().Single();
+
         Assert.That(handNotice.RecipientPlayerId, Is.EqualTo(FirstPlayerId));
     }
 
@@ -139,6 +141,7 @@ public sealed class MatchUseCasesTests
         _matchUseCases.LeaveMatch(ThirdPlayerId);
 
         MatchState matchState = _matchRegistry.FindByPlayer(ThirdPlayerId);
+
         Assert.That(matchState.IsEmpty, Is.True);
     }
 
@@ -148,6 +151,7 @@ public sealed class MatchUseCasesTests
         _matchUseCases.LeaveMatch(ThirdPlayerId);
 
         MatchState matchState = _matchRegistry.FindByPlayer(FirstPlayerId);
+
         Assert.That(matchState.IsEmpty, Is.False);
     }
 
@@ -157,6 +161,7 @@ public sealed class MatchUseCasesTests
         _matchUseCases.LeaveMatch(ThirdPlayerId);
 
         MatchUpdatedNotice boardNotice = FindNotices<MatchUpdatedNotice>().Single();
+
         Assert.That(boardNotice.RecipientPlayerIds, Is.EqualTo(new[] { FirstPlayerId, SecondPlayerId }));
     }
 
@@ -210,6 +215,7 @@ public sealed class MatchUseCasesTests
         _matchUseCases.LeaveMatch(SecondPlayerId);
 
         MatchEndedNotice endNotice = FindNotices<MatchEndedNotice>().Single();
+
         Assert.That(endNotice.EndReason, Is.EqualTo(MatchEndReason.NotEnoughPlayers));
     }
 
@@ -221,6 +227,7 @@ public sealed class MatchUseCasesTests
         _matchUseCases.LeaveMatch(SecondPlayerId);
 
         MatchEndedNotice endNotice = FindNotices<MatchEndedNotice>().Single();
+
         Assert.That(endNotice.RecipientPlayerIds, Is.EqualTo(new[] { FirstPlayerId }));
     }
 
@@ -232,6 +239,7 @@ public sealed class MatchUseCasesTests
         _matchUseCases.LeaveMatch(SecondPlayerId);
 
         MatchState matchState = _matchRegistry.FindByPlayer(FirstPlayerId);
+
         Assert.That(matchState.IsEmpty, Is.True);
     }
 
@@ -242,7 +250,8 @@ public sealed class MatchUseCasesTests
 
         _matchUseCases.LeaveMatch(SecondPlayerId);
 
-        _matchResultRepository.Received(ExpectedCallCount).SaveMatchResults(Arg.Any<FinishedMatchRecord>());
+        _matchResultRepository.Received(ExpectedCallCount)
+            .SaveMatchResults(Arg.Is<FinishedMatchRecord>(match => match.LobbyCode == MatchCode));
     }
 
     [Test]
@@ -253,6 +262,7 @@ public sealed class MatchUseCasesTests
         _matchUseCases.LeaveMatch(SecondPlayerId);
 
         FinishedMatchRecord savedMatch = FindSavedMatch();
+
         Assert.That(savedMatch.LobbyCode, Is.EqualTo(MatchCode));
     }
 
@@ -286,7 +296,8 @@ public sealed class MatchUseCasesTests
 
         _matchUseCases.LeaveMatch(SecondPlayerId);
 
-        _gameNotifier.Received(ExpectedCallCount).NotifyMatchEnded(Arg.Any<MatchEndedNotice>());
+        _gameNotifier.Received(ExpectedCallCount)
+            .NotifyMatchEnded(Arg.Is<MatchEndedNotice>(notice => notice.EndReason == MatchEndReason.NotEnoughPlayers));
     }
 
     [Test]
@@ -308,7 +319,8 @@ public sealed class MatchUseCasesTests
 
         _matchUseCases.LeaveMatch(SecondPlayerId);
 
-        _gameNotifier.Received(ExpectedCallCount).NotifyMatchEnded(Arg.Any<MatchEndedNotice>());
+        _gameNotifier.Received(ExpectedCallCount)
+            .NotifyMatchEnded(Arg.Is<MatchEndedNotice>(notice => notice.EndReason == MatchEndReason.NotEnoughPlayers));
     }
 
     private void CreateMatchUseCases()

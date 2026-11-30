@@ -20,6 +20,7 @@ public sealed class SignUpUseCasesTests
     private const int ShortPasswordLength = GameRules.MinimumPasswordLength - 1;
     private const int TooLongPasswordLength = GameRules.MaximumPasswordLength + 1;
     private const int CodeLifetimeMinutes = 10;
+    private const int FirstAttempt = 0;
     private const int MaximumFailedAttempts = 5;
     private const char FillerCharacter = 'a';
     private const string NewUsername = "samuel";
@@ -415,10 +416,7 @@ public sealed class SignUpUseCasesTests
     {
         SignUpWithArrangedData();
 
-        for (int attempt = 0; attempt < MaximumFailedAttempts; attempt++)
-        {
-            _signUpUseCases.VerifyEmail(NewEmail, WrongVerificationCode);
-        }
+        RegisterFailedAttempts();
 
         VerifyEmailStatus verifyEmailStatus = _signUpUseCases.VerifyEmail(NewEmail, VerificationCode);
 
@@ -451,9 +449,7 @@ public sealed class SignUpUseCasesTests
         _playerRepository.CreatePlayer(Arg.Any<PlayerRegistration>())
             .Throws(new DatabaseUnavailableException(DatabaseErrorMessage));
 
-        Action verifyEmail = () => _signUpUseCases.VerifyEmail(NewEmail, VerificationCode);
-
-        Assert.Throws<DatabaseUnavailableException>(verifyEmail);
+        Assert.Throws<DatabaseUnavailableException>(VerifyArrangedEmail);
     }
 
     [Test]
@@ -536,10 +532,7 @@ public sealed class SignUpUseCasesTests
     {
         SignUpWithArrangedData();
 
-        for (int attempt = 0; attempt < MaximumFailedAttempts; attempt++)
-        {
-            _signUpUseCases.VerifyEmail(NewEmail, WrongVerificationCode);
-        }
+        RegisterFailedAttempts();
 
         WaitForResendCooldown();
         _signUpUseCases.ResendVerificationCode(NewEmail, Language);
@@ -569,9 +562,7 @@ public sealed class SignUpUseCasesTests
             .When(sender => sender.SendVerificationCode(NewEmail, WrongVerificationCode, Language))
             .Throw(new EmailUnavailableException(EmailErrorMessage));
 
-        Action resendCode = () => _signUpUseCases.ResendVerificationCode(NewEmail, Language);
-
-        Assert.Throws<EmailUnavailableException>(resendCode);
+        Assert.Throws<EmailUnavailableException>(ResendArrangedCode);
     }
 
     private static string CreateText(int length)
@@ -605,6 +596,24 @@ public sealed class SignUpUseCasesTests
     private void SignUpWithArrangedData()
     {
         SignUpWith(_username, _email, _password);
+    }
+
+    private void RegisterFailedAttempts()
+    {
+        for (int attempt = FirstAttempt; attempt < MaximumFailedAttempts; attempt++)
+        {
+            _signUpUseCases.VerifyEmail(NewEmail, WrongVerificationCode);
+        }
+    }
+
+    private void VerifyArrangedEmail()
+    {
+        _signUpUseCases.VerifyEmail(NewEmail, VerificationCode);
+    }
+
+    private void ResendArrangedCode()
+    {
+        _signUpUseCases.ResendVerificationCode(NewEmail, Language);
     }
 
     private void WaitForResendCooldown()

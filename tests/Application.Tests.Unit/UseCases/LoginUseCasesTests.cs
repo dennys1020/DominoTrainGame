@@ -1,12 +1,12 @@
 using System;
+using NSubstitute;
+using NSubstitute.ExceptionExtensions;
+using NUnit.Framework;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Errors;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.UseCases;
 using DominoTrainGame.Shared.Rules;
-using NSubstitute;
-using NSubstitute.ExceptionExtensions;
-using NUnit.Framework;
 
 namespace DominoTrainGame.Server.Application.Tests.Unit.UseCases;
 
@@ -44,7 +44,11 @@ public sealed class LoginUseCasesTests
     {
         _playerRepository = Substitute.For<IPlayerRepository>();
         _passwordHasher = Substitute.For<IPasswordHasher>();
-        PlayerCredentials credentials = new PlayerCredentials(ExistingPlayerId, ExistingUsername, string.Empty, StoredPasswordHash);
+        PlayerCredentials credentials = new PlayerCredentials(
+            ExistingPlayerId,
+            ExistingUsername,
+            string.Empty,
+            StoredPasswordHash);
 
         _playerRepository.FindCredentials(Arg.Any<string>()).Returns(PlayerCredentials.Empty);
         _playerRepository.FindCredentials(ExistingUsername).Returns(credentials);

@@ -40,9 +40,11 @@ public sealed class ForbiddenWordSource : IForbiddenWordSource
         string resourceText;
 
         using (Stream resourceStream = assembly.GetManifestResourceStream(resourceName))
-        using (StreamReader reader = new StreamReader(resourceStream, Encoding.UTF8))
         {
-            resourceText = reader.ReadToEnd();
+            using (StreamReader reader = new StreamReader(resourceStream, Encoding.UTF8))
+            {
+                resourceText = reader.ReadToEnd();
+            }
         }
 
         string[] entries = resourceText.Split(_lineSeparators, StringSplitOptions.RemoveEmptyEntries);

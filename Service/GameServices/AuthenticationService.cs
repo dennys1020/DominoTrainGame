@@ -9,7 +9,7 @@ using DominoTrainGame.Server.Service.Faults;
 using DominoTrainGame.Server.Service.Sessions;
 using DominoTrainGame.Shared.Guards;
 
-namespace DominoTrainGame.Server.Service.Implementation;
+namespace DominoTrainGame.Server.Service.GameServices;
 
 [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single, ConcurrencyMode = ConcurrencyMode.Multiple)]
 public sealed class AuthenticationService : IAuthenticationService

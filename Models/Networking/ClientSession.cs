@@ -174,6 +174,21 @@ public sealed class ClientSession
         }
     }
 
+    public IReadOnlyList<RoundSummary> RoundHistory
+    {
+        get
+        {
+            IReadOnlyList<RoundSummary> roundHistory;
+
+            lock (_sessionSyncRoot)
+            {
+                roundHistory = new List<RoundSummary>(_roundHistory);
+            }
+
+            return roundHistory;
+        }
+    }
+
     public void Store(int playerId, string sessionToken, SynchronizationContext callerContext)
     {
         lock (_sessionSyncRoot)
@@ -265,21 +280,6 @@ public sealed class ClientSession
         lock (_sessionSyncRoot)
         {
             _matchSnapshot = matchSnapshot;
-        }
-    }
-
-    public IReadOnlyList<RoundSummary> RoundHistory
-    {
-        get
-        {
-            IReadOnlyList<RoundSummary> roundHistory;
-
-            lock (_sessionSyncRoot)
-            {
-                roundHistory = new List<RoundSummary>(_roundHistory);
-            }
-
-            return roundHistory;
         }
     }
 

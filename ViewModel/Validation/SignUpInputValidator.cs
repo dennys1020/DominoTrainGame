@@ -38,15 +38,6 @@ public static class SignUpInputValidator
         return inputStatus;
     }
 
-    private static bool HasEmptyField(string username, string email, string password)
-    {
-        bool isUsernameEmpty = username.Length == InputText.EmptyLength;
-        bool isEmailEmpty = email.Length == InputText.EmptyLength;
-        bool isPasswordEmpty = password.Length == InputText.EmptyLength;
-        bool hasEmptyField = isUsernameEmpty || isEmailEmpty || isPasswordEmpty;
-        return hasEmptyField;
-    }
-
     public static SignUpInputStatus ValidatePasswordLength(string password)
     {
         SignUpInputStatus inputStatus = SignUpInputStatus.Valid;
@@ -61,6 +52,15 @@ public static class SignUpInputValidator
         }
 
         return inputStatus;
+    }
+
+    private static bool HasEmptyField(string username, string email, string password)
+    {
+        bool isUsernameEmpty = username.Length == InputText.EmptyLength;
+        bool isEmailEmpty = email.Length == InputText.EmptyLength;
+        bool isPasswordEmpty = password.Length == InputText.EmptyLength;
+        bool hasEmptyField = isUsernameEmpty || isEmailEmpty || isPasswordEmpty;
+        return hasEmptyField;
     }
 
     private static bool IsWellFormedEmail(string email)

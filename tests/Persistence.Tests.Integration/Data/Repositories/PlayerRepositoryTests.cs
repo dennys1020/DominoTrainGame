@@ -1,12 +1,12 @@
 using System;
 using System.Linq;
 using System.Transactions;
+using NUnit.Framework;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Persistence.Data;
 using DominoTrainGame.Server.Persistence.Data.Repositories;
 using DominoTrainGame.Server.Persistence.Time;
-using NUnit.Framework;
 
 namespace DominoTrainGame.Server.Persistence.Tests.Integration.Data.Repositories;
 
@@ -79,6 +79,7 @@ public sealed class PlayerRepositoryTests
         _playerRepository.CreatePlayer(_registration);
 
         int profileCount = _databaseExecutor.Execute(CountProfilesByUsername, Username);
+
         Assert.That(profileCount, Is.EqualTo(ExpectedProfileCount));
     }
 
@@ -182,6 +183,7 @@ public sealed class PlayerRepositoryTests
         _playerRepository.CreateGuest(_guestUsername);
 
         int profileCount = _databaseExecutor.Execute(CountProfilesByUsername, GuestUsername);
+
         Assert.That(profileCount, Is.EqualTo(NoProfiles));
     }
 
@@ -238,9 +240,7 @@ public sealed class PlayerRepositoryTests
 
     private static int CountProfilesByUsername(DominoGameDBEntities context, string username)
     {
-        int profileCount = (from profile in context.PlayerProfiles
-                            where profile.Player.Username == username
-                            select profile).Count();
+        int profileCount = context.PlayerProfiles.Count(profile => profile.Player.Username == username);
         return profileCount;
     }
 

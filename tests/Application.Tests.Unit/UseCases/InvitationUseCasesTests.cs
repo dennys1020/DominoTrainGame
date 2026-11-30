@@ -1,5 +1,9 @@
 using System;
 using System.Linq;
+using NSubstitute;
+using NSubstitute.Core;
+using NSubstitute.ExceptionExtensions;
+using NUnit.Framework;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Errors;
 using DominoTrainGame.Server.Application.Ports;
@@ -7,10 +11,6 @@ using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Server.Application.State;
 using DominoTrainGame.Server.Application.UseCases;
 using DominoTrainGame.Shared.Rules;
-using NSubstitute;
-using NSubstitute.Core;
-using NSubstitute.ExceptionExtensions;
-using NUnit.Framework;
 
 namespace DominoTrainGame.Server.Application.Tests.Unit.UseCases;
 
@@ -246,7 +246,9 @@ public sealed class InvitationUseCasesTests
     {
         _invitationUseCases.InviteFriend(_inviter, FriendUsername);
 
-        _gameNotifier.Received(ExpectedCallCount).TryNotifyLobbyInvitation(Arg.Any<LobbyInvitationNotice>());
+        _gameNotifier.Received(ExpectedCallCount)
+            .TryNotifyLobbyInvitation(
+                Arg.Is<LobbyInvitationNotice>(notice => notice.RecipientPlayerId == FriendPlayerId));
     }
 
     [Test]

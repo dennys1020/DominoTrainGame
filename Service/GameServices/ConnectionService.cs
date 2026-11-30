@@ -1,4 +1,3 @@
-using System;
 using System.ServiceModel;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Errors;
@@ -7,7 +6,7 @@ using DominoTrainGame.Server.Service.Contracts;
 using DominoTrainGame.Server.Service.Faults;
 using DominoTrainGame.Shared.Guards;
 
-namespace DominoTrainGame.Server.Service.Implementation;
+namespace DominoTrainGame.Server.Service.GameServices;
 
 [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single, ConcurrencyMode = ConcurrencyMode.Multiple)]
 public sealed class ConnectionService : IConnectionService
@@ -15,15 +14,17 @@ public sealed class ConnectionService : IConnectionService
     private static readonly ITraceLog _logger;
 
     private readonly IConnectionUseCases _connectionUseCases;
+    private readonly ServiceFaultTranslator _faultTranslator;
 
     static ConnectionService()
     {
         _logger = TraceLogManager.GetLogger(typeof(ConnectionService));
     }
 
-    public ConnectionService(IConnectionUseCases connectionUseCases)
+    public ConnectionService(IConnectionUseCases connectionUseCases, ServiceFaultTranslator faultTranslator)
     {
         _connectionUseCases = ArgumentGuard.NotNull(connectionUseCases, nameof(connectionUseCases), _logger);
+        _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator), _logger);
     }
 
     public void CheckConnection()
@@ -34,8 +35,7 @@ public sealed class ConnectionService : IConnectionService
         }
         catch (DatabaseUnavailableException exception)
         {
-            _logger.Error("A connection check failed because the database is unavailable.", exception);
-            throw GameFaultFactory.Create(GameServiceFaultCode.DatabaseUnavailable);
+            throw _faultTranslator.TranslateDatabaseUnavailable(exception);
         }
     }
 }

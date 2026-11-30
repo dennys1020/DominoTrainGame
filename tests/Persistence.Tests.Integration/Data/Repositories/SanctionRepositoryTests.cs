@@ -1,12 +1,12 @@
 using System;
 using System.Transactions;
+using NUnit.Framework;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Errors;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Persistence.Data;
 using DominoTrainGame.Server.Persistence.Data.Repositories;
 using DominoTrainGame.Server.Persistence.Time;
-using NUnit.Framework;
 
 namespace DominoTrainGame.Server.Persistence.Tests.Integration.Data.Repositories;
 
@@ -25,17 +25,26 @@ public sealed class SanctionRepositoryTests
     private const string Email = "samuel@uv.mx";
     private const string PasswordHash = "stored-hash";
 
-    private static readonly DateTime _startedAt = new DateTime(SanctionYear, SanctionMonth, SanctionDay);
-    private static readonly DateTime _checkedAt = _startedAt.AddMinutes(MinutesUntilCheck);
-    private static readonly DateTime _chatMuteExpiresAt = _startedAt.AddMinutes(SanctionMinutes);
-    private static readonly DateTime _gameBanExpiresAt = _startedAt.AddMinutes(GameBanMinutes);
-    private static readonly DateTime _expiredSanctionExpiresAt = _startedAt;
+    private static readonly DateTime _startedAt;
+    private static readonly DateTime _checkedAt;
+    private static readonly DateTime _chatMuteExpiresAt;
+    private static readonly DateTime _gameBanExpiresAt;
+    private static readonly DateTime _expiredSanctionExpiresAt;
 
     private TransactionScope _transaction;
     private DatabaseExecutor _databaseExecutor;
     private SanctionRepository _sanctionRepository;
     private SanctionRecord _sanctionRecord;
     private int _playerId;
+
+    static SanctionRepositoryTests()
+    {
+        _startedAt = new DateTime(SanctionYear, SanctionMonth, SanctionDay);
+        _checkedAt = _startedAt.AddMinutes(MinutesUntilCheck);
+        _chatMuteExpiresAt = _startedAt.AddMinutes(SanctionMinutes);
+        _gameBanExpiresAt = _startedAt.AddMinutes(GameBanMinutes);
+        _expiredSanctionExpiresAt = _startedAt;
+    }
 
     [SetUp]
     public void SetUp()

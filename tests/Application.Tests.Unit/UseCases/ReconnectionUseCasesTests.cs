@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NSubstitute;
+using NSubstitute.Core;
+using NUnit.Framework;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.State;
 using DominoTrainGame.Server.Application.UseCases;
-using NSubstitute;
-using NSubstitute.Core;
-using NUnit.Framework;
 
 namespace DominoTrainGame.Server.Application.Tests.Unit.UseCases;
 
@@ -27,7 +27,7 @@ public sealed class ReconnectionUseCasesTests
     private const string EmptyText = "";
     private const string WhitespaceMatchCode = "   ";
 
-    private static readonly TimeSpan _gracePeriod = TimeSpan.FromSeconds(GracePeriodSeconds);
+    private static readonly TimeSpan _gracePeriod;
 
     private MatchRegistry _matchRegistry;
     private IMatchUseCases _matchUseCases;
@@ -35,6 +35,11 @@ public sealed class ReconnectionUseCasesTests
     private ReconnectionUseCases _reconnectionUseCases;
     private MatchState _matchState;
     private string _matchCode;
+
+    static ReconnectionUseCasesTests()
+    {
+        _gracePeriod = TimeSpan.FromSeconds(GracePeriodSeconds);
+    }
 
     [SetUp]
     public void SetUp()

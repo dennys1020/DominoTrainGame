@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Service.DataContracts;
 
-namespace DominoTrainGame.Server.Service.Implementation;
+namespace DominoTrainGame.Server.Service.GameServices;
 
 internal static class PlayerStatusCodes
 {
