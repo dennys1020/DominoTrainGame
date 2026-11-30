@@ -1,5 +1,6 @@
 using System;
 using DominoTrainGame.Server.Application.Domain;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Ports;
 
@@ -8,7 +9,7 @@ public sealed class SanctionRecord
     public SanctionRecord(int playerId, PlayerSanction sanction, DateTime startedAt)
     {
         PlayerId = playerId;
-        Sanction = sanction ?? throw new ArgumentNullException(nameof(sanction));
+        Sanction = ArgumentGuard.NotNull(sanction, nameof(sanction));
         StartedAt = startedAt;
     }
 

@@ -56,7 +56,6 @@
     <Compile Include="Domain\ProfileDetails.cs" />
     <Compile Include="Domain\SocialLinks.cs" />
     <Compile Include="Errors\AvatarStorageUnavailableException.cs" />
-    <Compile Include="Guards\ArgumentGuard.cs" />
     <Compile Include="Ports\IAvatarStorage.cs" />
     <Compile Include="Ports\IProfileRepository.cs" />
     <Compile Include="Ports\IVerificationCodeGenerator.cs" />
@@ -77,6 +76,9 @@
     </Compile>
     <Compile Include="..\Shared\Common\InputText.cs">
       <Link>Shared\InputText.cs</Link>
+    </Compile>
+    <Compile Include="..\Shared\Guards\ArgumentGuard.cs">
+      <Link>Shared\ArgumentGuard.cs</Link>
     </Compile>
     <Compile Include="..\Shared\Common\GameLanguage.cs">
       <Link>Shared\GameLanguage.cs</Link>

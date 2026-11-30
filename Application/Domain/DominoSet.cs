@@ -1,5 +1,5 @@
-using System;
 using System.Collections.Generic;
+using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Server.Application.Domain;
@@ -55,12 +55,10 @@ public sealed class DominoSet
 
     public static DominoSet FromHighestDouble(int highestDouble)
     {
-        if (!_setsByHighestDouble.ContainsKey(highestDouble))
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(highestDouble),
-                "The highest double must be six, nine or twelve.");
-        }
+        ArgumentGuard.ThrowIfOutOfRange(
+            !_setsByHighestDouble.ContainsKey(highestDouble),
+            nameof(highestDouble),
+            "The highest double must be six, nine or twelve.");
 
         DominoSet dominoSet = _setsByHighestDouble[highestDouble];
         return dominoSet;
@@ -74,12 +72,10 @@ public sealed class DominoSet
 
     public int GetHandSize(int playerCount)
     {
-        if (!SupportsPlayerCount(playerCount))
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(playerCount),
-                "The domino set has no hand size for that number of players.");
-        }
+        ArgumentGuard.ThrowIfOutOfRange(
+            !SupportsPlayerCount(playerCount),
+            nameof(playerCount),
+            "The domino set has no hand size for that number of players.");
 
         int handSize = _handSizesFromMinimumPlayers[playerCount - MinimumPlayerCount];
         return handSize;

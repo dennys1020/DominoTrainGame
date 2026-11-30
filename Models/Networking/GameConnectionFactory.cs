@@ -1,8 +1,8 @@
-using System;
 using System.ServiceModel;
 using DominoTrainGame.Client.Models.Callbacks;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.DominoService;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.Models.Networking;
 
@@ -30,10 +30,7 @@ public sealed class GameConnectionFactory : IGameConnectionFactory
 
     public LobbyServiceClient CreateLobbyClient(GameClientCallback callback)
     {
-        if (callback == null)
-        {
-            throw new ArgumentNullException(nameof(callback));
-        }
+        ArgumentGuard.ThrowIfNull(callback, nameof(callback));
 
         InstanceContext callbackContext = new InstanceContext(callback);
         LobbyServiceClient lobbyClient = new LobbyServiceClient(callbackContext, LobbyEndpointName);
@@ -42,10 +39,7 @@ public sealed class GameConnectionFactory : IGameConnectionFactory
 
     public FriendServiceClient CreateFriendClient(SocialClientCallback callback)
     {
-        if (callback == null)
-        {
-            throw new ArgumentNullException(nameof(callback));
-        }
+        ArgumentGuard.ThrowIfNull(callback, nameof(callback));
 
         InstanceContext callbackContext = new InstanceContext(callback);
         FriendServiceClient friendClient = new FriendServiceClient(callbackContext, FriendEndpointName);

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.Models.Contracts;
 
@@ -13,10 +14,7 @@ public sealed class PlayerHand
 
     public PlayerHand(long version, IReadOnlyList<TileSummary> tiles)
     {
-        if (tiles == null)
-        {
-            throw new ArgumentNullException(nameof(tiles));
-        }
+        ArgumentGuard.ThrowIfNull(tiles, nameof(tiles));
 
         Version = version;
         Tiles = new List<TileSummary>(tiles).AsReadOnly();

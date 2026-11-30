@@ -5,6 +5,7 @@ using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.DominoService;
 using DominoTrainGame.Client.Models.Networking;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.Models.Callbacks;
 
@@ -22,7 +23,7 @@ public sealed class GameClientCallback : ILobbyServiceCallback, ILobbyEvents, IM
 
     public GameClientCallback(ClientSession session)
     {
-        _session = session ?? throw new ArgumentNullException(nameof(session));
+        _session = ArgumentGuard.NotNull(session, nameof(session), _logger);
     }
 
     public event EventHandler<EventArgs> LobbyChanged;

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -7,6 +6,7 @@ using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Navigation;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel;
 
@@ -20,15 +20,8 @@ public sealed class MatchResultsViewModel : ScreenViewModel
         IRemoteGameServices gameServices,
         IRemoteMatchServices matchServices) : base(windowService)
     {
-        if (gameServices == null)
-        {
-            throw new ArgumentNullException(nameof(gameServices));
-        }
-
-        if (matchServices == null)
-        {
-            throw new ArgumentNullException(nameof(matchServices));
-        }
+        ArgumentGuard.ThrowIfNull(gameServices, nameof(gameServices));
+        ArgumentGuard.ThrowIfNull(matchServices, nameof(matchServices));
 
         _gameServices = gameServices;
         bool isHost = gameServices.CurrentLobby.HostPlayerId == gameServices.CurrentPlayerId;

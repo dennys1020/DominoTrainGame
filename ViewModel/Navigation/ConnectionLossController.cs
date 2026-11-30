@@ -1,7 +1,7 @@
-using System;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel.Navigation;
 
@@ -11,17 +11,14 @@ public sealed class ConnectionLossController
 
     public ConnectionLossController(IRemoteGameServices gameServices)
     {
-        if (gameServices == null)
-        {
-            throw new ArgumentNullException(nameof(gameServices));
-        }
+        ArgumentGuard.ThrowIfNull(gameServices, nameof(gameServices));
 
         gameServices.LobbyEvents.ConnectionStateChanged += HandleConnectionStateChanged;
     }
 
     public void Attach(IWindowService windowService)
     {
-        _windowService = windowService ?? throw new ArgumentNullException(nameof(windowService));
+        _windowService = ArgumentGuard.NotNull(windowService, nameof(windowService));
     }
 
     private static string GetEndedConnectionMessageKey(ConnectionState state)

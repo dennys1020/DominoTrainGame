@@ -1,4 +1,4 @@
-using System;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Domain;
 
@@ -42,10 +42,7 @@ public sealed class Tile
 
     public bool IsSameTile(Tile otherTile)
     {
-        if (otherTile == null)
-        {
-            throw new ArgumentNullException(nameof(otherTile));
-        }
+        ArgumentGuard.ThrowIfNull(otherTile, nameof(otherTile));
 
         bool hasSameOrientation = LeftPips == otherTile.LeftPips && RightPips == otherTile.RightPips;
         bool hasInvertedOrientation = LeftPips == otherTile.RightPips && RightPips == otherTile.LeftPips;

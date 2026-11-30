@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Security;
 
@@ -14,10 +15,7 @@ public sealed class TileShuffler : ITileShuffler
 
     public IReadOnlyList<Tile> Shuffle(IReadOnlyList<Tile> tiles)
     {
-        if (tiles == null)
-        {
-            throw new ArgumentNullException(nameof(tiles));
-        }
+        ArgumentGuard.ThrowIfNull(tiles, nameof(tiles));
 
         List<Tile> shuffledTiles = new List<Tile>(tiles);
         byte[] randomBytes = new byte[RandomValueSize];

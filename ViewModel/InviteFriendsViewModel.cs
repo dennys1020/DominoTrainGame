@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
@@ -7,6 +6,7 @@ using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel;
 
@@ -23,14 +23,11 @@ public sealed class InviteFriendsViewModel : ObservableViewModel
         IRemoteSocialServices socialServices,
         IRemoteAuthenticationServices authenticationServices)
     {
-        if (authenticationServices == null)
-        {
-            throw new ArgumentNullException(nameof(authenticationServices));
-        }
+        ArgumentGuard.ThrowIfNull(authenticationServices, nameof(authenticationServices));
 
-        _windowService = windowService ?? throw new ArgumentNullException(nameof(windowService));
-        _gameServices = gameServices ?? throw new ArgumentNullException(nameof(gameServices));
-        _socialServices = socialServices ?? throw new ArgumentNullException(nameof(socialServices));
+        _windowService = ArgumentGuard.NotNull(windowService, nameof(windowService));
+        _gameServices = ArgumentGuard.NotNull(gameServices, nameof(gameServices));
+        _socialServices = ArgumentGuard.NotNull(socialServices, nameof(socialServices));
 
         CanInviteFriends = !authenticationServices.IsGuest;
         OpenCommand = new AsyncRelayCommand(OpenAsync);

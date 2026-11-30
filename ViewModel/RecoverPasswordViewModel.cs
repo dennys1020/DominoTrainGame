@@ -7,6 +7,7 @@ using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Validation;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Client.ViewModel;
@@ -32,9 +33,8 @@ public sealed class RecoverPasswordViewModel : ScreenViewModel
         IRemoteAuthenticationServices authenticationServices,
         LocalizationViewModel localization) : base(windowService)
     {
-        _authenticationServices = authenticationServices
-            ?? throw new ArgumentNullException(nameof(authenticationServices));
-        _localization = localization ?? throw new ArgumentNullException(nameof(localization));
+        _authenticationServices = ArgumentGuard.NotNull(authenticationServices, nameof(authenticationServices));
+        _localization = ArgumentGuard.NotNull(localization, nameof(localization));
 
         SendCodeCommand = new AsyncRelayCommand(SendCodeAsync);
         UpdatePasswordCommand = new AsyncRelayCommand(UpdatePasswordAsync);

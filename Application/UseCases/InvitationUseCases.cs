@@ -1,10 +1,10 @@
-using System;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Server.Application.State;
 using DominoTrainGame.Server.Application.UseCases.Validation;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.UseCases;
 
@@ -26,18 +26,14 @@ public sealed class InvitationUseCases : IInvitationUseCases
         IFriendshipRepository friendshipRepository,
         IGameNotifier gameNotifier)
     {
-        _lobbyRegistry = lobbyRegistry ?? throw new ArgumentNullException(nameof(lobbyRegistry));
-        _friendshipRepository = friendshipRepository
-            ?? throw new ArgumentNullException(nameof(friendshipRepository));
-        _gameNotifier = gameNotifier ?? throw new ArgumentNullException(nameof(gameNotifier));
+        _lobbyRegistry = ArgumentGuard.NotNull(lobbyRegistry, nameof(lobbyRegistry), _logger);
+        _friendshipRepository = ArgumentGuard.NotNull(friendshipRepository, nameof(friendshipRepository), _logger);
+        _gameNotifier = ArgumentGuard.NotNull(gameNotifier, nameof(gameNotifier), _logger);
     }
 
     public InviteFriendStatus InviteFriend(PlayerIdentity inviter, string friendUsername)
     {
-        if (inviter == null)
-        {
-            throw new ArgumentNullException(nameof(inviter));
-        }
+        ArgumentGuard.ThrowIfNull(inviter, nameof(inviter), _logger);
 
         InviteFriendStatus inviteFriendStatus = inviter.IsGuest
             ? InviteFriendStatus.GuestNotAllowed

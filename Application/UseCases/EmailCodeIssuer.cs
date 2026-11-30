@@ -1,6 +1,6 @@
-using System;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.State;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.UseCases;
 
@@ -15,9 +15,9 @@ internal sealed class EmailCodeIssuer
         IEmailSender emailSender,
         PendingEmailCodeRegistry pendingCodes)
     {
-        _codeGenerator = codeGenerator ?? throw new ArgumentNullException(nameof(codeGenerator));
-        _emailSender = emailSender ?? throw new ArgumentNullException(nameof(emailSender));
-        _pendingCodes = pendingCodes ?? throw new ArgumentNullException(nameof(pendingCodes));
+        _codeGenerator = ArgumentGuard.NotNull(codeGenerator, nameof(codeGenerator));
+        _emailSender = ArgumentGuard.NotNull(emailSender, nameof(emailSender));
+        _pendingCodes = ArgumentGuard.NotNull(pendingCodes, nameof(pendingCodes));
     }
 
     public void Issue(PlayerRegistration registration, string language)

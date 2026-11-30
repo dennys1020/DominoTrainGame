@@ -1,5 +1,5 @@
-using System;
 using System.Collections.Generic;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.Models.Contracts;
 
@@ -8,7 +8,7 @@ public sealed class TrainSummary
     public TrainSummary(int trainId, PlayerSummary owner, TrainStatus status)
     {
         TrainId = trainId;
-        Owner = owner ?? throw new ArgumentNullException(nameof(owner));
+        Owner = ArgumentGuard.NotNull(owner, nameof(owner));
         Status = status;
         Tiles = new List<TileSummary>().AsReadOnly();
     }
@@ -35,10 +35,7 @@ public sealed class TrainSummary
 
     public TrainSummary WithTiles(IReadOnlyList<TileSummary> tiles)
     {
-        if (tiles == null)
-        {
-            throw new ArgumentNullException(nameof(tiles));
-        }
+        ArgumentGuard.ThrowIfNull(tiles, nameof(tiles));
 
         TrainSummary train = new TrainSummary(this, tiles);
         return train;

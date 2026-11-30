@@ -1,5 +1,6 @@
 using System;
 using System.Windows.Input;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel.Commands;
 
@@ -9,7 +10,7 @@ public sealed class RelayCommand : ICommand
 
     public RelayCommand(Action execute)
     {
-        _execute = execute ?? throw new ArgumentNullException(nameof(execute));
+        _execute = ArgumentGuard.NotNull(execute, nameof(execute));
     }
 
     public event EventHandler CanExecuteChanged

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Client.Models.Contracts;
@@ -24,7 +25,7 @@ public sealed class LobbyResult
         Code = code ?? string.Empty;
         MaximumPlayers = maximumPlayers;
         HighestDouble = highestDouble;
-        Roster = roster ?? throw new ArgumentNullException(nameof(roster));
+        Roster = ArgumentGuard.NotNull(roster, nameof(roster));
     }
 
     public static LobbyResult Empty { get; }

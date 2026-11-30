@@ -1,5 +1,5 @@
-using System;
 using DominoTrainGame.Server.Application.Domain;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Service.Sessions;
 
@@ -8,9 +8,9 @@ public sealed class PlayerSession<TCallback>
 {
     public PlayerSession(string sessionId, PlayerIdentity player, TCallback callback)
     {
-        SessionId = sessionId ?? throw new ArgumentNullException(nameof(sessionId));
-        Player = player ?? throw new ArgumentNullException(nameof(player));
-        Callback = callback ?? throw new ArgumentNullException(nameof(callback));
+        SessionId = ArgumentGuard.NotNull(sessionId, nameof(sessionId));
+        Player = ArgumentGuard.NotNull(player, nameof(player));
+        Callback = ArgumentGuard.NotNull(callback, nameof(callback));
     }
 
     public string SessionId { get; }

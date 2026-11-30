@@ -1,4 +1,4 @@
-using System;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.Models.Networking;
 
@@ -7,7 +7,7 @@ public sealed class ReconnectionPlan
     public ReconnectionPlan(bool canReconnect, string lobbyCode)
     {
         CanReconnect = canReconnect;
-        LobbyCode = lobbyCode ?? throw new ArgumentNullException(nameof(lobbyCode));
+        LobbyCode = ArgumentGuard.NotNull(lobbyCode, nameof(lobbyCode));
     }
 
     public bool CanReconnect { get; }

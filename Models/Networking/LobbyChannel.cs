@@ -6,6 +6,7 @@ using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Callbacks;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.DominoService;
+using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Networking;
 
 namespace DominoTrainGame.Client.Models.Networking;
@@ -46,9 +47,9 @@ public sealed class LobbyChannel
         ClientSession session,
         GameClientCallback callback)
     {
-        _connectionFactory = connectionFactory ?? throw new ArgumentNullException(nameof(connectionFactory));
-        _session = session ?? throw new ArgumentNullException(nameof(session));
-        _callback = callback ?? throw new ArgumentNullException(nameof(callback));
+        _connectionFactory = ArgumentGuard.NotNull(connectionFactory, nameof(connectionFactory), _logger);
+        _session = ArgumentGuard.NotNull(session, nameof(session), _logger);
+        _callback = ArgumentGuard.NotNull(callback, nameof(callback), _logger);
         _lobbyClientSlot = new DuplexClientSlot<LobbyServiceClient>(channelCloser);
         _callGuard = new RemoteCallGuard();
         _lobbyClientSlot.ClientEnded += HandleLobbyClientEnded;
@@ -87,10 +88,7 @@ public sealed class LobbyChannel
 
     public Task<LobbyActionResult> SendCommandAsync(Func<LobbyServiceClient, Task> command)
     {
-        if (command == null)
-        {
-            throw new ArgumentNullException(nameof(command));
-        }
+        ArgumentGuard.ThrowIfNull(command, nameof(command), _logger);
 
         Task<LobbyActionResult> commandTask = InvokeAsync(
             lobbyClient => RemoteCallGuard.CompleteCommandAsync(command(lobbyClient), LobbyActionResult.Success),

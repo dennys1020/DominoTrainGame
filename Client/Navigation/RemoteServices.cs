@@ -1,5 +1,5 @@
-using System;
 using DominoTrainGame.Client.Models.Contracts;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.View.Navigation;
 
@@ -12,12 +12,11 @@ internal sealed class RemoteServices
         IRemoteMatchServices matchServices,
         IRemoteProfileServices profileServices)
     {
-        AuthenticationServices = authenticationServices
-            ?? throw new ArgumentNullException(nameof(authenticationServices));
-        GameServices = gameServices ?? throw new ArgumentNullException(nameof(gameServices));
-        SocialServices = socialServices ?? throw new ArgumentNullException(nameof(socialServices));
-        MatchServices = matchServices ?? throw new ArgumentNullException(nameof(matchServices));
-        ProfileServices = profileServices ?? throw new ArgumentNullException(nameof(profileServices));
+        AuthenticationServices = ArgumentGuard.NotNull(authenticationServices, nameof(authenticationServices));
+        GameServices = ArgumentGuard.NotNull(gameServices, nameof(gameServices));
+        SocialServices = ArgumentGuard.NotNull(socialServices, nameof(socialServices));
+        MatchServices = ArgumentGuard.NotNull(matchServices, nameof(matchServices));
+        ProfileServices = ArgumentGuard.NotNull(profileServices, nameof(profileServices));
     }
 
     public IRemoteAuthenticationServices AuthenticationServices { get; }

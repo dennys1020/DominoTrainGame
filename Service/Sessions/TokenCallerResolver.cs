@@ -1,7 +1,7 @@
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
-using DominoTrainGame.Server.Application.Guards;
 using DominoTrainGame.Server.Service.Faults;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Service.Sessions;
 

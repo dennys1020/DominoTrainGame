@@ -1,5 +1,5 @@
-using System;
 using DominoTrainGame.Client.Models.Contracts;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel;
 
@@ -7,10 +7,7 @@ public sealed class MatchPlayerViewModel
 {
     public MatchPlayerViewModel(MatchPlayerSummary player, int turnPlayerId)
     {
-        if (player == null)
-        {
-            throw new ArgumentNullException(nameof(player));
-        }
+        ArgumentGuard.ThrowIfNull(player, nameof(player));
 
         Username = player.Player.Username;
         Score = player.Score;

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using DominoTrainGame.Client.Models.Contracts;
+using DominoTrainGame.Shared.Guards;
 using log4net.Ext.Trace;
 
 namespace DominoTrainGame.Client.ViewModel.Common;
@@ -23,12 +24,9 @@ public sealed class PlayerAvatarLoader
         IRemoteProfileServices profileServices,
         IRemoteAuthenticationServices authenticationServices)
     {
-        if (authenticationServices == null)
-        {
-            throw new ArgumentNullException(nameof(authenticationServices));
-        }
+        ArgumentGuard.ThrowIfNull(authenticationServices, nameof(authenticationServices), _logger);
 
-        _profileServices = profileServices ?? throw new ArgumentNullException(nameof(profileServices));
+        _profileServices = ArgumentGuard.NotNull(profileServices, nameof(profileServices), _logger);
         _avatarRequestsByUsername = new Dictionary<string, Task<byte[]>>(StringComparer.Ordinal);
         _canRequestAvatars = !authenticationServices.IsGuest;
     }

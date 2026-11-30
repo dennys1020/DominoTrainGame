@@ -6,6 +6,7 @@ using System.Data.Entity.Infrastructure;
 using System.Data.Entity.Validation;
 using System.Data.SqlClient;
 using DominoTrainGame.Server.Application.Errors;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Persistence.Data;
 
@@ -28,10 +29,7 @@ public sealed class DatabaseExecutor
 
     public TResult Execute<TResult>(Func<DominoGameDBEntities, TResult> operation)
     {
-        if (operation == null)
-        {
-            throw new ArgumentNullException(nameof(operation));
-        }
+        ArgumentGuard.ThrowIfNull(operation, nameof(operation));
 
         TResult result = Execute<Func<DominoGameDBEntities, TResult>, TResult>(RunOperation, operation);
         return result;
@@ -39,10 +37,7 @@ public sealed class DatabaseExecutor
 
     public TResult Execute<TData, TResult>(Func<DominoGameDBEntities, TData, TResult> operation, TData operationInput)
     {
-        if (operation == null)
-        {
-            throw new ArgumentNullException(nameof(operation));
-        }
+        ArgumentGuard.ThrowIfNull(operation, nameof(operation));
 
         TResult result;
 

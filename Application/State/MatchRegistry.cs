@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DominoTrainGame.Server.Application.Domain;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.State;
 
@@ -13,15 +14,11 @@ public sealed class MatchRegistry
 
     public bool TryAdd(MatchState match)
     {
-        if (match == null)
-        {
-            throw new ArgumentNullException(nameof(match));
-        }
-
-        if (string.IsNullOrWhiteSpace(match.Code))
-        {
-            throw new ArgumentException("The match code cannot be empty.", nameof(match));
-        }
+        ArgumentGuard.ThrowIfNull(match, nameof(match));
+        ArgumentGuard.ThrowIfInvalid(
+            string.IsNullOrWhiteSpace(match.Code),
+            nameof(match),
+            "The match code cannot be empty.");
 
         bool wasAdded = false;
 
@@ -59,10 +56,7 @@ public sealed class MatchRegistry
 
     public void RemoveMatch(MatchState matchState)
     {
-        if (matchState == null)
-        {
-            throw new ArgumentNullException(nameof(matchState));
-        }
+        ArgumentGuard.ThrowIfNull(matchState, nameof(matchState));
 
         lock (_matchesLock)
         {

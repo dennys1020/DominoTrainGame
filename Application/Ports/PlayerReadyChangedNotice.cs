@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DominoTrainGame.Server.Application.Domain;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Ports;
 
@@ -11,8 +12,8 @@ public sealed class PlayerReadyChangedNotice
         LobbyPlayerState player,
         long version)
     {
-        RecipientPlayerIds = recipientPlayerIds ?? throw new ArgumentNullException(nameof(recipientPlayerIds));
-        Player = player ?? throw new ArgumentNullException(nameof(player));
+        RecipientPlayerIds = ArgumentGuard.NotNull(recipientPlayerIds, nameof(recipientPlayerIds));
+        Player = ArgumentGuard.NotNull(player, nameof(player));
         Version = version;
     }
 

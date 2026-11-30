@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ServiceModel;
 using System.Threading.Tasks;
+using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Networking;
 
 namespace DominoTrainGame.Client.Models.Networking;
@@ -16,22 +17,15 @@ internal sealed class DuplexClientSlot<TClient>
 
     public DuplexClientSlot(GameChannelCloser channelCloser)
     {
-        _channelCloser = channelCloser ?? throw new ArgumentNullException(nameof(channelCloser));
+        _channelCloser = ArgumentGuard.NotNull(channelCloser, nameof(channelCloser));
     }
 
     public event EventHandler<EventArgs> ClientEnded;
 
     public Task OpenAsync(TClient client, string sessionToken, Func<TClient, Task> connect)
     {
-        if (client == null)
-        {
-            throw new ArgumentNullException(nameof(client));
-        }
-
-        if (connect == null)
-        {
-            throw new ArgumentNullException(nameof(connect));
-        }
+        ArgumentGuard.ThrowIfNull(client, nameof(client));
+        ArgumentGuard.ThrowIfNull(connect, nameof(connect));
 
         Task opening = OpenCoreAsync(client, sessionToken ?? string.Empty, connect);
         return opening;
@@ -42,15 +36,8 @@ internal sealed class DuplexClientSlot<TClient>
         Func<TClient, Task<TResult>> call,
         Func<Task<TResult>> callWhenClosed)
     {
-        if (call == null)
-        {
-            throw new ArgumentNullException(nameof(call));
-        }
-
-        if (callWhenClosed == null)
-        {
-            throw new ArgumentNullException(nameof(callWhenClosed));
-        }
+        ArgumentGuard.ThrowIfNull(call, nameof(call));
+        ArgumentGuard.ThrowIfNull(callWhenClosed, nameof(callWhenClosed));
 
         TClient client;
         bool isReusable;
@@ -76,10 +63,7 @@ internal sealed class DuplexClientSlot<TClient>
 
     public void CloseAfter(Action<TClient> sendLastMessage)
     {
-        if (sendLastMessage == null)
-        {
-            throw new ArgumentNullException(nameof(sendLastMessage));
-        }
+        ArgumentGuard.ThrowIfNull(sendLastMessage, nameof(sendLastMessage));
 
         foreach (TClient detachedClient in DetachClient())
         {

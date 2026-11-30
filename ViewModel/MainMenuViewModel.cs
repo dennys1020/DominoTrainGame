@@ -1,10 +1,10 @@
-using System;
 using System.Threading.Tasks;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Navigation;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel;
 
@@ -22,10 +22,9 @@ public sealed class MainMenuViewModel : ScreenViewModel
         IRemoteSocialServices socialServices,
         PlayerAvatarLoader avatarLoader) : base(windowService)
     {
-        _authenticationServices = authenticationServices
-            ?? throw new ArgumentNullException(nameof(authenticationServices));
-        _socialServices = socialServices ?? throw new ArgumentNullException(nameof(socialServices));
-        _avatarLoader = avatarLoader ?? throw new ArgumentNullException(nameof(avatarLoader));
+        _authenticationServices = ArgumentGuard.NotNull(authenticationServices, nameof(authenticationServices));
+        _socialServices = ArgumentGuard.NotNull(socialServices, nameof(socialServices));
+        _avatarLoader = ArgumentGuard.NotNull(avatarLoader, nameof(avatarLoader));
         Avatar = new AvatarViewModel();
 
         NewGameCommand = new RelayCommand(() => WindowService.Navigate(Screen.NewGame));

@@ -1,6 +1,6 @@
-using System;
 using System.Collections.Generic;
 using DominoTrainGame.Server.Application.Domain;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Ports;
 
@@ -9,7 +9,7 @@ public sealed class HandUpdatedNotice
     public HandUpdatedNotice(int recipientPlayerId, IReadOnlyList<Tile> tiles)
     {
         RecipientPlayerId = recipientPlayerId;
-        Tiles = new List<Tile>(tiles ?? throw new ArgumentNullException(nameof(tiles)));
+        Tiles = new List<Tile>(ArgumentGuard.NotNull(tiles, nameof(tiles)));
     }
 
     public int RecipientPlayerId { get; }

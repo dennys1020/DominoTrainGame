@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.ViewModel.Commands;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel;
 
@@ -12,20 +13,9 @@ public sealed class PendingFriendshipItemViewModel
         Func<PendingFriendshipResult, Task> acceptRequest,
         Func<PendingFriendshipResult, Task> rejectRequest)
     {
-        if (request == null)
-        {
-            throw new ArgumentNullException(nameof(request));
-        }
-
-        if (acceptRequest == null)
-        {
-            throw new ArgumentNullException(nameof(acceptRequest));
-        }
-
-        if (rejectRequest == null)
-        {
-            throw new ArgumentNullException(nameof(rejectRequest));
-        }
+        ArgumentGuard.ThrowIfNull(request, nameof(request));
+        ArgumentGuard.ThrowIfNull(acceptRequest, nameof(acceptRequest));
+        ArgumentGuard.ThrowIfNull(rejectRequest, nameof(rejectRequest));
 
         Username = request.RequesterUsername;
         AcceptCommand = new AsyncRelayCommand(() => acceptRequest(request));

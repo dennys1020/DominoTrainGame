@@ -1,4 +1,3 @@
-using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using DominoTrainGame.Client.Models.Contracts;
@@ -8,6 +7,7 @@ using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Validation;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Client.ViewModel;
@@ -30,9 +30,9 @@ public sealed class LobbyChatViewModel : ObservableViewModel, ISubscribingViewMo
         IRemoteGameServices gameServices,
         LocalizationViewModel localization)
     {
-        _windowService = windowService ?? throw new ArgumentNullException(nameof(windowService));
-        _gameServices = gameServices ?? throw new ArgumentNullException(nameof(gameServices));
-        _localization = localization ?? throw new ArgumentNullException(nameof(localization));
+        _windowService = ArgumentGuard.NotNull(windowService, nameof(windowService));
+        _gameServices = ArgumentGuard.NotNull(gameServices, nameof(gameServices));
+        _localization = ArgumentGuard.NotNull(localization, nameof(localization));
         _lobbyEvents = _gameServices.LobbyEvents;
 
         SendMessageCommand = new AsyncRelayCommand(SendMessageAsync);

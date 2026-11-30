@@ -3,9 +3,9 @@ using System.IO;
 using System.Text.RegularExpressions;
 using log4net;
 using DominoTrainGame.Server.Application.Errors;
-using DominoTrainGame.Server.Application.Guards;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Persistence.Storage;
 
@@ -116,8 +116,9 @@ public sealed class FileSystemAvatarStorage : IAvatarStorage
         {
             isMatch = _avatarFileNameRegex.IsMatch(fileName);
         }
-        catch (RegexMatchTimeoutException)
+        catch (RegexMatchTimeoutException exception)
         {
+            _logger.Warn("A format check took longer than its timeout, so the value was rejected.", exception);
             isMatch = false;
         }
 

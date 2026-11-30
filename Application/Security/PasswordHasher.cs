@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Security;
 
@@ -26,10 +27,7 @@ public sealed class PasswordHasher : IPasswordHasher
 
     public string Hash(string password)
     {
-        if (password == null)
-        {
-            throw new ArgumentNullException(nameof(password));
-        }
+        ArgumentGuard.ThrowIfNull(password, nameof(password), _logger);
 
         byte[] salt = GenerateSalt();
         byte[] subkey = DeriveSubkey(password, salt);

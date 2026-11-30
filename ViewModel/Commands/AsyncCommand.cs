@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using log4net.Ext.Trace;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel.Commands;
 
@@ -28,10 +29,7 @@ public abstract class AsyncCommand : ICommand
 
     protected async Task RunAsync(Func<Task> operation)
     {
-        if (operation == null)
-        {
-            throw new ArgumentNullException(nameof(operation));
-        }
+        ArgumentGuard.ThrowIfNull(operation, nameof(operation), _logger);
 
         _isExecuting = true;
         OnCanExecuteChanged();

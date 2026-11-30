@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.Models.Contracts;
 
@@ -16,10 +17,7 @@ public sealed class LobbyRoster
 
     public LobbyRoster(long version, int hostPlayerId, IReadOnlyList<LobbyPlayerResult> players)
     {
-        if (players == null)
-        {
-            throw new ArgumentNullException(nameof(players));
-        }
+        ArgumentGuard.ThrowIfNull(players, nameof(players));
 
         List<LobbyPlayerResult> copiedPlayers = new List<LobbyPlayerResult>(players);
 

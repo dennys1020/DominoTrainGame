@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Domain;
 
@@ -17,10 +18,7 @@ public sealed class LobbyRoster
 
     public LobbyRoster(long version, IReadOnlyList<LobbyPlayerState> players)
     {
-        if (players == null)
-        {
-            throw new ArgumentNullException(nameof(players));
-        }
+        ArgumentGuard.ThrowIfNull(players, nameof(players));
 
         Version = version;
         Players = new List<LobbyPlayerState>(players).AsReadOnly();
@@ -48,10 +46,7 @@ public sealed class LobbyRoster
 
     public LobbyRoster WithPlayer(PlayerIdentity member)
     {
-        if (member == null)
-        {
-            throw new ArgumentNullException(nameof(member));
-        }
+        ArgumentGuard.ThrowIfNull(member, nameof(member));
 
         List<LobbyPlayerState> players = new List<LobbyPlayerState>(Players)
         {

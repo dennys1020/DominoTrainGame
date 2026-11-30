@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.Results;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.State;
 
@@ -14,15 +15,12 @@ public sealed class PendingEmailCodeRegistry
 
     public PendingEmailCodeRegistry(IClock clock)
     {
-        _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+        _clock = ArgumentGuard.NotNull(clock, nameof(clock));
     }
 
     public void StorePendingCode(PlayerRegistration playerRegistration, string verificationCode)
     {
-        if (playerRegistration == null)
-        {
-            throw new ArgumentNullException(nameof(playerRegistration));
-        }
+        ArgumentGuard.ThrowIfNull(playerRegistration, nameof(playerRegistration));
 
         PendingEmailCode pendingCode = new PendingEmailCode(playerRegistration, verificationCode, _clock.UtcNow);
 
@@ -52,10 +50,7 @@ public sealed class PendingEmailCodeRegistry
 
     public bool IsResendAvailable(PendingEmailCode pendingCode)
     {
-        if (pendingCode == null)
-        {
-            throw new ArgumentNullException(nameof(pendingCode));
-        }
+        ArgumentGuard.ThrowIfNull(pendingCode, nameof(pendingCode));
 
         bool isAvailable = pendingCode.CanResend(_clock.UtcNow);
         return isAvailable;

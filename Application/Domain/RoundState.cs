@@ -1,8 +1,8 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Server.Application.Domain;
@@ -25,35 +25,24 @@ public sealed class RoundState
 
     public RoundState(IReadOnlyList<int> playerIds, IReadOnlyList<Tile> shuffledTiles, int enginePips, int handSize)
     {
-        if (playerIds == null)
-        {
-            throw new ArgumentNullException(nameof(playerIds));
-        }
-
-        if (shuffledTiles == null)
-        {
-            throw new ArgumentNullException(nameof(shuffledTiles));
-        }
+        ArgumentGuard.ThrowIfNull(playerIds, nameof(playerIds));
+        ArgumentGuard.ThrowIfNull(shuffledTiles, nameof(shuffledTiles));
 
         EngineTile = new Tile(enginePips, enginePips);
         List<Tile> remainingTiles = GetTilesWithoutEngine(shuffledTiles);
         bool hasSingleEngineTile = HasSingleEngineTile(shuffledTiles);
 
-        if (!hasSingleEngineTile)
-        {
-            throw new ArgumentException(
-                "The tile set must contain the engine tile exactly once.",
-                nameof(shuffledTiles));
-        }
+        ArgumentGuard.ThrowIfInvalid(
+            !hasSingleEngineTile,
+            nameof(shuffledTiles),
+            "The tile set must contain the engine tile exactly once.");
 
         bool hasEnoughTiles = playerIds.Count * handSize <= remainingTiles.Count;
 
-        if (!hasEnoughTiles)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(handSize),
-                "The tile set does not have enough tiles to deal that hand size.");
-        }
+        ArgumentGuard.ThrowIfOutOfRange(
+            !hasEnoughTiles,
+            nameof(handSize),
+            "The tile set does not have enough tiles to deal that hand size.");
 
         _playerIds = new List<int>(playerIds);
         _handsByPlayerId = new Dictionary<int, List<Tile>>();
@@ -103,10 +92,7 @@ public sealed class RoundState
 
     public PlayTileStatus PlayTile(int playerId, Tile tile, int trainOwnerId)
     {
-        if (tile == null)
-        {
-            throw new ArgumentNullException(nameof(tile));
-        }
+        ArgumentGuard.ThrowIfNull(tile, nameof(tile));
 
         List<Tile> currentHand = CurrentHand;
         int tileIndex = FindTileIndex(currentHand, tile);
@@ -176,10 +162,10 @@ public sealed class RoundState
 
     public void RemovePlayer(int playerId)
     {
-        if (!_playerIds.Contains(playerId))
-        {
-            throw new ArgumentException("The player is not part of the round.", nameof(playerId));
-        }
+        ArgumentGuard.ThrowIfInvalid(
+            !_playerIds.Contains(playerId),
+            nameof(playerId),
+            "The player is not part of the round.");
 
         int leavingIndex = _playerIds.IndexOf(playerId);
         bool wasPlayerTurn = leavingIndex == _currentTurnIndex;

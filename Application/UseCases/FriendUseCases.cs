@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using log4net.Ext.Trace;
@@ -7,6 +6,7 @@ using DominoTrainGame.Server.Application.Errors;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Server.Application.UseCases.Validation;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.UseCases;
 
@@ -28,10 +28,9 @@ public sealed class FriendUseCases : IFriendUseCases
         IPresenceUseCases presenceUseCases,
         ISocialNotifier socialNotifier)
     {
-        _friendshipRepository = friendshipRepository
-            ?? throw new ArgumentNullException(nameof(friendshipRepository));
-        _presenceUseCases = presenceUseCases ?? throw new ArgumentNullException(nameof(presenceUseCases));
-        _socialNotifier = socialNotifier ?? throw new ArgumentNullException(nameof(socialNotifier));
+        _friendshipRepository = ArgumentGuard.NotNull(friendshipRepository, nameof(friendshipRepository), _logger);
+        _presenceUseCases = ArgumentGuard.NotNull(presenceUseCases, nameof(presenceUseCases), _logger);
+        _socialNotifier = ArgumentGuard.NotNull(socialNotifier, nameof(socialNotifier), _logger);
     }
 
     public IReadOnlyList<FriendPresence> GetFriends(int playerId)

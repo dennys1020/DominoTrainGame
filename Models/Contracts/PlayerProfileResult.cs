@@ -1,4 +1,4 @@
-using System;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.Models.Contracts;
 
@@ -7,7 +7,7 @@ public sealed class PlayerProfileResult
     public PlayerProfileResult(ProfileActionResult status, PlayerProfile profile)
     {
         Status = status;
-        Profile = profile ?? throw new ArgumentNullException(nameof(profile));
+        Profile = ArgumentGuard.NotNull(profile, nameof(profile));
     }
 
     public ProfileActionResult Status { get; }

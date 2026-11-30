@@ -1,4 +1,3 @@
-using System;
 using System.Threading.Tasks;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.ViewModel.Commands;
@@ -6,6 +5,7 @@ using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Navigation;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel;
 
@@ -17,7 +17,7 @@ public sealed class NewGameViewModel : ScreenViewModel
         IWindowService windowService,
         IRemoteGameServices gameServices) : base(windowService)
     {
-        _gameServices = gameServices ?? throw new ArgumentNullException(nameof(gameServices));
+        _gameServices = ArgumentGuard.NotNull(gameServices, nameof(gameServices));
         BackCommand = new RelayCommand(() => WindowService.Navigate(Screen.Main));
         JoinGameCommand = new RelayCommand(() => WindowService.Navigate(Screen.JoinGame));
         CreateLobbyCommand = new AsyncRelayCommand(CreateLobbyAsync);

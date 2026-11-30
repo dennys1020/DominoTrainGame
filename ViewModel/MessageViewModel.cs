@@ -1,7 +1,7 @@
-using System;
 using System.Collections.Generic;
 using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Navigation;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel;
 
@@ -25,17 +25,13 @@ public sealed class MessageViewModel
 
     public MessageViewModel(string message, MessageKind kind, LocalizationViewModel localization)
     {
-        if (localization == null)
-        {
-            throw new ArgumentNullException(nameof(localization));
-        }
+        ArgumentGuard.ThrowIfNull(localization, nameof(localization));
+        ArgumentGuard.ThrowIfOutOfRange(
+            !_headingKeysByKind.ContainsKey(kind),
+            nameof(kind),
+            "The message kind has no heading.");
 
-        if (!_headingKeysByKind.ContainsKey(kind))
-        {
-            throw new ArgumentOutOfRangeException(nameof(kind));
-        }
-
-        Message = message ?? throw new ArgumentNullException(nameof(message));
+        Message = ArgumentGuard.NotNull(message, nameof(message));
         Heading = localization[_headingKeysByKind[kind]];
         IsError = kind == MessageKind.Error;
         IsConfirmation = kind == MessageKind.Confirmation;

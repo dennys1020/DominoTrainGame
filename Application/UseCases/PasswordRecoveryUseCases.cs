@@ -1,10 +1,10 @@
-using System;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Server.Application.State;
 using DominoTrainGame.Server.Application.UseCases.Validation;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Server.Application.UseCases;
@@ -30,9 +30,9 @@ public sealed class PasswordRecoveryUseCases : IPasswordRecoveryUseCases
         IVerificationCodeGenerator codeGenerator,
         IEmailSender emailSender)
     {
-        _playerRepository = playerRepository ?? throw new ArgumentNullException(nameof(playerRepository));
-        _passwordHasher = passwordHasher ?? throw new ArgumentNullException(nameof(passwordHasher));
-        _pendingRecoveries = pendingRecoveries ?? throw new ArgumentNullException(nameof(pendingRecoveries));
+        _playerRepository = ArgumentGuard.NotNull(playerRepository, nameof(playerRepository), _logger);
+        _passwordHasher = ArgumentGuard.NotNull(passwordHasher, nameof(passwordHasher), _logger);
+        _pendingRecoveries = ArgumentGuard.NotNull(pendingRecoveries, nameof(pendingRecoveries), _logger);
         _codeIssuer = new EmailCodeIssuer(codeGenerator, emailSender, _pendingRecoveries);
     }
 

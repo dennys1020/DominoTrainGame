@@ -4,6 +4,7 @@ using DominoTrainGame.Client.Models.Callbacks;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.DominoService;
 using DominoTrainGame.Client.Models.Networking;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.Models;
 
@@ -15,9 +16,9 @@ public sealed class RemoteGameServices : IRemoteGameServices
 
     public RemoteGameServices(LobbyChannel lobbyChannel, ClientSession session, GameClientCallback callback)
     {
-        _lobbyChannel = lobbyChannel ?? throw new ArgumentNullException(nameof(lobbyChannel));
-        _session = session ?? throw new ArgumentNullException(nameof(session));
-        _callback = callback ?? throw new ArgumentNullException(nameof(callback));
+        _lobbyChannel = ArgumentGuard.NotNull(lobbyChannel, nameof(lobbyChannel));
+        _session = ArgumentGuard.NotNull(session, nameof(session));
+        _callback = ArgumentGuard.NotNull(callback, nameof(callback));
     }
 
     public ILobbyEvents LobbyEvents => _callback;
@@ -155,7 +156,7 @@ public sealed class RemoteGameServices : IRemoteGameServices
         public LobbyCommand(TRequest request, Func<LobbyServiceClient, TRequest, Task> send)
         {
             _request = request;
-            _send = send ?? throw new ArgumentNullException(nameof(send));
+            _send = ArgumentGuard.NotNull(send, nameof(send));
         }
 
         public Task SendAsync(LobbyServiceClient lobbyClient)

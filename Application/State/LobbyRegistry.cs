@@ -4,6 +4,7 @@ using System.Linq;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.Results;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.State;
 
@@ -16,15 +17,12 @@ public sealed class LobbyRegistry
 
     public LobbyRegistry(ILobbyCodeGenerator codeGenerator)
     {
-        _codeGenerator = codeGenerator ?? throw new ArgumentNullException(nameof(codeGenerator));
+        _codeGenerator = ArgumentGuard.NotNull(codeGenerator, nameof(codeGenerator));
     }
 
     public LobbyState Create(PlayerIdentity host)
     {
-        if (host == null)
-        {
-            throw new ArgumentNullException(nameof(host));
-        }
+        ArgumentGuard.ThrowIfNull(host, nameof(host));
 
         LobbyState createdLobby = LobbyState.Empty;
 
@@ -41,10 +39,7 @@ public sealed class LobbyRegistry
 
     public LobbyOutcome<JoinLobbyStatus> Join(PlayerIdentity member, string code)
     {
-        if (member == null)
-        {
-            throw new ArgumentNullException(nameof(member));
-        }
+        ArgumentGuard.ThrowIfNull(member, nameof(member));
 
         LobbyOutcome<JoinLobbyStatus> lobbyJoin;
 
@@ -60,10 +55,10 @@ public sealed class LobbyRegistry
     {
         string normalizedCode = code?.Trim().ToUpperInvariant() ?? string.Empty;
 
-        if (!_codeGenerator.IsValid(normalizedCode))
-        {
-            throw new ArgumentException("The lobby code format is invalid.", nameof(code));
-        }
+        ArgumentGuard.ThrowIfInvalid(
+            !_codeGenerator.IsValid(normalizedCode),
+            nameof(code),
+            "The lobby code format is invalid.");
 
         return normalizedCode;
     }
@@ -82,10 +77,7 @@ public sealed class LobbyRegistry
 
     public LobbyOutcome<SelectDominoSetStatus> SelectDominoSet(int playerId, DominoSet dominoSet)
     {
-        if (dominoSet == null)
-        {
-            throw new ArgumentNullException(nameof(dominoSet));
-        }
+        ArgumentGuard.ThrowIfNull(dominoSet, nameof(dominoSet));
 
         LobbyOutcome<SelectDominoSetStatus> dominoSetSelection;
 

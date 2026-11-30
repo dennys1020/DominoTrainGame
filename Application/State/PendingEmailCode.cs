@@ -1,6 +1,7 @@
 using System;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.Results;
+using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Server.Application.State;
@@ -26,7 +27,7 @@ public sealed class PendingEmailCode
 
     public PendingEmailCode(PlayerRegistration playerRegistration, string verificationCode, DateTime sentAt)
     {
-        Registration = playerRegistration ?? throw new ArgumentNullException(nameof(playerRegistration));
+        Registration = ArgumentGuard.NotNull(playerRegistration, nameof(playerRegistration));
         _verificationCode = verificationCode ?? string.Empty;
         _expiresAt = sentAt.AddMinutes(CodeLifetimeMinutes);
         _resendAvailableAt = GameRules.CalculateResendAvailableAt(sentAt);

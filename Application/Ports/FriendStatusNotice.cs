@@ -1,6 +1,6 @@
-using System;
 using System.Collections.Generic;
 using DominoTrainGame.Server.Application.Domain;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Ports;
 
@@ -8,7 +8,7 @@ public sealed class FriendStatusNotice
 {
     public FriendStatusNotice(IReadOnlyList<int> recipientPlayerIds, int playerId, PlayerStatus status)
     {
-        RecipientPlayerIds = recipientPlayerIds ?? throw new ArgumentNullException(nameof(recipientPlayerIds));
+        RecipientPlayerIds = ArgumentGuard.NotNull(recipientPlayerIds, nameof(recipientPlayerIds));
         PlayerId = playerId;
         Status = status;
     }

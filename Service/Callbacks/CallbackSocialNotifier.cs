@@ -1,9 +1,9 @@
-using System;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Service.Contracts;
 using DominoTrainGame.Server.Service.DataContracts;
 using DominoTrainGame.Server.Service.Implementation;
 using DominoTrainGame.Server.Service.Sessions;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Service.Callbacks;
 
@@ -13,15 +13,12 @@ public sealed class CallbackSocialNotifier : ISocialNotifier
 
     public CallbackSocialNotifier(PlayerSessionRegistry<ISocialClientCallback> socialSessions)
     {
-        _socialSessions = socialSessions ?? throw new ArgumentNullException(nameof(socialSessions));
+        _socialSessions = ArgumentGuard.NotNull(socialSessions, nameof(socialSessions));
     }
 
     public void NotifyFriendStatusChanged(FriendStatusNotice notice)
     {
-        if (notice == null)
-        {
-            throw new ArgumentNullException(nameof(notice));
-        }
+        ArgumentGuard.ThrowIfNull(notice, nameof(notice));
 
         FriendStatusMessage message = new FriendStatusMessage
         {

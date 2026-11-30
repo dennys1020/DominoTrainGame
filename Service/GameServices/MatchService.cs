@@ -8,6 +8,7 @@ using DominoTrainGame.Server.Service.Contracts;
 using DominoTrainGame.Server.Service.DataContracts;
 using DominoTrainGame.Server.Service.Faults;
 using DominoTrainGame.Server.Service.Sessions;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Service.Implementation;
 
@@ -25,18 +26,15 @@ public sealed class MatchService : IMatchService
         SessionTokenRegistry sessionTokenRegistry,
         ServiceFaultTranslator faultTranslator)
     {
-        _matchUseCases = matchUseCases ?? throw new ArgumentNullException(nameof(matchUseCases));
-        _leaderboardUseCases = leaderboardUseCases ?? throw new ArgumentNullException(nameof(leaderboardUseCases));
-        _sessionToken = sessionTokenRegistry ?? throw new ArgumentNullException(nameof(sessionTokenRegistry));
-        _faultTranslator = faultTranslator ?? throw new ArgumentNullException(nameof(faultTranslator));
+        _matchUseCases = ArgumentGuard.NotNull(matchUseCases, nameof(matchUseCases));
+        _leaderboardUseCases = ArgumentGuard.NotNull(leaderboardUseCases, nameof(leaderboardUseCases));
+        _sessionToken = ArgumentGuard.NotNull(sessionTokenRegistry, nameof(sessionTokenRegistry));
+        _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator));
     }
 
     public void PlayTile(PlayTileRequest request)
     {
-        if (request == null)
-        {
-            throw new ArgumentNullException(nameof(request));
-        }
+        ArgumentGuard.ThrowIfNull(request, nameof(request));
 
         PlayerIdentity caller = ResolveCaller(request.SessionToken);
         PlayTileStatus playTileStatus = _faultTranslator.Execute(
@@ -80,10 +78,7 @@ public sealed class MatchService : IMatchService
 
     private static Tile ToTile(TileData tileData)
     {
-        if (tileData == null)
-        {
-            throw new ArgumentNullException(nameof(tileData));
-        }
+        ArgumentGuard.ThrowIfNull(tileData, nameof(tileData));
 
         Tile tile = new Tile(tileData.LeftPips, tileData.RightPips);
 

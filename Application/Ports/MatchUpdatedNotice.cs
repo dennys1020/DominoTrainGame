@@ -1,6 +1,6 @@
-using System;
 using System.Collections.Generic;
 using DominoTrainGame.Server.Application.Domain;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Ports;
 
@@ -16,13 +16,13 @@ public sealed class MatchUpdatedNotice
         IReadOnlyList<TrainSnapshot> trains)
     {
         RecipientPlayerIds = new List<int>(
-            recipientPlayerIds ?? throw new ArgumentNullException(nameof(recipientPlayerIds)));
+            ArgumentGuard.NotNull(recipientPlayerIds, nameof(recipientPlayerIds)));
         CurrentPlayerId = currentPlayerId;
         BoneyardCount = boneyardCount;
-        EngineTile = engineTile ?? throw new ArgumentNullException(nameof(engineTile));
-        TileCountsByPlayerId = tileCountsByPlayerId ?? throw new ArgumentNullException(nameof(tileCountsByPlayerId));
-        ScoresByPlayerId = scoresByPlayerId ?? throw new ArgumentNullException(nameof(scoresByPlayerId));
-        Trains = trains ?? throw new ArgumentNullException(nameof(trains));
+        EngineTile = ArgumentGuard.NotNull(engineTile, nameof(engineTile));
+        TileCountsByPlayerId = ArgumentGuard.NotNull(tileCountsByPlayerId, nameof(tileCountsByPlayerId));
+        ScoresByPlayerId = ArgumentGuard.NotNull(scoresByPlayerId, nameof(scoresByPlayerId));
+        Trains = ArgumentGuard.NotNull(trains, nameof(trains));
     }
 
     public IReadOnlyList<int> RecipientPlayerIds { get; }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.Models.Contracts;
 
@@ -26,13 +27,10 @@ public sealed class MatchSnapshot
         MatchTableSummary table,
         IReadOnlyList<MatchPlayerSummary> players)
     {
-        if (players == null)
-        {
-            throw new ArgumentNullException(nameof(players));
-        }
+        ArgumentGuard.ThrowIfNull(players, nameof(players));
 
-        Turn = turn ?? throw new ArgumentNullException(nameof(turn));
-        Table = table ?? throw new ArgumentNullException(nameof(table));
+        Turn = ArgumentGuard.NotNull(turn, nameof(turn));
+        Table = ArgumentGuard.NotNull(table, nameof(table));
         Players = new List<MatchPlayerSummary>(players).AsReadOnly();
     }
 

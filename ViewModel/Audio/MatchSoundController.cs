@@ -3,6 +3,7 @@ using System.Linq;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel.Audio;
 
@@ -19,9 +20,9 @@ public sealed class MatchSoundController
         IRemoteMatchServices matchServices,
         IAudioPlayer audioPlayer)
     {
-        _gameServices = gameServices ?? throw new ArgumentNullException(nameof(gameServices));
-        _matchServices = matchServices ?? throw new ArgumentNullException(nameof(matchServices));
-        _audioPlayer = audioPlayer ?? throw new ArgumentNullException(nameof(audioPlayer));
+        _gameServices = ArgumentGuard.NotNull(gameServices, nameof(gameServices));
+        _matchServices = ArgumentGuard.NotNull(matchServices, nameof(matchServices));
+        _audioPlayer = ArgumentGuard.NotNull(audioPlayer, nameof(audioPlayer));
         _lastTurnPlayerId = StateIdentifiers.EmptyPlayerId;
     }
 

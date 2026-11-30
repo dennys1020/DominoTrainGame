@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Common;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel;
 
@@ -12,15 +13,8 @@ public sealed class InvitableFriendViewModel : ObservableViewModel
 
     public InvitableFriendViewModel(FriendResult friend, Func<InvitableFriendViewModel, Task> invite)
     {
-        if (friend == null)
-        {
-            throw new ArgumentNullException(nameof(friend));
-        }
-
-        if (invite == null)
-        {
-            throw new ArgumentNullException(nameof(invite));
-        }
+        ArgumentGuard.ThrowIfNull(friend, nameof(friend));
+        ArgumentGuard.ThrowIfNull(invite, nameof(invite));
 
         Username = friend.Username;
         InviteCommand = new AsyncRelayCommand(() => invite(this));

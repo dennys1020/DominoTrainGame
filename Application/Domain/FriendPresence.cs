@@ -1,4 +1,4 @@
-using System;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Domain;
 
@@ -6,10 +6,7 @@ public sealed class FriendPresence
 {
     public FriendPresence(PlayerIdentity friend, PlayerStatus status)
     {
-        if (friend == null)
-        {
-            throw new ArgumentNullException(nameof(friend));
-        }
+        ArgumentGuard.ThrowIfNull(friend, nameof(friend));
 
         PlayerId = friend.PlayerId;
         Username = friend.Username ?? string.Empty;

@@ -10,6 +10,7 @@ using DominoTrainGame.Server.Service.Contracts;
 using DominoTrainGame.Server.Service.DataContracts;
 using DominoTrainGame.Server.Service.Faults;
 using DominoTrainGame.Server.Service.Sessions;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Service.Implementation;
 
@@ -25,9 +26,9 @@ public sealed class FriendService : IFriendService
         PlayerSessionManager<ISocialClientCallback> socialSessionManager,
         ServiceFaultTranslator faultTranslator)
     {
-        _friendUseCases = friendUseCases ?? throw new ArgumentNullException(nameof(friendUseCases));
-        _socialSessionManager = socialSessionManager ?? throw new ArgumentNullException(nameof(socialSessionManager));
-        _faultTranslator = faultTranslator ?? throw new ArgumentNullException(nameof(faultTranslator));
+        _friendUseCases = ArgumentGuard.NotNull(friendUseCases, nameof(friendUseCases));
+        _socialSessionManager = ArgumentGuard.NotNull(socialSessionManager, nameof(socialSessionManager));
+        _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator));
     }
 
     public void Connect(SessionTokenRequest request)

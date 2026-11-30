@@ -5,6 +5,7 @@ using System.Linq;
 using System.Transactions;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Persistence.Data.Repositories;
 
@@ -14,15 +15,12 @@ public sealed class MatchResultRepository : IMatchResultRepository
 
     public MatchResultRepository(DatabaseExecutor databaseExecutor)
     {
-        _databaseExecutor = databaseExecutor ?? throw new ArgumentNullException(nameof(databaseExecutor));
+        _databaseExecutor = ArgumentGuard.NotNull(databaseExecutor, nameof(databaseExecutor));
     }
 
     public bool SaveMatchResults(FinishedMatchRecord finishedMatch)
     {
-        if (finishedMatch == null)
-        {
-            throw new ArgumentNullException(nameof(finishedMatch));
-        }
+        ArgumentGuard.ThrowIfNull(finishedMatch, nameof(finishedMatch));
 
         bool wasSaved = _databaseExecutor.Execute(InsertFinishedMatch, finishedMatch);
         return wasSaved;

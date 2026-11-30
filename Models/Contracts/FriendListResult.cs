@@ -1,5 +1,5 @@
-using System;
 using System.Collections.Generic;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.Models.Contracts;
 
@@ -8,7 +8,7 @@ public sealed class FriendListResult
     public FriendListResult(FriendActionResult status, IReadOnlyList<FriendResult> friends)
     {
         Status = status;
-        Friends = friends ?? throw new ArgumentNullException(nameof(friends));
+        Friends = ArgumentGuard.NotNull(friends, nameof(friends));
     }
 
     public FriendActionResult Status { get; }

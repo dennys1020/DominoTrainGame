@@ -1,6 +1,6 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Domain;
 
@@ -11,10 +11,7 @@ public static class MatchRanking
     public static IReadOnlyList<PlayerMatchResult> RankByLowestScore(
         IReadOnlyDictionary<int, int> totalScoresByPlayerId)
     {
-        if (totalScoresByPlayerId == null)
-        {
-            throw new ArgumentNullException(nameof(totalScoresByPlayerId));
-        }
+        ArgumentGuard.ThrowIfNull(totalScoresByPlayerId, nameof(totalScoresByPlayerId));
 
         List<PlayerMatchResult> playerResults = new List<PlayerMatchResult>();
 
@@ -30,10 +27,7 @@ public static class MatchRanking
     public static IReadOnlyList<LeaderboardEntry> RankByMostWins(
         IReadOnlyList<PlayerStatistics> statisticsByMostWins)
     {
-        if (statisticsByMostWins == null)
-        {
-            throw new ArgumentNullException(nameof(statisticsByMostWins));
-        }
+        ArgumentGuard.ThrowIfNull(statisticsByMostWins, nameof(statisticsByMostWins));
 
         List<LeaderboardEntry> leaderboard = new List<LeaderboardEntry>();
 

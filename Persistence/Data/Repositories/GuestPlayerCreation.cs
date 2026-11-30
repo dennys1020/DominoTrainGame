@@ -1,7 +1,7 @@
-using System;
 using System.Linq;
 using System.Transactions;
 using DominoTrainGame.Server.Application.Domain;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Persistence.Data.Repositories;
 
@@ -11,7 +11,7 @@ internal sealed class GuestPlayerCreation
 
     public GuestPlayerCreation(string username)
     {
-        _username = username ?? throw new ArgumentNullException(nameof(username));
+        _username = ArgumentGuard.NotNull(username, nameof(username));
     }
 
     public PlayerIdentity Create(DominoGameDBEntities context)

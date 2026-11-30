@@ -5,6 +5,7 @@ using DominoTrainGame.Server.Application.Errors;
 using DominoTrainGame.Server.Application.UseCases;
 using DominoTrainGame.Server.Service.Contracts;
 using DominoTrainGame.Server.Service.Faults;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Service.Implementation;
 
@@ -22,7 +23,7 @@ public sealed class ConnectionService : IConnectionService
 
     public ConnectionService(IConnectionUseCases connectionUseCases)
     {
-        _connectionUseCases = connectionUseCases ?? throw new ArgumentNullException(nameof(connectionUseCases));
+        _connectionUseCases = ArgumentGuard.NotNull(connectionUseCases, nameof(connectionUseCases), _logger);
     }
 
     public void CheckConnection()

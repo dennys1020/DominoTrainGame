@@ -11,6 +11,7 @@ using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Validation;
 using DominoTrainGame.Shared.Common;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel;
 
@@ -44,8 +45,8 @@ public sealed class FriendsViewModel : ScreenViewModel, ISubscribingViewModel
         IRemoteSocialServices socialServices,
         LocalizationViewModel localization) : base(windowService)
     {
-        _socialServices = socialServices ?? throw new ArgumentNullException(nameof(socialServices));
-        _localization = localization ?? throw new ArgumentNullException(nameof(localization));
+        _socialServices = ArgumentGuard.NotNull(socialServices, nameof(socialServices));
+        _localization = ArgumentGuard.NotNull(localization, nameof(localization));
         _isFriendsSelected = true;
         _friendUsername = string.Empty;
         _searchCancellation = new CancellationTokenSource();

@@ -1,4 +1,4 @@
-using System;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel.Navigation;
 
@@ -24,10 +24,10 @@ public sealed class ProfileOwner
 
     public static ProfileOwner CreateOtherPlayer(string username)
     {
-        if (string.IsNullOrWhiteSpace(username))
-        {
-            throw new ArgumentException("The username of the profile owner is required.", nameof(username));
-        }
+        ArgumentGuard.ThrowIfInvalid(
+            string.IsNullOrWhiteSpace(username),
+            nameof(username),
+            "The username of the profile owner is required.");
 
         ProfileOwner profileOwner = new ProfileOwner(username);
         return profileOwner;

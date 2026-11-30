@@ -1,7 +1,7 @@
-using System;
 using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Navigation;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel.Common;
 
@@ -9,7 +9,7 @@ public abstract class ScreenViewModel : ObservableViewModel
 {
     protected ScreenViewModel(IWindowService windowService)
     {
-        WindowService = windowService ?? throw new ArgumentNullException(nameof(windowService));
+        WindowService = ArgumentGuard.NotNull(windowService, nameof(windowService));
         SettingsCommand = new RelayCommand(() => WindowService.ShowDialog(Screen.Settings));
         RulesCommand = new RelayCommand(() => WindowService.ShowDialog(Screen.Rules));
         CloseCommand = new RelayCommand(() => WindowService.Close());

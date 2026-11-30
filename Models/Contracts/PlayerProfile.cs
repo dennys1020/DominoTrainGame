@@ -1,4 +1,5 @@
 using System;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.Models.Contracts;
 
@@ -27,8 +28,8 @@ public sealed class PlayerProfile
         Biography = biography ?? string.Empty;
         AvatarImage = avatarImage ?? Array.Empty<byte>();
         MemberSince = memberSince;
-        SocialLinks = socialLinks ?? throw new ArgumentNullException(nameof(socialLinks));
-        Statistics = statistics ?? throw new ArgumentNullException(nameof(statistics));
+        SocialLinks = ArgumentGuard.NotNull(socialLinks, nameof(socialLinks));
+        Statistics = ArgumentGuard.NotNull(statistics, nameof(statistics));
     }
 
     public static PlayerProfile Empty { get; }

@@ -1,6 +1,6 @@
-using System;
 using System.ServiceModel;
 using System.ServiceModel.Dispatcher;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Host;
 
@@ -10,7 +10,7 @@ internal sealed class GameServiceHost : ServiceHost
 
     public GameServiceHost(object serviceInstance, IErrorHandler errorHandler) : base(serviceInstance)
     {
-        _errorHandler = errorHandler ?? throw new ArgumentNullException(nameof(errorHandler));
+        _errorHandler = ArgumentGuard.NotNull(errorHandler, nameof(errorHandler));
     }
 
     protected override void InitializeRuntime()

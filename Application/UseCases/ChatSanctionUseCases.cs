@@ -4,6 +4,7 @@ using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Server.Application.State;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.UseCases;
 
@@ -33,9 +34,9 @@ public sealed class ChatSanctionUseCases : IChatSanctionUseCases
         ChatInfractionRegistry infractionRegistry,
         IClock clock)
     {
-        _sanctionRepository = sanctionRepository ?? throw new ArgumentNullException(nameof(sanctionRepository));
-        _infractionRegistry = infractionRegistry ?? throw new ArgumentNullException(nameof(infractionRegistry));
-        _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+        _sanctionRepository = ArgumentGuard.NotNull(sanctionRepository, nameof(sanctionRepository), _logger);
+        _infractionRegistry = ArgumentGuard.NotNull(infractionRegistry, nameof(infractionRegistry), _logger);
+        _clock = ArgumentGuard.NotNull(clock, nameof(clock), _logger);
     }
 
     public bool CanChat(int playerId)

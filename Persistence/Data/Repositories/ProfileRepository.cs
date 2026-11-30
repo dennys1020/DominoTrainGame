@@ -3,9 +3,9 @@ using System.Data.Entity;
 using System.Linq;
 using log4net;
 using DominoTrainGame.Server.Application.Domain;
-using DominoTrainGame.Server.Application.Guards;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.Results;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Persistence.Data.Repositories;
 

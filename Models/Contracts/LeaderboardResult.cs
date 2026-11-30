@@ -1,5 +1,5 @@
-using System;
 using System.Collections.Generic;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.Models.Contracts;
 
@@ -8,7 +8,7 @@ public sealed class LeaderboardResult
     public LeaderboardResult(LeaderboardStatus status, IReadOnlyList<LeaderboardEntryResult> entries)
     {
         Status = status;
-        Entries = entries ?? throw new ArgumentNullException(nameof(entries));
+        Entries = ArgumentGuard.NotNull(entries, nameof(entries));
     }
 
     public LeaderboardStatus Status { get; }

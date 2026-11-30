@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Service.Sessions;
 
@@ -18,7 +19,7 @@ public sealed class SessionTokenRegistry
 
     public SessionTokenRegistry(IClock clock)
     {
-        _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+        _clock = ArgumentGuard.NotNull(clock, nameof(clock));
         _sessionsByToken = new Dictionary<string, IssuedSession>(StringComparer.Ordinal);
         _tokensByPlayerId = new Dictionary<int, string>();
         _sessionsLock = new object();
@@ -26,10 +27,7 @@ public sealed class SessionTokenRegistry
 
     public string Issue(PlayerIdentity player)
     {
-        if (player == null)
-        {
-            throw new ArgumentNullException(nameof(player));
-        }
+        ArgumentGuard.ThrowIfNull(player, nameof(player));
 
         string token = GenerateToken();
 
