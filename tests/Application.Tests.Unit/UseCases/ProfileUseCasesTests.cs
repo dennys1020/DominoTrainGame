@@ -319,9 +319,9 @@ public sealed class ProfileUseCasesTests
     [Test]
     public void Test_ChangeProfileUsername_AvailableUsername_ReturnsSuccess()
     {
-        ChangeUsernameStatus status = _profileUseCases.ChangeProfileUsername(PlayerId, NewUsername);
+        ChangeUsernameStatus changeUsernameStatus = _profileUseCases.ChangeProfileUsername(PlayerId, NewUsername);
 
-        Assert.That(status, Is.EqualTo(ChangeUsernameStatus.Success));
+        Assert.That(changeUsernameStatus, Is.EqualTo(ChangeUsernameStatus.Success));
     }
 
     [Test]
@@ -337,17 +337,17 @@ public sealed class ProfileUseCasesTests
     {
         _profileRepository.ChangeUsername(PlayerId, NewUsername).Returns(ChangeUsernameStatus.UsernameTaken);
 
-        ChangeUsernameStatus status = _profileUseCases.ChangeProfileUsername(PlayerId, NewUsername);
+        ChangeUsernameStatus changeUsernameStatus = _profileUseCases.ChangeProfileUsername(PlayerId, NewUsername);
 
-        Assert.That(status, Is.EqualTo(ChangeUsernameStatus.UsernameTaken));
+        Assert.That(changeUsernameStatus, Is.EqualTo(ChangeUsernameStatus.UsernameTaken));
     }
 
     [Test]
     public void Test_ChangeProfileUsername_GuestPlayer_ReturnsGuestNotAllowed()
     {
-        ChangeUsernameStatus status = _profileUseCases.ChangeProfileUsername(GuestPlayerId, NewUsername);
+        ChangeUsernameStatus changeUsernameStatus = _profileUseCases.ChangeProfileUsername(GuestPlayerId, NewUsername);
 
-        Assert.That(status, Is.EqualTo(ChangeUsernameStatus.GuestNotAllowed));
+        Assert.That(changeUsernameStatus, Is.EqualTo(ChangeUsernameStatus.GuestNotAllowed));
     }
 
     [TestCase(ShortUsername)]
@@ -392,9 +392,9 @@ public sealed class ProfileUseCasesTests
         _profileRepository.ChangeUsername(PlayerId, NewUsername)
             .Throws(new DataIntegrityException(DataIntegrityErrorMessage));
 
-        ChangeUsernameStatus status = _profileUseCases.ChangeProfileUsername(PlayerId, NewUsername);
+        ChangeUsernameStatus changeUsernameStatus = _profileUseCases.ChangeProfileUsername(PlayerId, NewUsername);
 
-        Assert.That(status, Is.EqualTo(ChangeUsernameStatus.UsernameTaken));
+        Assert.That(changeUsernameStatus, Is.EqualTo(ChangeUsernameStatus.UsernameTaken));
     }
 
     [Test]

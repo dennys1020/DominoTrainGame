@@ -6,101 +6,101 @@ namespace DominoTrainGame.Client.Models.Networking;
 
 internal static class FriendResultMapper
 {
-    public static FriendResult ToFriendResult(FriendResponse response)
+    public static FriendResult ToFriendResult(FriendResponse friendResponse)
     {
-        FriendStatus status = FriendStatusCodes.ToFriendStatus(response.Status);
-        FriendResult friend = new FriendResult(response.PlayerId, response.Username, status);
+        FriendStatus friendStatus = FriendStatusCodes.ToFriendStatus(friendResponse.Status);
+        FriendResult friend = new FriendResult(friendResponse.PlayerId, friendResponse.Username, friendStatus);
         return friend;
     }
 
-    public static PendingFriendshipResult ToPendingFriendshipResult(PendingFriendshipResponse response)
+    public static PendingFriendshipResult ToPendingFriendshipResult(PendingFriendshipResponse pendingFriendshipResponse)
     {
-        PendingFriendshipResult request = new PendingFriendshipResult(
-            response.RequestId,
-            response.RequesterUsername,
-            response.RequestedAt);
-        return request;
+        PendingFriendshipResult pendingFriendshipResult = new PendingFriendshipResult(
+            pendingFriendshipResponse.RequestId,
+            pendingFriendshipResponse.RequesterUsername,
+            pendingFriendshipResponse.RequestedAt);
+        return pendingFriendshipResult;
     }
 
-    public static FriendListResult CreateFailedFriendList(FriendActionResult status)
+    public static FriendListResult CreateFailedFriendList(FriendActionResult friendActionResult)
     {
-        FriendListResult result = new FriendListResult(status, new List<FriendResult>());
-        return result;
+        FriendListResult friendListResult = new FriendListResult(friendActionResult, new List<FriendResult>());
+        return friendListResult;
     }
 
-    public static PendingFriendshipListResult CreateFailedRequestList(FriendActionResult status)
+    public static PendingFriendshipListResult CreateFailedRequestList(FriendActionResult friendActionResult)
     {
-        PendingFriendshipListResult result = new PendingFriendshipListResult(
-            status,
+        PendingFriendshipListResult pendingFriendshipListResult = new PendingFriendshipListResult(
+            friendActionResult,
             new List<PendingFriendshipResult>());
-        return result;
+        return pendingFriendshipListResult;
     }
 
-    public static PlayerSearchResult CreateFailedPlayerSearch(FriendActionResult status)
+    public static PlayerSearchResult CreateFailedPlayerSearch(FriendActionResult friendActionResult)
     {
-        PlayerSearchResult result = new PlayerSearchResult(status, new List<PlayerSummary>());
-        return result;
+        PlayerSearchResult playerSearchResult = new PlayerSearchResult(friendActionResult, new List<PlayerSummary>());
+        return playerSearchResult;
     }
 
     public static FriendActionResult MapFault(GameServiceFaultCode faultCode)
     {
-        FriendActionResult status;
+        FriendActionResult friendActionResult;
 
         switch (faultCode)
         {
             case GameServiceFaultCode.InvalidInput:
-                status = FriendActionResult.InvalidInput;
+                friendActionResult = FriendActionResult.InvalidInput;
                 break;
             case GameServiceFaultCode.DatabaseUnavailable:
-                status = FriendActionResult.DatabaseUnavailable;
+                friendActionResult = FriendActionResult.DatabaseUnavailable;
                 break;
             case GameServiceFaultCode.SessionNotFound:
             case GameServiceFaultCode.InvalidSessionToken:
-                status = FriendActionResult.SessionNotFound;
+                friendActionResult = FriendActionResult.SessionNotFound;
                 break;
             case GameServiceFaultCode.PlayerNotFound:
-                status = FriendActionResult.PlayerNotFound;
+                friendActionResult = FriendActionResult.PlayerNotFound;
                 break;
             case GameServiceFaultCode.GuestNotAllowed:
-                status = FriendActionResult.GuestNotAllowed;
+                friendActionResult = FriendActionResult.GuestNotAllowed;
                 break;
             default:
-                status = MapFriendshipFault(faultCode);
+                friendActionResult = MapFriendshipFault(faultCode);
                 break;
         }
 
-        return status;
+        return friendActionResult;
     }
 
     private static FriendActionResult MapFriendshipFault(GameServiceFaultCode faultCode)
     {
-        FriendActionResult status;
+        FriendActionResult friendActionResult;
 
         switch (faultCode)
         {
             case GameServiceFaultCode.CannotTargetSelf:
-                status = FriendActionResult.CannotTargetSelf;
+                friendActionResult = FriendActionResult.CannotTargetSelf;
                 break;
             case GameServiceFaultCode.AlreadyFriends:
-                status = FriendActionResult.AlreadyFriends;
+                friendActionResult = FriendActionResult.AlreadyFriends;
                 break;
             case GameServiceFaultCode.FriendRequestAlreadyExists:
-                status = FriendActionResult.RequestAlreadyExists;
+                friendActionResult = FriendActionResult.RequestAlreadyExists;
                 break;
             case GameServiceFaultCode.PlayerBlocked:
-                status = FriendActionResult.PlayerBlocked;
+                friendActionResult = FriendActionResult.PlayerBlocked;
                 break;
             case GameServiceFaultCode.FriendRequestNotFound:
-                status = FriendActionResult.RequestNotFound;
+                friendActionResult = FriendActionResult.RequestNotFound;
                 break;
             case GameServiceFaultCode.NotFriends:
-                status = FriendActionResult.NotFriends;
+                friendActionResult = FriendActionResult.NotFriends;
                 break;
             default:
-                status = FriendActionResult.ServerError;
+                friendActionResult = FriendActionResult.ServerError;
                 break;
         }
 
-        return status;
+        return friendActionResult;
     }
 }

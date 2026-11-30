@@ -21,9 +21,9 @@ internal static class FriendStatusCodes
 
     public static FriendStatus ToFriendStatus(PlayerStatusCode statusCode)
     {
-        FriendStatus status = _friendStatusesByCode.ContainsKey(statusCode)
+        FriendStatus friendStatus = _friendStatusesByCode.ContainsKey(statusCode)
             ? _friendStatusesByCode[statusCode]
             : FriendStatus.Offline;
-        return status;
+        return friendStatus;
     }
 }

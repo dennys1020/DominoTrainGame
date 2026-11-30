@@ -38,15 +38,15 @@ public sealed class AuthenticationService : IAuthenticationService
         PlayerIdentity player = _faultTranslator.Execute(
             () => _loginUseCases.LogIn(request?.Identifier, request?.Password));
 
-        LoginResponse response = CreateLoginResponse(player);
-        return response;
+        LoginResponse loginResponse = CreateLoginResponse(player);
+        return loginResponse;
     }
 
     public LoginResponse LogInAsGuest()
     {
         PlayerIdentity guest = _faultTranslator.Execute(_guestLoginUseCases.LogInAsGuest);
-        LoginResponse response = CreateLoginResponse(guest);
-        return response;
+        LoginResponse loginResponse = CreateLoginResponse(guest);
+        return loginResponse;
     }
 
     public bool SignUp(SignUpRequest request)
@@ -62,11 +62,11 @@ public sealed class AuthenticationService : IAuthenticationService
 
     public void VerifyEmail(VerifyEmailRequest request)
     {
-        VerifyEmailStatus status = _faultTranslator.Execute(
+        VerifyEmailStatus verifyEmailStatus = _faultTranslator.Execute(
             () => _signUpUseCases.VerifyEmail(request?.Email, request?.VerificationCode));
 
         GameFaultFactory.ThrowIfRejected(
-            status,
+            verifyEmailStatus,
             VerifyEmailStatus.Success,
             VerificationFaultCodes.FromVerifyEmailStatus);
     }
@@ -84,29 +84,29 @@ public sealed class AuthenticationService : IAuthenticationService
 
     private static LoginResponse CreateRejectedLoginResponse()
     {
-        LoginResponse response = new LoginResponse
+        LoginResponse loginResponse = new LoginResponse
         {
             IsAuthenticated = false,
             SessionToken = string.Empty,
             Username = string.Empty
         };
 
-        return response;
+        return loginResponse;
     }
 
     private LoginResponse CreateLoginResponse(PlayerIdentity player)
     {
-        LoginResponse response = player.IsEmpty
+        LoginResponse loginResponse = player.IsEmpty
             ? CreateRejectedLoginResponse()
             : CreateAcceptedLoginResponse(player);
 
-        return response;
+        return loginResponse;
     }
 
     private LoginResponse CreateAcceptedLoginResponse(PlayerIdentity player)
     {
         string sessionToken = _lobbySessionManager.IssueToken(player);
-        LoginResponse response = new LoginResponse
+        LoginResponse loginResponse = new LoginResponse
         {
             IsAuthenticated = true,
             PlayerId = player.PlayerId,
@@ -114,6 +114,6 @@ public sealed class AuthenticationService : IAuthenticationService
             Username = player.Username
         };
 
-        return response;
+        return loginResponse;
     }
 }

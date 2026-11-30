@@ -342,9 +342,9 @@ public sealed class SignUpUseCasesTests
     {
         SignUpWithArrangedData();
 
-        VerifyEmailStatus status = _signUpUseCases.VerifyEmail(NewEmail, VerificationCode);
+        VerifyEmailStatus verifyEmailStatus = _signUpUseCases.VerifyEmail(NewEmail, VerificationCode);
 
-        Assert.That(status, Is.EqualTo(VerifyEmailStatus.Success));
+        Assert.That(verifyEmailStatus, Is.EqualTo(VerifyEmailStatus.Success));
     }
 
     [Test]
@@ -363,9 +363,9 @@ public sealed class SignUpUseCasesTests
     {
         SignUpWithArrangedData();
 
-        VerifyEmailStatus status = _signUpUseCases.VerifyEmail(PaddedEmail, PaddedVerificationCode);
+        VerifyEmailStatus verifyEmailStatus = _signUpUseCases.VerifyEmail(PaddedEmail, PaddedVerificationCode);
 
-        Assert.That(status, Is.EqualTo(VerifyEmailStatus.Success));
+        Assert.That(verifyEmailStatus, Is.EqualTo(VerifyEmailStatus.Success));
     }
 
     [Test]
@@ -374,9 +374,9 @@ public sealed class SignUpUseCasesTests
         SignUpWithArrangedData();
         _signUpUseCases.VerifyEmail(NewEmail, VerificationCode);
 
-        VerifyEmailStatus status = _signUpUseCases.VerifyEmail(NewEmail, VerificationCode);
+        VerifyEmailStatus verifyEmailStatus = _signUpUseCases.VerifyEmail(NewEmail, VerificationCode);
 
-        Assert.That(status, Is.EqualTo(VerifyEmailStatus.RegistrationNotFound));
+        Assert.That(verifyEmailStatus, Is.EqualTo(VerifyEmailStatus.RegistrationNotFound));
     }
 
     [Test]
@@ -384,9 +384,9 @@ public sealed class SignUpUseCasesTests
     {
         SignUpWithArrangedData();
 
-        VerifyEmailStatus status = _signUpUseCases.VerifyEmail(NewEmail, WrongVerificationCode);
+        VerifyEmailStatus verifyEmailStatus = _signUpUseCases.VerifyEmail(NewEmail, WrongVerificationCode);
 
-        Assert.That(status, Is.EqualTo(VerifyEmailStatus.InvalidCode));
+        Assert.That(verifyEmailStatus, Is.EqualTo(VerifyEmailStatus.InvalidCode));
     }
 
     [Test]
@@ -405,9 +405,9 @@ public sealed class SignUpUseCasesTests
         SignUpWithArrangedData();
         _clock.UtcNow.Returns(_currentTime.AddMinutes(CodeLifetimeMinutes));
 
-        VerifyEmailStatus status = _signUpUseCases.VerifyEmail(NewEmail, VerificationCode);
+        VerifyEmailStatus verifyEmailStatus = _signUpUseCases.VerifyEmail(NewEmail, VerificationCode);
 
-        Assert.That(status, Is.EqualTo(VerifyEmailStatus.CodeExpired));
+        Assert.That(verifyEmailStatus, Is.EqualTo(VerifyEmailStatus.CodeExpired));
     }
 
     [Test]
@@ -420,17 +420,17 @@ public sealed class SignUpUseCasesTests
             _signUpUseCases.VerifyEmail(NewEmail, WrongVerificationCode);
         }
 
-        VerifyEmailStatus status = _signUpUseCases.VerifyEmail(NewEmail, VerificationCode);
+        VerifyEmailStatus verifyEmailStatus = _signUpUseCases.VerifyEmail(NewEmail, VerificationCode);
 
-        Assert.That(status, Is.EqualTo(VerifyEmailStatus.TooManyAttempts));
+        Assert.That(verifyEmailStatus, Is.EqualTo(VerifyEmailStatus.TooManyAttempts));
     }
 
     [Test]
     public void Test_VerifyEmail_NoPendingSignUp_ReturnsRegistrationNotFound()
     {
-        VerifyEmailStatus status = _signUpUseCases.VerifyEmail(NewEmail, VerificationCode);
+        VerifyEmailStatus verifyEmailStatus = _signUpUseCases.VerifyEmail(NewEmail, VerificationCode);
 
-        Assert.That(status, Is.EqualTo(VerifyEmailStatus.RegistrationNotFound));
+        Assert.That(verifyEmailStatus, Is.EqualTo(VerifyEmailStatus.RegistrationNotFound));
     }
 
     [Test]
@@ -439,9 +439,9 @@ public sealed class SignUpUseCasesTests
         SignUpWithArrangedData();
         _playerRepository.CreatePlayer(Arg.Any<PlayerRegistration>()).Returns(false);
 
-        VerifyEmailStatus status = _signUpUseCases.VerifyEmail(NewEmail, VerificationCode);
+        VerifyEmailStatus verifyEmailStatus = _signUpUseCases.VerifyEmail(NewEmail, VerificationCode);
 
-        Assert.That(status, Is.EqualTo(VerifyEmailStatus.AlreadyRegistered));
+        Assert.That(verifyEmailStatus, Is.EqualTo(VerifyEmailStatus.AlreadyRegistered));
     }
 
     [Test]
@@ -462,9 +462,11 @@ public sealed class SignUpUseCasesTests
         SignUpWithArrangedData();
         WaitForResendCooldown();
 
-        ResendVerificationCodeStatus status = _signUpUseCases.ResendVerificationCode(NewEmail, Language);
+        ResendVerificationCodeStatus resendVerificationCodeStatus = _signUpUseCases.ResendVerificationCode(
+            NewEmail,
+            Language);
 
-        Assert.That(status, Is.EqualTo(ResendVerificationCodeStatus.Success));
+        Assert.That(resendVerificationCodeStatus, Is.EqualTo(ResendVerificationCodeStatus.Success));
     }
 
     [Test]
@@ -484,9 +486,11 @@ public sealed class SignUpUseCasesTests
     {
         SignUpWithArrangedData();
 
-        ResendVerificationCodeStatus status = _signUpUseCases.ResendVerificationCode(NewEmail, Language);
+        ResendVerificationCodeStatus resendVerificationCodeStatus = _signUpUseCases.ResendVerificationCode(
+            NewEmail,
+            Language);
 
-        Assert.That(status, Is.EqualTo(ResendVerificationCodeStatus.TooSoon));
+        Assert.That(resendVerificationCodeStatus, Is.EqualTo(ResendVerificationCodeStatus.TooSoon));
     }
 
     [Test]
@@ -507,9 +511,11 @@ public sealed class SignUpUseCasesTests
         WaitForResendCooldown();
         _signUpUseCases.ResendVerificationCode(NewEmail, Language);
 
-        ResendVerificationCodeStatus status = _signUpUseCases.ResendVerificationCode(NewEmail, Language);
+        ResendVerificationCodeStatus resendVerificationCodeStatus = _signUpUseCases.ResendVerificationCode(
+            NewEmail,
+            Language);
 
-        Assert.That(status, Is.EqualTo(ResendVerificationCodeStatus.TooSoon));
+        Assert.That(resendVerificationCodeStatus, Is.EqualTo(ResendVerificationCodeStatus.TooSoon));
     }
 
     [Test]
@@ -520,9 +526,9 @@ public sealed class SignUpUseCasesTests
         _codeGenerator.Generate().Returns(WrongVerificationCode);
         _signUpUseCases.ResendVerificationCode(NewEmail, Language);
 
-        VerifyEmailStatus status = _signUpUseCases.VerifyEmail(NewEmail, VerificationCode);
+        VerifyEmailStatus verifyEmailStatus = _signUpUseCases.VerifyEmail(NewEmail, VerificationCode);
 
-        Assert.That(status, Is.EqualTo(VerifyEmailStatus.InvalidCode));
+        Assert.That(verifyEmailStatus, Is.EqualTo(VerifyEmailStatus.InvalidCode));
     }
 
     [Test]
@@ -538,17 +544,19 @@ public sealed class SignUpUseCasesTests
         WaitForResendCooldown();
         _signUpUseCases.ResendVerificationCode(NewEmail, Language);
 
-        VerifyEmailStatus status = _signUpUseCases.VerifyEmail(NewEmail, VerificationCode);
+        VerifyEmailStatus verifyEmailStatus = _signUpUseCases.VerifyEmail(NewEmail, VerificationCode);
 
-        Assert.That(status, Is.EqualTo(VerifyEmailStatus.Success));
+        Assert.That(verifyEmailStatus, Is.EqualTo(VerifyEmailStatus.Success));
     }
 
     [Test]
     public void Test_ResendVerificationCode_NoPendingSignUp_ReturnsRegistrationNotFound()
     {
-        ResendVerificationCodeStatus status = _signUpUseCases.ResendVerificationCode(NewEmail, Language);
+        ResendVerificationCodeStatus resendVerificationCodeStatus = _signUpUseCases.ResendVerificationCode(
+            NewEmail,
+            Language);
 
-        Assert.That(status, Is.EqualTo(ResendVerificationCodeStatus.RegistrationNotFound));
+        Assert.That(resendVerificationCodeStatus, Is.EqualTo(ResendVerificationCodeStatus.RegistrationNotFound));
     }
 
     [Test]

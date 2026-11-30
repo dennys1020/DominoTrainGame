@@ -5,16 +5,18 @@ namespace DominoTrainGame.Client.Models.Networking;
 
 internal static class ProfileResultMapper
 {
-    public static PlayerProfileResult ToProfileResult(ProfileResponse response)
+    public static PlayerProfileResult ToProfileResult(ProfileResponse profileResponse)
     {
-        PlayerProfileResult result = PlayerProfileResult.CreateFailure(ProfileActionResult.ServerError);
+        PlayerProfileResult playerProfileResult = PlayerProfileResult.CreateFailure(ProfileActionResult.ServerError);
 
-        if (response != null)
+        if (profileResponse != null)
         {
-            result = new PlayerProfileResult(ProfileActionResult.Success, ToPlayerProfile(response));
+            playerProfileResult = new PlayerProfileResult(
+                ProfileActionResult.Success,
+                ToPlayerProfile(profileResponse));
         }
 
-        return result;
+        return playerProfileResult;
     }
 
     public static ProfileActionResult MapFault(GameServiceFaultCode faultCode)
@@ -67,20 +69,20 @@ internal static class ProfileResultMapper
         return resultStatus;
     }
 
-    private static PlayerProfile ToPlayerProfile(ProfileResponse response)
+    private static PlayerProfile ToPlayerProfile(ProfileResponse profileResponse)
     {
         ProfileSocialLinks socialLinks = new ProfileSocialLinks(
-            response.InstagramUsername,
-            response.TwitterUsername);
+            profileResponse.InstagramUsername,
+            profileResponse.TwitterUsername);
         ProfileStatistics statistics = new ProfileStatistics(
-            response.GamesPlayed,
-            response.Wins,
-            response.TotalPoints);
+            profileResponse.GamesPlayed,
+            profileResponse.Wins,
+            profileResponse.TotalPoints);
         PlayerProfile profile = new PlayerProfile(
-            response.Username,
-            response.Biography,
-            response.AvatarImage,
-            response.MemberSince,
+            profileResponse.Username,
+            profileResponse.Biography,
+            profileResponse.AvatarImage,
+            profileResponse.MemberSince,
             socialLinks,
             statistics);
 

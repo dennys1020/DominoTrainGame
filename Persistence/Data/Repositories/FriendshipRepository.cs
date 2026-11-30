@@ -130,7 +130,7 @@ public sealed class FriendshipRepository : IFriendshipRepository
     {
         IQueryable<FriendshipRequest> acceptedRequests = context.FriendshipRequests
             .AsNoTracking()
-            .Where(request => request.IdStatus == AcceptedStatusId);
+            .Where(friendshipRequest => friendshipRequest.IdStatus == AcceptedStatusId);
 
         IQueryable<Player> friendsAddedByPlayer = acceptedRequests
             .Where(request => request.RequesterPlayerId == playerId)
@@ -238,14 +238,14 @@ public sealed class FriendshipRepository : IFriendshipRepository
 
     private FriendshipRequest CreatePendingRequest(int requesterPlayerId, int addresseePlayerId)
     {
-        FriendshipRequest request = new FriendshipRequest
+        FriendshipRequest friendshipRequest = new FriendshipRequest
         {
             RequesterPlayerId = requesterPlayerId,
             AddresseePlayerId = addresseePlayerId,
             IdStatus = PendingStatusId,
             RequestedAt = _clock.UtcNow
         };
-        return request;
+        return friendshipRequest;
     }
 
     private static Expression<Func<FriendshipRequest, bool>> IsRequestFor(int requestId, int addresseePlayerId)

@@ -15,9 +15,11 @@ public sealed class LeaderboardResult
 
     public IReadOnlyList<LeaderboardEntryResult> Entries { get; }
 
-    public static LeaderboardResult CreateFailure(LeaderboardStatus status)
+    public static LeaderboardResult CreateFailure(LeaderboardStatus leaderboardStatus)
     {
-        LeaderboardResult result = new LeaderboardResult(status, new List<LeaderboardEntryResult>());
-        return result;
+        LeaderboardResult leaderboardResult = new LeaderboardResult(
+            leaderboardStatus,
+            new List<LeaderboardEntryResult>());
+        return leaderboardResult;
     }
 }

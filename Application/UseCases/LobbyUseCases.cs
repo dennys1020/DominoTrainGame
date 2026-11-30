@@ -51,26 +51,29 @@ public sealed class LobbyUseCases : ILobbyUseCases
         }
 
         LobbyState lobby = LobbyState.Empty;
-        CreateLobbyStatus status = CreateLobbyStatus.PlayerBanned;
+        CreateLobbyStatus createLobbyStatus = CreateLobbyStatus.PlayerBanned;
         bool isBanned = _chatSanctionUseCases.IsBannedFromPlaying(host.PlayerId);
 
         if (!isBanned)
         {
             lobby = _lobbyRegistry.Create(host);
-            status = lobby.IsEmpty ? CreateLobbyStatus.AlreadyInLobby : CreateLobbyStatus.Success;
+            createLobbyStatus = lobby.IsEmpty ? CreateLobbyStatus.AlreadyInLobby : CreateLobbyStatus.Success;
         }
 
-        if (status == CreateLobbyStatus.Success)
+        if (createLobbyStatus == CreateLobbyStatus.Success)
         {
             _logger.InfoFormat("A lobby was created. HostPlayerId: {0}.", host.PlayerId);
             _friendUseCases.PublishStatus(host.PlayerId);
         }
         else
         {
-            _logger.InfoFormat("A lobby creation was rejected. PlayerId: {0}. Status: {1}.", host.PlayerId, status);
+            _logger.InfoFormat(
+                "A lobby creation was rejected. PlayerId: {0}. Status: {1}.",
+                host.PlayerId,
+                createLobbyStatus);
         }
 
-        LobbyOutcome<CreateLobbyStatus> lobbyCreation = new LobbyOutcome<CreateLobbyStatus>(status, lobby);
+        LobbyOutcome<CreateLobbyStatus> lobbyCreation = new LobbyOutcome<CreateLobbyStatus>(createLobbyStatus, lobby);
         return lobbyCreation;
     }
 
@@ -165,11 +168,11 @@ public sealed class LobbyUseCases : ILobbyUseCases
 
         LobbyState lobby = _lobbyRegistry.FindLobbyOfPlayer(playerId);
         bool isInLobby = !lobby.IsEmpty;
-        SendMessageStatus status = SendMessageStatus.NotInLobby;
+        SendMessageStatus sendMessageStatus = SendMessageStatus.NotInLobby;
 
         if (isInLobby)
         {
-            status = SendPermittedMessage(playerId, normalizedText, lobby);
+            sendMessageStatus = SendPermittedMessage(playerId, normalizedText, lobby);
         }
         else
         {
@@ -178,48 +181,50 @@ public sealed class LobbyUseCases : ILobbyUseCases
                 playerId);
         }
 
-        return status;
+        return sendMessageStatus;
     }
 
     public StartMatchStatus StartMatch(int playerId)
     {
         LobbyState lobby = _lobbyRegistry.FindLobbyOfPlayer(playerId);
-        StartMatchStatus status = lobby.IsEmpty ? StartMatchStatus.LobbyNotFound : GetStartStatus(playerId, lobby);
+        StartMatchStatus startMatchStatus = lobby.IsEmpty
+            ? StartMatchStatus.LobbyNotFound
+            : GetStartStatus(playerId, lobby);
 
-        if (status == StartMatchStatus.Success)
+        if (startMatchStatus == StartMatchStatus.Success)
         {
             bool wasStarted = _matchUseCases.StartMatch(lobby.Code, lobby.Roster.GetPlayerIds(), lobby.DominoSet);
-            status = wasStarted ? StartMatchStatus.Success : StartMatchStatus.MatchAlreadyStarted;
+            startMatchStatus = wasStarted ? StartMatchStatus.Success : StartMatchStatus.MatchAlreadyStarted;
         }
 
-        if (status == StartMatchStatus.Success)
+        if (startMatchStatus == StartMatchStatus.Success)
         {
             NotifyMatchStarting(lobby);
         }
         else
         {
-            _logger.WarnFormat("A match start was rejected. PlayerId: {0}. Status: {1}.", playerId, status);
+            _logger.WarnFormat("A match start was rejected. PlayerId: {0}. Status: {1}.", playerId, startMatchStatus);
         }
 
-        return status;
+        return startMatchStatus;
     }
 
     private static StartMatchStatus GetStartStatus(int playerId, LobbyState lobby)
     {
-        StartMatchStatus status = StartMatchStatus.Success;
+        StartMatchStatus startMatchStatus = StartMatchStatus.Success;
         bool isHost = lobby.Roster.HostPlayerId == playerId;
         bool canStart = lobby.HasMinimumPlayers && lobby.Roster.AreAllPlayersReady;
 
         if (!isHost)
         {
-            status = StartMatchStatus.NotLobbyHost;
+            startMatchStatus = StartMatchStatus.NotLobbyHost;
         }
         else if (!canStart)
         {
-            status = StartMatchStatus.PlayersNotReady;
+            startMatchStatus = StartMatchStatus.PlayersNotReady;
         }
 
-        return status;
+        return startMatchStatus;
     }
 
     private static void ValidateMessageText(string text)
@@ -238,23 +243,23 @@ public sealed class LobbyUseCases : ILobbyUseCases
 
     private static SendMessageStatus ToSendMessageStatus(ChatInfractionStatus infraction)
     {
-        SendMessageStatus status;
+        SendMessageStatus sendMessageStatus;
 
         switch (infraction)
         {
             case ChatInfractionStatus.Warned:
-                status = SendMessageStatus.Warned;
+                sendMessageStatus = SendMessageStatus.Warned;
                 break;
             case ChatInfractionStatus.ChatBlocked:
             case ChatInfractionStatus.GameBanned:
-                status = SendMessageStatus.ChatBlocked;
+                sendMessageStatus = SendMessageStatus.ChatBlocked;
                 break;
             default:
-                status = SendMessageStatus.Success;
+                sendMessageStatus = SendMessageStatus.Success;
                 break;
         }
 
-        return status;
+        return sendMessageStatus;
     }
 
     private void NotifyPlayerJoined(PlayerIdentity member, LobbyState lobby)
@@ -336,11 +341,11 @@ public sealed class LobbyUseCases : ILobbyUseCases
     private SendMessageStatus SendPermittedMessage(int playerId, string text, LobbyState lobby)
     {
         bool canChat = _chatSanctionUseCases.CanChat(playerId);
-        SendMessageStatus status = SendMessageStatus.ChatBlocked;
+        SendMessageStatus sendMessageStatus = SendMessageStatus.ChatBlocked;
 
         if (canChat)
         {
-            status = SendFilteredMessage(playerId, text, lobby);
+            sendMessageStatus = SendFilteredMessage(playerId, text, lobby);
         }
         else
         {
@@ -349,23 +354,23 @@ public sealed class LobbyUseCases : ILobbyUseCases
                 playerId);
         }
 
-        return status;
+        return sendMessageStatus;
     }
 
     private SendMessageStatus SendFilteredMessage(int playerId, string text, LobbyState lobby)
     {
         string filteredText = _chatMessageFilter.Filter(text);
         bool wasCensored = !string.Equals(filteredText, text, StringComparison.Ordinal);
-        SendMessageStatus status = SendMessageStatus.Success;
+        SendMessageStatus sendMessageStatus = SendMessageStatus.Success;
 
         NotifyLobbyMessage(playerId, filteredText, lobby);
 
         if (wasCensored)
         {
             _logger.InfoFormat("A lobby message was censored. PlayerId: {0}.", playerId);
-            status = ToSendMessageStatus(_chatSanctionUseCases.RegisterInfraction(playerId));
+            sendMessageStatus = ToSendMessageStatus(_chatSanctionUseCases.RegisterInfraction(playerId));
         }
 
-        return status;
+        return sendMessageStatus;
     }
 }

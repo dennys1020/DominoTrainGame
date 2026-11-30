@@ -15,11 +15,11 @@ public static class MatchMessageKeys
     private const string MustDrawFirstMessageKey = "MatchMustDrawFirstMessage";
     private const string MatchServerErrorMessageKey = "MatchServerErrorMessage";
 
-    public static string GetMessageKey(MatchMoveResult status)
+    public static string GetMessageKey(MatchMoveResult matchMoveResult)
     {
         string messageKey;
 
-        switch (status)
+        switch (matchMoveResult)
         {
             case MatchMoveResult.MatchNotFound:
                 messageKey = MatchNotFoundMessageKey;
@@ -40,18 +40,18 @@ public static class MatchMessageKeys
                 messageKey = MustSatisfyDoubleMessageKey;
                 break;
             default:
-                messageKey = GetDrawMessageKey(status);
+                messageKey = GetDrawMessageKey(matchMoveResult);
                 break;
         }
 
         return messageKey;
     }
 
-    private static string GetDrawMessageKey(MatchMoveResult status)
+    private static string GetDrawMessageKey(MatchMoveResult matchMoveResult)
     {
         string messageKey;
 
-        switch (status)
+        switch (matchMoveResult)
         {
             case MatchMoveResult.BoneyardEmpty:
                 messageKey = BoneyardEmptyMessageKey;
@@ -63,18 +63,18 @@ public static class MatchMessageKeys
                 messageKey = MustDrawFirstMessageKey;
                 break;
             default:
-                messageKey = GetConnectionMessageKey(status);
+                messageKey = GetConnectionMessageKey(matchMoveResult);
                 break;
         }
 
         return messageKey;
     }
 
-    private static string GetConnectionMessageKey(MatchMoveResult status)
+    private static string GetConnectionMessageKey(MatchMoveResult matchMoveResult)
     {
         string messageKey;
 
-        switch (status)
+        switch (matchMoveResult)
         {
             case MatchMoveResult.SessionNotFound:
                 messageKey = LocalizationViewModel.SessionExpiredMessageKey;

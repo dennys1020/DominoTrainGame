@@ -159,9 +159,9 @@ public sealed class ProfileRepositoryTests
     {
         int playerId = RegisterPlayer(Username, Email);
 
-        ChangeUsernameStatus status = _profileRepository.ChangeUsername(playerId, NewUsername);
+        ChangeUsernameStatus changeUsernameStatus = _profileRepository.ChangeUsername(playerId, NewUsername);
 
-        Assert.That(status, Is.EqualTo(ChangeUsernameStatus.Success));
+        Assert.That(changeUsernameStatus, Is.EqualTo(ChangeUsernameStatus.Success));
     }
 
     [Test]
@@ -180,9 +180,9 @@ public sealed class ProfileRepositoryTests
     {
         int playerId = RegisterPlayer(Username, Email);
 
-        ChangeUsernameStatus status = _profileRepository.ChangeUsername(playerId, Username);
+        ChangeUsernameStatus changeUsernameStatus = _profileRepository.ChangeUsername(playerId, Username);
 
-        Assert.That(status, Is.EqualTo(ChangeUsernameStatus.Success));
+        Assert.That(changeUsernameStatus, Is.EqualTo(ChangeUsernameStatus.Success));
     }
 
     [Test]
@@ -191,9 +191,9 @@ public sealed class ProfileRepositoryTests
         int playerId = RegisterPlayer(Username, Email);
         RegisterPlayer(OtherUsername, OtherEmail);
 
-        ChangeUsernameStatus status = _profileRepository.ChangeUsername(playerId, OtherUsername);
+        ChangeUsernameStatus changeUsernameStatus = _profileRepository.ChangeUsername(playerId, OtherUsername);
 
-        Assert.That(status, Is.EqualTo(ChangeUsernameStatus.UsernameTaken));
+        Assert.That(changeUsernameStatus, Is.EqualTo(ChangeUsernameStatus.UsernameTaken));
     }
 
     [Test]
@@ -201,9 +201,9 @@ public sealed class ProfileRepositoryTests
     {
         int guestId = _playerRepository.CreateGuest(GuestUsername).PlayerId;
 
-        ChangeUsernameStatus status = _profileRepository.ChangeUsername(guestId, NewUsername);
+        ChangeUsernameStatus changeUsernameStatus = _profileRepository.ChangeUsername(guestId, NewUsername);
 
-        Assert.That(status, Is.EqualTo(ChangeUsernameStatus.GuestNotAllowed));
+        Assert.That(changeUsernameStatus, Is.EqualTo(ChangeUsernameStatus.GuestNotAllowed));
     }
 
     private int RegisterPlayer(string username, string email)

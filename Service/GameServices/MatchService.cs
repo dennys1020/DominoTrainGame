@@ -39,26 +39,26 @@ public sealed class MatchService : IMatchService
         }
 
         PlayerIdentity caller = ResolveCaller(request.SessionToken);
-        PlayTileStatus status = _faultTranslator.Execute(
+        PlayTileStatus playTileStatus = _faultTranslator.Execute(
             () => _matchUseCases.PlayTile(caller.PlayerId, ToTile(request.Tile), request.TrainOwnerId));
 
-        GameFaultFactory.ThrowIfRejected(status, PlayTileStatus.Success, MapPlayTileFaultCode);
+        GameFaultFactory.ThrowIfRejected(playTileStatus, PlayTileStatus.Success, MapPlayTileFaultCode);
     }
 
     public void DrawTile(SessionTokenRequest request)
     {
         PlayerIdentity caller = ResolveCaller(request?.SessionToken);
-        DrawTileStatus status = _faultTranslator.Execute(() => _matchUseCases.DrawTile(caller.PlayerId));
+        DrawTileStatus drawTileStatus = _faultTranslator.Execute(() => _matchUseCases.DrawTile(caller.PlayerId));
 
-        GameFaultFactory.ThrowIfRejected(status, DrawTileStatus.Success, MapDrawTileFaultCode);
+        GameFaultFactory.ThrowIfRejected(drawTileStatus, DrawTileStatus.Success, MapDrawTileFaultCode);
     }
 
     public void PassTurn(SessionTokenRequest request)
     {
         PlayerIdentity caller = ResolveCaller(request?.SessionToken);
-        PassTurnStatus status = _faultTranslator.Execute(() => _matchUseCases.PassTurn(caller.PlayerId));
+        PassTurnStatus passTurnStatus = _faultTranslator.Execute(() => _matchUseCases.PassTurn(caller.PlayerId));
 
-        GameFaultFactory.ThrowIfRejected(status, PassTurnStatus.Success, MapPassTurnFaultCode);
+        GameFaultFactory.ThrowIfRejected(passTurnStatus, PassTurnStatus.Success, MapPassTurnFaultCode);
     }
 
     public void LeaveMatch(SessionTokenRequest leaveMatchRequest)
@@ -94,25 +94,25 @@ public sealed class MatchService : IMatchService
     {
         List<LeaderboardEntryData> leaderboardData = new List<LeaderboardEntryData>();
 
-        foreach (LeaderboardEntry entry in leaderboard)
+        foreach (LeaderboardEntry leaderboardEntry in leaderboard)
         {
             leaderboardData.Add(new LeaderboardEntryData
             {
-                Rank = entry.Rank,
-                Username = entry.Statistics.Username,
-                Wins = entry.Statistics.Wins,
-                GamesPlayed = entry.Statistics.GamesPlayed
+                Rank = leaderboardEntry.Rank,
+                Username = leaderboardEntry.Statistics.Username,
+                Wins = leaderboardEntry.Statistics.Wins,
+                GamesPlayed = leaderboardEntry.Statistics.GamesPlayed
             });
         }
 
         return leaderboardData;
     }
 
-    private static GameServiceFaultCode MapPlayTileFaultCode(PlayTileStatus status)
+    private static GameServiceFaultCode MapPlayTileFaultCode(PlayTileStatus playTileStatus)
     {
         GameServiceFaultCode faultCode;
 
-        switch (status)
+        switch (playTileStatus)
         {
             case PlayTileStatus.MatchNotFound:
                 faultCode = GameServiceFaultCode.MatchNotFound;
@@ -140,11 +140,11 @@ public sealed class MatchService : IMatchService
         return faultCode;
     }
 
-    private static GameServiceFaultCode MapDrawTileFaultCode(DrawTileStatus status)
+    private static GameServiceFaultCode MapDrawTileFaultCode(DrawTileStatus drawTileStatus)
     {
         GameServiceFaultCode faultCode;
 
-        switch (status)
+        switch (drawTileStatus)
         {
             case DrawTileStatus.MatchNotFound:
                 faultCode = GameServiceFaultCode.MatchNotFound;
@@ -166,11 +166,11 @@ public sealed class MatchService : IMatchService
         return faultCode;
     }
 
-    private static GameServiceFaultCode MapPassTurnFaultCode(PassTurnStatus status)
+    private static GameServiceFaultCode MapPassTurnFaultCode(PassTurnStatus passTurnStatus)
     {
         GameServiceFaultCode faultCode;
 
-        switch (status)
+        switch (passTurnStatus)
         {
             case PassTurnStatus.MatchNotFound:
                 faultCode = GameServiceFaultCode.MatchNotFound;

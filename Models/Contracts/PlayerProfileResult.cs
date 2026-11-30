@@ -14,9 +14,9 @@ public sealed class PlayerProfileResult
 
     public PlayerProfile Profile { get; }
 
-    public static PlayerProfileResult CreateFailure(ProfileActionResult status)
+    public static PlayerProfileResult CreateFailure(ProfileActionResult profileActionResult)
     {
-        PlayerProfileResult result = new PlayerProfileResult(status, PlayerProfile.Empty);
-        return result;
+        PlayerProfileResult playerProfileResult = new PlayerProfileResult(profileActionResult, PlayerProfile.Empty);
+        return playerProfileResult;
     }
 }

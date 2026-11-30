@@ -8,21 +8,21 @@ namespace DominoTrainGame.Client.Models.Networking;
 
 internal static class LobbyResultMapper
 {
-    public static LobbyResult MapLobbyResponse(LobbyResponse response)
+    public static LobbyResult MapLobbyResponse(LobbyResponse lobbyResponse)
     {
-        LobbyResult result = LobbyResult.CreateFailure(LobbyActionResult.ServerError);
+        LobbyResult lobbyResult = LobbyResult.CreateFailure(LobbyActionResult.ServerError);
 
-        if (response != null)
+        if (lobbyResponse != null)
         {
-            result = new LobbyResult(
+            lobbyResult = new LobbyResult(
                 LobbyActionResult.Success,
-                response.Code,
-                response.MaximumPlayers,
-                response.HighestDouble,
-                MapLobbyRoster(response));
+                lobbyResponse.Code,
+                lobbyResponse.MaximumPlayers,
+                lobbyResponse.HighestDouble,
+                MapLobbyRoster(lobbyResponse));
         }
 
-        return result;
+        return lobbyResult;
     }
 
     public static LobbyPlayerResult MapLobbyPlayer(LobbyPlayer player)
@@ -32,13 +32,13 @@ internal static class LobbyResultMapper
         return lobbyPlayer;
     }
 
-    private static LobbyRoster MapLobbyRoster(LobbyResponse response)
+    private static LobbyRoster MapLobbyRoster(LobbyResponse lobbyResponse)
     {
-        List<LobbyPlayerResult> players = (response.Players ?? Array.Empty<LobbyPlayer>())
+        List<LobbyPlayerResult> players = (lobbyResponse.Players ?? Array.Empty<LobbyPlayer>())
             .Where(player => player != null)
             .Select(MapLobbyPlayer)
             .ToList();
-        LobbyRoster roster = new LobbyRoster(response.Version, response.HostPlayerId, players);
+        LobbyRoster roster = new LobbyRoster(lobbyResponse.Version, lobbyResponse.HostPlayerId, players);
 
         return roster;
     }

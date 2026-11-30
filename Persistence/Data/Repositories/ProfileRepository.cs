@@ -64,10 +64,10 @@ public sealed class ProfileRepository : IProfileRepository
     public ChangeUsernameStatus ChangeUsername(int playerId, string newUsername)
     {
         ArgumentGuard.ThrowIfEmpty(newUsername, nameof(newUsername), _logger);
-        ChangeUsernameStatus status = _databaseExecutor.Execute(
+        ChangeUsernameStatus changeUsernameStatus = _databaseExecutor.Execute(
             context => SaveUsername(context, playerId, newUsername));
 
-        return status;
+        return changeUsernameStatus;
     }
 
     private static PlayerProfileSummary QueryProfileByUsername(DominoGameDBEntities context, string username)
@@ -181,11 +181,11 @@ public sealed class ProfileRepository : IProfileRepository
     private static ChangeUsernameStatus SaveUsername(DominoGameDBEntities context, int playerId, string newUsername)
     {
         List<PlayerProfile> profiles = QueryTrackedProfiles(context, playerId);
-        ChangeUsernameStatus status = profiles.Any()
+        ChangeUsernameStatus changeUsernameStatus = profiles.Any()
             ? ApplyUsernameChange(context, profiles.First().Player, newUsername)
             : ChangeUsernameStatus.GuestNotAllowed;
 
-        return status;
+        return changeUsernameStatus;
     }
 
     private static ChangeUsernameStatus ApplyUsernameChange(
@@ -203,7 +203,9 @@ public sealed class ProfileRepository : IProfileRepository
             context.SaveChanges();
         }
 
-        ChangeUsernameStatus status = isTaken ? ChangeUsernameStatus.UsernameTaken : ChangeUsernameStatus.Success;
-        return status;
+        ChangeUsernameStatus changeUsernameStatus = isTaken
+            ? ChangeUsernameStatus.UsernameTaken
+            : ChangeUsernameStatus.Success;
+        return changeUsernameStatus;
     }
 }

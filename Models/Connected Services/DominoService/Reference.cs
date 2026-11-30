@@ -2757,9 +2757,6 @@ namespace DominoTrainGame.Client.Models.DominoService {
         private string BiographyField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private string FacebookUsernameField;
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
         private int GamesPlayedField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
@@ -2812,19 +2809,6 @@ namespace DominoTrainGame.Client.Models.DominoService {
                 if ((object.ReferenceEquals(this.BiographyField, value) != true)) {
                     this.BiographyField = value;
                     this.RaisePropertyChanged("Biography");
-                }
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public string FacebookUsername {
-            get {
-                return this.FacebookUsernameField;
-            }
-            set {
-                if ((object.ReferenceEquals(this.FacebookUsernameField, value) != true)) {
-                    this.FacebookUsernameField = value;
-                    this.RaisePropertyChanged("FacebookUsername");
                 }
             }
         }
@@ -3062,9 +3046,6 @@ namespace DominoTrainGame.Client.Models.DominoService {
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private string FacebookUsernameField;
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
         private string InstagramUsernameField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
@@ -3080,19 +3061,6 @@ namespace DominoTrainGame.Client.Models.DominoService {
             }
             set {
                 this.extensionDataField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public string FacebookUsername {
-            get {
-                return this.FacebookUsernameField;
-            }
-            set {
-                if ((object.ReferenceEquals(this.FacebookUsernameField, value) != true)) {
-                    this.FacebookUsernameField = value;
-                    this.RaisePropertyChanged("FacebookUsername");
-                }
             }
         }
         

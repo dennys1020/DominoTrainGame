@@ -60,73 +60,73 @@ public sealed class RemoteSocialServices : IRemoteSocialServices
 
     public Task<FriendListResult> GetFriendsAsync()
     {
-        Task<FriendListResult> request = InvokeFriendServiceAsync(
+        Task<FriendListResult> loading = InvokeFriendServiceAsync(
             RequestFriendsAsync,
             FriendResultMapper.CreateFailedFriendList);
-        return request;
+        return loading;
     }
 
     public Task<PendingFriendshipListResult> GetPendingRequestsAsync()
     {
-        Task<PendingFriendshipListResult> request = InvokeFriendServiceAsync(
+        Task<PendingFriendshipListResult> loading = InvokeFriendServiceAsync(
             RequestPendingRequestsAsync,
             FriendResultMapper.CreateFailedRequestList);
-        return request;
+        return loading;
     }
 
     public Task<PlayerSearchResult> SearchPlayersAsync(string usernameFragment)
     {
-        PlayerSearchRequest request = new PlayerSearchRequest
+        PlayerSearchRequest playerSearchRequest = new PlayerSearchRequest
         {
             UsernameFragment = usernameFragment
         };
         Task<PlayerSearchResult> search = InvokeFriendServiceAsync(
-            friendClient => RequestPlayerSearchAsync(friendClient, request),
+            friendClient => RequestPlayerSearchAsync(friendClient, playerSearchRequest),
             FriendResultMapper.CreateFailedPlayerSearch);
         return search;
     }
 
     public Task<FriendActionResult> SendFriendRequestAsync(string username)
     {
-        FriendUsernameRequest request = new FriendUsernameRequest
+        FriendUsernameRequest friendUsernameRequest = new FriendUsernameRequest
         {
             Username = username
         };
         Task<FriendActionResult> command = SendCommandAsync(
-            friendClient => friendClient.SendFriendRequestAsync(request));
+            friendClient => friendClient.SendFriendRequestAsync(friendUsernameRequest));
         return command;
     }
 
     public Task<FriendActionResult> AcceptFriendRequestAsync(int requestId)
     {
-        FriendshipDecisionRequest request = new FriendshipDecisionRequest
+        FriendshipDecisionRequest friendshipDecisionRequest = new FriendshipDecisionRequest
         {
             RequestId = requestId
         };
         Task<FriendActionResult> command = SendCommandAsync(
-            friendClient => friendClient.AcceptFriendRequestAsync(request));
+            friendClient => friendClient.AcceptFriendRequestAsync(friendshipDecisionRequest));
         return command;
     }
 
     public Task<FriendActionResult> RejectFriendRequestAsync(int requestId)
     {
-        FriendshipDecisionRequest request = new FriendshipDecisionRequest
+        FriendshipDecisionRequest friendshipDecisionRequest = new FriendshipDecisionRequest
         {
             RequestId = requestId
         };
         Task<FriendActionResult> command = SendCommandAsync(
-            friendClient => friendClient.RejectFriendRequestAsync(request));
+            friendClient => friendClient.RejectFriendRequestAsync(friendshipDecisionRequest));
         return command;
     }
 
     public Task<FriendActionResult> RemoveFriendAsync(string username)
     {
-        FriendUsernameRequest request = new FriendUsernameRequest
+        FriendUsernameRequest friendUsernameRequest = new FriendUsernameRequest
         {
             Username = username
         };
         Task<FriendActionResult> command = SendCommandAsync(
-            friendClient => friendClient.RemoveFriendAsync(request));
+            friendClient => friendClient.RemoveFriendAsync(friendUsernameRequest));
         return command;
     }
 
@@ -141,9 +141,9 @@ public sealed class RemoteSocialServices : IRemoteSocialServices
         List<FriendResult> friends = (responses ?? Enumerable.Empty<FriendResponse>())
             .Select(FriendResultMapper.ToFriendResult)
             .ToList();
-        FriendListResult result = new FriendListResult(FriendActionResult.Success, friends);
+        FriendListResult friendListResult = new FriendListResult(FriendActionResult.Success, friends);
 
-        return result;
+        return friendListResult;
     }
 
     private static async Task<PendingFriendshipListResult> RequestPendingRequestsAsync(FriendServiceClient friendClient)
@@ -153,9 +153,11 @@ public sealed class RemoteSocialServices : IRemoteSocialServices
         List<PendingFriendshipResult> requests = (responses ?? Enumerable.Empty<PendingFriendshipResponse>())
             .Select(FriendResultMapper.ToPendingFriendshipResult)
             .ToList();
-        PendingFriendshipListResult result = new PendingFriendshipListResult(FriendActionResult.Success, requests);
+        PendingFriendshipListResult pendingFriendshipListResult = new PendingFriendshipListResult(
+            FriendActionResult.Success,
+            requests);
 
-        return result;
+        return pendingFriendshipListResult;
     }
 
     private static async Task<PlayerSearchResult> RequestPlayerSearchAsync(
@@ -165,11 +167,11 @@ public sealed class RemoteSocialServices : IRemoteSocialServices
         IEnumerable<PlayerSearchResponse> responses =
             await friendClient.SearchPlayersAsync(request).ConfigureAwait(false);
         List<PlayerSummary> players = (responses ?? Enumerable.Empty<PlayerSearchResponse>())
-            .Select(response => new PlayerSummary(response.PlayerId, response.Username))
+            .Select(playerResponse => new PlayerSummary(playerResponse.PlayerId, playerResponse.Username))
             .ToList();
-        PlayerSearchResult result = new PlayerSearchResult(FriendActionResult.Success, players);
+        PlayerSearchResult playerSearchResult = new PlayerSearchResult(FriendActionResult.Success, players);
 
-        return result;
+        return playerSearchResult;
     }
 
     private Task<FriendActionResult> SendCommandAsync(Func<FriendServiceClient, Task> command)
@@ -188,7 +190,7 @@ public sealed class RemoteSocialServices : IRemoteSocialServices
         Task<TResult> invocation = _callGuard.ExecuteAsync(
             () => _friendClientSlot.CallAsync(sessionToken, call, () => OpenAndCallAsync(sessionToken, call)),
             _friendFailures,
-            status => ReleaseClientWhenUnavailable(status, createFailure));
+            failureStatus => ReleaseClientWhenUnavailable(failureStatus, createFailure));
         return invocation;
     }
 
@@ -197,12 +199,15 @@ public sealed class RemoteSocialServices : IRemoteSocialServices
         Func<FriendServiceClient, Task<TResult>> call)
     {
         FriendServiceClient friendClient = _connectionFactory.CreateFriendClient(_callback);
-        SessionTokenRequest request = new SessionTokenRequest
+        SessionTokenRequest sessionTokenRequest = new SessionTokenRequest
         {
             SessionToken = sessionToken
         };
 
-        await _friendClientSlot.OpenAsync(friendClient, sessionToken, client => client.ConnectAsync(request))
+        await _friendClientSlot.OpenAsync(
+            friendClient,
+            sessionToken,
+            client => client.ConnectAsync(sessionTokenRequest))
             .ConfigureAwait(false);
         TResult result = await call(friendClient).ConfigureAwait(false);
         return result;

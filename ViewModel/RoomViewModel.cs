@@ -276,8 +276,8 @@ public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
     private async Task ToggleReadyAsync()
     {
         bool isLocalPlayerReady = Players.Any(player => player.IsCurrentPlayer && player.IsReady);
-        bool requestedReadyState = !isLocalPlayerReady;
-        await RunLobbyRequestAsync(() => _gameServices.SetReadyAsync(requestedReadyState));
+        bool willBeReady = !isLocalPlayerReady;
+        await RunLobbyRequestAsync(() => _gameServices.SetReadyAsync(willBeReady));
     }
 
     private async Task StartMatchAsync()

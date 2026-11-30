@@ -212,9 +212,9 @@ public static class TileDragDropBehavior
         eventArgs.Handled = true;
     }
 
-    private static bool CanAcceptTile(DependencyObject train, IDataObject data)
+    private static bool CanAcceptTile(DependencyObject train, IDataObject draggedData)
     {
-        bool hasTile = data.GetDataPresent(TileIdFormat);
+        bool hasTile = draggedData.GetDataPresent(TileIdFormat);
         bool canAccept = hasTile && GetIsDropAllowed(train);
         return canAccept;
     }

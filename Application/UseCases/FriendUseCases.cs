@@ -65,12 +65,12 @@ public sealed class FriendUseCases : IFriendUseCases
     {
         string normalizedUsername = PlayerInputValidator.NormalizeUsername(addresseeUsername);
         PlayerIdentity addressee = _friendshipRepository.FindRegisteredPlayer(normalizedUsername);
-        SendFriendRequestStatus status = addressee.IsEmpty
+        SendFriendRequestStatus sendFriendRequestStatus = addressee.IsEmpty
             ? SendFriendRequestStatus.PlayerNotFound
             : EvaluateFriendRequest(requesterPlayerId, addressee.PlayerId);
 
-        LogFriendRequest(requesterPlayerId, status);
-        return status;
+        LogFriendRequest(requesterPlayerId, sendFriendRequestStatus);
+        return sendFriendRequestStatus;
     }
 
     public bool AcceptFriendRequest(int playerId, int requestId)
@@ -99,12 +99,12 @@ public sealed class FriendUseCases : IFriendUseCases
     {
         string normalizedUsername = PlayerInputValidator.NormalizeUsername(friendUsername);
         PlayerIdentity friend = _friendshipRepository.FindRegisteredPlayer(normalizedUsername);
-        RemoveFriendStatus status = friend.IsEmpty
+        RemoveFriendStatus removeFriendStatus = friend.IsEmpty
             ? RemoveFriendStatus.PlayerNotFound
             : RemoveExistingFriend(playerId, friend.PlayerId);
 
-        LogFriendRemoval(playerId, status);
-        return status;
+        LogFriendRemoval(playerId, removeFriendStatus);
+        return removeFriendStatus;
     }
 
     public void PublishStatus(int playerId)
@@ -113,9 +113,9 @@ public sealed class FriendUseCases : IFriendUseCases
         {
             IReadOnlyList<PlayerIdentity> friends = _friendshipRepository.GetFriends(playerId);
             List<int> friendPlayerIds = friends.Select(friend => friend.PlayerId).ToList();
-            PlayerStatus status = _presenceUseCases.GetStatus(playerId);
+            PlayerStatus playerStatus = _presenceUseCases.GetStatus(playerId);
 
-            _socialNotifier.NotifyFriendStatusChanged(new FriendStatusNotice(friendPlayerIds, playerId, status));
+            _socialNotifier.NotifyFriendStatusChanged(new FriendStatusNotice(friendPlayerIds, playerId, playerStatus));
         }
         catch (DatabaseUnavailableException exception)
         {
@@ -125,30 +125,30 @@ public sealed class FriendUseCases : IFriendUseCases
 
     private static SendFriendRequestStatus ToRequestStatus(FriendshipState state)
     {
-        SendFriendRequestStatus status;
+        SendFriendRequestStatus sendFriendRequestStatus;
 
         switch (state)
         {
             case FriendshipState.Accepted:
-                status = SendFriendRequestStatus.AlreadyFriends;
+                sendFriendRequestStatus = SendFriendRequestStatus.AlreadyFriends;
                 break;
             case FriendshipState.Pending:
-                status = SendFriendRequestStatus.RequestAlreadyExists;
+                sendFriendRequestStatus = SendFriendRequestStatus.RequestAlreadyExists;
                 break;
             case FriendshipState.Blocked:
-                status = SendFriendRequestStatus.PlayerBlocked;
+                sendFriendRequestStatus = SendFriendRequestStatus.PlayerBlocked;
                 break;
             default:
-                status = SendFriendRequestStatus.Success;
+                sendFriendRequestStatus = SendFriendRequestStatus.Success;
                 break;
         }
 
-        return status;
+        return sendFriendRequestStatus;
     }
 
-    private static void LogFriendRequest(int requesterPlayerId, SendFriendRequestStatus status)
+    private static void LogFriendRequest(int requesterPlayerId, SendFriendRequestStatus sendFriendRequestStatus)
     {
-        if (status == SendFriendRequestStatus.Success)
+        if (sendFriendRequestStatus == SendFriendRequestStatus.Success)
         {
             _logger.InfoFormat("A friend request was sent. PlayerId: {0}.", requesterPlayerId);
         }
@@ -157,7 +157,7 @@ public sealed class FriendUseCases : IFriendUseCases
             _logger.WarnFormat(
                 "A friend request was rejected. PlayerId: {0}. Status: {1}.",
                 requesterPlayerId,
-                status);
+                sendFriendRequestStatus);
         }
     }
 
@@ -175,55 +175,60 @@ public sealed class FriendUseCases : IFriendUseCases
         }
     }
 
-    private static void LogFriendRemoval(int playerId, RemoveFriendStatus status)
+    private static void LogFriendRemoval(int playerId, RemoveFriendStatus removeFriendStatus)
     {
-        if (status == RemoveFriendStatus.Success)
+        if (removeFriendStatus == RemoveFriendStatus.Success)
         {
             _logger.InfoFormat("A friend was removed. PlayerId: {0}.", playerId);
         }
         else
         {
-            _logger.WarnFormat("A friend removal was rejected. PlayerId: {0}. Status: {1}.", playerId, status);
+            _logger.WarnFormat(
+                "A friend removal was rejected. PlayerId: {0}. Status: {1}.",
+                playerId,
+                removeFriendStatus);
         }
     }
 
     private SendFriendRequestStatus EvaluateFriendRequest(int requesterPlayerId, int addresseePlayerId)
     {
-        SendFriendRequestStatus status = SendFriendRequestStatus.CannotTargetSelf;
+        SendFriendRequestStatus sendFriendRequestStatus = SendFriendRequestStatus.CannotTargetSelf;
         bool isDifferentPlayer = requesterPlayerId != addresseePlayerId;
 
         if (isDifferentPlayer)
         {
             FriendshipState state = _friendshipRepository.GetFriendshipState(requesterPlayerId, addresseePlayerId);
-            status = ToRequestStatus(state);
+            sendFriendRequestStatus = ToRequestStatus(state);
         }
 
-        bool canCreateRequest = status == SendFriendRequestStatus.Success;
+        bool canCreateRequest = sendFriendRequestStatus == SendFriendRequestStatus.Success;
 
         if (canCreateRequest)
         {
             bool isCreated = _friendshipRepository.CreateRequest(requesterPlayerId, addresseePlayerId);
-            status = isCreated ? SendFriendRequestStatus.Success : SendFriendRequestStatus.RequestAlreadyExists;
+            sendFriendRequestStatus = isCreated
+                ? SendFriendRequestStatus.Success
+                : SendFriendRequestStatus.RequestAlreadyExists;
         }
 
-        if (status == SendFriendRequestStatus.Success)
+        if (sendFriendRequestStatus == SendFriendRequestStatus.Success)
         {
             _socialNotifier.NotifyFriendsChanged(addresseePlayerId);
         }
 
-        return status;
+        return sendFriendRequestStatus;
     }
 
     private RemoveFriendStatus RemoveExistingFriend(int playerId, int friendPlayerId)
     {
         bool isRemoved = _friendshipRepository.RemoveFriendship(playerId, friendPlayerId);
-        RemoveFriendStatus status = isRemoved ? RemoveFriendStatus.Success : RemoveFriendStatus.NotFriends;
+        RemoveFriendStatus removeFriendStatus = isRemoved ? RemoveFriendStatus.Success : RemoveFriendStatus.NotFriends;
 
         if (isRemoved)
         {
             _socialNotifier.NotifyFriendsChanged(friendPlayerId);
         }
 
-        return status;
+        return removeFriendStatus;
     }
 }

@@ -187,9 +187,9 @@ public sealed class FriendUseCasesTests
     [Test]
     public void Test_SendFriendRequest_NewAddressee_ReturnsSuccess()
     {
-        SendFriendRequestStatus status = _friendUseCases.SendFriendRequest(PlayerId, FriendUsername);
+        SendFriendRequestStatus sendFriendRequestStatus = _friendUseCases.SendFriendRequest(PlayerId, FriendUsername);
 
-        Assert.That(status, Is.EqualTo(SendFriendRequestStatus.Success));
+        Assert.That(sendFriendRequestStatus, Is.EqualTo(SendFriendRequestStatus.Success));
     }
 
     [Test]
@@ -219,9 +219,9 @@ public sealed class FriendUseCasesTests
     [Test]
     public void Test_SendFriendRequest_UnknownPlayer_ReturnsPlayerNotFound()
     {
-        SendFriendRequestStatus status = _friendUseCases.SendFriendRequest(PlayerId, UnknownUsername);
+        SendFriendRequestStatus sendFriendRequestStatus = _friendUseCases.SendFriendRequest(PlayerId, UnknownUsername);
 
-        Assert.That(status, Is.EqualTo(SendFriendRequestStatus.PlayerNotFound));
+        Assert.That(sendFriendRequestStatus, Is.EqualTo(SendFriendRequestStatus.PlayerNotFound));
     }
 
     [Test]
@@ -235,9 +235,9 @@ public sealed class FriendUseCasesTests
     [Test]
     public void Test_SendFriendRequest_OwnUsername_ReturnsCannotTargetSelf()
     {
-        SendFriendRequestStatus status = _friendUseCases.SendFriendRequest(PlayerId, PlayerUsername);
+        SendFriendRequestStatus sendFriendRequestStatus = _friendUseCases.SendFriendRequest(PlayerId, PlayerUsername);
 
-        Assert.That(status, Is.EqualTo(SendFriendRequestStatus.CannotTargetSelf));
+        Assert.That(sendFriendRequestStatus, Is.EqualTo(SendFriendRequestStatus.CannotTargetSelf));
     }
 
     [Test]
@@ -246,9 +246,9 @@ public sealed class FriendUseCasesTests
         _friendshipRepository.GetFriendshipState(PlayerId, FriendPlayerId)
             .Returns(FriendshipState.Accepted);
 
-        SendFriendRequestStatus status = _friendUseCases.SendFriendRequest(PlayerId, FriendUsername);
+        SendFriendRequestStatus sendFriendRequestStatus = _friendUseCases.SendFriendRequest(PlayerId, FriendUsername);
 
-        Assert.That(status, Is.EqualTo(SendFriendRequestStatus.AlreadyFriends));
+        Assert.That(sendFriendRequestStatus, Is.EqualTo(SendFriendRequestStatus.AlreadyFriends));
     }
 
     [Test]
@@ -268,9 +268,9 @@ public sealed class FriendUseCasesTests
         _friendshipRepository.GetFriendshipState(PlayerId, FriendPlayerId)
             .Returns(FriendshipState.Pending);
 
-        SendFriendRequestStatus status = _friendUseCases.SendFriendRequest(PlayerId, FriendUsername);
+        SendFriendRequestStatus sendFriendRequestStatus = _friendUseCases.SendFriendRequest(PlayerId, FriendUsername);
 
-        Assert.That(status, Is.EqualTo(SendFriendRequestStatus.RequestAlreadyExists));
+        Assert.That(sendFriendRequestStatus, Is.EqualTo(SendFriendRequestStatus.RequestAlreadyExists));
     }
 
     [Test]
@@ -279,9 +279,9 @@ public sealed class FriendUseCasesTests
         _friendshipRepository.GetFriendshipState(PlayerId, FriendPlayerId)
             .Returns(FriendshipState.Blocked);
 
-        SendFriendRequestStatus status = _friendUseCases.SendFriendRequest(PlayerId, FriendUsername);
+        SendFriendRequestStatus sendFriendRequestStatus = _friendUseCases.SendFriendRequest(PlayerId, FriendUsername);
 
-        Assert.That(status, Is.EqualTo(SendFriendRequestStatus.PlayerBlocked));
+        Assert.That(sendFriendRequestStatus, Is.EqualTo(SendFriendRequestStatus.PlayerBlocked));
     }
 
     [Test]
@@ -290,9 +290,9 @@ public sealed class FriendUseCasesTests
         _friendshipRepository.GetFriendshipState(PlayerId, FriendPlayerId)
             .Returns(FriendshipState.Rejected);
 
-        SendFriendRequestStatus status = _friendUseCases.SendFriendRequest(PlayerId, FriendUsername);
+        SendFriendRequestStatus sendFriendRequestStatus = _friendUseCases.SendFriendRequest(PlayerId, FriendUsername);
 
-        Assert.That(status, Is.EqualTo(SendFriendRequestStatus.Success));
+        Assert.That(sendFriendRequestStatus, Is.EqualTo(SendFriendRequestStatus.Success));
     }
 
     [Test]
@@ -300,9 +300,9 @@ public sealed class FriendUseCasesTests
     {
         _friendshipRepository.CreateRequest(PlayerId, FriendPlayerId).Returns(false);
 
-        SendFriendRequestStatus status = _friendUseCases.SendFriendRequest(PlayerId, FriendUsername);
+        SendFriendRequestStatus sendFriendRequestStatus = _friendUseCases.SendFriendRequest(PlayerId, FriendUsername);
 
-        Assert.That(status, Is.EqualTo(SendFriendRequestStatus.RequestAlreadyExists));
+        Assert.That(sendFriendRequestStatus, Is.EqualTo(SendFriendRequestStatus.RequestAlreadyExists));
     }
 
     [Test]
@@ -399,9 +399,9 @@ public sealed class FriendUseCasesTests
     [Test]
     public void Test_RemoveFriend_ExistingFriend_ReturnsSuccess()
     {
-        RemoveFriendStatus status = _friendUseCases.RemoveFriend(PlayerId, FriendUsername);
+        RemoveFriendStatus removeFriendStatus = _friendUseCases.RemoveFriend(PlayerId, FriendUsername);
 
-        Assert.That(status, Is.EqualTo(RemoveFriendStatus.Success));
+        Assert.That(removeFriendStatus, Is.EqualTo(RemoveFriendStatus.Success));
     }
 
     [Test]
@@ -431,9 +431,9 @@ public sealed class FriendUseCasesTests
     [Test]
     public void Test_RemoveFriend_UnknownPlayer_ReturnsPlayerNotFound()
     {
-        RemoveFriendStatus status = _friendUseCases.RemoveFriend(PlayerId, UnknownUsername);
+        RemoveFriendStatus removeFriendStatus = _friendUseCases.RemoveFriend(PlayerId, UnknownUsername);
 
-        Assert.That(status, Is.EqualTo(RemoveFriendStatus.PlayerNotFound));
+        Assert.That(removeFriendStatus, Is.EqualTo(RemoveFriendStatus.PlayerNotFound));
     }
 
     [Test]
@@ -449,9 +449,9 @@ public sealed class FriendUseCasesTests
     {
         _friendshipRepository.RemoveFriendship(PlayerId, FriendPlayerId).Returns(false);
 
-        RemoveFriendStatus status = _friendUseCases.RemoveFriend(PlayerId, FriendUsername);
+        RemoveFriendStatus removeFriendStatus = _friendUseCases.RemoveFriend(PlayerId, FriendUsername);
 
-        Assert.That(status, Is.EqualTo(RemoveFriendStatus.NotFriends));
+        Assert.That(removeFriendStatus, Is.EqualTo(RemoveFriendStatus.NotFriends));
     }
 
     [Test]

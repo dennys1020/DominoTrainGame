@@ -45,10 +45,10 @@ public sealed class LobbyResult
 
     public IReadOnlyList<LobbyPlayerResult> Players => Roster.Players;
 
-    public static LobbyResult CreateFailure(LobbyActionResult status)
+    public static LobbyResult CreateFailure(LobbyActionResult lobbyActionResult)
     {
         LobbyResult failure = new LobbyResult(
-            status,
+            lobbyActionResult,
             string.Empty,
             EmptyMaximumPlayers,
             MatchRules.DoubleTwelvePips,

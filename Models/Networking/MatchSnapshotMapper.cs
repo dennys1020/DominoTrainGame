@@ -88,18 +88,18 @@ internal static class MatchSnapshotMapper
 
     private static TrainStatus GetTrainStatus(TrainData train)
     {
-        TrainStatus status = TrainStatus.Closed;
+        TrainStatus trainStatus = TrainStatus.Closed;
 
         if (MatchRules.IsMexicanTrain(train.OwnerId))
         {
-            status = TrainStatus.Mexican;
+            trainStatus = TrainStatus.Mexican;
         }
         else if (train.IsOpen)
         {
-            status = TrainStatus.Open;
+            trainStatus = TrainStatus.Open;
         }
 
-        return status;
+        return trainStatus;
     }
 
     private static string FindUsername(LobbyResult lobby, int playerId)

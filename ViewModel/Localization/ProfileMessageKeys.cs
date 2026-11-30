@@ -12,11 +12,11 @@ public static class ProfileMessageKeys
     private const string ProfileAvatarInvalidMessageKey = "ProfileAvatarInvalidMessage";
     private const string ProfileServerErrorMessageKey = "ProfileServerErrorMessage";
 
-    public static string GetMessageKey(ProfileActionResult status)
+    public static string GetMessageKey(ProfileActionResult profileActionResult)
     {
         string messageKey;
 
-        switch (status)
+        switch (profileActionResult)
         {
             case ProfileActionResult.InvalidInput:
                 messageKey = ProfileInvalidInputMessageKey;
@@ -31,26 +31,26 @@ public static class ProfileMessageKeys
                 messageKey = ProfileGuestNotAllowedMessageKey;
                 break;
             default:
-                messageKey = GetConnectionMessageKey(status);
+                messageKey = GetConnectionMessageKey(profileActionResult);
                 break;
         }
 
         return messageKey;
     }
 
-    public static string GetAvatarMessageKey(ProfileActionResult status)
+    public static string GetAvatarMessageKey(ProfileActionResult profileActionResult)
     {
-        bool isImageRejected = status == ProfileActionResult.InvalidInput;
-        string messageKey = isImageRejected ? ProfileAvatarInvalidMessageKey : GetMessageKey(status);
+        bool isImageRejected = profileActionResult == ProfileActionResult.InvalidInput;
+        string messageKey = isImageRejected ? ProfileAvatarInvalidMessageKey : GetMessageKey(profileActionResult);
 
         return messageKey;
     }
 
-    private static string GetConnectionMessageKey(ProfileActionResult status)
+    private static string GetConnectionMessageKey(ProfileActionResult profileActionResult)
     {
         string messageKey;
 
-        switch (status)
+        switch (profileActionResult)
         {
             case ProfileActionResult.SessionNotFound:
                 messageKey = LocalizationViewModel.SessionExpiredMessageKey;

@@ -111,67 +111,67 @@ public sealed class RoundState
         List<Tile> currentHand = CurrentHand;
         int tileIndex = FindTileIndex(currentHand, tile);
         Train train = FindTrain(trainOwnerId);
-        PlayTileStatus status = ValidatePlay(playerId, tileIndex, train);
+        PlayTileStatus playTileStatus = ValidatePlay(playerId, tileIndex, train);
 
-        if (status == PlayTileStatus.Success)
+        if (playTileStatus == PlayTileStatus.Success)
         {
             ApplyPlay(currentHand, tileIndex, train);
         }
 
-        return status;
+        return playTileStatus;
     }
 
     public DrawTileStatus DrawTile(int playerId)
     {
         bool isPlayerTurn = playerId == CurrentPlayerId;
-        DrawTileStatus status = DrawTileStatus.Success;
+        DrawTileStatus drawTileStatus = DrawTileStatus.Success;
 
         if (!isPlayerTurn)
         {
-            status = DrawTileStatus.NotYourTurn;
+            drawTileStatus = DrawTileStatus.NotYourTurn;
         }
         else if (_hasDrawnThisTurn)
         {
-            status = DrawTileStatus.AlreadyDrewTile;
+            drawTileStatus = DrawTileStatus.AlreadyDrewTile;
         }
         else if (!Boneyard.HasTiles)
         {
-            status = DrawTileStatus.BoneyardEmpty;
+            drawTileStatus = DrawTileStatus.BoneyardEmpty;
         }
 
-        if (status == DrawTileStatus.Success)
+        if (drawTileStatus == DrawTileStatus.Success)
         {
             Tile drawnTile = Boneyard.Draw();
             CurrentHand.Add(drawnTile);
             _hasDrawnThisTurn = true;
         }
 
-        return status;
+        return drawTileStatus;
     }
 
     public PassTurnStatus PassTurn(int playerId)
     {
         bool isPlayerTurn = playerId == CurrentPlayerId;
         bool canPass = _hasDrawnThisTurn || !Boneyard.HasTiles;
-        PassTurnStatus status = PassTurnStatus.Success;
+        PassTurnStatus passTurnStatus = PassTurnStatus.Success;
 
         if (!isPlayerTurn)
         {
-            status = PassTurnStatus.NotYourTurn;
+            passTurnStatus = PassTurnStatus.NotYourTurn;
         }
         else if (!canPass)
         {
-            status = PassTurnStatus.MustDrawFirst;
+            passTurnStatus = PassTurnStatus.MustDrawFirst;
         }
 
-        if (status == PassTurnStatus.Success)
+        if (passTurnStatus == PassTurnStatus.Success)
         {
             _trainsByOwnerId[CurrentPlayerId].Open();
             RegisterPass();
             AdvanceTurn();
         }
 
-        return status;
+        return passTurnStatus;
     }
 
     public void RemovePlayer(int playerId)
@@ -215,30 +215,30 @@ public sealed class RoundState
         bool isOpenDoubleTrain = train.HasOpenDouble;
         bool mustSatisfyDouble = !isOpenDoubleTrain && HasAnyOpenDouble();
         bool canUseTrain = isOpenDoubleTrain || train.CanBePlayedBy(playerId);
-        PlayTileStatus status = PlayTileStatus.Success;
+        PlayTileStatus playTileStatus = PlayTileStatus.Success;
 
         if (!isPlayerTurn)
         {
-            status = PlayTileStatus.NotYourTurn;
+            playTileStatus = PlayTileStatus.NotYourTurn;
         }
         else if (!hasTile)
         {
-            status = PlayTileStatus.TileNotInHand;
+            playTileStatus = PlayTileStatus.TileNotInHand;
         }
         else if (mustSatisfyDouble)
         {
-            status = PlayTileStatus.MustSatisfyDouble;
+            playTileStatus = PlayTileStatus.MustSatisfyDouble;
         }
         else if (!canUseTrain)
         {
-            status = PlayTileStatus.TrainNotAvailable;
+            playTileStatus = PlayTileStatus.TrainNotAvailable;
         }
         else if (!train.CanAccept(CurrentHand[tileIndex]))
         {
-            status = PlayTileStatus.TileDoesNotMatch;
+            playTileStatus = PlayTileStatus.TileDoesNotMatch;
         }
 
-        return status;
+        return playTileStatus;
     }
 
     private bool HasAnyOpenDouble()

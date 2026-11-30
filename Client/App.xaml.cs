@@ -112,7 +112,7 @@ public sealed partial class App : Application
         _logger.FatalFormat("An unhandled error is closing the game. Error: {0}", eventArgs.ExceptionObject);
     }
 
-    private void HandleButtonClick(object sender, RoutedEventArgs e)
+    private void HandleButtonClick(object sender, RoutedEventArgs eventArgs)
     {
         _audioPlayer.PlaySoundEffect(SoundEffect.ButtonClick);
     }
