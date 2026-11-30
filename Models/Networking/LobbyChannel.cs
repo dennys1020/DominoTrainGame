@@ -27,7 +27,7 @@ public sealed class LobbyChannel
     private readonly GameClientCallback _callback;
     private readonly DuplexClientSlot<LobbyServiceClient> _lobbyClientSlot;
     private readonly RemoteCallGuard _callGuard;
-    private readonly object _reconnectionSyncRoot = new object();
+    private readonly object _reconnectionLock = new object();
     private Task _reconnection = Task.CompletedTask;
 
     static LobbyChannel()
@@ -127,7 +127,7 @@ public sealed class LobbyChannel
     {
         Task reconnection;
 
-        lock (_reconnectionSyncRoot)
+        lock (_reconnectionLock)
         {
             reconnection = _reconnection;
         }
@@ -209,7 +209,7 @@ public sealed class LobbyChannel
         string lobbyCode = state?.ToString() ?? string.Empty;
         Task reconnection = ReconnectAsync(lobbyCode);
 
-        lock (_reconnectionSyncRoot)
+        lock (_reconnectionLock)
         {
             _reconnection = reconnection;
         }
@@ -261,7 +261,7 @@ public sealed class LobbyChannel
         {
             LobbyResult rejoinResult = await CallCurrentLobbyClientAsync(
                 lobbyClient => RequestJoinLobbyAsync(lobbyClient, lobbyCode),
-                LobbyResult.CreateFailure);
+                LobbyResult.CreateFailure).ConfigureAwait(false);
             _logger.InfoFormat("The lobby was rejoined after reconnecting. Status: {0}.", rejoinResult.Status);
         }
     }

@@ -211,7 +211,7 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
 
     private async Task<LoginResult> RunLoginAsync(Func<Task<LoginResult>> authenticate)
     {
-        LoginResult loginResult = await _callGuard.ExecuteAsync(authenticate, _loginFailures);
+        LoginResult loginResult = await _callGuard.ExecuteAsync(authenticate, _loginFailures).ConfigureAwait(false);
 
         if (loginResult != LoginResult.Success)
         {
@@ -227,7 +227,7 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
         SynchronizationContext callerContext)
     {
         LoginResponse loginResponse = await SendLogInAsync(identifier, password);
-        bool isAuthenticated = await OpenSessionAsync(loginResponse, callerContext);
+        bool isAuthenticated = await OpenSessionAsync(loginResponse, callerContext).ConfigureAwait(false);
         LoginResult loginResult = isAuthenticated ? LoginResult.Success : LoginResult.InvalidCredentials;
 
         return loginResult;
@@ -237,7 +237,7 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
     {
         LoginResult loginResult = LoginResult.GuestUnavailable;
         LoginResponse loginResponse = await SendLogInAsGuestAsync();
-        bool isAuthenticated = await OpenSessionAsync(loginResponse, callerContext);
+        bool isAuthenticated = await OpenSessionAsync(loginResponse, callerContext).ConfigureAwait(false);
 
         if (isAuthenticated)
         {
@@ -256,7 +256,7 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
         {
             _session.Store(loginResponse.PlayerId, loginResponse.SessionToken, callerContext);
             _session.StoreUsername(loginResponse.Username);
-            await _lobbyChannel.OpenAsync(loginResponse.SessionToken);
+            await _lobbyChannel.OpenAsync(loginResponse.SessionToken).ConfigureAwait(false);
         }
 
         return isAuthenticated;

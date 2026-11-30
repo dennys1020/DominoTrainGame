@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -90,16 +91,16 @@ internal sealed class WindowService : IWindowService
         ShowMessageWindow(message, MessageKind.Error);
     }
 
-    public bool Confirm(string message)
+    public bool ConfirmMessage(string messageKey)
     {
-        bool isConfirmed = ShowMessageWindow(message, MessageKind.Confirmation);
+        bool isConfirmed = ShowMessageWindow(_localization[messageKey], MessageKind.Confirmation);
         return isConfirmed;
     }
 
-    public bool ConfirmMessage(string messageKey)
+    public bool ConfirmMessageWith(string messageKey, string messageArgument)
     {
-        string message = _localization[messageKey];
-        bool isConfirmed = Confirm(message);
+        string message = string.Format(CultureInfo.CurrentCulture, _localization[messageKey], messageArgument);
+        bool isConfirmed = ShowMessageWindow(message, MessageKind.Confirmation);
         return isConfirmed;
     }
 

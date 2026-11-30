@@ -13,6 +13,7 @@ namespace DominoTrainGame.Client.ViewModel;
 public sealed class MatchResultsViewModel : ScreenViewModel
 {
     private const int NoScore = 0;
+
     private readonly IRemoteGameServices _gameServices;
 
     public MatchResultsViewModel(

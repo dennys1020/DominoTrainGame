@@ -16,7 +16,7 @@ namespace DominoTrainGame.Client.View.Navigation;
 
 internal sealed class WindowFactory
 {
-    private static readonly IReadOnlyDictionary<Screen, Func<Window>> _windowsByScreen;
+    private static readonly IReadOnlyDictionary<Screen, Type> _windowTypesByScreen;
 
     private readonly IRemoteAuthenticationServices _authenticationServices;
     private readonly IRemoteGameServices _gameServices;
@@ -32,25 +32,25 @@ internal sealed class WindowFactory
 
     static WindowFactory()
     {
-        _windowsByScreen = new Dictionary<Screen, Func<Window>>
+        _windowTypesByScreen = new Dictionary<Screen, Type>
         {
-            [Screen.Login] = () => new LogInWindow(),
-            [Screen.SignUp] = () => new SignUpWindow(),
-            [Screen.Verification] = () => new VerificationCodeWindow(),
-            [Screen.RecoverPassword] = () => new RecoverPasswordWindow(),
-            [Screen.Main] = () => new MainWindow(),
-            [Screen.NewGame] = () => new NewGameWindow(),
-            [Screen.JoinGame] = () => new JoinGameWindow(),
-            [Screen.Room] = () => new RoomWindow(),
-            [Screen.Match] = () => new MatchWindow(),
-            [Screen.MatchResults] = () => new MatchResultsWindow(),
-            [Screen.Settings] = () => new SettingsWindow(),
-            [Screen.Rules] = () => new GameRulesWindow(),
-            [Screen.Profile] = () => new ProfileWindow(),
-            [Screen.Friends] = () => new FriendsListWindow(),
-            [Screen.ChangePassword] = () => new ChangePasswordWindow(),
-            [Screen.DeleteAccount] = () => new DeleteAccountWindow(),
-            [Screen.Leaderboard] = () => new LeaderboardWindow()
+            [Screen.Login] = typeof(LogInWindow),
+            [Screen.SignUp] = typeof(SignUpWindow),
+            [Screen.Verification] = typeof(VerificationCodeWindow),
+            [Screen.RecoverPassword] = typeof(RecoverPasswordWindow),
+            [Screen.Main] = typeof(MainWindow),
+            [Screen.NewGame] = typeof(NewGameWindow),
+            [Screen.JoinGame] = typeof(JoinGameWindow),
+            [Screen.Room] = typeof(RoomWindow),
+            [Screen.Match] = typeof(MatchWindow),
+            [Screen.MatchResults] = typeof(MatchResultsWindow),
+            [Screen.Settings] = typeof(SettingsWindow),
+            [Screen.Rules] = typeof(GameRulesWindow),
+            [Screen.Profile] = typeof(ProfileWindow),
+            [Screen.Friends] = typeof(FriendsListWindow),
+            [Screen.ChangePassword] = typeof(ChangePasswordWindow),
+            [Screen.DeleteAccount] = typeof(DeleteAccountWindow),
+            [Screen.Leaderboard] = typeof(LeaderboardWindow)
         };
     }
 
@@ -69,7 +69,7 @@ internal sealed class WindowFactory
         _userPreferences = new UserPreferencesStore();
         _localization = ArgumentGuard.NotNull(localization, nameof(localization));
         _audioPlayer = ArgumentGuard.NotNull(audioPlayer, nameof(audioPlayer));
-        _invitationController = new LobbyInvitationController(_gameServices, _localization);
+        _invitationController = new LobbyInvitationController(_gameServices);
         _connectionLossController = new ConnectionLossController(_gameServices);
 
         MatchSoundController matchSoundController = new MatchSoundController(
@@ -80,17 +80,17 @@ internal sealed class WindowFactory
 
         _viewModelsByScreen = new Dictionary<Screen, Func<IWindowService, ScreenViewModel>>
         {
-            [Screen.Login] = windowService => new LoginViewModel(windowService, _authenticationServices),
-            [Screen.SignUp] = windowService => new SignUpViewModel(windowService, _authenticationServices),
+            [Screen.Login] = CreateLoginViewModel,
+            [Screen.SignUp] = CreateSignUpViewModel,
             [Screen.RecoverPassword] = CreateRecoverPasswordViewModel,
             [Screen.Verification] = CreateVerificationViewModel,
             [Screen.Main] = CreateMainMenuViewModel,
-            [Screen.NewGame] = windowService => new NewGameViewModel(windowService, _gameServices),
-            [Screen.JoinGame] = windowService => new JoinGameViewModel(windowService, _gameServices),
+            [Screen.NewGame] = CreateNewGameViewModel,
+            [Screen.JoinGame] = CreateJoinGameViewModel,
             [Screen.Room] = CreateRoomViewModel,
             [Screen.Match] = CreateMatchViewModel,
             [Screen.MatchResults] = CreateMatchResultsViewModel,
-            [Screen.Friends] = windowService => new FriendsViewModel(windowService, _socialServices, _localization),
+            [Screen.Friends] = CreateFriendsViewModel,
             [Screen.Leaderboard] = CreateLeaderboardViewModel,
             [Screen.Settings] = CreateSettingsViewModel,
             [Screen.Profile] = CreateOwnProfileViewModel
@@ -130,6 +130,36 @@ internal sealed class WindowFactory
         Window window = new MessageWindow();
         window.DataContext = new MessageViewModel(message, kind, _localization);
         return window;
+    }
+
+    private ScreenViewModel CreateLoginViewModel(IWindowService windowService)
+    {
+        ScreenViewModel viewModel = new LoginViewModel(windowService, _authenticationServices);
+        return viewModel;
+    }
+
+    private ScreenViewModel CreateSignUpViewModel(IWindowService windowService)
+    {
+        ScreenViewModel viewModel = new SignUpViewModel(windowService, _authenticationServices);
+        return viewModel;
+    }
+
+    private ScreenViewModel CreateNewGameViewModel(IWindowService windowService)
+    {
+        ScreenViewModel viewModel = new NewGameViewModel(windowService, _gameServices);
+        return viewModel;
+    }
+
+    private ScreenViewModel CreateJoinGameViewModel(IWindowService windowService)
+    {
+        ScreenViewModel viewModel = new JoinGameViewModel(windowService, _gameServices);
+        return viewModel;
+    }
+
+    private ScreenViewModel CreateFriendsViewModel(IWindowService windowService)
+    {
+        ScreenViewModel viewModel = new FriendsViewModel(windowService, _socialServices, _localization);
+        return viewModel;
     }
 
     private ScreenViewModel CreateVerificationViewModel(IWindowService windowService)
@@ -226,7 +256,7 @@ internal sealed class WindowFactory
         return screenViewModel;
     }
 
-        private ScreenViewModel CreateOwnProfileViewModel(IWindowService windowService)
+    private ScreenViewModel CreateOwnProfileViewModel(IWindowService windowService)
     {
         ScreenViewModel viewModel = new ProfileViewModel(windowService, _profileServices, ProfileOwner.SignedInPlayer);
         return viewModel;
@@ -258,12 +288,11 @@ internal sealed class WindowFactory
     private static Window CreateWindow(Screen screen)
     {
         ArgumentGuard.ThrowIfOutOfRange(
-            !_windowsByScreen.ContainsKey(screen),
+            !_windowTypesByScreen.ContainsKey(screen),
             nameof(screen),
             "The screen has no window to create.");
 
-        Func<Window> createWindow = _windowsByScreen[screen];
-        Window window = createWindow();
+        Window window = (Window)Activator.CreateInstance(_windowTypesByScreen[screen]);
         return window;
     }
 }

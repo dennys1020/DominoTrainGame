@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 using DominoTrainGame.Client.Models.Contracts;
@@ -19,13 +20,14 @@ public sealed class LeaderboardViewModel : ScreenViewModel
     private readonly List<LeaderboardEntryResult> _leaderboard = new List<LeaderboardEntryResult>();
 
     private string _playerFilter = string.Empty;
-    private bool _hasNoEntries;
+    private bool _isLeaderboardEmpty;
 
     public LeaderboardViewModel(IWindowService windowService, IRemoteMatchServices matchServices)
         : base(windowService)
     {
         _matchServices = ArgumentGuard.NotNull(matchServices, nameof(matchServices));
         RefreshCommand = new AsyncRelayCommand(RefreshAsync);
+        PropertyChanged += HandlePropertyChanged;
         RefreshCommand.Execute(null);
     }
 
@@ -40,28 +42,31 @@ public sealed class LeaderboardViewModel : ScreenViewModel
         }
         set
         {
-            bool hasChanged = SetProperty(ref _playerFilter, value ?? string.Empty);
-
-            if (hasChanged)
-            {
-                ApplyFilter();
-            }
+            SetProperty(ref _playerFilter, value ?? string.Empty);
         }
     }
 
-    public bool HasNoEntries
+    public bool IsLeaderboardEmpty
     {
         get
         {
-            return _hasNoEntries;
+            return _isLeaderboardEmpty;
         }
         private set
         {
-            SetProperty(ref _hasNoEntries, value);
+            SetProperty(ref _isLeaderboardEmpty, value);
         }
     }
 
     public AsyncRelayCommand RefreshCommand { get; }
+
+    private void HandlePropertyChanged(object sender, PropertyChangedEventArgs eventArgs)
+    {
+        if (eventArgs.PropertyName == nameof(PlayerFilter))
+        {
+            ApplyFilter();
+        }
+    }
 
     private async Task RefreshAsync()
     {
@@ -91,7 +96,7 @@ public sealed class LeaderboardViewModel : ScreenViewModel
             }
         }
 
-        HasNoEntries = !Entries.Any();
+        IsLeaderboardEmpty = !Entries.Any();
     }
 
     private bool MatchesFilter(LeaderboardEntryResult leaderboardEntry)

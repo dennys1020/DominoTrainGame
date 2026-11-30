@@ -1,7 +1,6 @@
 using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Input;
-using DominoTrainGame.Client.Models.Contracts;
 
 namespace DominoTrainGame.Client.View.Behaviors;
 
@@ -130,12 +129,11 @@ public static class TileDragDropBehavior
     private static void OnTileMouseMove(object hoveredTile, MouseEventArgs eventArgs)
     {
         FrameworkElement tileElement = (FrameworkElement)hoveredTile;
-        bool isDragging = eventArgs.LeftButton == MouseButtonState.Pressed && tileElement.DataContext is TileSummary;
+        bool isDragging = eventArgs.LeftButton == MouseButtonState.Pressed && tileElement.Tag is int;
 
         if (isDragging)
         {
-            TileSummary tile = (TileSummary)tileElement.DataContext;
-            DataObject draggedTile = new DataObject(TileIdFormat, tile.TileId);
+            DataObject draggedTile = new DataObject(TileIdFormat, tileElement.Tag);
 
             DragTile(tileElement, draggedTile);
         }

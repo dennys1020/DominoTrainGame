@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Threading.Tasks;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.ViewModel.Commands;
@@ -13,13 +12,11 @@ public sealed class LobbyInvitationController
     private const string InvitationReceivedMessageKey = "LobbyInvitationReceivedMessage";
 
     private readonly IRemoteGameServices _gameServices;
-    private readonly LocalizationViewModel _localization;
     private IWindowService _windowService;
 
-    public LobbyInvitationController(IRemoteGameServices gameServices, LocalizationViewModel localization)
+    public LobbyInvitationController(IRemoteGameServices gameServices)
     {
         _gameServices = ArgumentGuard.NotNull(gameServices, nameof(gameServices));
-        _localization = ArgumentGuard.NotNull(localization, nameof(localization));
         _gameServices.LobbyEvents.LobbyInvitationReceived += HandleLobbyInvitationReceived;
     }
 
@@ -44,11 +41,9 @@ public sealed class LobbyInvitationController
 
     private async Task AnswerInvitationAsync(IWindowService windowService, LobbyInvitationReceivedEventArgs invitation)
     {
-        string invitationMessage = string.Format(
-            CultureInfo.CurrentCulture,
-            _localization[InvitationReceivedMessageKey],
+        bool isAccepted = windowService.ConfirmMessageWith(
+            InvitationReceivedMessageKey,
             invitation.InviterUsername);
-        bool isAccepted = windowService.Confirm(invitationMessage);
 
         if (isAccepted)
         {
