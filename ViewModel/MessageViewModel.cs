@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DominoTrainGame.Client.Models.Resources.Localization;
 using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Navigation;
 using DominoTrainGame.Shared.Guards;
@@ -7,9 +8,9 @@ namespace DominoTrainGame.Client.ViewModel;
 
 public sealed class MessageViewModel
 {
-    private const string InformationHeadingKey = "InformationMessageTitle";
-    private const string ErrorHeadingKey = "ErrorMessageTitle";
-    private const string ConfirmationHeadingKey = "ConfirmationMessageTitle";
+    private const string InformationHeadingKey = nameof(UiStrings.InformationMessageTitle);
+    private const string ErrorHeadingKey = nameof(UiStrings.ErrorMessageTitle);
+    private const string ConfirmationHeadingKey = nameof(UiStrings.ConfirmationMessageTitle);
 
     private static readonly IReadOnlyDictionary<MessageKind, string> _headingKeysByKind;
 

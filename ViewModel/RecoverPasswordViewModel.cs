@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using DominoTrainGame.Client.Models.Contracts;
+using DominoTrainGame.Client.Models.Resources.Localization;
 using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
@@ -14,10 +15,10 @@ namespace DominoTrainGame.Client.ViewModel;
 
 public sealed class RecoverPasswordViewModel : ScreenViewModel
 {
-    private const string RecoveryCodeSentMessageKey = "RecoveryCodeSentMessage";
-    private const string RecoveryAccountNotFoundMessageKey = "RecoveryAccountNotFoundMessage";
-    private const string PasswordMismatchMessageKey = "PasswordMismatchMessage";
-    private const string PasswordChangedMessageKey = "PasswordChangedMessage";
+    private const string RecoveryCodeSentMessageKey = nameof(UiStrings.RecoveryCodeSentMessage);
+    private const string RecoveryAccountNotFoundMessageKey = nameof(UiStrings.RecoveryAccountNotFoundMessage);
+    private const string PasswordMismatchMessageKey = nameof(UiStrings.PasswordMismatchMessage);
+    private const string PasswordChangedMessageKey = nameof(UiStrings.PasswordChangedMessage);
 
     private readonly IRemoteAuthenticationServices _authenticationServices;
     private readonly LocalizationViewModel _localization;

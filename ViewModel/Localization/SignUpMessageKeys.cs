@@ -1,25 +1,26 @@
 using DominoTrainGame.Client.Models.Contracts;
+using DominoTrainGame.Client.Models.Resources.Localization;
 using DominoTrainGame.Client.ViewModel.Validation;
 
 namespace DominoTrainGame.Client.ViewModel.Localization;
 
 public static class SignUpMessageKeys
 {
-    public const string IncompleteCodeMessageKey = "VerificationCodeIncompleteMessage";
+    public const string IncompleteCodeMessageKey = nameof(UiStrings.VerificationCodeIncompleteMessage);
 
-    private const string UsernameTooLongMessageKey = "UsernameTooLongMessage";
-    private const string EmailTooLongMessageKey = "EmailTooLongMessage";
-    private const string EmailInvalidMessageKey = "EmailInvalidMessage";
-    private const string PasswordTooShortMessageKey = "PasswordTooShortMessage";
-    private const string AccountAlreadyExistsMessageKey = "AccountAlreadyExistsMessage";
-    private const string SignUpFailedMessageKey = "SignUpFailedMessage";
-    private const string SignUpSystemErrorMessageKey = "SignUpSystemErrorMessage";
-    private const string EmailUnavailableMessageKey = "EmailUnavailableMessage";
-    private const string InvalidVerificationCodeMessageKey = "InvalidVerificationCodeMessage";
-    private const string VerificationCodeExpiredMessageKey = "VerificationCodeExpiredMessage";
-    private const string TooManyVerificationAttemptsMessageKey = "TooManyVerificationAttemptsMessage";
-    private const string VerificationNotFoundMessageKey = "VerificationNotFoundMessage";
-    private const string ResendTooSoonMessageKey = "VerificationResendTooSoonMessage";
+    private const string UsernameTooLongMessageKey = nameof(UiStrings.UsernameTooLongMessage);
+    private const string EmailTooLongMessageKey = nameof(UiStrings.EmailTooLongMessage);
+    private const string EmailInvalidMessageKey = nameof(UiStrings.EmailInvalidMessage);
+    private const string PasswordTooShortMessageKey = nameof(UiStrings.PasswordTooShortMessage);
+    private const string AccountAlreadyExistsMessageKey = nameof(UiStrings.AccountAlreadyExistsMessage);
+    private const string SignUpFailedMessageKey = nameof(UiStrings.SignUpFailedMessage);
+    private const string SignUpSystemErrorMessageKey = nameof(UiStrings.SignUpSystemErrorMessage);
+    private const string EmailUnavailableMessageKey = nameof(UiStrings.EmailUnavailableMessage);
+    private const string InvalidVerificationCodeMessageKey = nameof(UiStrings.InvalidVerificationCodeMessage);
+    private const string VerificationCodeExpiredMessageKey = nameof(UiStrings.VerificationCodeExpiredMessage);
+    private const string TooManyVerificationAttemptsMessageKey = nameof(UiStrings.TooManyVerificationAttemptsMessage);
+    private const string VerificationNotFoundMessageKey = nameof(UiStrings.VerificationNotFoundMessage);
+    private const string ResendTooSoonMessageKey = nameof(UiStrings.VerificationResendTooSoonMessage);
 
     public static string GetInputMessageKey(SignUpInputStatus inputStatus)
     {

@@ -1,23 +1,24 @@
 using DominoTrainGame.Client.Models.Contracts;
+using DominoTrainGame.Client.Models.Resources.Localization;
 
 namespace DominoTrainGame.Client.ViewModel.Localization;
 
 public static class LobbyResultMessageKeys
 {
-    private const string InvalidLobbyCodeMessageKey = "InvalidLobbyCodeMessage";
-    private const string InvalidLobbyInputMessageKey = "InvalidLobbyInputMessage";
-    private const string LobbyNotFoundMessageKey = "LobbyNotFoundMessage";
-    private const string LobbyFullMessageKey = "LobbyFullMessage";
-    private const string LobbyConflictMessageKey = "LobbyConflictMessage";
-    private const string LobbyServerErrorMessageKey = "LobbyServerErrorMessage";
-    private const string NotLobbyHostMessageKey = "NotLobbyHostMessage";
-    private const string PlayersNotReadyMessageKey = "PlayersNotReadyMessage";
-    private const string MatchAlreadyStartedMessageKey = "MatchAlreadyStartedMessage";
-    private const string DominoSetTooSmallMessageKey = "DominoSetTooSmallMessage";
-    private const string PlayerOfflineMessageKey = "PlayerOfflineMessage";
-    private const string ChatWarningMessageKey = "ChatWarningMessage";
-    private const string ChatBlockedMessageKey = "ChatBlockedMessage";
-    private const string PlayerBannedMessageKey = "PlayerBannedMessage";
+    private const string InvalidLobbyCodeMessageKey = nameof(UiStrings.InvalidLobbyCodeMessage);
+    private const string InvalidLobbyInputMessageKey = nameof(UiStrings.InvalidLobbyInputMessage);
+    private const string LobbyNotFoundMessageKey = nameof(UiStrings.LobbyNotFoundMessage);
+    private const string LobbyFullMessageKey = nameof(UiStrings.LobbyFullMessage);
+    private const string LobbyConflictMessageKey = nameof(UiStrings.LobbyConflictMessage);
+    private const string LobbyServerErrorMessageKey = nameof(UiStrings.LobbyServerErrorMessage);
+    private const string NotLobbyHostMessageKey = nameof(UiStrings.NotLobbyHostMessage);
+    private const string PlayersNotReadyMessageKey = nameof(UiStrings.PlayersNotReadyMessage);
+    private const string MatchAlreadyStartedMessageKey = nameof(UiStrings.MatchAlreadyStartedMessage);
+    private const string DominoSetTooSmallMessageKey = nameof(UiStrings.DominoSetTooSmallMessage);
+    private const string PlayerOfflineMessageKey = nameof(UiStrings.PlayerOfflineMessage);
+    private const string ChatWarningMessageKey = nameof(UiStrings.ChatWarningMessage);
+    private const string ChatBlockedMessageKey = nameof(UiStrings.ChatBlockedMessage);
+    private const string PlayerBannedMessageKey = nameof(UiStrings.PlayerBannedMessage);
 
     public static string GetMessageKey(LobbyActionResult lobbyActionResult)
     {

@@ -1,16 +1,17 @@
 using DominoTrainGame.Client.Models.Contracts;
+using DominoTrainGame.Client.Models.Resources.Localization;
 using DominoTrainGame.Client.ViewModel.Validation;
 
 namespace DominoTrainGame.Client.ViewModel.Localization;
 
 public static class LoginMessageKeys
 {
-    private const string IdentifierTooLongMessageKey = "IdentifierTooLongMessage";
-    private const string InvalidCredentialsMessageKey = "InvalidCredentialsMessage";
-    private const string LoginFailedMessageKey = "LoginFailedMessage";
-    private const string LoginSystemErrorMessageKey = "LoginSystemErrorMessage";
-    private const string AlreadyConnectedMessageKey = "AlreadyConnectedMessage";
-    private const string GuestLoginUnavailableMessageKey = "GuestLoginUnavailableMessage";
+    private const string IdentifierTooLongMessageKey = nameof(UiStrings.IdentifierTooLongMessage);
+    private const string InvalidCredentialsMessageKey = nameof(UiStrings.InvalidCredentialsMessage);
+    private const string LoginFailedMessageKey = nameof(UiStrings.LoginFailedMessage);
+    private const string LoginSystemErrorMessageKey = nameof(UiStrings.LoginSystemErrorMessage);
+    private const string AlreadyConnectedMessageKey = nameof(UiStrings.AlreadyConnectedMessage);
+    private const string GuestLoginUnavailableMessageKey = nameof(UiStrings.GuestLoginUnavailableMessage);
 
     public static string GetInputMessageKey(LoginInputStatus inputStatus)
     {

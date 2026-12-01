@@ -13,12 +13,6 @@ namespace DominoTrainGame.Client.Models;
 
 public sealed class RemoteMatchServices : IRemoteMatchServices
 {
-    private const string PlayTileOperationName = "play tile";
-    private const string DrawTileOperationName = "draw tile";
-    private const string PassTurnOperationName = "pass turn";
-    private const string LeaveMatchOperationName = "leave match";
-    private const string LeaderboardOperationName = "leaderboard";
-
     private static readonly ServiceFailureMapping<MatchMoveResult> _playTileFailures;
     private static readonly ServiceFailureMapping<MatchMoveResult> _drawTileFailures;
     private static readonly ServiceFailureMapping<MatchMoveResult> _passTurnFailures;
@@ -34,12 +28,12 @@ public sealed class RemoteMatchServices : IRemoteMatchServices
 
     static RemoteMatchServices()
     {
-        _playTileFailures = CreateFailures(PlayTileOperationName);
-        _drawTileFailures = CreateFailures(DrawTileOperationName);
-        _passTurnFailures = CreateFailures(PassTurnOperationName);
-        _leaveMatchFailures = CreateFailures(LeaveMatchOperationName);
+        _playTileFailures = CreateFailures(RemoteOperation.PlayTile);
+        _drawTileFailures = CreateFailures(RemoteOperation.DrawTile);
+        _passTurnFailures = CreateFailures(RemoteOperation.PassTurn);
+        _leaveMatchFailures = CreateFailures(RemoteOperation.LeaveMatch);
         _leaderboardFailures = new ServiceFailureMapping<LeaderboardStatus>(
-            LeaderboardOperationName,
+            RemoteOperation.Leaderboard,
             FaultCodeMapper.MapLeaderboardFault,
             LeaderboardStatus.ServerError,
             LeaderboardStatus.ServerUnavailable);
@@ -107,10 +101,10 @@ public sealed class RemoteMatchServices : IRemoteMatchServices
         return loading;
     }
 
-    private static ServiceFailureMapping<MatchMoveResult> CreateFailures(string operationName)
+    private static ServiceFailureMapping<MatchMoveResult> CreateFailures(RemoteOperation operation)
     {
         ServiceFailureMapping<MatchMoveResult> failures = new ServiceFailureMapping<MatchMoveResult>(
-            operationName,
+            operation,
             FaultCodeMapper.MapMatchFault,
             MatchMoveResult.ServerError,
             MatchMoveResult.ServerUnavailable);

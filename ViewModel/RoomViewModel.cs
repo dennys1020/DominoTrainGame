@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using DominoTrainGame.Client.Models.Contracts;
+using DominoTrainGame.Client.Models.Resources.Localization;
 using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
@@ -16,7 +17,7 @@ namespace DominoTrainGame.Client.ViewModel;
 
 public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
 {
-    private const string RoomLostAfterReconnectMessageKey = "RoomLostAfterReconnectMessage";
+    private const string RoomLostAfterReconnectMessageKey = nameof(UiStrings.RoomLostAfterReconnectMessage);
 
     private readonly IRemoteGameServices _gameServices;
     private readonly ILobbyEvents _lobbyEvents;

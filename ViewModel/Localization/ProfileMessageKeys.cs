@@ -1,16 +1,17 @@
 using DominoTrainGame.Client.Models.Contracts;
+using DominoTrainGame.Client.Models.Resources.Localization;
 
 namespace DominoTrainGame.Client.ViewModel.Localization;
 
 public static class ProfileMessageKeys
 {
-    private const string ProfileInvalidInputMessageKey = "ProfileInvalidInputMessage";
-    private const string ProfileUsernameTakenMessageKey = "ProfileUsernameTakenMessage";
-    private const string ProfilePlayerNotFoundMessageKey = "ProfilePlayerNotFoundMessage";
-    private const string ProfileGuestNotAllowedMessageKey = "ProfileGuestNotAllowedMessage";
-    private const string ProfileAvatarStorageMessageKey = "ProfileAvatarStorageUnavailableMessage";
-    private const string ProfileAvatarInvalidMessageKey = "ProfileAvatarInvalidMessage";
-    private const string ProfileServerErrorMessageKey = "ProfileServerErrorMessage";
+    private const string ProfileInvalidInputMessageKey = nameof(UiStrings.ProfileInvalidInputMessage);
+    private const string ProfileUsernameTakenMessageKey = nameof(UiStrings.ProfileUsernameTakenMessage);
+    private const string ProfilePlayerNotFoundMessageKey = nameof(UiStrings.ProfilePlayerNotFoundMessage);
+    private const string ProfileGuestNotAllowedMessageKey = nameof(UiStrings.ProfileGuestNotAllowedMessage);
+    private const string ProfileAvatarStorageMessageKey = nameof(UiStrings.ProfileAvatarStorageUnavailableMessage);
+    private const string ProfileAvatarInvalidMessageKey = nameof(UiStrings.ProfileAvatarInvalidMessage);
+    private const string ProfileServerErrorMessageKey = nameof(UiStrings.ProfileServerErrorMessage);
 
     public static string GetMessageKey(ProfileActionResult profileActionResult)
     {

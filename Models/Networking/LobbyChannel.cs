@@ -16,7 +16,6 @@ public sealed class LobbyChannel
     private const int MaximumReconnectAttempts = 5;
     private const int ReconnectDelaySeconds = 2;
     private const int NoReconnectAttempts = 0;
-    private const string LobbyOperationName = "lobby";
 
     private static readonly ITraceLog _logger;
     private static readonly TimeSpan _reconnectDelay;
@@ -35,7 +34,7 @@ public sealed class LobbyChannel
         _logger = TraceLogManager.GetLogger(typeof(LobbyChannel));
         _reconnectDelay = TimeSpan.FromSeconds(ReconnectDelaySeconds);
         _lobbyFailures = new ServiceFailureMapping<LobbyActionResult>(
-            LobbyOperationName,
+            RemoteOperation.Lobby,
             FaultCodeMapper.MapLobbyFault,
             LobbyActionResult.ServerError,
             LobbyActionResult.ServerUnavailable);

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using DominoTrainGame.Client.Models.Contracts;
+using DominoTrainGame.Client.Models.Resources.Localization;
 using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
@@ -17,8 +18,8 @@ namespace DominoTrainGame.Client.ViewModel;
 
 public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
 {
-    private const string LeaveConfirmationMessageKey = "MatchLeaveConfirmationMessage";
-    private const string MatchAbandonedMessageKey = "MatchAbandonedMessage";
+    private const string LeaveConfirmationMessageKey = nameof(UiStrings.MatchLeaveConfirmationMessage);
+    private const string MatchAbandonedMessageKey = nameof(UiStrings.MatchAbandonedMessage);
     private const int RoundNoticeSeconds = 3;
 
     private static readonly TimeSpan _roundNoticeDuration;

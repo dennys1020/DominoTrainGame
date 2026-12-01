@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using DominoTrainGame.Client.Models.Contracts;
+using DominoTrainGame.Client.Models.Resources.Localization;
 using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
@@ -18,10 +19,10 @@ namespace DominoTrainGame.Client.ViewModel;
 
 public sealed class FriendsViewModel : ScreenViewModel, ISubscribingViewModel
 {
-    private const string FriendRequestSentMessageKey = "FriendRequestSentMessage";
-    private const string FriendRequestAcceptedMessageKey = "FriendRequestAcceptedMessage";
-    private const string FriendRequestRejectedMessageKey = "FriendRequestRejectedMessage";
-    private const string FriendRemovedMessageKey = "FriendRemovedMessage";
+    private const string FriendRequestSentMessageKey = nameof(UiStrings.FriendRequestSentMessage);
+    private const string FriendRequestAcceptedMessageKey = nameof(UiStrings.FriendRequestAcceptedMessage);
+    private const string FriendRequestRejectedMessageKey = nameof(UiStrings.FriendRequestRejectedMessage);
+    private const string FriendRemovedMessageKey = nameof(UiStrings.FriendRemovedMessage);
     private const int SearchDelayMilliseconds = 300;
     private const int MinimumSearchLength = 2;
     private const int EmptyCount = 0;

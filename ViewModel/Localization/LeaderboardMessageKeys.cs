@@ -1,10 +1,11 @@
 using DominoTrainGame.Client.Models.Contracts;
+using DominoTrainGame.Client.Models.Resources.Localization;
 
 namespace DominoTrainGame.Client.ViewModel.Localization;
 
 public static class LeaderboardMessageKeys
 {
-    private const string LeaderboardServerErrorMessageKey = "LeaderboardServerErrorMessage";
+    private const string LeaderboardServerErrorMessageKey = nameof(UiStrings.LeaderboardServerErrorMessage);
 
     public static string GetMessageKey(LeaderboardStatus leaderboardStatus)
     {
