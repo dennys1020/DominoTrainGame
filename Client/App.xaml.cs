@@ -9,6 +9,7 @@ using DominoTrainGame.Client.Models;
 using DominoTrainGame.Client.Models.Callbacks;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.Networking;
+using DominoTrainGame.Client.Models.Resources.Localization;
 using DominoTrainGame.Client.View.Audio;
 using DominoTrainGame.Client.View.Behaviors;
 using DominoTrainGame.Client.View.Navigation;
@@ -23,7 +24,7 @@ namespace DominoTrainGame.Client.View;
 
 public sealed partial class App : Application
 {
-    private const string UnexpectedErrorMessageKey = "UnexpectedErrorMessage";
+    private const string UnexpectedErrorMessageKey = nameof(UiStrings.UnexpectedErrorMessage);
 
     private static readonly ITraceLog _logger;
 

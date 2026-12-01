@@ -9,18 +9,18 @@ internal sealed class ServiceFailureMapping<TStatus>
     private readonly Func<GameServiceFaultCode, TStatus> _mapFault;
 
     public ServiceFailureMapping(
-        string operationName,
+        RemoteOperation operation,
         Func<GameServiceFaultCode, TStatus> mapFault,
         TStatus serverError,
         TStatus serverUnavailable)
     {
-        OperationName = ArgumentGuard.NotNull(operationName, nameof(operationName));
+        Operation = operation;
         _mapFault = ArgumentGuard.NotNull(mapFault, nameof(mapFault));
         ServerError = serverError;
         ServerUnavailable = serverUnavailable;
     }
 
-    public string OperationName { get; }
+    public RemoteOperation Operation { get; }
 
     public TStatus ServerError { get; }
 

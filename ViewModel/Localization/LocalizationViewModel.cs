@@ -10,18 +10,14 @@ namespace DominoTrainGame.Client.ViewModel.Localization;
 
 public sealed class LocalizationViewModel : INotifyPropertyChanged
 {
-    public const string RequiredFieldsMessageKey = "RequiredFieldsMessage";
-    public const string PasswordTooLongMessageKey = "PasswordTooLongMessage";
-    public const string ServerUnavailableMessageKey = "ServerUnavailableMessage";
-    public const string DatabaseErrorMessageKey = "DatabaseErrorMessage";
-    public const string SessionExpiredMessageKey = "LobbySessionExpiredMessage";
-    public const string GuestNotAllowedMessageKey = "GuestNotAllowedMessage";
-    public const string FriendPlayerNotFoundMessageKey = "FriendPlayerNotFoundMessage";
-    public const string NotFriendsMessageKey = "NotFriendsMessage";
-
-    private const string IndexerPropertyName = "Item[]";
-    private const string SpanishCultureName = "es-MX";
-    private const string EnglishCultureName = "en-US";
+    public const string RequiredFieldsMessageKey = nameof(UiStrings.RequiredFieldsMessage);
+    public const string PasswordTooLongMessageKey = nameof(UiStrings.PasswordTooLongMessage);
+    public const string ServerUnavailableMessageKey = nameof(UiStrings.ServerUnavailableMessage);
+    public const string DatabaseErrorMessageKey = nameof(UiStrings.DatabaseErrorMessage);
+    public const string SessionExpiredMessageKey = nameof(UiStrings.LobbySessionExpiredMessage);
+    public const string GuestNotAllowedMessageKey = nameof(UiStrings.GuestNotAllowedMessage);
+    public const string FriendPlayerNotFoundMessageKey = nameof(UiStrings.FriendPlayerNotFoundMessage);
+    public const string NotFriendsMessageKey = nameof(UiStrings.NotFriendsMessage);
 
     static LocalizationViewModel()
     {
@@ -30,8 +26,8 @@ public sealed class LocalizationViewModel : INotifyPropertyChanged
 
     private LocalizationViewModel()
     {
-        SelectSpanishCommand = new RelayCommand(() => SelectLanguage(SpanishCultureName));
-        SelectEnglishCommand = new RelayCommand(() => SelectLanguage(EnglishCultureName));
+        SelectSpanishCommand = new RelayCommand(() => SelectLanguage(GameLanguage.SpanishCultureName));
+        SelectEnglishCommand = new RelayCommand(() => SelectLanguage(GameLanguage.EnglishCultureName));
     }
 
     public event PropertyChangedEventHandler PropertyChanged;
@@ -80,9 +76,7 @@ public sealed class LocalizationViewModel : INotifyPropertyChanged
         Thread.CurrentThread.CurrentUICulture = culture;
         CultureInfo.DefaultThreadCurrentUICulture = culture;
 
-        OnPropertyChanged(IndexerPropertyName);
-        OnPropertyChanged(nameof(IsSpanishSelected));
-        OnPropertyChanged(nameof(IsEnglishSelected));
+        OnPropertyChanged(string.Empty);
     }
 
     private void OnPropertyChanged(string propertyName)

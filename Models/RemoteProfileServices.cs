@@ -11,8 +11,6 @@ namespace DominoTrainGame.Client.Models;
 
 public sealed class RemoteProfileServices : IRemoteProfileServices
 {
-    private const string ProfileOperationName = "profile";
-
     private static readonly ServiceFailureMapping<ProfileActionResult> _profileFailures;
 
     private readonly IGameConnectionFactory _connectionFactory;
@@ -23,7 +21,7 @@ public sealed class RemoteProfileServices : IRemoteProfileServices
     static RemoteProfileServices()
     {
         _profileFailures = new ServiceFailureMapping<ProfileActionResult>(
-            ProfileOperationName,
+            RemoteOperation.Profile,
             ProfileResultMapper.MapFault,
             ProfileActionResult.ServerError,
             ProfileActionResult.ServerUnavailable);

@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using DominoTrainGame.Client.Models.Contracts;
+using DominoTrainGame.Client.Models.Resources.Localization;
 using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
@@ -14,9 +15,9 @@ namespace DominoTrainGame.Client.ViewModel;
 
 public sealed class ProfileViewModel : ScreenViewModel
 {
-    private const string ProfileSavedMessageKey = "ProfileSavedMessage";
-    private const string AvatarUpdateMessageKey = "ProfileAvatarUpdateMessage";
-    private const string SocialLinkMissingMessageKey = "ProfileSocialLinkMissingMessage";
+    private const string ProfileSavedMessageKey = nameof(UiStrings.ProfileSavedMessage);
+    private const string AvatarUpdateMessageKey = nameof(UiStrings.ProfileAvatarUpdateMessage);
+    private const string SocialLinkMissingMessageKey = nameof(UiStrings.ProfileSocialLinkMissingMessage);
     private const string InstagramAddressFormat = "https://www.instagram.com/{0}";
     private const string XAddressFormat = "https://x.com/{0}";
     private const string MemberSinceDateFormat = "d";

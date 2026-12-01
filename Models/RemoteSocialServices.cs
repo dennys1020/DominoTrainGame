@@ -14,8 +14,6 @@ namespace DominoTrainGame.Client.Models;
 
 public sealed class RemoteSocialServices : IRemoteSocialServices
 {
-    private const string FriendsOperationName = "friends";
-
     private static readonly ITraceLog _logger;
     private static readonly ServiceFailureMapping<FriendActionResult> _friendFailures;
 
@@ -29,7 +27,7 @@ public sealed class RemoteSocialServices : IRemoteSocialServices
     {
         _logger = TraceLogManager.GetLogger(typeof(RemoteSocialServices));
         _friendFailures = new ServiceFailureMapping<FriendActionResult>(
-            FriendsOperationName,
+            RemoteOperation.Friends,
             FriendResultMapper.MapFault,
             FriendActionResult.ServerError,
             FriendActionResult.ServerUnavailable);

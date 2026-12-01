@@ -13,13 +13,6 @@ namespace DominoTrainGame.Client.Models;
 
 public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
 {
-    private const string ConnectionOperationName = "connection";
-    private const string LoginOperationName = "login";
-    private const string SignUpOperationName = "sign up";
-    private const string VerifyEmailOperationName = "verify email";
-    private const string ResendCodeOperationName = "resend verification code";
-    private const string PasswordRecoveryOperationName = "password recovery";
-
     private static readonly ServiceFailureMapping<ConnectionCheckResult> _connectionFailures;
     private static readonly ServiceFailureMapping<LoginResult> _loginFailures;
     private static readonly ServiceFailureMapping<SignUpResult> _signUpFailures;
@@ -36,32 +29,32 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
     static RemoteAuthenticationServices()
     {
         _connectionFailures = new ServiceFailureMapping<ConnectionCheckResult>(
-            ConnectionOperationName,
+            RemoteOperation.Connection,
             FaultCodeMapper.MapConnectionFault,
             ConnectionCheckResult.ServerError,
             ConnectionCheckResult.ServerUnavailable);
         _loginFailures = new ServiceFailureMapping<LoginResult>(
-            LoginOperationName,
+            RemoteOperation.Login,
             FaultCodeMapper.MapLoginFault,
             LoginResult.ServerError,
             LoginResult.ServerUnavailable);
         _signUpFailures = new ServiceFailureMapping<SignUpResult>(
-            SignUpOperationName,
+            RemoteOperation.SignUp,
             FaultCodeMapper.MapSignUpFault,
             SignUpResult.ServerError,
             SignUpResult.ServerUnavailable);
         _verifyEmailFailures = new ServiceFailureMapping<EmailVerificationResult>(
-            VerifyEmailOperationName,
+            RemoteOperation.VerifyEmail,
             FaultCodeMapper.MapEmailVerificationFault,
             EmailVerificationResult.ServerError,
             EmailVerificationResult.ServerUnavailable);
         _resendCodeFailures = new ServiceFailureMapping<EmailVerificationResult>(
-            ResendCodeOperationName,
+            RemoteOperation.ResendVerificationCode,
             FaultCodeMapper.MapEmailVerificationFault,
             EmailVerificationResult.ServerError,
             EmailVerificationResult.ServerUnavailable);
         _passwordRecoveryFailures = new ServiceFailureMapping<EmailVerificationResult>(
-            PasswordRecoveryOperationName,
+            RemoteOperation.PasswordRecovery,
             FaultCodeMapper.MapEmailVerificationFault,
             EmailVerificationResult.ServerError,
             EmailVerificationResult.ServerUnavailable);

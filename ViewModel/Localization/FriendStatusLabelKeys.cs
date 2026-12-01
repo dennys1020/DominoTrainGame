@@ -1,14 +1,15 @@
 using System.Collections.Generic;
 using DominoTrainGame.Client.Models.Contracts;
+using DominoTrainGame.Client.Models.Resources.Localization;
 
 namespace DominoTrainGame.Client.ViewModel.Localization;
 
 public static class FriendStatusLabelKeys
 {
-    private const string OfflineLabelKey = "FriendStatusOfflineLabel";
-    private const string OnlineLabelKey = "FriendStatusOnlineLabel";
-    private const string InLobbyLabelKey = "FriendStatusInLobbyLabel";
-    private const string InMatchLabelKey = "FriendStatusInMatchLabel";
+    private const string OfflineLabelKey = nameof(UiStrings.FriendStatusOfflineLabel);
+    private const string OnlineLabelKey = nameof(UiStrings.FriendStatusOnlineLabel);
+    private const string InLobbyLabelKey = nameof(UiStrings.FriendStatusInLobbyLabel);
+    private const string InMatchLabelKey = nameof(UiStrings.FriendStatusInMatchLabel);
 
     private static readonly IReadOnlyDictionary<FriendStatus, string> _labelKeysByStatus;
 

@@ -1,19 +1,20 @@
 using DominoTrainGame.Client.Models.Contracts;
+using DominoTrainGame.Client.Models.Resources.Localization;
 
 namespace DominoTrainGame.Client.ViewModel.Localization;
 
 public static class MatchMessageKeys
 {
-    private const string MatchNotFoundMessageKey = "MatchNotFoundMessage";
-    private const string NotYourTurnMessageKey = "MatchNotYourTurnMessage";
-    private const string TileNotInHandMessageKey = "MatchTileNotInHandMessage";
-    private const string TileDoesNotMatchMessageKey = "MatchTileDoesNotMatchMessage";
-    private const string TrainNotAvailableMessageKey = "MatchTrainNotAvailableMessage";
-    private const string MustSatisfyDoubleMessageKey = "MatchMustSatisfyDoubleMessage";
-    private const string BoneyardEmptyMessageKey = "MatchBoneyardEmptyMessage";
-    private const string AlreadyDrawnMessageKey = "MatchAlreadyDrawnMessage";
-    private const string MustDrawFirstMessageKey = "MatchMustDrawFirstMessage";
-    private const string MatchServerErrorMessageKey = "MatchServerErrorMessage";
+    private const string MatchNotFoundMessageKey = nameof(UiStrings.MatchNotFoundMessage);
+    private const string NotYourTurnMessageKey = nameof(UiStrings.MatchNotYourTurnMessage);
+    private const string TileNotInHandMessageKey = nameof(UiStrings.MatchTileNotInHandMessage);
+    private const string TileDoesNotMatchMessageKey = nameof(UiStrings.MatchTileDoesNotMatchMessage);
+    private const string TrainNotAvailableMessageKey = nameof(UiStrings.MatchTrainNotAvailableMessage);
+    private const string MustSatisfyDoubleMessageKey = nameof(UiStrings.MatchMustSatisfyDoubleMessage);
+    private const string BoneyardEmptyMessageKey = nameof(UiStrings.MatchBoneyardEmptyMessage);
+    private const string AlreadyDrawnMessageKey = nameof(UiStrings.MatchAlreadyDrawnMessage);
+    private const string MustDrawFirstMessageKey = nameof(UiStrings.MatchMustDrawFirstMessage);
+    private const string MatchServerErrorMessageKey = nameof(UiStrings.MatchServerErrorMessage);
 
     public static string GetMessageKey(MatchMoveResult matchMoveResult)
     {

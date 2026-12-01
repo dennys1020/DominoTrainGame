@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using DominoTrainGame.Client.Models.Contracts;
+using DominoTrainGame.Client.Models.Resources.Localization;
 using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
@@ -9,7 +10,7 @@ namespace DominoTrainGame.Client.ViewModel.Navigation;
 
 public sealed class LobbyInvitationController
 {
-    private const string InvitationReceivedMessageKey = "LobbyInvitationReceivedMessage";
+    private const string InvitationReceivedMessageKey = nameof(UiStrings.LobbyInvitationReceivedMessage);
 
     private readonly IRemoteGameServices _gameServices;
     private IWindowService _windowService;

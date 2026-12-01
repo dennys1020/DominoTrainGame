@@ -1,16 +1,17 @@
 using DominoTrainGame.Client.Models.Contracts;
+using DominoTrainGame.Client.Models.Resources.Localization;
 
 namespace DominoTrainGame.Client.ViewModel.Localization;
 
 public static class FriendMessageKeys
 {
-    private const string InvalidInputMessageKey = "FriendInvalidInputMessage";
-    private const string CannotTargetSelfMessageKey = "FriendCannotTargetSelfMessage";
-    private const string AlreadyFriendsMessageKey = "AlreadyFriendsMessage";
-    private const string RequestAlreadyExistsMessageKey = "FriendRequestAlreadyExistsMessage";
-    private const string PlayerBlockedMessageKey = "FriendPlayerBlockedMessage";
-    private const string RequestNotFoundMessageKey = "FriendRequestNotFoundMessage";
-    private const string ServerErrorMessageKey = "FriendServerErrorMessage";
+    private const string InvalidInputMessageKey = nameof(UiStrings.FriendInvalidInputMessage);
+    private const string CannotTargetSelfMessageKey = nameof(UiStrings.FriendCannotTargetSelfMessage);
+    private const string AlreadyFriendsMessageKey = nameof(UiStrings.AlreadyFriendsMessage);
+    private const string RequestAlreadyExistsMessageKey = nameof(UiStrings.FriendRequestAlreadyExistsMessage);
+    private const string PlayerBlockedMessageKey = nameof(UiStrings.FriendPlayerBlockedMessage);
+    private const string RequestNotFoundMessageKey = nameof(UiStrings.FriendRequestNotFoundMessage);
+    private const string ServerErrorMessageKey = nameof(UiStrings.FriendServerErrorMessage);
 
     public static string GetMessageKey(FriendActionResult friendActionResult)
     {

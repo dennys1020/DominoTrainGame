@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using DominoTrainGame.Client.Models.Contracts;
+using DominoTrainGame.Client.Models.Resources.Localization;
 using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
@@ -22,11 +23,11 @@ public sealed class VerificationCodeViewModel : ScreenViewModel
     private const int CountdownStepSeconds = 1;
     private const int NoRemainingSeconds = 0;
     private const string CountdownTimeFormat = @"m\:ss";
-    private const string InstructionFormatKey = "VerificationInstructionFormat";
-    private const string AccountVerifiedMessageKey = "AccountVerifiedMessage";
-    private const string CodeResentMessageKey = "VerificationCodeResentMessage";
-    private const string ResendCodeLabelKey = "ResendCodeButtonLabel";
-    private const string ResendCountdownFormatKey = "ResendCodeCountdownFormat";
+    private const string InstructionFormatKey = nameof(UiStrings.VerificationInstructionFormat);
+    private const string AccountVerifiedMessageKey = nameof(UiStrings.AccountVerifiedMessage);
+    private const string CodeResentMessageKey = nameof(UiStrings.VerificationCodeResentMessage);
+    private const string ResendCodeLabelKey = nameof(UiStrings.ResendCodeButtonLabel);
+    private const string ResendCountdownFormatKey = nameof(UiStrings.ResendCodeCountdownFormat);
 
     private static readonly TimeSpan _countdownStep;
 

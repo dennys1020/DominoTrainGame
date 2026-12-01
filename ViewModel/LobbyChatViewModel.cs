@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using DominoTrainGame.Client.Models.Contracts;
+using DominoTrainGame.Client.Models.Resources.Localization;
 using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
@@ -15,8 +16,8 @@ namespace DominoTrainGame.Client.ViewModel;
 public sealed class LobbyChatViewModel : ObservableViewModel, ISubscribingViewModel
 {
     private const int MaximumVisibleMessages = 100;
-    private const string ChatMessageEmptyMessageKey = "ChatMessageEmptyMessage";
-    private const string ChatMessageTooLongMessageKey = "ChatMessageTooLongMessage";
+    private const string ChatMessageEmptyMessageKey = nameof(UiStrings.ChatMessageEmptyMessage);
+    private const string ChatMessageTooLongMessageKey = nameof(UiStrings.ChatMessageTooLongMessage);
 
     private readonly IWindowService _windowService;
     private readonly IRemoteGameServices _gameServices;

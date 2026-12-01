@@ -72,46 +72,46 @@ internal sealed class RemoteCallGuard
         }
         catch (FaultException<GameServiceFault> exception)
         {
-            _logger.InfoFormat(RejectedMessageFormat, failures.OperationName, exception.Detail.Code);
+            _logger.InfoFormat(RejectedMessageFormat, failures.Operation, exception.Detail.Code);
             result = createFailure(failures.MapFault(exception.Detail.Code));
         }
         catch (FaultException exception)
         {
-            _logger.Error(CreateLogMessage(UndeclaredFaultMessageFormat, failures.OperationName), exception);
+            _logger.Error(CreateLogMessage(UndeclaredFaultMessageFormat, failures.Operation), exception);
             result = createFailure(failures.ServerError);
         }
         catch (TimeoutException exception)
         {
-            _logger.Error(CreateLogMessage(TimeoutMessageFormat, failures.OperationName), exception);
+            _logger.Error(CreateLogMessage(TimeoutMessageFormat, failures.Operation), exception);
             result = createFailure(failures.ServerUnavailable);
         }
         catch (SecurityNegotiationException exception)
         {
-            _logger.Error(CreateLogMessage(SecureChannelMessageFormat, failures.OperationName), exception);
+            _logger.Error(CreateLogMessage(SecureChannelMessageFormat, failures.Operation), exception);
             result = createFailure(failures.ServerUnavailable);
         }
         catch (CommunicationException exception)
         {
-            _logger.Error(CreateLogMessage(CommunicationMessageFormat, failures.OperationName), exception);
+            _logger.Error(CreateLogMessage(CommunicationMessageFormat, failures.Operation), exception);
             result = createFailure(failures.ServerUnavailable);
         }
         catch (ObjectDisposedException exception)
         {
-            _logger.Error(CreateLogMessage(DisposedChannelMessageFormat, failures.OperationName), exception);
+            _logger.Error(CreateLogMessage(DisposedChannelMessageFormat, failures.Operation), exception);
             result = createFailure(failures.ServerUnavailable);
         }
         catch (InvalidOperationException exception)
         {
-            _logger.Error(CreateLogMessage(InvalidEndpointMessageFormat, failures.OperationName), exception);
+            _logger.Error(CreateLogMessage(InvalidEndpointMessageFormat, failures.Operation), exception);
             result = createFailure(failures.ServerError);
         }
 
         return result;
     }
 
-    private static string CreateLogMessage(string messageFormat, string operationName)
+    private static string CreateLogMessage(string messageFormat, RemoteOperation operation)
     {
-        string message = string.Format(CultureInfo.InvariantCulture, messageFormat, operationName);
+        string message = string.Format(CultureInfo.InvariantCulture, messageFormat, operation);
         return message;
     }
 }
