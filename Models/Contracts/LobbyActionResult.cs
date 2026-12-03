@@ -22,7 +22,6 @@ public enum LobbyActionResult
     ChatBlocked,
     PlayerBanned,
     MatchAlreadyStarted,
-    DominoSetTooSmall,
     GuestNotAllowed,
     DatabaseUnavailable
 }

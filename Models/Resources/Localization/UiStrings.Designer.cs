@@ -295,15 +295,6 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Ese doble no alcanza para todos los jugadores de la sala..
-        /// </summary>
-        public static string DominoSetTooSmallMessage {
-            get {
-                return ResourceManager.GetString("DominoSetTooSmallMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to 9.
         /// </summary>
         public static string DoubleNineOptionLabel {

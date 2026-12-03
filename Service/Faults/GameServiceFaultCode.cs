@@ -99,9 +99,6 @@ public enum GameServiceFaultCode
     MustSatisfyDouble,
 
     [EnumMember]
-    DominoSetTooSmall,
-
-    [EnumMember]
     GuestNotAllowed,
 
     [EnumMember]

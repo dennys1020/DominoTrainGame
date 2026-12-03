@@ -8,17 +8,18 @@ using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.DominoService;
 using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Networking;
+using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Client.Models.Networking;
 
 public sealed class LobbyChannel
 {
-    private const int MaximumReconnectAttempts = 5;
     private const int ReconnectDelaySeconds = 2;
     private const int NoReconnectAttempts = 0;
 
     private static readonly ITraceLog _logger;
     private static readonly TimeSpan _reconnectDelay;
+    private static readonly TimeSpan _reconnectWindow;
     private static readonly ServiceFailureMapping<LobbyActionResult> _lobbyFailures;
 
     private readonly IGameConnectionFactory _connectionFactory;
@@ -33,6 +34,7 @@ public sealed class LobbyChannel
     {
         _logger = TraceLogManager.GetLogger(typeof(LobbyChannel));
         _reconnectDelay = TimeSpan.FromSeconds(ReconnectDelaySeconds);
+        _reconnectWindow = TimeSpan.FromSeconds(MatchRules.ReconnectionGracePeriodSeconds);
         _lobbyFailures = new ServiceFailureMapping<LobbyActionResult>(
             RemoteOperation.Lobby,
             FaultCodeMapper.MapLobbyFault,
@@ -231,8 +233,9 @@ public sealed class LobbyChannel
 
         ReconnectResult reconnectResult = ReconnectResult.Unavailable;
         int attemptCount = NoReconnectAttempts;
+        DateTime reconnectDeadline = DateTime.UtcNow.Add(_reconnectWindow);
 
-        while (reconnectResult == ReconnectResult.Unavailable && attemptCount < MaximumReconnectAttempts)
+        while (reconnectResult == ReconnectResult.Unavailable && DateTime.UtcNow < reconnectDeadline)
         {
             attemptCount++;
             await Task.Delay(_reconnectDelay);

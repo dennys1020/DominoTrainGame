@@ -66,12 +66,4 @@ public sealed class LobbyState
         LobbyState lobby = new LobbyState(Code, Roster.WithNextVersion(), dominoSet);
         return lobby;
     }
-
-    public bool FitsDominoSet(DominoSet dominoSet)
-    {
-        ArgumentGuard.ThrowIfNull(dominoSet, nameof(dominoSet));
-
-        bool fitsDominoSet = Roster.Count <= dominoSet.MaximumPlayerCount;
-        return fitsDominoSet;
-    }
 }

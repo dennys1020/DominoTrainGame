@@ -100,25 +100,8 @@ public static class ProfileInputValidator
     private static bool IsFormatValid(string value, Regex formatRegex, int maximumLength)
     {
         bool isWithinMaximumLength = value.Length <= maximumLength;
-        bool isFormatValid = isWithinMaximumLength && MatchesFormatWithinTimeout(value, formatRegex);
+        bool isFormatValid = isWithinMaximumLength && InputText.MatchesWithinTimeout(formatRegex, value);
 
         return isFormatValid;
-    }
-
-    private static bool MatchesFormatWithinTimeout(string value, Regex formatRegex)
-    {
-        bool isMatch;
-
-        try
-        {
-            isMatch = formatRegex.IsMatch(value);
-        }
-        catch (RegexMatchTimeoutException exception)
-        {
-            _logger.Warn("A format check took longer than its timeout, so the value was rejected.", exception);
-            isMatch = false;
-        }
-
-        return isMatch;
     }
 }
