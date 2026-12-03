@@ -55,7 +55,6 @@ public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
 
         _lobbyEvents.LobbyChanged += HandleLobbyChanged;
         _lobbyEvents.ConnectionStateChanged += HandleConnectionStateChanged;
-        _lobbyEvents.MatchStarting += HandleMatchStarting;
     }
 
     public bool IsReconnecting
@@ -160,7 +159,6 @@ public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
     {
         _lobbyEvents.LobbyChanged -= HandleLobbyChanged;
         _lobbyEvents.ConnectionStateChanged -= HandleConnectionStateChanged;
-        _lobbyEvents.MatchStarting -= HandleMatchStarting;
         Chat.Unsubscribe();
     }
 
@@ -212,16 +210,6 @@ public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
     private void HandleLobbyChanged(object sender, EventArgs eventArgs)
     {
         TryApplyCurrentLobby();
-    }
-
-    private void HandleMatchStarting(object sender, MatchStartingEventArgs eventArgs)
-    {
-        bool isCurrentLobby = string.Equals(eventArgs.Code, LobbyCode, StringComparison.Ordinal);
-
-        if (isCurrentLobby)
-        {
-            WindowService.Navigate(Screen.Match);
-        }
     }
 
     private void RefreshStartAvailability()
