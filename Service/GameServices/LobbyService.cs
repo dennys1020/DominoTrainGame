@@ -231,9 +231,6 @@ public sealed class LobbyService : ILobbyService
             case SelectDominoSetStatus.NotLobbyHost:
                 faultCode = GameServiceFaultCode.NotLobbyHost;
                 break;
-            case SelectDominoSetStatus.DominoSetTooSmall:
-                faultCode = GameServiceFaultCode.DominoSetTooSmall;
-                break;
             default:
                 faultCode = GameServiceFaultCode.InvalidLobbyRequest;
                 break;

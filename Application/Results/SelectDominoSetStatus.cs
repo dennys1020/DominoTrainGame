@@ -4,6 +4,5 @@ public enum SelectDominoSetStatus
 {
     Success,
     LobbyNotFound,
-    NotLobbyHost,
-    DominoSetTooSmall
+    NotLobbyHost
 }

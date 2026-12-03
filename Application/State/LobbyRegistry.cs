@@ -170,10 +170,6 @@ public sealed class LobbyRegistry
         {
             selectDominoSetStatus = SelectDominoSetStatus.NotLobbyHost;
         }
-        else if (!currentLobby.FitsDominoSet(dominoSet))
-        {
-            selectDominoSetStatus = SelectDominoSetStatus.DominoSetTooSmall;
-        }
         else
         {
             updatedLobby = currentLobby.WithDominoSet(dominoSet);

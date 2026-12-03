@@ -108,23 +108,6 @@ public sealed class FileSystemAvatarStorage : IAvatarStorage
         return fileExists;
     }
 
-    private static bool MatchesFileNameWithinTimeout(string fileName)
-    {
-        bool isMatch;
-
-        try
-        {
-            isMatch = _avatarFileNameRegex.IsMatch(fileName);
-        }
-        catch (RegexMatchTimeoutException exception)
-        {
-            _logger.Warn("A format check took longer than its timeout, so the value was rejected.", exception);
-            isMatch = false;
-        }
-
-        return isMatch;
-    }
-
     private string WriteAvatarFile(string avatarFilePath, byte[] imageBytes)
     {
         Directory.CreateDirectory(_avatarFolderPath);
@@ -138,7 +121,7 @@ public sealed class FileSystemAvatarStorage : IAvatarStorage
     {
         string fileName = avatarFileName ?? string.Empty;
         bool hasExpectedLength = fileName.Length == AvatarFileNameLength;
-        bool isFileNameValid = hasExpectedLength && MatchesFileNameWithinTimeout(fileName);
+        bool isFileNameValid = hasExpectedLength && InputText.MatchesWithinTimeout(_avatarFileNameRegex, fileName);
 
         if (!isFileNameValid)
         {

@@ -206,9 +206,6 @@ internal static class FaultCodeMapper
             case GameServiceFaultCode.MatchAlreadyStarted:
                 resultStatus = LobbyActionResult.MatchAlreadyStarted;
                 break;
-            case GameServiceFaultCode.DominoSetTooSmall:
-                resultStatus = LobbyActionResult.DominoSetTooSmall;
-                break;
             default:
                 resultStatus = MapInvitationFault(faultCode);
                 break;

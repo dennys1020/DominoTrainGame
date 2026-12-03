@@ -91,8 +91,7 @@ public interface ILobbyService
     /// Thrown with <see cref="GameServiceFaultCode.InvalidInput"/> when the highest double is not six, nine or twelve,
     /// <see cref="GameServiceFaultCode.LobbyNotFound"/> when the player is not in a lobby,
     /// <see cref="GameServiceFaultCode.NotLobbyHost"/> when the player is not the host,
-    /// <see cref="GameServiceFaultCode.DominoSetTooSmall"/> when the set does not have enough tiles for the players in
-    /// the lobby, or <see cref="GameServiceFaultCode.SessionNotFound"/> when the channel has no connected player.
+    /// or <see cref="GameServiceFaultCode.SessionNotFound"/> when the channel has no connected player.
     /// </exception>
     [OperationContract(IsInitiating = false)]
     [FaultContract(typeof(GameServiceFault))]

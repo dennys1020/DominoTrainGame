@@ -4,13 +4,12 @@ using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.State;
 using DominoTrainGame.Shared.Guards;
+using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Server.Application.UseCases;
 
 public sealed class ReconnectionUseCases : IReconnectionUseCases
 {
-    private const int GracePeriodSeconds = 120;
-
     private static readonly ITraceLog _logger;
     private static readonly TimeSpan _gracePeriod;
 
@@ -21,7 +20,7 @@ public sealed class ReconnectionUseCases : IReconnectionUseCases
     static ReconnectionUseCases()
     {
         _logger = TraceLogManager.GetLogger(typeof(ReconnectionUseCases));
-        _gracePeriod = TimeSpan.FromSeconds(GracePeriodSeconds);
+        _gracePeriod = TimeSpan.FromSeconds(MatchRules.ReconnectionGracePeriodSeconds);
     }
 
     public ReconnectionUseCases(
@@ -53,7 +52,7 @@ public sealed class ReconnectionUseCases : IReconnectionUseCases
             _logger.InfoFormat(
                 "A disconnected player keeps the match seat during the grace period. PlayerId: {0}. Seconds: {1}.",
                 playerId,
-                GracePeriodSeconds);
+                MatchRules.ReconnectionGracePeriodSeconds);
         }
 
         return isSeatHeld;

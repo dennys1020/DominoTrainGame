@@ -14,7 +14,6 @@ public static class LobbyResultMessageKeys
     private const string NotLobbyHostMessageKey = nameof(UiStrings.NotLobbyHostMessage);
     private const string PlayersNotReadyMessageKey = nameof(UiStrings.PlayersNotReadyMessage);
     private const string MatchAlreadyStartedMessageKey = nameof(UiStrings.MatchAlreadyStartedMessage);
-    private const string DominoSetTooSmallMessageKey = nameof(UiStrings.DominoSetTooSmallMessage);
     private const string PlayerOfflineMessageKey = nameof(UiStrings.PlayerOfflineMessage);
     private const string ChatWarningMessageKey = nameof(UiStrings.ChatWarningMessage);
     private const string ChatBlockedMessageKey = nameof(UiStrings.ChatBlockedMessage);
@@ -72,9 +71,6 @@ public static class LobbyResultMessageKeys
                 break;
             case LobbyActionResult.MatchAlreadyStarted:
                 messageKey = MatchAlreadyStartedMessageKey;
-                break;
-            case LobbyActionResult.DominoSetTooSmall:
-                messageKey = DominoSetTooSmallMessageKey;
                 break;
             default:
                 messageKey = GetInvitationMessageKey(lobbyActionResult);
