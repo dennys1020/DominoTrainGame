@@ -13,6 +13,9 @@ public static class GameRules
     public const int VerificationCodeLength = 6;
     public const int ResendCooldownSeconds = 60;
 
+    private const char FirstVerificationDigit = '0';
+    private const char LastVerificationDigit = '9';
+
     public static bool IsUsernameTooLong(string username)
     {
         bool isTooLong = username.Length > MaximumUsernameLength;
@@ -57,6 +60,21 @@ public static class GameRules
     {
         bool isComplete = verificationCode.Length == VerificationCodeLength;
         return isComplete;
+    }
+
+    public static bool IsVerificationCodeValid(string verificationCode)
+    {
+        string enteredCode = verificationCode ?? string.Empty;
+        bool hasExpectedLength = IsVerificationCodeComplete(enteredCode);
+        bool hasOnlyDigits = enteredCode.All(IsVerificationDigit);
+        bool isValid = hasExpectedLength && hasOnlyDigits;
+        return isValid;
+    }
+
+    public static bool IsVerificationDigit(char character)
+    {
+        bool isDigit = character >= FirstVerificationDigit && character <= LastVerificationDigit;
+        return isDigit;
     }
 
     public static DateTime CalculateResendAvailableAt(DateTime sentAt)

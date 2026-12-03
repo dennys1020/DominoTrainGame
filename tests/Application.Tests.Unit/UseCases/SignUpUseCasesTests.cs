@@ -43,6 +43,7 @@ public sealed class SignUpUseCasesTests
     private const string VerificationCode = "123456";
     private const string PaddedVerificationCode = " 123456 ";
     private const string WrongVerificationCode = "654321";
+    private const string NonNumericVerificationCode = "ABCDEF";
     private const string DatabaseErrorMessage = "The database is unavailable.";
     private const string EmailErrorMessage = "The email could not be sent.";
     private const string Language = "en-US";
@@ -434,6 +435,26 @@ public sealed class SignUpUseCasesTests
         VerifyEmailStatus verifyEmailStatus = _signUpUseCases.VerifyEmail(NewEmail, WrongVerificationCode);
 
         Assert.That(verifyEmailStatus, Is.EqualTo(VerifyEmailStatus.InvalidCode));
+    }
+
+    [Test]
+    public void Test_VerifyEmail_NonNumericCode_ReturnsInvalidCode()
+    {
+        SignUpWithArrangedData();
+
+        VerifyEmailStatus verifyEmailStatus = _signUpUseCases.VerifyEmail(NewEmail, NonNumericVerificationCode);
+
+        Assert.That(verifyEmailStatus, Is.EqualTo(VerifyEmailStatus.InvalidCode));
+    }
+
+    [Test]
+    public void Test_VerifyEmail_NonNumericCode_DoesNotCreatePlayer()
+    {
+        SignUpWithArrangedData();
+
+        _signUpUseCases.VerifyEmail(NewEmail, NonNumericVerificationCode);
+
+        _playerRepository.DidNotReceive().CreatePlayer(Arg.Any<PlayerRegistration>());
     }
 
     [Test]

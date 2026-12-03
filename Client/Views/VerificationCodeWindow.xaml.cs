@@ -12,8 +12,6 @@ public sealed partial class VerificationCodeWindow : Window
 {
     private const int SingleDigit = 1;
     private const int LastDigitTextBoxIndex = GameRules.VerificationCodeLength - SingleDigit;
-    private const char FirstAsciiDigit = '0';
-    private const char LastAsciiDigit = '9';
 
     private readonly TextBox[] _digitTextBoxes;
 
@@ -40,7 +38,7 @@ public sealed partial class VerificationCodeWindow : Window
         bool hasFocusedTextBox = index >= CollectionIndex.First;
         bool canAcceptInput = hasFocusedTextBox && eventArgs.Text.Length == SingleDigit;
 
-        if (canAcceptInput && IsAsciiDigit(eventArgs.Text[CollectionIndex.First]))
+        if (canAcceptInput && GameRules.IsVerificationDigit(eventArgs.Text[CollectionIndex.First]))
         {
             SetDigit(index, eventArgs.Text);
             FocusDigitTextBox(index + SingleDigit);
@@ -109,7 +107,7 @@ public sealed partial class VerificationCodeWindow : Window
 
     private void PasteDigits(int focusedIndex, string pastedText)
     {
-        string digits = new string(pastedText.Where(IsAsciiDigit).ToArray());
+        string digits = new string(pastedText.Where(GameRules.IsVerificationDigit).ToArray());
         int firstIndex = digits.Length >= GameRules.VerificationCodeLength ? CollectionIndex.First : focusedIndex;
 
         for (int offset = CollectionIndex.First;
@@ -154,11 +152,5 @@ public sealed partial class VerificationCodeWindow : Window
     private void SetDigit(int index, string text)
     {
         _digitTextBoxes[index].SetCurrentValue(TextBox.TextProperty, text);
-    }
-
-    private static bool IsAsciiDigit(char character)
-    {
-        bool isAscii = character >= FirstAsciiDigit && character <= LastAsciiDigit;
-        return isAscii;
     }
 }

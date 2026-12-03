@@ -33,6 +33,7 @@ public sealed class PasswordRecoveryUseCasesTests
     private const string VerificationCode = "123456";
     private const string PaddedVerificationCode = " 123456 ";
     private const string WrongVerificationCode = "654321";
+    private const string NonNumericVerificationCode = "ABCDEF";
     private const string DatabaseErrorMessage = "The database is unavailable.";
     private const string EmailErrorMessage = "The email could not be sent.";
     private const string Language = "en-US";
@@ -322,6 +323,26 @@ public sealed class PasswordRecoveryUseCasesTests
         VerifyEmailStatus resetStatus = ResetPasswordWithCode(WrongVerificationCode);
 
         Assert.That(resetStatus, Is.EqualTo(VerifyEmailStatus.InvalidCode));
+    }
+
+    [Test]
+    public void Test_ResetPassword_NonNumericCode_ReturnsInvalidCode()
+    {
+        SendRecoveryCodeToAccount();
+
+        VerifyEmailStatus resetStatus = ResetPasswordWithCode(NonNumericVerificationCode);
+
+        Assert.That(resetStatus, Is.EqualTo(VerifyEmailStatus.InvalidCode));
+    }
+
+    [Test]
+    public void Test_ResetPassword_NonNumericCode_DoesNotSavePassword()
+    {
+        SendRecoveryCodeToAccount();
+
+        ResetPasswordWithCode(NonNumericVerificationCode);
+
+        _playerRepository.DidNotReceive().UpdatePasswordHash(Arg.Any<PlayerCredentials>());
     }
 
     [Test]
