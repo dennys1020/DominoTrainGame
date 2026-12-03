@@ -165,7 +165,7 @@ public sealed class RecoverPasswordViewModel : ScreenViewModel
     private async Task UpdatePasswordAsync()
     {
         bool isCodeComplete = GameRules.IsVerificationCodeComplete(InputText.Normalize(VerificationCode));
-        SignUpInputStatus passwordStatus = SignUpInputValidator.ValidatePasswordLength(NewPassword);
+        SignUpInputStatus passwordStatus = SignUpInputValidator.ValidateStrongPassword(NewPassword);
         bool doPasswordsMatch = string.Equals(NewPassword, ConfirmPassword, StringComparison.Ordinal);
 
         if (!isCodeComplete)

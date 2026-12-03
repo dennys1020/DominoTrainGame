@@ -8,5 +8,6 @@ public enum SignUpInputStatus
     EmailTooLong,
     EmailInvalid,
     PasswordTooShort,
-    PasswordTooLong
+    PasswordTooLong,
+    PasswordNotStrong
 }

@@ -12,6 +12,7 @@ public static class SignUpMessageKeys
     private const string EmailTooLongMessageKey = nameof(UiStrings.EmailTooLongMessage);
     private const string EmailInvalidMessageKey = nameof(UiStrings.EmailInvalidMessage);
     private const string PasswordTooShortMessageKey = nameof(UiStrings.PasswordTooShortMessage);
+    private const string PasswordNotStrongMessageKey = nameof(UiStrings.PasswordNotStrongMessage);
     private const string AccountAlreadyExistsMessageKey = nameof(UiStrings.AccountAlreadyExistsMessage);
     private const string SignUpFailedMessageKey = nameof(UiStrings.SignUpFailedMessage);
     private const string SignUpSystemErrorMessageKey = nameof(UiStrings.SignUpSystemErrorMessage);
@@ -42,6 +43,9 @@ public static class SignUpMessageKeys
                 break;
             case SignUpInputStatus.PasswordTooLong:
                 messageKey = LocalizationViewModel.PasswordTooLongMessageKey;
+                break;
+            case SignUpInputStatus.PasswordNotStrong:
+                messageKey = PasswordNotStrongMessageKey;
                 break;
             default:
                 messageKey = LocalizationViewModel.RequiredFieldsMessageKey;

@@ -56,7 +56,7 @@ public sealed class PasswordRecoveryUseCases : IPasswordRecoveryUseCases
 
     public VerifyEmailStatus ResetPassword(string identifier, string verificationCode, string newPassword)
     {
-        PlayerInputValidator.ValidatePassword(newPassword, GameRules.MinimumPasswordLength);
+        PlayerInputValidator.ValidateStrongPassword(newPassword);
 
         PlayerCredentials account = _playerRepository.FindCredentials(InputText.Normalize(identifier));
         VerifyEmailStatus resetStatus = VerifyEmailStatus.RegistrationNotFound;

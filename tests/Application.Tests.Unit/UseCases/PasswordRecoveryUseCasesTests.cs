@@ -27,7 +27,8 @@ public sealed class PasswordRecoveryUseCasesTests
     private const string UnknownUsername = "ramon";
     private const string Email = "samuel@uv.mx";
     private const string OldPasswordHash = "old-hash";
-    private const string NewPassword = "NewSecret123";
+    private const string NewPassword = "NewSecret#123";
+    private const string WeakNewPassword = "newsecretpassword";
     private const string NewPasswordHash = "new-hash";
     private const string VerificationCode = "123456";
     private const string PaddedVerificationCode = " 123456 ";
@@ -321,6 +322,14 @@ public sealed class PasswordRecoveryUseCasesTests
         VerifyEmailStatus resetStatus = ResetPasswordWithCode(WrongVerificationCode);
 
         Assert.That(resetStatus, Is.EqualTo(VerifyEmailStatus.InvalidCode));
+    }
+
+    [Test]
+    public void Test_ResetPassword_WeakPassword_ThrowsArgumentException()
+    {
+        _newPassword = WeakNewPassword;
+
+        Assert.Throws<ArgumentException>(ResetPasswordWithArrangedPassword);
     }
 
     [Test]

@@ -33,8 +33,12 @@ public sealed class SignUpUseCasesTests
     private const string EmailWithDisplayName = "Samuel <samuel@uv.mx>";
     private const string EmailWithoutTopLevelDomain = "samuel@uv";
     private const string EmailWithConsecutiveDots = "samuel..carreto@uv.mx";
-    private const string ValidPassword = "Secret123";
-    private const string PaddedPassword = "  Secret123  ";
+    private const string ValidPassword = "Secret#2026Pass";
+    private const string PaddedPassword = " Secret#2026Pass ";
+    private const string PasswordWithoutUpperCase = "secret#2026pass";
+    private const string PasswordWithoutDigit = "Secret#TrainPass";
+    private const string PasswordWithoutSpecialCharacter = "Secret2026Pass";
+    private const string StrongPasswordPrefix = "A1#";
     private const string StoredPasswordHash = "stored-hash";
     private const string VerificationCode = "123456";
     private const string PaddedVerificationCode = " 123456 ";
@@ -220,7 +224,7 @@ public sealed class SignUpUseCasesTests
     [Test]
     public void Test_SignUp_MinimumLengthPassword_ReturnsTrue()
     {
-        bool isPending = SignUpWith(NewUsername, NewEmail, CreateText(GameRules.MinimumPasswordLength));
+        bool isPending = SignUpWith(NewUsername, NewEmail, CreateStrongPassword(GameRules.MinimumPasswordLength));
 
         Assert.That(isPending, Is.True);
     }
@@ -228,7 +232,7 @@ public sealed class SignUpUseCasesTests
     [Test]
     public void Test_SignUp_MaximumLengthPassword_ReturnsTrue()
     {
-        bool isPending = SignUpWith(NewUsername, NewEmail, CreateText(GameRules.MaximumPasswordLength));
+        bool isPending = SignUpWith(NewUsername, NewEmail, CreateStrongPassword(GameRules.MaximumPasswordLength));
 
         Assert.That(isPending, Is.True);
     }
@@ -324,7 +328,7 @@ public sealed class SignUpUseCasesTests
     [Test]
     public void Test_SignUp_ShortPassword_ThrowsArgumentException()
     {
-        _password = CreateText(ShortPasswordLength);
+        _password = CreateStrongPassword(ShortPasswordLength);
 
         Assert.Throws<ArgumentException>(SignUpWithArrangedData);
     }
@@ -332,7 +336,31 @@ public sealed class SignUpUseCasesTests
     [Test]
     public void Test_SignUp_TooLongPassword_ThrowsArgumentException()
     {
-        _password = CreateText(TooLongPasswordLength);
+        _password = CreateStrongPassword(TooLongPasswordLength);
+
+        Assert.Throws<ArgumentException>(SignUpWithArrangedData);
+    }
+
+    [Test]
+    public void Test_SignUp_PasswordWithoutUpperCase_ThrowsArgumentException()
+    {
+        _password = PasswordWithoutUpperCase;
+
+        Assert.Throws<ArgumentException>(SignUpWithArrangedData);
+    }
+
+    [Test]
+    public void Test_SignUp_PasswordWithoutDigit_ThrowsArgumentException()
+    {
+        _password = PasswordWithoutDigit;
+
+        Assert.Throws<ArgumentException>(SignUpWithArrangedData);
+    }
+
+    [Test]
+    public void Test_SignUp_PasswordWithoutSpecialCharacter_ThrowsArgumentException()
+    {
+        _password = PasswordWithoutSpecialCharacter;
 
         Assert.Throws<ArgumentException>(SignUpWithArrangedData);
     }
@@ -604,6 +632,13 @@ public sealed class SignUpUseCasesTests
             _codeGenerator,
             _emailSender);
     }
+
+    private static string CreateStrongPassword(int lengthPassword)
+    {
+        string password = StrongPasswordPrefix + CreateText(lengthPassword - StrongPasswordPrefix.Length);
+        return password;
+    }
+
 
     private bool SignUpWith(string username, string email, string password)
     {
