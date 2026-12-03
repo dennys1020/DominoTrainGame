@@ -69,12 +69,30 @@ public sealed class InviteFriendsViewModel : ObservableViewModel
 
     private void ShowFriends(IReadOnlyList<FriendResult> friends)
     {
+        HashSet<int> lobbyPlayerIds = CollectLobbyPlayerIds();
         Friends.Clear();
 
         foreach (FriendResult friend in friends)
         {
-            Friends.Add(new InvitableFriendViewModel(friend, InviteAsync));
+            bool isInLobby = lobbyPlayerIds.Contains(friend.PlayerId);
+
+            if (!isInLobby)
+            {
+                Friends.Add(new InvitableFriendViewModel(friend, InviteAsync));
+            }
         }
+    }
+
+    private HashSet<int> CollectLobbyPlayerIds()
+    {
+        HashSet<int> lobbyPlayerIds = new HashSet<int>();
+
+        foreach (LobbyPlayerResult player in _gameServices.CurrentLobby.Players)
+        {
+            lobbyPlayerIds.Add(player.PlayerId);
+        }
+
+        return lobbyPlayerIds;
     }
 
     private async Task InviteAsync(InvitableFriendViewModel friend)

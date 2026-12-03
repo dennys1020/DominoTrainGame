@@ -28,6 +28,7 @@ internal sealed class WindowFactory
     private readonly LocalizationViewModel _localization;
     private readonly LobbyInvitationController _invitationController;
     private readonly ConnectionLossController _connectionLossController;
+    private readonly MatchStartController _matchStartController;
     private readonly IReadOnlyDictionary<Screen, Func<IWindowService, ScreenViewModel>> _viewModelsByScreen;
 
     static WindowFactory()
@@ -70,6 +71,7 @@ internal sealed class WindowFactory
         _audioPlayer = ArgumentGuard.NotNull(audioPlayer, nameof(audioPlayer));
         _invitationController = new LobbyInvitationController(_gameServices);
         _connectionLossController = new ConnectionLossController(_gameServices);
+        _matchStartController = new MatchStartController(_gameServices);
 
         MatchSoundController matchSoundController = new MatchSoundController(
             _gameServices,
@@ -103,6 +105,7 @@ internal sealed class WindowFactory
         IWindowService windowService = new WindowService(window, this, _localization);
         _invitationController.Attach(windowService);
         _connectionLossController.Attach(windowService);
+        _matchStartController.Attach(windowService);
         return window;
     }
 
