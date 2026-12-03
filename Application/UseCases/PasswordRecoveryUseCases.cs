@@ -59,11 +59,12 @@ public sealed class PasswordRecoveryUseCases : IPasswordRecoveryUseCases
         PlayerInputValidator.ValidateStrongPassword(newPassword);
 
         PlayerCredentials account = _playerRepository.FindCredentials(InputText.Normalize(identifier));
+        string normalizedCode = InputText.Normalize(verificationCode);
         VerifyEmailStatus resetStatus = VerifyEmailStatus.RegistrationNotFound;
 
         if (!account.IsEmpty)
         {
-            resetStatus = _pendingRecoveries.VerifyPendingCode(account.Email, InputText.Normalize(verificationCode));
+            resetStatus = VerifyRecoveryCode(account.Email, normalizedCode);
         }
 
         if (resetStatus == VerifyEmailStatus.Success)
@@ -103,5 +104,17 @@ public sealed class PasswordRecoveryUseCases : IPasswordRecoveryUseCases
 
         VerifyEmailStatus resetStatus = isUpdated ? VerifyEmailStatus.Success : VerifyEmailStatus.RegistrationNotFound;
         return resetStatus;
+    }
+
+    private VerifyEmailStatus VerifyRecoveryCode(string email, string verificationCode)
+    {
+        VerifyEmailStatus emailStatus = VerifyEmailStatus.InvalidCode;
+
+        if (GameRules.IsVerificationCodeValid(verificationCode))
+        {
+            emailStatus = _pendingRecoveries.VerifyPendingCode(email, verificationCode);
+        }
+
+        return emailStatus;
     }
 }

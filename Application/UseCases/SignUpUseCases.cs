@@ -65,7 +65,14 @@ public sealed class SignUpUseCases : ISignUpUseCases
     {
         string normalizedEmail = InputText.Normalize(email);
         string normalizedCode = InputText.Normalize(verificationCode);
-        VerifyEmailStatus emailStatus = _pendingSignUps.VerifyPendingCode(normalizedEmail, normalizedCode);
+
+        VerifyEmailStatus emailStatus = VerifyEmailStatus.InvalidCode;
+
+        if (GameRules.IsVerificationCodeValid(normalizedCode))
+        {
+            emailStatus = _pendingSignUps.VerifyPendingCode(normalizedEmail, normalizedCode);
+        }
+
         bool isCodeAccepted = emailStatus == VerifyEmailStatus.Success;
 
         if (isCodeAccepted)

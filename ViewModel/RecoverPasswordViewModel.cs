@@ -164,11 +164,11 @@ public sealed class RecoverPasswordViewModel : ScreenViewModel
 
     private async Task UpdatePasswordAsync()
     {
-        bool isCodeComplete = GameRules.IsVerificationCodeComplete(InputText.Normalize(VerificationCode));
+        bool isCodeValid = GameRules.IsVerificationCodeValid(InputText.Normalize(VerificationCode));
         SignUpInputStatus passwordStatus = SignUpInputValidator.ValidateStrongPassword(NewPassword);
         bool doPasswordsMatch = string.Equals(NewPassword, ConfirmPassword, StringComparison.Ordinal);
 
-        if (!isCodeComplete)
+        if (!isCodeValid)
         {
             Message = _localization[SignUpMessageKeys.IncompleteCodeMessageKey];
         }
