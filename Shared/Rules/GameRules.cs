@@ -12,6 +12,7 @@ public static class GameRules
     public const int MaximumMessageLength = 200;
     public const int VerificationCodeLength = 6;
     public const int ResendCooldownSeconds = 60;
+    public const int PermanentSanctionSeconds = int.MaxValue;
 
     private const char FirstVerificationDigit = '0';
     private const char LastVerificationDigit = '9';

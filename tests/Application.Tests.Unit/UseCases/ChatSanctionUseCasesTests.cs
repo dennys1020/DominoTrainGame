@@ -11,6 +11,7 @@ using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Server.Application.State;
 using DominoTrainGame.Server.Application.UseCases;
+using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Server.Application.Tests.Unit.UseCases;
 
@@ -374,6 +375,44 @@ public sealed class ChatSanctionUseCasesTests
         Assert.Throws<DatabaseUnavailableException>(RegisterPlayerInfraction);
     }
 
+    [Test]
+    public void Test_FindRemainingSanctionSeconds_NoActiveSanction_ReturnsZero()
+    {
+        int remainingSeconds = _chatSanctionUseCases.FindRemainingSanctionSeconds(PlayerId);
+
+        Assert.That(remainingSeconds, Is.Zero);
+    }
+
+    [Test]
+    public void Test_FindRemainingSanctionSeconds_ActiveChatMute_ReturnsSecondsUntilExpiration()
+    {
+        TimeSpan muteDuration = TimeSpan.FromMinutes(FirstChatMuteMinutes);
+        PlayerSanction sanction = new PlayerSanction(SanctionType.ChatMute, _now.Add(muteDuration));
+        _sanctionRepository.FindActiveSanction(PlayerId, _now).Returns(sanction);
+
+        int remainingSeconds = _chatSanctionUseCases.FindRemainingSanctionSeconds(PlayerId);
+
+        Assert.That(remainingSeconds, Is.EqualTo((int)muteDuration.TotalSeconds));
+    }
+
+    [Test]
+    public void Test_FindRemainingSanctionSeconds_SanctionWithoutExpiration_ReturnsPermanentSeconds()
+    {
+        ArrangeActiveSanction(SanctionType.GameBan);
+
+        int remainingSeconds = _chatSanctionUseCases.FindRemainingSanctionSeconds(PlayerId);
+
+        Assert.That(remainingSeconds, Is.EqualTo(GameRules.PermanentSanctionSeconds));
+    }
+
+    [Test]
+    public void Test_FindRemainingSanctionSeconds_DatabaseUnavailable_ThrowsDatabaseUnavailableException()
+    {
+        ArrangeUnavailableSanctionSearch();
+
+        Assert.Throws<DatabaseUnavailableException>(FindArrangedRemainingSeconds);
+    }
+
     private void CreateChatSanctionUseCases()
     {
         _chatSanctionUseCases = new ChatSanctionUseCases(_sanctionRepository, _infractionRegistry, _clock);
@@ -389,6 +428,11 @@ public sealed class ChatSanctionUseCasesTests
     {
         _sanctionRepository.FindActiveSanction(PlayerId, _now)
             .Throws(new DatabaseUnavailableException(DatabaseErrorMessage));
+    }
+
+    private void FindArrangedRemainingSeconds()
+    {
+        _chatSanctionUseCases.FindRemainingSanctionSeconds(PlayerId);
     }
 
     private void CheckArrangedPlayerCanChat()

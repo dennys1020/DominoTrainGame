@@ -5,12 +5,13 @@ using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Server.Application.State;
 using DominoTrainGame.Shared.Guards;
+using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Server.Application.UseCases;
 
 public sealed class ChatSanctionUseCases : IChatSanctionUseCases
 {
-    private const int NoPreviousSanctions = 0;
+    private const int NoRemainingSeconds = 0;
     private const int OnePreviousSanction = 1;
     private const int FirstChatMuteMinutes = 2;
     private const int OffensiveMessagesForWarning = 5;
@@ -76,11 +77,22 @@ public sealed class ChatSanctionUseCases : IChatSanctionUseCases
         return isBanned;
     }
 
+    public int FindRemainingSanctionSeconds(int playerId)
+    {
+        DateTime currentTime = _clock.UtcNow;
+        PlayerSanction sanction = _sanctionRepository.FindActiveSanction(playerId, currentTime);
+        int remainingSeconds = sanction.IsEmpty
+            ? NoRemainingSeconds
+            : ToRemainingSeconds(sanction.ExpiresAt - currentTime);
+
+        return remainingSeconds;
+    }
+
     private static PlayerSanction CreateSanction(int previousSanctions, DateTime startedAt)
     {
         PlayerSanction sanction;
 
-        if (previousSanctions == NoPreviousSanctions)
+        if (previousSanctions < OnePreviousSanction)
         {
             sanction = new PlayerSanction(SanctionType.ChatMute, startedAt.AddMinutes(FirstChatMuteMinutes));
         }
@@ -94,6 +106,14 @@ public sealed class ChatSanctionUseCases : IChatSanctionUseCases
         }
 
         return sanction;
+    }
+
+    private static int ToRemainingSeconds(TimeSpan remainingTime)
+    {
+        double roundedSeconds = Math.Ceiling(remainingTime.TotalSeconds);
+        bool isPermanent = roundedSeconds >= GameRules.PermanentSanctionSeconds;
+        int remainingSeconds = isPermanent ? GameRules.PermanentSanctionSeconds : (int)roundedSeconds;
+        return remainingSeconds;
     }
 
     private ChatInfractionStatus ApplySanction(int playerId)

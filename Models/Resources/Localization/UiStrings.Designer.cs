@@ -214,6 +214,15 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Tu chat está bloqueado por usar lenguaje ofensivo. Tiempo restante: {0}.
+        /// </summary>
+        public static string ChatMutedCountdownFormat {
+            get {
+                return ResourceManager.GetString("ChatMutedCountdownFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Tu mensaje se envió, pero tu chat quedó bloqueado temporalmente por usar lenguaje ofensivo..
         /// </summary>
         public static string ChatMutedMessage {
@@ -1466,11 +1475,29 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Tienes una sanción permanente por lenguaje ofensivo..
+        /// </summary>
+        public static string PermanentSanctionMessage {
+            get {
+                return ResourceManager.GetString("PermanentSanctionMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Jugar.
         /// </summary>
         public static string PlayButtonLabel {
             get {
                 return ResourceManager.GetString("PlayButtonLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No puedes jugar porque tienes una sanción por lenguaje ofensivo. Tiempo restante: {0}.
+        /// </summary>
+        public static string PlayerBannedCountdownFormat {
+            get {
+                return ResourceManager.GetString("PlayerBannedCountdownFormat", resourceCulture);
             }
         }
         

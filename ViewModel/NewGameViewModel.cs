@@ -32,10 +32,15 @@ public sealed class NewGameViewModel : ScreenViewModel
     private async Task CreateLobbyAsync()
     {
         LobbyResult createResult = await RunWhileBusyAsync(() => _gameServices.CreateLobbyAsync());
+        bool isBanned = createResult.Status == LobbyActionResult.PlayerBanned;
 
         if (createResult.Status == LobbyActionResult.Success)
         {
             WindowService.Navigate(Screen.Room);
+        }
+        else if (isBanned)
+        {
+            await SanctionNotices.ShowPlayerBannedAsync(WindowService, _gameServices);
         }
         else
         {

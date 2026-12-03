@@ -45,6 +45,13 @@ public interface IWindowService
     void ShowMessageError(string messageKey);
 
     /// <summary>
+    /// Shows an error message that includes a value.
+    /// </summary>
+    /// <param name="messageKey">The resource key of the message format.</param>
+    /// <param name="messageArgument">The value that completes the message.</param>
+    void ShowMessageErrorWith(string messageKey, string messageArgument);
+
+    /// <summary>
     /// Asks the player to confirm an action.
     /// </summary>
     /// <param name="messageKey">The resource key of the question.</param>

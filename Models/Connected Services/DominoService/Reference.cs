@@ -3602,6 +3602,13 @@ namespace DominoTrainGame.Client.Models.DominoService {
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/ILobbyService/Reconnect", ReplyAction="http://tempuri.org/ILobbyService/ReconnectResponse")]
         System.Threading.Tasks.Task ReconnectAsync(DominoTrainGame.Client.Models.DominoService.ReconnectRequest request);
         
+        [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/ILobbyService/GetRemainingSanctionSeconds", ReplyAction="http://tempuri.org/ILobbyService/GetRemainingSanctionSecondsResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/ILobbyService/GetRemainingSanctionSecondsGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
+        int GetRemainingSanctionSeconds();
+        
+        [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/ILobbyService/GetRemainingSanctionSeconds", ReplyAction="http://tempuri.org/ILobbyService/GetRemainingSanctionSecondsResponse")]
+        System.Threading.Tasks.Task<int> GetRemainingSanctionSecondsAsync();
+        
         [System.ServiceModel.OperationContractAttribute(IsOneWay=true, IsInitiating=false, Action="http://tempuri.org/ILobbyService/LogOut")]
         void LogOut();
         
@@ -3752,6 +3759,14 @@ namespace DominoTrainGame.Client.Models.DominoService {
         
         public System.Threading.Tasks.Task ReconnectAsync(DominoTrainGame.Client.Models.DominoService.ReconnectRequest request) {
             return base.Channel.ReconnectAsync(request);
+        }
+        
+        public int GetRemainingSanctionSeconds() {
+            return base.Channel.GetRemainingSanctionSeconds();
+        }
+        
+        public System.Threading.Tasks.Task<int> GetRemainingSanctionSecondsAsync() {
+            return base.Channel.GetRemainingSanctionSecondsAsync();
         }
         
         public void LogOut() {

@@ -91,6 +91,12 @@ internal sealed class WindowService : IWindowService
         ShowMessageWindow(message, MessageKind.Error);
     }
 
+    public void ShowMessageErrorWith(string messageKey, string messageArgument)
+    {
+        string message = string.Format(CultureInfo.CurrentCulture, _localization[messageKey], messageArgument);
+        ShowMessageWindow(message, MessageKind.Error);
+    }
+
     public bool ConfirmMessage(string messageKey)
     {
         bool isConfirmed = ShowMessageWindow(_localization[messageKey], MessageKind.Confirmation);

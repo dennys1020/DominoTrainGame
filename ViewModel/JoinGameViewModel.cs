@@ -43,10 +43,15 @@ public sealed class JoinGameViewModel : ScreenViewModel
     private async Task JoinLobbyAsync()
     {
         LobbyResult joinResult = await RunWhileBusyAsync(() => _gameServices.JoinLobbyAsync(LobbyCode));
+        bool isBanned = joinResult.Status == LobbyActionResult.PlayerBanned;
 
         if (joinResult.Status == LobbyActionResult.Success)
         {
             WindowService.Navigate(Screen.Room);
+        }
+        else if (isBanned)
+        {
+            await SanctionNotices.ShowPlayerBannedAsync(WindowService, _gameServices);
         }
         else
         {

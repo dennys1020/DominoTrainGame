@@ -107,6 +107,14 @@ public sealed class RemoteGameServices : IRemoteGameServices
         return command;
     }
 
+    public Task<SanctionTimeResult> GetRemainingSanctionTimeAsync()
+    {
+        Task<SanctionTimeResult> query = _lobbyChannel.SendQueryAsync(
+            RequestRemainingSanctionTimeAsync,
+            SanctionTimeResult.CreateFailure);
+        return query;
+    }
+
     private static Task SendLeaveLobbyAsync(LobbyServiceClient lobbyClient)
     {
         Task leaving = lobbyClient.LeaveLobbyAsync();
@@ -165,6 +173,13 @@ public sealed class RemoteGameServices : IRemoteGameServices
         }
 
         return sendResult;
+    }
+
+    private static async Task<SanctionTimeResult> RequestRemainingSanctionTimeAsync(LobbyServiceClient lobbyClient)
+    {
+        int remainingSeconds = await lobbyClient.GetRemainingSanctionSecondsAsync().ConfigureAwait(false);
+        SanctionTimeResult sanctionTime = new SanctionTimeResult(LobbyActionResult.Success, remainingSeconds);
+        return sanctionTime;
     }
 
     private static Task SendInvitationAsync(LobbyServiceClient lobbyClient, FriendUsernameRequest friendUsernameRequest)

@@ -83,4 +83,10 @@ public interface IRemoteGameServices
     /// <param name="username">The username of the friend.</param>
     /// <returns><see cref="LobbyActionResult.Success"/> or the reason of the failure.</returns>
     Task<LobbyActionResult> InviteFriendAsync(string username);
+
+    /// <summary>
+    /// Asks the server how much time is left of the active chat mute or game ban of the player.
+    /// </summary>
+    /// <returns>The remaining seconds, or the reason why the server could not answer.</returns>
+    Task<SanctionTimeResult> GetRemainingSanctionTimeAsync();
 }

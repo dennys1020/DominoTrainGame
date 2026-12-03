@@ -135,6 +135,12 @@ public sealed class LobbyUseCases : ILobbyUseCases
         return wasUpdated;
     }
 
+    public int FindRemainingSanctionSeconds(int playerId)
+    {
+        int remainingSeconds = _chatSanctionUseCases.FindRemainingSanctionSeconds(playerId);
+        return remainingSeconds;
+    }
+
     public SelectDominoSetStatus SelectDominoSet(int playerId, int highestDouble)
     {
         DominoSet dominoSet = DominoSet.FromHighestDouble(highestDouble);
