@@ -31,6 +31,8 @@ public sealed class SignUpUseCasesTests
     private const string PaddedEmail = "  samuel@uv.mx  ";
     private const string EmailWithoutAtSign = "samuel.uv.mx";
     private const string EmailWithDisplayName = "Samuel <samuel@uv.mx>";
+    private const string EmailWithoutTopLevelDomain = "samuel@uv";
+    private const string EmailWithConsecutiveDots = "samuel..carreto@uv.mx";
     private const string ValidPassword = "Secret123";
     private const string PaddedPassword = "  Secret123  ";
     private const string StoredPasswordHash = "stored-hash";
@@ -283,6 +285,22 @@ public sealed class SignUpUseCasesTests
     public void Test_SignUp_EmailWithDisplayName_ThrowsArgumentException()
     {
         _email = EmailWithDisplayName;
+
+        Assert.Throws<ArgumentException>(SignUpWithArrangedData);
+    }
+
+    [Test]
+    public void Test_SignUp_EmailWithoutTopLevelDomain_ThrowsArgumentException()
+    {
+        _email = EmailWithoutTopLevelDomain;
+
+        Assert.Throws<ArgumentException>(SignUpWithArrangedData);
+    }
+
+    [Test]
+    public void Test_SignUp_EmailWithConsecutiveDots_ThrowsArgumentException()
+    {
+        _email = EmailWithConsecutiveDots;
 
         Assert.Throws<ArgumentException>(SignUpWithArrangedData);
     }

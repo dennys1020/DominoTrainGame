@@ -1,5 +1,4 @@
 using System;
-using System.Net.Mail;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.Results;
@@ -98,7 +97,7 @@ public sealed class SignUpUseCases : ISignUpUseCases
     {
         bool isEmailValid = !string.IsNullOrWhiteSpace(email)
             && !GameRules.IsEmailTooLong(email)
-            && IsWellFormedEmail(email);
+            && EmailRules.IsWellFormedEmail(email);
 
         if (!isEmailValid)
         {
@@ -107,23 +106,6 @@ public sealed class SignUpUseCases : ISignUpUseCases
                 "The email is empty, malformed or exceeds the maximum allowed length.",
                 nameof(email));
         }
-    }
-
-    private static bool IsWellFormedEmail(string email)
-    {
-        bool isWellFormed;
-
-        try
-        {
-            MailAddress address = new MailAddress(email);
-            isWellFormed = string.Equals(address.Address, email, StringComparison.OrdinalIgnoreCase);
-        }
-        catch (FormatException)
-        {
-            isWellFormed = false;
-        }
-
-        return isWellFormed;
     }
 
     private static void LogVerificationCodeRequest(bool isAvailable)
