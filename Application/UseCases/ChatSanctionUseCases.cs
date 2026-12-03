@@ -13,8 +13,8 @@ public sealed class ChatSanctionUseCases : IChatSanctionUseCases
     private const int NoPreviousSanctions = 0;
     private const int OnePreviousSanction = 1;
     private const int FirstChatMuteMinutes = 2;
-    private const int WarningThreshold = 7;
-    private const int SanctionThreshold = 10;
+    private const int OffensiveMessagesForWarning = 5;
+    private const int OffensiveMessagesForSanction = 7;
     private const int SecondChatMuteMinutes = 15;
     private const int GameBanMinutes = 30;
 
@@ -52,11 +52,11 @@ public sealed class ChatSanctionUseCases : IChatSanctionUseCases
         int infractionCount = _infractionRegistry.Add(playerId);
         ChatInfractionStatus chatInfractionStatus = ChatInfractionStatus.Success;
 
-        if (infractionCount >= SanctionThreshold)
+        if (infractionCount >= OffensiveMessagesForSanction)
         {
             chatInfractionStatus = ApplySanction(playerId);
         }
-        else if (infractionCount >= WarningThreshold)
+        else if (infractionCount >= OffensiveMessagesForWarning)
         {
             chatInfractionStatus = ChatInfractionStatus.Warned;
         }

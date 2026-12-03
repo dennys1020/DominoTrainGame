@@ -18,6 +18,7 @@ public enum LobbyActionResult
     NotFriends,
     PlayerOffline,
     ChatWarning,
+    ChatMuted,
     ChatBlocked,
     PlayerBanned,
     MatchAlreadyStarted,

@@ -82,11 +82,10 @@ public sealed class RemoteGameServices : IRemoteGameServices
         {
             Text = text
         };
-        LobbyCommand<SendLobbyMessageRequest> messageCommand = new LobbyCommand<SendLobbyMessageRequest>(
-            sendLobbyMessageRequest,
-            SendMessageRequestAsync);
-        Task<LobbyActionResult> command = _lobbyChannel.SendCommandAsync(messageCommand.SendAsync);
-        return command;
+        Task<LobbyActionResult> sending = _lobbyChannel.SendQueryAsync(
+            lobbyClient => SendMessageRequestAsync(lobbyClient, sendLobbyMessageRequest),
+            RemoteCallGuard.KeepStatus<LobbyActionResult>);
+        return sending;
     }
 
     public Task<LobbyActionResult> StartMatchAsync()
@@ -134,12 +133,38 @@ public sealed class RemoteGameServices : IRemoteGameServices
         return sending;
     }
 
-    private static Task SendMessageRequestAsync(
+    private static async Task<LobbyActionResult> SendMessageRequestAsync(
         LobbyServiceClient lobbyClient,
         SendLobbyMessageRequest sendLobbyMessageRequest)
     {
-        Task sending = lobbyClient.SendLobbyMessageAsync(sendLobbyMessageRequest);
-        return sending;
+        SendLobbyMessageResponse sendLobbyMessageResponse = await lobbyClient
+            .SendLobbyMessageAsync(sendLobbyMessageRequest)
+            .ConfigureAwait(false);
+        LobbyActionResult sendResult = ToLobbyActionResult(sendLobbyMessageResponse?.Notice ?? ChatNotice.None);
+        return sendResult;
+    }
+
+    private static LobbyActionResult ToLobbyActionResult(ChatNotice chatNotice)
+    {
+        LobbyActionResult sendResult;
+
+        switch (chatNotice)
+        {
+            case ChatNotice.Warned:
+                sendResult = LobbyActionResult.ChatWarning;
+                break;
+            case ChatNotice.ChatMuted:
+                sendResult = LobbyActionResult.ChatMuted;
+                break;
+            case ChatNotice.GameBanned:
+                sendResult = LobbyActionResult.PlayerBanned;
+                break;
+            default:
+                sendResult = LobbyActionResult.Success;
+                break;
+        }
+
+        return sendResult;
     }
 
     private static Task SendInvitationAsync(LobbyServiceClient lobbyClient, FriendUsernameRequest friendUsernameRequest)

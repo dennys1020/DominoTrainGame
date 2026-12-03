@@ -71,8 +71,9 @@ public interface ILobbyUseCases
     /// <param name="playerId">The player that sends the message.</param>
     /// <param name="text">The text of the message, with or without surrounding spaces.</param>
     /// <returns>
-    /// <see cref="SendMessageStatus.Success"/>, <see cref="SendMessageStatus.Warned"/> when the message was sent
-    /// with a warning, or the reason it was rejected.
+    /// <see cref="SendMessageStatus.Success"/>; <see cref="SendMessageStatus.Warned"/>,
+    /// <see cref="SendMessageStatus.ChatMuted"/> or <see cref="SendMessageStatus.GameBanned"/> when the message was
+    /// sent and the player received that notice; or the reason it was rejected.
     /// </returns>
     /// <exception cref="System.ArgumentException">
     /// Thrown when <paramref name="text"/> is empty or longer than the maximum message length.

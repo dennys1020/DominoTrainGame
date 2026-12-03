@@ -640,6 +640,9 @@ en el tren</value>
   <data name="ChatWarningMessage" xml:space="preserve">
     <value>Cuida tu lenguaje: si sigues usando palabras ofensivas, se bloqueará tu chat.</value>
   </data>
+  <data name="ChatMutedMessage" xml:space="preserve">
+    <value>Tu mensaje se envió, pero tu chat quedó bloqueado temporalmente por usar lenguaje ofensivo.</value>
+  </data>
   <data name="MatchTitle" xml:space="preserve">
     <value>Partida en curso</value>
   </data>

@@ -120,76 +120,73 @@ namespace DominoTrainGame.Client.Models.DominoService {
         PlayerOffline = 18,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        ChatWarning = 19,
+        ChatBlocked = 19,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        ChatBlocked = 20,
+        PlayerBanned = 20,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        PlayerBanned = 21,
+        MatchNotFound = 21,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        MatchNotFound = 22,
+        NotYourTurn = 22,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        NotYourTurn = 23,
+        TileNotInHand = 23,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        TileNotInHand = 24,
+        TileDoesNotMatch = 24,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        TileDoesNotMatch = 25,
+        TrainNotAvailable = 25,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        TrainNotAvailable = 26,
+        BoneyardEmpty = 26,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        BoneyardEmpty = 27,
+        AlreadyDrawn = 27,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        AlreadyDrawn = 28,
+        MustDrawFirst = 28,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        MustDrawFirst = 29,
+        MatchAlreadyStarted = 29,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        MatchAlreadyStarted = 30,
+        MustSatisfyDouble = 30,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        MustSatisfyDouble = 31,
+        DominoSetTooSmall = 31,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        DominoSetTooSmall = 32,
+        GuestNotAllowed = 32,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        GuestNotAllowed = 33,
+        EmailUnavailable = 33,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        EmailUnavailable = 34,
+        VerificationNotFound = 34,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        VerificationNotFound = 35,
+        InvalidVerificationCode = 35,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        InvalidVerificationCode = 36,
+        VerificationCodeExpired = 36,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        VerificationCodeExpired = 37,
+        TooManyVerificationAttempts = 37,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        TooManyVerificationAttempts = 38,
+        AccountAlreadyExists = 38,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        AccountAlreadyExists = 39,
+        ResendTooSoon = 39,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        ResendTooSoon = 40,
+        UsernameAlreadyTaken = 40,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        UsernameAlreadyTaken = 41,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        AvatarStorageUnavailable = 42,
+        AvatarStorageUnavailable = 41,
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
@@ -988,6 +985,68 @@ namespace DominoTrainGame.Client.Models.DominoService {
         }
     }
     
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SendLobbyMessageResponse", Namespace="http://dominotraingame/services")]
+    [System.SerializableAttribute()]
+    public partial class SendLobbyMessageResponse : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+
+        [System.NonSerializedAttribute()]
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private DominoTrainGame.Client.Models.DominoService.ChatNotice NoticeField;
+
+        [global::System.ComponentModel.BrowsableAttribute(false)]
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
+            get {
+                return this.extensionDataField;
+            }
+            set {
+                this.extensionDataField = value;
+            }
+        }
+
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public DominoTrainGame.Client.Models.DominoService.ChatNotice Notice {
+            get {
+                return this.NoticeField;
+            }
+            set {
+                if ((this.NoticeField.Equals(value) != true)) {
+                    this.NoticeField = value;
+                    this.RaisePropertyChanged("Notice");
+                }
+            }
+        }
+
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+
+        protected void RaisePropertyChanged(string propertyName) {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null)) {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
+            }
+        }
+    }
+
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="ChatNotice", Namespace="http://dominotraingame/services")]
+    public enum ChatNotice : int {
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        None = 0,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Warned = 1,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        ChatMuted = 2,
+
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        GameBanned = 3,
+    }
+
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="FriendUsernameRequest", Namespace="http://dominotraingame/services")]
@@ -3517,10 +3576,10 @@ namespace DominoTrainGame.Client.Models.DominoService {
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/ILobbyService/SendLobbyMessage", ReplyAction="http://tempuri.org/ILobbyService/SendLobbyMessageResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/ILobbyService/SendLobbyMessageGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        void SendLobbyMessage(DominoTrainGame.Client.Models.DominoService.SendLobbyMessageRequest request);
+        DominoTrainGame.Client.Models.DominoService.SendLobbyMessageResponse SendLobbyMessage(DominoTrainGame.Client.Models.DominoService.SendLobbyMessageRequest request);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/ILobbyService/SendLobbyMessage", ReplyAction="http://tempuri.org/ILobbyService/SendLobbyMessageResponse")]
-        System.Threading.Tasks.Task SendLobbyMessageAsync(DominoTrainGame.Client.Models.DominoService.SendLobbyMessageRequest request);
+        System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.SendLobbyMessageResponse> SendLobbyMessageAsync(DominoTrainGame.Client.Models.DominoService.SendLobbyMessageRequest request);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/ILobbyService/StartMatch", ReplyAction="http://tempuri.org/ILobbyService/StartMatchResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/ILobbyService/StartMatchGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
@@ -3663,11 +3722,11 @@ namespace DominoTrainGame.Client.Models.DominoService {
             return base.Channel.SelectDominoSetAsync(request);
         }
         
-        public void SendLobbyMessage(DominoTrainGame.Client.Models.DominoService.SendLobbyMessageRequest request) {
-            base.Channel.SendLobbyMessage(request);
+        public DominoTrainGame.Client.Models.DominoService.SendLobbyMessageResponse SendLobbyMessage(DominoTrainGame.Client.Models.DominoService.SendLobbyMessageRequest request) {
+            return base.Channel.SendLobbyMessage(request);
         }
         
-        public System.Threading.Tasks.Task SendLobbyMessageAsync(DominoTrainGame.Client.Models.DominoService.SendLobbyMessageRequest request) {
+        public System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.SendLobbyMessageResponse> SendLobbyMessageAsync(DominoTrainGame.Client.Models.DominoService.SendLobbyMessageRequest request) {
             return base.Channel.SendLobbyMessageAsync(request);
         }
         

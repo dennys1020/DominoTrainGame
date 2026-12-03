@@ -63,9 +63,6 @@ public enum GameServiceFaultCode
     PlayerOffline,
 
     [EnumMember]
-    ChatWarning,
-
-    [EnumMember]
     ChatBlocked,
 
     [EnumMember]

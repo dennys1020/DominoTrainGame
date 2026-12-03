@@ -95,6 +95,17 @@ public sealed class LobbyChannel
         return commandTask;
     }
 
+    public Task<TResult> SendQueryAsync<TResult>(Func<LobbyServiceClient, Task<TResult>> query,
+        Func<LobbyActionResult, TResult> createFailure)
+    {
+        ArgumentGuard.ThrowIfNull(query, nameof(query), _logger);
+        ArgumentGuard.ThrowIfNull(createFailure, nameof(createFailure), _logger);
+
+        Task<TResult> queryTask = InvokeAsync(query, createFailure);
+
+        return queryTask;
+    }
+
     public void LogOut()
     {
         _lobbyClientSlot.CloseAfter(SendLogOut);

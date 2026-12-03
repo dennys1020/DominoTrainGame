@@ -24,11 +24,11 @@ public sealed class ChatSanctionUseCasesTests
     private const int OtherPlayerId = 22;
     private const int NoPreviousSanctions = 0;
     private const int SingleCount = 1;
-    private const int ManyPreviousSanctions = 3;
-    private const int InfractionsBeforeLastSuccess = 5;
-    private const int InfractionsBeforeWarning = 6;
-    private const int InfractionsBeforeLastWarning = 8;
-    private const int InfractionsBeforeSanction = 9;
+    private const int ManyPreviousSanctions = 8;
+    private const int InfractionsBeforeLastSuccess = 3;
+    private const int InfractionsBeforeWarning = 4;
+    private const int InfractionsBeforeLastWarning = 5;
+    private const int InfractionsBeforeSanction = 6;
     private const int FirstChatMuteMinutes = 2;
     private const int SecondChatMuteMinutes = 15;
     private const int GameBanMinutes = 30;

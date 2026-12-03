@@ -270,9 +270,6 @@ internal static class FaultCodeMapper
 
         switch (faultCode)
         {
-            case GameServiceFaultCode.ChatWarning:
-                resultStatus = LobbyActionResult.ChatWarning;
-                break;
             case GameServiceFaultCode.ChatBlocked:
                 resultStatus = LobbyActionResult.ChatBlocked;
                 break;

@@ -17,6 +17,7 @@ public static class LobbyResultMessageKeys
     private const string DominoSetTooSmallMessageKey = nameof(UiStrings.DominoSetTooSmallMessage);
     private const string PlayerOfflineMessageKey = nameof(UiStrings.PlayerOfflineMessage);
     private const string ChatWarningMessageKey = nameof(UiStrings.ChatWarningMessage);
+    private const string ChatMutedMessageKey = nameof(UiStrings.ChatMutedMessage);
     private const string ChatBlockedMessageKey = nameof(UiStrings.ChatBlockedMessage);
     private const string PlayerBannedMessageKey = nameof(UiStrings.PlayerBannedMessage);
 
@@ -118,6 +119,9 @@ public static class LobbyResultMessageKeys
         {
             case LobbyActionResult.ChatWarning:
                 messageKey = ChatWarningMessageKey;
+                break;
+            case LobbyActionResult.ChatMuted:
+                messageKey = ChatMutedMessageKey;
                 break;
             case LobbyActionResult.ChatBlocked:
                 messageKey = ChatBlockedMessageKey;

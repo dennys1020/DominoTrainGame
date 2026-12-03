@@ -113,28 +113,41 @@ public sealed class LobbyChatViewModel : ObservableViewModel, ISubscribingViewMo
     private async Task SubmitMessageAsync()
     {
         LobbyActionResult sendResult = await RunWhileBusyAsync(_gameServices.SendLobbyMessageAsync, MessageText);
-        bool isChatSanction = IsChatSanction(sendResult);
-        bool wasDelivered = sendResult == LobbyActionResult.Success || sendResult == LobbyActionResult.ChatWarning;
+        bool wasDelivered = IsDeliveredMessage(sendResult);
+        bool isChatNotice = IsChatNotice(sendResult);
 
         if (wasDelivered)
         {
             MessageText = string.Empty;
         }
-        else if (!isChatSanction)
+        else if (!isChatNotice)
         {
             _windowService.ShowMessageError(LobbyResultMessageKeys.GetMessageKey(sendResult));
         }
 
-        ChatNotice = isChatSanction
+        ChatNotice = isChatNotice
             ? _localization[LobbyResultMessageKeys.GetMessageKey(sendResult)]
             : string.Empty;
     }
 
-    private static bool IsChatSanction(LobbyActionResult actionResult)
+    private static bool IsDeliveredMessage(LobbyActionResult sendResult)
     {
-        bool isChatSanction = actionResult == LobbyActionResult.ChatWarning
-            || actionResult == LobbyActionResult.ChatBlocked;
-        return isChatSanction;
+        bool wasDeliveredWithoutSanction = sendResult == LobbyActionResult.Success
+            || sendResult == LobbyActionResult.ChatWarning;
+        bool wasDeliveredWithSanction = sendResult == LobbyActionResult.ChatMuted
+            || sendResult == LobbyActionResult.PlayerBanned;
+        bool wasDelivered = wasDeliveredWithoutSanction || wasDeliveredWithSanction;
+        return wasDelivered;
+    }
+
+    private static bool IsChatNotice(LobbyActionResult sendResult)
+    {
+        bool isChatSanction = sendResult == LobbyActionResult.ChatMuted
+            || sendResult == LobbyActionResult.ChatBlocked;
+        bool isWarningOrBan = sendResult == LobbyActionResult.ChatWarning
+            || sendResult == LobbyActionResult.PlayerBanned;
+        bool isChatNotice = isChatSanction || isWarningOrBan;
+        return isChatNotice;
     }
 
     private static string GetInputMessageKey(LobbyMessageInputStatus inputStatus)

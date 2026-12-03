@@ -64,7 +64,11 @@ public interface IRemoteGameServices
     /// Sends a chat message to the players of the lobby.
     /// </summary>
     /// <param name="text">The text of the message.</param>
-    /// <returns><see cref="LobbyActionResult.Success"/> or the reason why the message was rejected.</returns>
+    /// <returns>
+    /// <see cref="LobbyActionResult.Success"/>; <see cref="LobbyActionResult.ChatWarning"/>,
+    /// <see cref="LobbyActionResult.ChatMuted"/> or <see cref="LobbyActionResult.PlayerBanned"/> when the message was
+    /// sent and the player received that notice; or the reason why the message was rejected.
+    /// </returns>
     Task<LobbyActionResult> SendLobbyMessageAsync(string text);
 
     /// <summary>

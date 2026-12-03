@@ -102,17 +102,19 @@ public interface ILobbyService
     /// Sends a chat message to the members of the lobby after the offensive words are censored.
     /// </summary>
     /// <param name="request">The text of the message.</param>
+    /// <returns>
+    /// The notice for the player after the message was sent: none, a warning, a new chat mute or a new game ban.
+    /// </returns>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <see cref="GameServiceFaultCode.InvalidInput"/> when the text is empty or too long,
-    /// <see cref="GameServiceFaultCode.ChatWarning"/> when the message was sent but the player is close to a sanction,
-    /// <see cref="GameServiceFaultCode.ChatBlocked"/> when the player has an active chat sanction or just received one,
+    /// <see cref="GameServiceFaultCode.ChatBlocked"/> when the player already had an active chat sanction,
     /// <see cref="GameServiceFaultCode.LobbyNotFound"/> when the player is not in a lobby,
     /// <see cref="GameServiceFaultCode.SessionNotFound"/> when the channel has no connected player, or
     /// <see cref="GameServiceFaultCode.DatabaseUnavailable"/> when the database cannot be reached.
     /// </exception>
     [OperationContract(IsInitiating = false)]
     [FaultContract(typeof(GameServiceFault))]
-    void SendLobbyMessage(SendLobbyMessageRequest request);
+    SendLobbyMessageResponse SendLobbyMessage(SendLobbyMessageRequest request);
 
     /// <summary>
     /// Starts the match of the lobby.
