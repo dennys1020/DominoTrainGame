@@ -45,7 +45,7 @@ public sealed class SignUpUseCases : ISignUpUseCases
         string normalizedEmail = InputText.Normalize(details.Email);
 
         ValidateEmail(normalizedEmail);
-        PlayerInputValidator.ValidatePassword(details.Password, GameRules.MinimumPasswordLength);
+        PlayerInputValidator.ValidateStrongPassword(details.Password);
 
         bool isAvailable = !_playerRepository.IsRegistrationTaken(normalizedUsername, normalizedEmail);
 

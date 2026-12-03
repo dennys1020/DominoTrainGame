@@ -45,4 +45,19 @@ public static class PlayerInputValidator
                 nameof(password));
         }
     }
+
+    public static void ValidateStrongPassword(string password)
+    {
+        string enteredPassword = password ?? string.Empty;
+
+        ValidatePassword(enteredPassword, GameRules.MinimumPasswordLength);
+
+        bool isStrong = GameRules.IsPasswordStrong(enteredPassword);
+
+        if (!isStrong)
+        {
+            _logger.Warn("A password that does not meet the strength requirements was rejected.");
+            throw new ArgumentException("The password does not meet the strength requirements.", nameof(password));
+        }
+    }
 }

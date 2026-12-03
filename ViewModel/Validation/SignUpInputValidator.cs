@@ -30,23 +30,28 @@ public static class SignUpInputValidator
         }
         else
         {
-            inputStatus = ValidatePasswordLength(enteredPassword);
+            inputStatus = ValidateStrongPassword(enteredPassword);
         }
 
         return inputStatus;
     }
 
-    public static SignUpInputStatus ValidatePasswordLength(string password)
+    public static SignUpInputStatus ValidateStrongPassword(string password)
     {
+        string enteredPassword = password ?? string.Empty;
         SignUpInputStatus inputStatus = SignUpInputStatus.Valid;
 
-        if (GameRules.IsPasswordTooShort(password))
+        if (GameRules.IsPasswordTooShort(enteredPassword))
         {
             inputStatus = SignUpInputStatus.PasswordTooShort;
         }
-        else if (GameRules.IsPasswordTooLong(password))
+        else if (GameRules.IsPasswordTooLong(enteredPassword))
         {
             inputStatus = SignUpInputStatus.PasswordTooLong;
+        }
+        else if (!GameRules.IsPasswordStrong(enteredPassword))
+        {
+            inputStatus = SignUpInputStatus.PasswordNotStrong;
         }
 
         return inputStatus;

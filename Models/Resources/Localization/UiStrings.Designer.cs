@@ -1421,6 +1421,15 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to La contraseña debe incluir al menos una mayúscula, un número y un carácter especial..
+        /// </summary>
+        public static string PasswordNotStrongMessage {
+            get {
+                return ResourceManager.GetString("PasswordNotStrongMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to No compartas tu contraseña con otros jugadores..
         /// </summary>
         public static string PasswordPrivacyNote {
@@ -1439,7 +1448,7 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to La contraseña debe tener al menos 8 caracteres..
+        ///   Looks up a localized string similar to La contraseña debe tener al menos 12 caracteres..
         /// </summary>
         public static string PasswordTooShortMessage {
             get {

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 namespace DominoTrainGame.Shared.Rules;
 
@@ -6,7 +7,7 @@ public static class GameRules
 {
     public const int MaximumUsernameLength = 45;
     public const int MaximumEmailLength = 255;
-    public const int MinimumPasswordLength = 8;
+    public const int MinimumPasswordLength = 12;
     public const int MaximumPasswordLength = 128;
     public const int MaximumMessageLength = 200;
     public const int VerificationCodeLength = 6;
@@ -36,6 +37,16 @@ public static class GameRules
         return isTooLong;
     }
 
+    public static bool IsPasswordStrong(string password)
+    {
+        string enteredPassword = password ?? string.Empty;
+        bool hasUpperCaseLetter = enteredPassword.Any(char.IsUpper);
+        bool hasDigit = enteredPassword.Any(char.IsDigit);
+        bool hasSpecialCharacter = enteredPassword.Any(IsSpecialCharacter);
+        bool isStrong = hasUpperCaseLetter && hasDigit && hasSpecialCharacter;
+        return isStrong;
+    }
+
     public static bool IsMessageTooLong(string message)
     {
         bool isTooLong = message.Length > MaximumMessageLength;
@@ -52,5 +63,11 @@ public static class GameRules
     {
         DateTime resendAvailableAt = sentAt.AddSeconds(ResendCooldownSeconds);
         return resendAvailableAt;
+    }
+
+    private static bool IsSpecialCharacter(char character)
+    {
+        bool isSpecialCharacter = !char.IsLetterOrDigit(character) && !char.IsWhiteSpace(character);
+        return isSpecialCharacter;
     }
 }

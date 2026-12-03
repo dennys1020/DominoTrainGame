@@ -512,7 +512,10 @@ en el tren</value>
     <value>El correo no tiene un formato válido.</value>
   </data>
   <data name="PasswordTooShortMessage" xml:space="preserve">
-    <value>La contraseña debe tener al menos 8 caracteres.</value>
+    <value>La contraseña debe tener al menos 12 caracteres.</value>
+  </data>
+  <data name="PasswordNotStrongMessage" xml:space="preserve">
+    <value>La contraseña debe incluir al menos una mayúscula, un número y un carácter especial.</value>
   </data>
   <data name="AccountAlreadyExistsMessage" xml:space="preserve">
     <value>Ya existe una cuenta con ese usuario o correo.</value>

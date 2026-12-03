@@ -512,7 +512,10 @@ on the train</value>
     <value>The email format is not valid.</value>
   </data>
   <data name="PasswordTooShortMessage" xml:space="preserve">
-    <value>The password must be at least 8 characters long.</value>
+    <value>The password must be at least 12 characters long.</value>
+  </data>
+  <data name="PasswordNotStrongMessage" xml:space="preserve">
+    <value>The password must include at least one uppercase letter, one number and one special character.</value>
   </data>
   <data name="AccountAlreadyExistsMessage" xml:space="preserve">
     <value>An account with that username or email already exists.</value>
