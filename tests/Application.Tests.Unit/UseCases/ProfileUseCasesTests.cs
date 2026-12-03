@@ -169,6 +169,22 @@ public sealed class ProfileUseCasesTests
     }
 
     [Test]
+    public void Test_FindProfileByUsername_UnknownUsername_ReturnsEmptyDetails()
+    {
+        PlayerProfileSummary profile = _profileUseCases.FindProfileByUsername(UnknownUsername);
+
+        Assert.That(profile.Details.IsEmpty, Is.True);
+    }
+
+    [Test]
+    public void Test_FindProfileByUsername_UnknownUsername_ReturnsEmptySocialLinks()
+    {
+        PlayerProfileSummary profile = _profileUseCases.FindProfileByUsername(UnknownUsername);
+
+        Assert.That(profile.SocialLinks.IsEmpty, Is.True);
+    }
+
+    [Test]
     public void Test_FindProfileByUsername_EmptyUsername_ThrowsArgumentException()
     {
         _username = string.Empty;

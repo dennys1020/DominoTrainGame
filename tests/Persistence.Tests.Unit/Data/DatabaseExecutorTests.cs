@@ -3,6 +3,7 @@ using System.Configuration;
 using System.Data.Entity.Core;
 using System.Data.Entity.Infrastructure;
 using System.Data.Entity.Validation;
+using System.Data.SqlClient;
 using NUnit.Framework;
 using DominoTrainGame.Server.Application.Errors;
 using DominoTrainGame.Server.Persistence.Data;
@@ -19,11 +20,15 @@ public sealed class DatabaseExecutorTests
     private const string EntityErrorMessage = "The underlying provider failed on Open.";
     private const string ConfigurationErrorMessage = "The connection string is missing.";
     private const string UnexpectedErrorMessage = "The operation is not valid in this state.";
+    private const string ActiveProfileKey = "ActiveDatabase";
+    private const string MissingProfileName = "MissingDatabase";
+    private const string ConnectionStringsSectionName = "connectionStrings";
 
     private DatabaseExecutor _databaseExecutor;
     private Func<DominoGameDBEntities, int> _operation;
     private Func<DominoGameDBEntities, int, int> _operationWithData;
     private Exception _operationException;
+    private string _originalActiveProfile;
 
     [SetUp]
     public void SetUp()
@@ -32,6 +37,13 @@ public sealed class DatabaseExecutorTests
         _operation = ReturnExpectedResult;
         _operationWithData = ReturnOperationData;
         _operationException = new InvalidOperationException(UnexpectedErrorMessage);
+        _originalActiveProfile = ConfigurationManager.ConnectionStrings[ActiveProfileKey].ConnectionString;
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        SelectActiveProfile(_originalActiveProfile);
     }
 
     [Test]
@@ -124,6 +136,36 @@ public sealed class DatabaseExecutorTests
         Assert.Throws<InvalidOperationException>(ExecuteFailingOperation);
     }
 
+    [Test]
+    public void Test_Execute_DatabaseServerUnreachable_ThrowsDatabaseUnavailableException()
+    {
+        Assert.Throws<DatabaseUnavailableException>(ExecuteConnectionOpening);
+    }
+
+    [Test]
+    public void Test_Execute_DatabaseServerUnreachable_KeepsSqlExceptionAsInner()
+    {
+        Assert.That(
+            ExecuteConnectionOpening,
+            Throws.TypeOf<DatabaseUnavailableException>().With.InnerException.TypeOf<SqlException>());
+    }
+
+    [Test]
+    public void Test_Execute_NoActiveProfileSelected_ThrowsDatabaseUnavailableException()
+    {
+        SelectActiveProfile(string.Empty);
+
+        Assert.Throws<DatabaseUnavailableException>(ExecuteArrangedOperation);
+    }
+
+    [Test]
+    public void Test_Execute_SelectedProfileMissing_ThrowsDatabaseUnavailableException()
+    {
+        SelectActiveProfile(MissingProfileName);
+
+        Assert.Throws<DatabaseUnavailableException>(ExecuteArrangedOperation);
+    }
+
     private static int ReturnExpectedResult(DominoGameDBEntities context)
     {
         int result = ExpectedOperationResult;
@@ -139,6 +181,32 @@ public sealed class DatabaseExecutorTests
     private static int ThrowOperationException(DominoGameDBEntities context, Exception operationException)
     {
         throw operationException;
+    }
+
+    private static int OpenStoreConnection(DominoGameDBEntities context)
+    {
+        context.Database.Connection.Open();
+        return ExpectedOperationResult;
+    }
+
+    private static void SelectActiveProfile(string profileName)
+    {
+        ExeConfigurationFileMap configurationFileMap = new ExeConfigurationFileMap
+        {
+            ExeConfigFilename = AppDomain.CurrentDomain.SetupInformation.ConfigurationFile
+        };
+        Configuration configuration = ConfigurationManager.OpenMappedExeConfiguration(
+            configurationFileMap,
+            ConfigurationUserLevel.None);
+
+        configuration.ConnectionStrings.ConnectionStrings[ActiveProfileKey].ConnectionString = profileName;
+        configuration.Save(ConfigurationSaveMode.Modified);
+        ConfigurationManager.RefreshSection(ConnectionStringsSectionName);
+    }
+
+    private void ExecuteConnectionOpening()
+    {
+        _databaseExecutor.Execute<int>(OpenStoreConnection);
     }
 
     private void ExecuteArrangedOperation()

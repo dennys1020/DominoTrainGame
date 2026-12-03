@@ -15,9 +15,11 @@ public sealed class PlayerRepositoryTests
 {
     private const int ExpectedProfileCount = 1;
     private const int NoProfiles = 0;
+    private const int UnknownPlayerId = -1;
     private const string Username = "samuel";
     private const string Email = "samuel@uv.mx";
     private const string PasswordHash = "stored-hash";
+    private const string NewPasswordHash = "new-stored-hash";
     private const string OtherUsername = "denisse";
     private const string OtherEmail = "denisse@uv.mx";
     private const string GuestUsername = "Guest123456";
@@ -238,10 +240,72 @@ public sealed class PlayerRepositoryTests
         Assert.That(isTaken, Is.False);
     }
 
+    [Test]
+    public void Test_UpdatePasswordHash_RegisteredPlayer_ReturnsTrue()
+    {
+        _playerRepository.CreatePlayer(_registration);
+
+        bool isUpdated = _playerRepository.UpdatePasswordHash(CreateNewCredentials(FindRegisteredPlayerId()));
+
+        Assert.That(isUpdated, Is.True);
+    }
+
+    [Test]
+    public void Test_UpdatePasswordHash_RegisteredPlayer_StoresNewPasswordHash()
+    {
+        _playerRepository.CreatePlayer(_registration);
+        _playerRepository.UpdatePasswordHash(CreateNewCredentials(FindRegisteredPlayerId()));
+
+        string storedPasswordHash = _playerRepository.FindCredentials(Username).PasswordHash;
+
+        Assert.That(storedPasswordHash, Is.EqualTo(NewPasswordHash));
+    }
+
+    [Test]
+    public void Test_UpdatePasswordHash_GuestPlayer_ReturnsFalse()
+    {
+        PlayerIdentity guest = _playerRepository.CreateGuest(_guestUsername);
+
+        bool isUpdated = _playerRepository.UpdatePasswordHash(CreateNewCredentials(guest.PlayerId));
+
+        Assert.That(isUpdated, Is.False);
+    }
+
+    [Test]
+    public void Test_UpdatePasswordHash_UnknownPlayer_ReturnsFalse()
+    {
+        bool isUpdated = _playerRepository.UpdatePasswordHash(CreateNewCredentials(UnknownPlayerId));
+
+        Assert.That(isUpdated, Is.False);
+    }
+
+    [Test]
+    public void Test_UpdatePasswordHash_NullCredentials_ThrowsArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>(UpdateNullPasswordHash);
+    }
+
+    private static PlayerCredentials CreateNewCredentials(int playerId)
+    {
+        PlayerCredentials credentials = new PlayerCredentials(playerId, Username, Email, NewPasswordHash);
+        return credentials;
+    }
+
     private static int CountProfilesByUsername(DominoGameDBEntities context, string username)
     {
         int profileCount = context.PlayerProfiles.Count(profile => profile.Player.Username == username);
         return profileCount;
+    }
+
+    private int FindRegisteredPlayerId()
+    {
+        int playerId = _playerRepository.FindCredentials(Username).PlayerId;
+        return playerId;
+    }
+
+    private void UpdateNullPasswordHash()
+    {
+        _playerRepository.UpdatePasswordHash(null);
     }
 
     private void CreatePlayerRepository()
