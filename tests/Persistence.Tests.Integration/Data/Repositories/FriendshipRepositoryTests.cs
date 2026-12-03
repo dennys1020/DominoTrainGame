@@ -15,6 +15,7 @@ namespace DominoTrainGame.Server.Persistence.Tests.Integration.Data.Repositories
 public sealed class FriendshipRepositoryTests
 {
     private const int UnknownRequestId = -1;
+    private const int BlockedStatusId = 4;
     private const string RequesterUsername = "samuel";
     private const string RequesterEmail = "samuel@uv.mx";
     private const string AddresseeUsername = "denisse";
@@ -131,6 +132,26 @@ public sealed class FriendshipRepositoryTests
         FriendshipState state = _friendshipRepository.GetFriendshipState(_requesterPlayerId, _addresseePlayerId);
 
         Assert.That(state, Is.EqualTo(FriendshipState.None));
+    }
+
+    [Test]
+    public void Test_GetFriendshipState_Friends_ReturnsAccepted()
+    {
+        MakeArrangedPlayersFriends();
+
+        FriendshipState state = _friendshipRepository.GetFriendshipState(_requesterPlayerId, _addresseePlayerId);
+
+        Assert.That(state, Is.EqualTo(FriendshipState.Accepted));
+    }
+
+    [Test]
+    public void Test_GetFriendshipState_BlockedRequest_ReturnsBlocked()
+    {
+        _databaseExecutor.Execute(InsertFriendshipRequest, CreateBlockedRequest());
+
+        FriendshipState state = _friendshipRepository.GetFriendshipState(_requesterPlayerId, _addresseePlayerId);
+
+        Assert.That(state, Is.EqualTo(FriendshipState.Blocked));
     }
 
     [Test]
@@ -306,6 +327,25 @@ public sealed class FriendshipRepositoryTests
         bool isRemoved = _friendshipRepository.RemoveFriendship(_requesterPlayerId, _addresseePlayerId);
 
         Assert.That(isRemoved, Is.False);
+    }
+
+    private static int InsertFriendshipRequest(DominoGameDBEntities context, FriendshipRequest friendshipRequest)
+    {
+        context.FriendshipRequests.Add(friendshipRequest);
+        int savedChanges = context.SaveChanges();
+        return savedChanges;
+    }
+
+    private FriendshipRequest CreateBlockedRequest()
+    {
+        FriendshipRequest blockedRequest = new FriendshipRequest
+        {
+            RequesterPlayerId = _requesterPlayerId,
+            AddresseePlayerId = _addresseePlayerId,
+            IdStatus = BlockedStatusId,
+            RequestedAt = _clock.UtcNow
+        };
+        return blockedRequest;
     }
 
     private int CreateRegisteredPlayer(string username, string email)

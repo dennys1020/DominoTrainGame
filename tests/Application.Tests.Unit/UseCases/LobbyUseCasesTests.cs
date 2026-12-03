@@ -32,6 +32,7 @@ public sealed class LobbyUseCasesTests
     private const string ThirdMemberUsername = "valeria";
     private const string LateUsername = "jorge";
     private const string LobbyCode = "LBY123";
+    private const string OtherLobbyCode = "LBY456";
     private const string LowercaseLobbyCode = "lby123";
     private const string UnknownLobbyCode = "ZZZ999";
     private const string InvalidLobbyCode = "BAD";
@@ -165,6 +166,36 @@ public sealed class LobbyUseCasesTests
         LobbyOutcome<CreateLobbyStatus> lobbyCreation = _lobbyUseCases.CreateLobby(_host);
 
         Assert.That(lobbyCreation.Lobby.Roster.HostPlayerId, Is.EqualTo(HostPlayerId));
+    }
+
+    [Test]
+    public void Test_CreateLobby_AvailableHost_AddsHostUsernameToRoster()
+    {
+        LobbyOutcome<CreateLobbyStatus> lobbyCreation = _lobbyUseCases.CreateLobby(_host);
+
+        Assert.That(lobbyCreation.Lobby.Roster.Players.Single().Username, Is.EqualTo(HostUsername));
+    }
+
+    [Test]
+    public void Test_CreateLobby_GeneratedCodeAlreadyInUse_UsesAnotherCode()
+    {
+        _codeGenerator.Generate().Returns(LobbyCode, LobbyCode, OtherLobbyCode);
+        CreateHostLobby();
+
+        LobbyOutcome<CreateLobbyStatus> lobbyCreation = _lobbyUseCases.CreateLobby(_member);
+
+        Assert.That(lobbyCreation.Lobby.Code, Is.EqualTo(OtherLobbyCode));
+    }
+
+    [Test]
+    public void Test_LeaveLobby_LastPlayer_RemovesLobby()
+    {
+        CreateHostLobby();
+        _lobbyUseCases.LeaveLobby(HostPlayerId);
+
+        LobbyOutcome<JoinLobbyStatus> lobbyJoin = _lobbyUseCases.JoinLobby(_member, LobbyCode);
+
+        Assert.That(lobbyJoin.Status, Is.EqualTo(JoinLobbyStatus.LobbyNotFound));
     }
 
     [Test]

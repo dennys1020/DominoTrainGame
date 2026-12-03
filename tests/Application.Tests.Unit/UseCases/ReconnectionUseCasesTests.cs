@@ -8,6 +8,7 @@ using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.State;
 using DominoTrainGame.Server.Application.UseCases;
+using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Server.Application.Tests.Unit.UseCases;
 
@@ -18,7 +19,6 @@ public sealed class ReconnectionUseCasesTests
     private const int OpponentPlayerId = 12;
     private const int PlayerWithoutMatchId = 40;
     private const int ExpectedCallCount = 1;
-    private const int GracePeriodSeconds = 120;
     private const int ExpireArgumentIndex = 2;
     private const int DealtTileCount = 14;
     private const int FirstPassNumber = 0;
@@ -38,7 +38,7 @@ public sealed class ReconnectionUseCasesTests
 
     static ReconnectionUseCasesTests()
     {
-        _gracePeriod = TimeSpan.FromSeconds(GracePeriodSeconds);
+        _gracePeriod = TimeSpan.FromSeconds(MatchRules.ReconnectionGracePeriodSeconds);
     }
 
     [SetUp]

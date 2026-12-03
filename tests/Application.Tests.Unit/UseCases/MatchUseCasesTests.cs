@@ -11,6 +11,7 @@ using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.State;
 using DominoTrainGame.Server.Application.UseCases;
 using DominoTrainGame.Server.Application.Results;
+using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Server.Application.Tests.Unit.UseCases;
 
@@ -24,6 +25,11 @@ public sealed class MatchUseCasesTests
     private const int ExpectedCallCount = 1;
     private const int FirstArgumentIndex = 0;
     private const int HandSizeAfterDraw = 6;
+    private const int SecondRoundEnginePips = 5;
+    private const int EngineTileCount = 1;
+    private const int FirstRoundIndex = 0;
+    private const int DoubleSixRoundCount = 7;
+    private const int UnplayableDoublePips = 3;
     private const string MatchCode = "ABC123";
     private const string DatabaseErrorMessage = "The database is unavailable.";
     private const string DataIntegrityErrorMessage = "The match results violate the database rules.";
@@ -365,9 +371,563 @@ public sealed class MatchUseCasesTests
         Assert.That(boardNotice.RecipientPlayerIds, Is.EqualTo(new[] { FirstPlayerId, SecondPlayerId, ThirdPlayerId }));
     }
 
+    [Test]
+    public void Test_StartMatch_MatchAlreadyStarted_ReturnsFalse()
+    {
+        bool wasStarted = _matchUseCases.StartMatch(
+            MatchCode,
+            new List<int> { FirstPlayerId, SecondPlayerId, ThirdPlayerId },
+            DominoSet.DoubleSix);
+
+        Assert.That(wasStarted, Is.False);
+    }
+
+    [Test]
+    public void Test_StartMatch_MatchAlreadyStarted_DoesNotNotifyBoard()
+    {
+        _matchUseCases.StartMatch(
+            MatchCode,
+            new List<int> { FirstPlayerId, SecondPlayerId, ThirdPlayerId },
+            DominoSet.DoubleSix);
+
+        _gameNotifier.DidNotReceive().NotifyMatchUpdated(Arg.Any<MatchUpdatedNotice>());
+    }
+
+    [Test]
+    public void Test_PlayTile_MatchingTileOnOwnTrain_ReturnsSuccess()
+    {
+        StartBlockableMatch();
+
+        PlayTileStatus playTileStatus = _matchUseCases.PlayTile(FirstPlayerId, CreatePlayableTile(), FirstPlayerId);
+
+        Assert.That(playTileStatus, Is.EqualTo(PlayTileStatus.Success));
+    }
+
+    [Test]
+    public void Test_PlayTile_MatchingTileOnOwnTrain_SendsBoardToAllPlayers()
+    {
+        StartBlockableMatch();
+
+        _matchUseCases.PlayTile(FirstPlayerId, CreatePlayableTile(), FirstPlayerId);
+
+        MatchUpdatedNotice boardNotice = FindNotices<MatchUpdatedNotice>().Single();
+
+        Assert.That(boardNotice.RecipientPlayerIds, Is.EqualTo(CreateBlockablePlayerIds()));
+    }
+
+    [Test]
+    public void Test_PlayTile_MatchingTileOnOwnTrain_SendsOnlyPlayerHand()
+    {
+        StartBlockableMatch();
+
+        _matchUseCases.PlayTile(FirstPlayerId, CreatePlayableTile(), FirstPlayerId);
+
+        HandUpdatedNotice handNotice = FindNotices<HandUpdatedNotice>().Single();
+
+        Assert.That(handNotice.RecipientPlayerId, Is.EqualTo(FirstPlayerId));
+    }
+
+    [Test]
+    public void Test_PlayTile_NotPlayerTurn_ReturnsNotYourTurn()
+    {
+        StartBlockableMatch();
+
+        PlayTileStatus playTileStatus = _matchUseCases.PlayTile(SecondPlayerId, CreatePlayableTile(), SecondPlayerId);
+
+        Assert.That(playTileStatus, Is.EqualTo(PlayTileStatus.NotYourTurn));
+    }
+
+    [Test]
+    public void Test_PlayTile_NotPlayerTurn_DoesNotNotifyBoard()
+    {
+        StartBlockableMatch();
+
+        _matchUseCases.PlayTile(SecondPlayerId, CreatePlayableTile(), SecondPlayerId);
+
+        _gameNotifier.DidNotReceive().NotifyMatchUpdated(Arg.Any<MatchUpdatedNotice>());
+    }
+
+    [Test]
+    public void Test_PlayTile_PlayerWithoutMatch_ReturnsMatchNotFound()
+    {
+        PlayTileStatus playTileStatus = _matchUseCases.PlayTile(
+            PlayerWithoutMatchId,
+            CreatePlayableTile(),
+            PlayerWithoutMatchId);
+
+        Assert.That(playTileStatus, Is.EqualTo(PlayTileStatus.MatchNotFound));
+    }
+
+    [Test]
+    public void Test_PlayTile_NullTile_ThrowsArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>(PlayNullTile);
+    }
+
+    [Test]
+    public void Test_PassTurn_BoneyardWithTilesWithoutDrawing_ReturnsMustDrawFirst()
+    {
+        PassTurnStatus passTurnStatus = _matchUseCases.PassTurn(FirstPlayerId);
+
+        Assert.That(passTurnStatus, Is.EqualTo(PassTurnStatus.MustDrawFirst));
+    }
+
+    [Test]
+    public void Test_PassTurn_AfterDrawing_ReturnsSuccess()
+    {
+        _matchUseCases.DrawTile(FirstPlayerId);
+
+        PassTurnStatus passTurnStatus = _matchUseCases.PassTurn(FirstPlayerId);
+
+        Assert.That(passTurnStatus, Is.EqualTo(PassTurnStatus.Success));
+    }
+
+    [Test]
+    public void Test_PassTurn_AfterDrawing_GivesTurnToNextPlayer()
+    {
+        _matchUseCases.DrawTile(FirstPlayerId);
+
+        _matchUseCases.PassTurn(FirstPlayerId);
+
+        int currentPlayerId = _matchRegistry.FindByPlayer(FirstPlayerId).CurrentRound.CurrentPlayerId;
+
+        Assert.That(currentPlayerId, Is.EqualTo(SecondPlayerId));
+    }
+
+    [Test]
+    public void Test_PassTurn_AfterDrawing_DoesNotSendHands()
+    {
+        _matchUseCases.DrawTile(FirstPlayerId);
+        _gameNotifier.ClearReceivedCalls();
+
+        _matchUseCases.PassTurn(FirstPlayerId);
+
+        _gameNotifier.DidNotReceive().NotifyHandUpdated(Arg.Any<HandUpdatedNotice>());
+    }
+
+    [Test]
+    public void Test_PassTurn_PlayerWithoutMatch_ReturnsMatchNotFound()
+    {
+        PassTurnStatus passTurnStatus = _matchUseCases.PassTurn(PlayerWithoutMatchId);
+
+        Assert.That(passTurnStatus, Is.EqualTo(PassTurnStatus.MatchNotFound));
+    }
+
+    [Test]
+    public void Test_PassTurn_AllPlayersPassWithEmptyBoneyard_NotifiesRoundEnded()
+    {
+        StartBlockableMatch();
+
+        BlockCurrentRound();
+
+        _gameNotifier.Received(ExpectedCallCount).NotifyRoundEnded(Arg.Any<RoundEndedNotice>());
+    }
+
+    [Test]
+    public void Test_PassTurn_AllPlayersPassWithEmptyBoneyard_ReportsBlockedRound()
+    {
+        StartBlockableMatch();
+
+        BlockCurrentRound();
+
+        RoundEndedNotice roundNotice = FindNotices<RoundEndedNotice>().Single();
+
+        Assert.That(roundNotice.EndReason, Is.EqualTo(RoundEndReason.Blocked));
+    }
+
+    [Test]
+    public void Test_PassTurn_AllPlayersPassWithEmptyBoneyard_SendsHandsToAllPlayers()
+    {
+        StartBlockableMatch();
+        PassCurrentTurn();
+        _gameNotifier.ClearReceivedCalls();
+
+        PassCurrentTurn();
+
+        Assert.That(FindHandOwnerIds(), Is.EquivalentTo(CreateBlockablePlayerIds()));
+    }
+
+    [Test]
+    public void Test_PassTurn_AllPlayersPassWithEmptyBoneyard_StartsNextRoundWithLowerEngine()
+    {
+        StartBlockableMatch();
+
+        BlockCurrentRound();
+
+        int enginePips = _matchRegistry.FindByPlayer(FirstPlayerId).CurrentRound.EngineTile.LeftPips;
+
+        Assert.That(enginePips, Is.EqualTo(SecondRoundEnginePips));
+    }
+
+    [Test]
+    public void Test_PassTurn_AllPlayersPassWithEmptyBoneyard_DoesNotEndMatch()
+    {
+        StartBlockableMatch();
+
+        BlockCurrentRound();
+
+        _gameNotifier.DidNotReceive().NotifyMatchEnded(Arg.Any<MatchEndedNotice>());
+    }
+
+    [Test]
+    public void Test_PassTurn_LastRoundBlocked_EndsMatchForAllRoundsPlayed()
+    {
+        StartBlockableMatch();
+
+        PlayAllRounds();
+
+        MatchEndedNotice matchNotice = FindNotices<MatchEndedNotice>().Single();
+
+        Assert.That(matchNotice.EndReason, Is.EqualTo(MatchEndReason.AllRoundsPlayed));
+    }
+
+    [Test]
+    public void Test_PassTurn_LastRoundBlocked_NotifiesEveryRound()
+    {
+        StartBlockableMatch();
+
+        PlayAllRounds();
+
+        _gameNotifier.Received(DoubleSixRoundCount).NotifyRoundEnded(Arg.Any<RoundEndedNotice>());
+    }
+
+    [Test]
+    public void Test_PassTurn_LastRoundBlocked_SavesMatchResultsOnce()
+    {
+        StartBlockableMatch();
+
+        PlayAllRounds();
+
+        _matchResultRepository.Received(ExpectedCallCount).SaveMatchResults(Arg.Any<FinishedMatchRecord>());
+    }
+
+    [Test]
+    public void Test_PassTurn_LastRoundBlocked_RemovesMatchFromRegistry()
+    {
+        StartBlockableMatch();
+
+        PlayAllRounds();
+
+        MatchState matchState = _matchRegistry.FindByPlayer(FirstPlayerId);
+
+        Assert.That(matchState.IsEmpty, Is.True);
+    }
+
+    [Test]
+    public void Test_DrawTile_NotPlayerTurn_ReturnsNotYourTurn()
+    {
+        DrawTileStatus drawTileStatus = _matchUseCases.DrawTile(SecondPlayerId);
+
+        Assert.That(drawTileStatus, Is.EqualTo(DrawTileStatus.NotYourTurn));
+    }
+
+    [Test]
+    public void Test_DrawTile_EmptyBoneyard_ReturnsBoneyardEmpty()
+    {
+        StartBlockableMatch();
+
+        DrawTileStatus drawTileStatus = _matchUseCases.DrawTile(FirstPlayerId);
+
+        Assert.That(drawTileStatus, Is.EqualTo(DrawTileStatus.BoneyardEmpty));
+    }
+
+    [Test]
+    public void Test_PassTurn_NotPlayerTurn_ReturnsNotYourTurn()
+    {
+        PassTurnStatus passTurnStatus = _matchUseCases.PassTurn(SecondPlayerId);
+
+        Assert.That(passTurnStatus, Is.EqualTo(PassTurnStatus.NotYourTurn));
+    }
+
+    [Test]
+    public void Test_PlayTile_TileNotInHand_ReturnsTileNotInHand()
+    {
+        StartBlockableMatch();
+
+        PlayTileStatus playTileStatus = _matchUseCases.PlayTile(FirstPlayerId, CreateEngineTile(), FirstPlayerId);
+
+        Assert.That(playTileStatus, Is.EqualTo(PlayTileStatus.TileNotInHand));
+    }
+
+    [Test]
+    public void Test_PlayTile_ClosedTrainOfOtherPlayer_ReturnsTrainNotAvailable()
+    {
+        StartBlockableMatch();
+
+        PlayTileStatus playTileStatus = _matchUseCases.PlayTile(FirstPlayerId, CreatePlayableTile(), SecondPlayerId);
+
+        Assert.That(playTileStatus, Is.EqualTo(PlayTileStatus.TrainNotAvailable));
+    }
+
+    [Test]
+    public void Test_PlayTile_TileWithoutEnginePips_ReturnsTileDoesNotMatch()
+    {
+        StartBlockableMatch();
+
+        PlayTileStatus playTileStatus = _matchUseCases.PlayTile(
+            FirstPlayerId,
+            CreateUnplayableDouble(),
+            FirstPlayerId);
+
+        Assert.That(playTileStatus, Is.EqualTo(PlayTileStatus.TileDoesNotMatch));
+    }
+
+    [Test]
+    public void Test_PlayTile_DoubleOnOwnTrain_KeepsTurn()
+    {
+        StartBlockableMatch();
+
+        OpenDoubleOnFirstPlayerTrain();
+
+        int currentPlayerId = _matchRegistry.FindByPlayer(FirstPlayerId).CurrentRound.CurrentPlayerId;
+
+        Assert.That(currentPlayerId, Is.EqualTo(FirstPlayerId));
+    }
+
+    [Test]
+    public void Test_PlayTile_OtherTrainWhileDoubleIsOpen_ReturnsMustSatisfyDouble()
+    {
+        StartBlockableMatch();
+        OpenDoubleOnFirstPlayerTrain();
+
+        PlayTileStatus playTileStatus = _matchUseCases.PlayTile(
+            FirstPlayerId,
+            CreateUnplayableDouble(),
+            MatchRules.MexicanTrainOwnerId);
+
+        Assert.That(playTileStatus, Is.EqualTo(PlayTileStatus.MustSatisfyDouble));
+    }
+
+    [Test]
+    public void Test_PlayTile_LastTileInHand_EndsRoundWithEmptyHand()
+    {
+        StartMatchWithTiles(CreateChainTiles());
+
+        PlayFirstPlayerChain();
+
+        RoundEndedNotice roundNotice = FindNotices<RoundEndedNotice>().Single();
+
+        Assert.That(roundNotice.EndReason, Is.EqualTo(RoundEndReason.EmptyHand));
+    }
+
+    [Test]
+    public void Test_LeaveMatch_PlayerInTurn_GivesTurnToNextPlayer()
+    {
+        _matchUseCases.LeaveMatch(FirstPlayerId);
+
+        int currentPlayerId = _matchRegistry.FindByPlayer(SecondPlayerId).CurrentRound.CurrentPlayerId;
+
+        Assert.That(currentPlayerId, Is.EqualTo(SecondPlayerId));
+    }
+
+    [Test]
+    public void Test_LeaveMatch_PlayerSeatedBeforeCurrentTurn_KeepsCurrentTurn()
+    {
+        _matchUseCases.DrawTile(FirstPlayerId);
+        _matchUseCases.PassTurn(FirstPlayerId);
+
+        _matchUseCases.LeaveMatch(FirstPlayerId);
+
+        int currentPlayerId = _matchRegistry.FindByPlayer(SecondPlayerId).CurrentRound.CurrentPlayerId;
+
+        Assert.That(currentPlayerId, Is.EqualTo(SecondPlayerId));
+    }
+
     private void CreateMatchUseCases()
     {
         _matchUseCases = new MatchUseCases(_matchRegistry, _tileShuffler, _gameNotifier, _matchResultRepository);
+    }
+
+    private static Tile CreatePlayableTile()
+    {
+        Tile playableTile = new Tile(DominoSet.DoubleSix.HighestDouble, Tile.MinimumPips);
+        return playableTile;
+    }
+
+    private static List<int> CreateBlockablePlayerIds()
+    {
+        List<int> playerIds = new List<int> { FirstPlayerId, SecondPlayerId };
+        return playerIds;
+    }
+
+    private static List<Tile> CreateBlockableTiles()
+    {
+        int playerCount = CreateBlockablePlayerIds().Count;
+        int requiredTileCount = DominoSet.DoubleSix.GetHandSize(playerCount) * playerCount + EngineTileCount;
+        Tile playableTile = CreatePlayableTile();
+        List<Tile> tiles = CollectDoubleSixDoubles();
+        tiles.Add(playableTile);
+
+        foreach (Tile tile in DominoSet.DoubleSix.CreateTiles())
+        {
+            bool isFillerTile = !tile.IsDouble && !tile.IsSameTile(playableTile);
+
+            if (isFillerTile && tiles.Count < requiredTileCount)
+            {
+                tiles.Add(tile);
+            }
+        }
+
+        return tiles;
+    }
+
+    private static List<Tile> CollectDoubleSixDoubles()
+    {
+        List<Tile> doubles = new List<Tile>();
+
+        foreach (Tile tile in DominoSet.DoubleSix.CreateTiles())
+        {
+            if (tile.IsDouble)
+            {
+                doubles.Add(tile);
+            }
+        }
+
+        return doubles;
+    }
+
+    private static Tile CreateEngineTile()
+    {
+        Tile engineTile = new Tile(DominoSet.DoubleSix.HighestDouble, DominoSet.DoubleSix.HighestDouble);
+        return engineTile;
+    }
+
+    private static Tile CreateBlankDouble()
+    {
+        Tile blankDouble = new Tile(Tile.MinimumPips, Tile.MinimumPips);
+        return blankDouble;
+    }
+
+    private static Tile CreateUnplayableDouble()
+    {
+        Tile unplayableDouble = new Tile(UnplayableDoublePips, UnplayableDoublePips);
+        return unplayableDouble;
+    }
+
+    private static List<Tile> CreateFirstPlayerChain()
+    {
+        List<Tile> chainTiles = new List<Tile>();
+        int endPips = DominoSet.DoubleSix.HighestDouble;
+
+        for (int nextPips = Tile.MinimumPips; nextPips < DominoSet.DoubleSix.HighestDouble; nextPips++)
+        {
+            chainTiles.Add(new Tile(endPips, nextPips));
+            endPips = nextPips;
+        }
+
+        chainTiles.Add(new Tile(endPips, Tile.MinimumPips));
+        return chainTiles;
+    }
+
+    private static List<Tile> CreateChainTiles()
+    {
+        int playerCount = CreateBlockablePlayerIds().Count;
+        int requiredTileCount = DominoSet.DoubleSix.GetHandSize(playerCount) * playerCount + EngineTileCount;
+        List<Tile> tiles = new List<Tile> { CreateEngineTile() };
+        List<Tile> candidateTiles = CollectDoubleSixDoubles();
+        tiles.AddRange(CreateFirstPlayerChain());
+        candidateTiles.AddRange(DominoSet.DoubleSix.CreateTiles());
+
+        foreach (Tile tile in candidateTiles)
+        {
+            bool isUnused = !IsInTiles(tiles, tile);
+
+            if (isUnused && tiles.Count < requiredTileCount)
+            {
+                tiles.Add(tile);
+            }
+        }
+
+        return tiles;
+    }
+
+    private static bool IsInTiles(IReadOnlyList<Tile> tiles, Tile searchedTile)
+    {
+        bool isInTiles = false;
+
+        foreach (Tile tile in tiles)
+        {
+            isInTiles = isInTiles || tile.IsSameTile(searchedTile);
+        }
+
+        return isInTiles;
+    }
+
+    private void StartBlockableMatch()
+    {
+        StartMatchWithTiles(CreateBlockableTiles());
+    }
+
+    private void StartMatchWithTiles(IReadOnlyList<Tile> tiles)
+    {
+        _matchRegistry = new MatchRegistry();
+        _tileShuffler.Shuffle(Arg.Any<IReadOnlyList<Tile>>()).Returns(tiles);
+        CreateMatchUseCases();
+        _matchUseCases.StartMatch(MatchCode, CreateBlockablePlayerIds(), DominoSet.DoubleSix);
+        _gameNotifier.ClearReceivedCalls();
+    }
+
+    private void OpenDoubleOnFirstPlayerTrain()
+    {
+        _matchUseCases.PlayTile(FirstPlayerId, CreatePlayableTile(), FirstPlayerId);
+        _matchUseCases.PassTurn(SecondPlayerId);
+        _matchUseCases.PlayTile(FirstPlayerId, CreateBlankDouble(), FirstPlayerId);
+    }
+
+    private void PlayFirstPlayerChain()
+    {
+        foreach (Tile chainTile in CreateFirstPlayerChain())
+        {
+            PassSecondPlayerInTurn();
+            _matchUseCases.PlayTile(FirstPlayerId, chainTile, FirstPlayerId);
+        }
+    }
+
+    private void PassSecondPlayerInTurn()
+    {
+        int currentPlayerId = _matchRegistry.FindByPlayer(FirstPlayerId).CurrentRound.CurrentPlayerId;
+
+        if (currentPlayerId == SecondPlayerId)
+        {
+            _matchUseCases.PassTurn(SecondPlayerId);
+        }
+    }
+
+    private void PassCurrentTurn()
+    {
+        int currentPlayerId = _matchRegistry.FindByPlayer(FirstPlayerId).CurrentRound.CurrentPlayerId;
+        _matchUseCases.PassTurn(currentPlayerId);
+    }
+
+    private void BlockCurrentRound()
+    {
+        PassCurrentTurn();
+        PassCurrentTurn();
+    }
+
+    private void PlayAllRounds()
+    {
+        for (int roundIndex = FirstRoundIndex; roundIndex < DoubleSixRoundCount; roundIndex++)
+        {
+            BlockCurrentRound();
+        }
+    }
+
+    private void PlayNullTile()
+    {
+        _matchUseCases.PlayTile(FirstPlayerId, null, FirstPlayerId);
+    }
+
+    private List<int> FindHandOwnerIds()
+    {
+        List<int> handOwnerIds = new List<int>();
+
+        foreach (HandUpdatedNotice handNotice in FindNotices<HandUpdatedNotice>())
+        {
+            handOwnerIds.Add(handNotice.RecipientPlayerId);
+        }
+
+        return handOwnerIds;
     }
 
     private void LeaveMatchAsSecondPlayer()
