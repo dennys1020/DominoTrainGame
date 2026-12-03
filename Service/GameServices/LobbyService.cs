@@ -94,13 +94,21 @@ public sealed class LobbyService : ILobbyService
             MapSelectDominoSetFaultCode);
     }
 
-    public void SendLobbyMessage(SendLobbyMessageRequest request)
+    public SendLobbyMessageResponse SendLobbyMessage(SendLobbyMessageRequest request)
     {
         PlayerIdentity caller = _lobbySessionManager.ResolveCaller();
         SendMessageStatus sendMessageStatus = _faultTranslator.Execute(
             () => _lobbyUseCases.SendMessage(caller.PlayerId, request?.Text));
+        bool wasDelivered = IsDeliveredMessage(sendMessageStatus);
 
-        GameFaultFactory.ThrowIfRejected(sendMessageStatus, SendMessageStatus.Success, MapSendMessageFaultCode);
+        GameFaultFactory.ThrowIfRejected(wasDelivered, MapSendMessageFaultCode(sendMessageStatus));
+
+        SendLobbyMessageResponse sendLobbyMessageResponse = new SendLobbyMessageResponse
+        {
+            Notice = ToChatNotice(sendMessageStatus)
+        };
+
+        return sendLobbyMessageResponse;
     }
 
     public void StartMatch()
@@ -142,6 +150,37 @@ public sealed class LobbyService : ILobbyService
     public void LogOut()
     {
         _lobbySessionManager.EndSession();
+    }
+
+    private static bool IsDeliveredMessage(SendMessageStatus sendMessageStatus)
+    {
+        bool wasRejected = sendMessageStatus == SendMessageStatus.ChatBlocked
+            || sendMessageStatus == SendMessageStatus.NotInLobby;
+        bool wasDelivered = !wasRejected;
+        return wasDelivered;
+    }
+
+    private static ChatNotice ToChatNotice(SendMessageStatus sendMessageStatus)
+    {
+        ChatNotice chatNotice;
+
+        switch (sendMessageStatus)
+        {
+            case SendMessageStatus.Warned:
+                chatNotice = ChatNotice.Warned;
+                break;
+            case SendMessageStatus.ChatMuted:
+                chatNotice = ChatNotice.ChatMuted;
+                break;
+            case SendMessageStatus.GameBanned:
+                chatNotice = ChatNotice.GameBanned;
+                break;
+            default:
+                chatNotice = ChatNotice.None;
+                break;
+        }
+
+        return chatNotice;
     }
 
     private static LobbyResponse ToLobbyResponse(LobbyState lobby)
@@ -248,9 +287,6 @@ public sealed class LobbyService : ILobbyService
 
         switch (sendMessageStatus)
         {
-            case SendMessageStatus.Warned:
-                faultCode = GameServiceFaultCode.ChatWarning;
-                break;
             case SendMessageStatus.ChatBlocked:
                 faultCode = GameServiceFaultCode.ChatBlocked;
                 break;

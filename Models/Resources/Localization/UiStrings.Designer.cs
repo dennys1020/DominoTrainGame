@@ -214,6 +214,15 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Tu mensaje se envió, pero tu chat quedó bloqueado temporalmente por usar lenguaje ofensivo..
+        /// </summary>
+        public static string ChatMutedMessage {
+            get {
+                return ResourceManager.GetString("ChatMutedMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Cuida tu lenguaje: si sigues usando palabras ofensivas, se bloqueará tu chat..
         /// </summary>
         public static string ChatWarningMessage {

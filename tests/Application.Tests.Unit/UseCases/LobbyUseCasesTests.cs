@@ -671,25 +671,25 @@ public sealed class LobbyUseCasesTests
     }
 
     [Test]
-    public void Test_SendMessage_OffensiveMessageWithChatBlock_ReturnsChatBlocked()
+    public void Test_SendMessage_OffensiveMessageWithChatBlock_ReturnsChatMuted()
     {
         CreateHostLobby();
         _chatSanctionUseCases.RegisterInfraction(HostPlayerId).Returns(ChatInfractionStatus.ChatBlocked);
 
         SendMessageStatus sendStatus = _lobbyUseCases.SendMessage(HostPlayerId, OffensiveMessage);
 
-        Assert.That(sendStatus, Is.EqualTo(SendMessageStatus.ChatBlocked));
+        Assert.That(sendStatus, Is.EqualTo(SendMessageStatus.ChatMuted));
     }
 
     [Test]
-    public void Test_SendMessage_OffensiveMessageWithGameBan_ReturnsChatBlocked()
+    public void Test_SendMessage_OffensiveMessageWithGameBan_ReturnsGameBanned()
     {
         CreateHostLobby();
         _chatSanctionUseCases.RegisterInfraction(HostPlayerId).Returns(ChatInfractionStatus.GameBanned);
 
         SendMessageStatus sendStatus = _lobbyUseCases.SendMessage(HostPlayerId, OffensiveMessage);
 
-        Assert.That(sendStatus, Is.EqualTo(SendMessageStatus.ChatBlocked));
+        Assert.That(sendStatus, Is.EqualTo(SendMessageStatus.GameBanned));
     }
 
     [Test]

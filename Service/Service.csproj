@@ -105,7 +105,9 @@
     <Compile Include="DataContracts\PlayerReadyChangedMessage.cs" />
     <Compile Include="DataContracts\SelectDominoSetRequest.cs" />
     <Compile Include="DataContracts\SetReadyRequest.cs" />
+    <Compile Include="DataContracts\ChatNotice.cs" />
     <Compile Include="DataContracts\SendLobbyMessageRequest.cs" />
+    <Compile Include="DataContracts\SendLobbyMessageResponse.cs" />
     <Compile Include="DataContracts\LobbyChatMessage.cs" />
     <Compile Include="DataContracts\LobbyInvitationMessage.cs" />
     <Compile Include="DataContracts\MatchStartingMessage.cs" />

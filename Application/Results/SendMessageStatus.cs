@@ -4,6 +4,8 @@ public enum SendMessageStatus
 {
     Success,
     Warned,
+    ChatMuted,
+    GameBanned,
     ChatBlocked,
     NotInLobby
 }

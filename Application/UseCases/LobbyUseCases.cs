@@ -245,8 +245,10 @@ public sealed class LobbyUseCases : ILobbyUseCases
                 sendMessageStatus = SendMessageStatus.Warned;
                 break;
             case ChatInfractionStatus.ChatBlocked:
+                sendMessageStatus = SendMessageStatus.ChatMuted;
+                break;
             case ChatInfractionStatus.GameBanned:
-                sendMessageStatus = SendMessageStatus.ChatBlocked;
+                sendMessageStatus = SendMessageStatus.GameBanned;
                 break;
             default:
                 sendMessageStatus = SendMessageStatus.Success;
