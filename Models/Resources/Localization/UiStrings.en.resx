@@ -640,6 +640,15 @@ on the train</value>
   <data name="ChatMutedMessage" xml:space="preserve">
     <value>Your message was sent, but your chat is now temporarily blocked for using offensive language.</value>
   </data>
+  <data name="ChatMutedCountdownFormat" xml:space="preserve">
+    <value>Your chat is blocked for using offensive language. Time left: {0}</value>
+  </data>
+  <data name="PlayerBannedCountdownFormat" xml:space="preserve">
+    <value>You cannot play because you have a sanction for offensive language. Time left: {0}</value>
+  </data>
+  <data name="PermanentSanctionMessage" xml:space="preserve">
+    <value>You have a permanent sanction for offensive language.</value>
+  </data>
   <data name="MatchTitle" xml:space="preserve">
     <value>Match in progress</value>
   </data>

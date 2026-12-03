@@ -147,6 +147,15 @@ public sealed class LobbyService : ILobbyService
         GameFaultFactory.ThrowIfRejected(wasReconnected, GameServiceFaultCode.MatchNotFound);
     }
 
+    public int GetRemainingSanctionSeconds()
+    {
+        PlayerIdentity caller = _lobbySessionManager.ResolveCaller();
+        int remainingSeconds = _faultTranslator.Execute(
+            () => _lobbyUseCases.FindRemainingSanctionSeconds(caller.PlayerId));
+
+        return remainingSeconds;
+    }
+
     public void LogOut()
     {
         _lobbySessionManager.EndSession();

@@ -162,6 +162,21 @@ public interface ILobbyService
     void Reconnect(ReconnectRequest request);
 
     /// <summary>
+    /// Finds how many seconds are left of the active chat mute or game ban of the connected player.
+    /// </summary>
+    /// <returns>
+    /// The remaining seconds, zero when the player has no active sanction, or the maximum integer value when the
+    /// sanction never expires.
+    /// </returns>
+    /// <exception cref="FaultException{GameServiceFault}">
+    /// Thrown with <see cref="GameServiceFaultCode.SessionNotFound"/> when the channel has no connected player, or
+    /// <see cref="GameServiceFaultCode.DatabaseUnavailable"/> when the database cannot be reached.
+    /// </exception>
+    [OperationContract(IsInitiating = false)]
+    [FaultContract(typeof(GameServiceFault))]
+    int GetRemainingSanctionSeconds();
+
+    /// <summary>
     /// Revokes the session token of the player before the client closes the channel.
     /// </summary>
     [OperationContract(IsInitiating = false, IsOneWay = true)]

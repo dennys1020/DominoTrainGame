@@ -58,6 +58,7 @@
     <Compile Include="Common\AvatarViewModel.cs" />
     <Compile Include="Common\ObservableViewModel.cs" />
     <Compile Include="Common\PlayerAvatarLoader.cs" />
+    <Compile Include="Common\SanctionNotices.cs" />
     <Compile Include="Common\ScreenViewModel.cs" />
     <Compile Include="Common\UsernameList.cs" />
     <Compile Include="Contracts\IWindowService.cs" />

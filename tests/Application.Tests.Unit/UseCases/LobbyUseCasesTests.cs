@@ -17,6 +17,7 @@ public sealed class LobbyUseCasesTests
 {
     private const int ExpectedCallCount = 1;
     private const int HostPlayerId = 1;
+    private const int RemainingSanctionSeconds = 120;
     private const int MemberPlayerId = 2;
     private const int SecondMemberPlayerId = 3;
     private const int ThirdMemberPlayerId = 4;
@@ -690,6 +691,16 @@ public sealed class LobbyUseCasesTests
         SendMessageStatus sendStatus = _lobbyUseCases.SendMessage(HostPlayerId, OffensiveMessage);
 
         Assert.That(sendStatus, Is.EqualTo(SendMessageStatus.GameBanned));
+    }
+
+    [Test]
+    public void Test_FindRemainingSanctionSeconds_AnyPlayer_ReturnsChatSanctionSeconds()
+    {
+        _chatSanctionUseCases.FindRemainingSanctionSeconds(HostPlayerId).Returns(RemainingSanctionSeconds);
+
+        int remainingSeconds = _lobbyUseCases.FindRemainingSanctionSeconds(HostPlayerId);
+
+        Assert.That(remainingSeconds, Is.EqualTo(RemainingSanctionSeconds));
     }
 
     [Test]

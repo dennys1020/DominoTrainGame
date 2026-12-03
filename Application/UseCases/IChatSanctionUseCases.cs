@@ -34,4 +34,14 @@ public interface IChatSanctionUseCases
     /// <param name="playerId">The player to check.</param>
     /// <returns><c>true</c> when the player has an active game ban; otherwise, <c>false</c>.</returns>
     bool IsBannedFromPlaying(int playerId);
+
+    /// <summary>
+    /// Finds how many seconds are left of the active chat mute or game ban of a player.
+    /// </summary>
+    /// <param name="playerId">The player to check.</param>
+    /// <returns>
+    /// The remaining seconds rounded up, zero when the player has no active sanction, or
+    /// <see cref="DominoTrainGame.Shared.Rules.GameRules.PermanentSanctionSeconds"/> when the sanction never expires.
+    /// </returns>
+    int FindRemainingSanctionSeconds(int playerId);
 }

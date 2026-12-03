@@ -90,6 +90,7 @@
     <Compile Include="Contracts\PlayerSummary.cs" />
     <Compile Include="Contracts\LobbyPlayerResult.cs" />
     <Compile Include="Contracts\LobbyResult.cs" />
+    <Compile Include="Contracts\SanctionTimeResult.cs" />
     <Compile Include="Contracts\LobbyRoster.cs" />
     <Compile Include="Contracts\LobbyMessageReceivedEventArgs.cs" />
     <Compile Include="Contracts\MatchStartingEventArgs.cs" />

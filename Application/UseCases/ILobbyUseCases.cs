@@ -86,4 +86,14 @@ public interface ILobbyUseCases
     /// <param name="playerId">The player that starts the match, who must be the host.</param>
     /// <returns>The result of the start, or the reason it was rejected.</returns>
     StartMatchStatus StartMatch(int playerId);
+
+    /// <summary>
+    /// Finds how many seconds are left of the active chat mute or game ban of a player.
+    /// </summary>
+    /// <param name="playerId">The player to check.</param>
+    /// <returns>
+    /// The remaining seconds rounded up, zero when the player has no active sanction, or
+    /// <see cref="DominoTrainGame.Shared.Rules.GameRules.PermanentSanctionSeconds"/> when the sanction never expires.
+    /// </returns>
+    int FindRemainingSanctionSeconds(int playerId);
 }
