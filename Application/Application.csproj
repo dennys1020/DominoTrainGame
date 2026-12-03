@@ -89,6 +89,9 @@
     <Compile Include="..\Shared\Rules\GameRules.cs">
       <Link>Shared\GameRules.cs</Link>
     </Compile>
+    <Compile Include="..\Shared\Rules\EmailRules.cs">
+      <Link>Shared\EmailRules.cs</Link>
+    </Compile>
     <Compile Include="..\Shared\Rules\MatchRules.cs">
       <Link>Shared\MatchRules.cs</Link>
     </Compile>

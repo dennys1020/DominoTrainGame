@@ -1,5 +1,3 @@
-using System;
-using System.Net.Mail;
 using DominoTrainGame.Shared.Common;
 using DominoTrainGame.Shared.Rules;
 
@@ -26,7 +24,7 @@ public static class SignUpInputValidator
         {
             inputStatus = SignUpInputStatus.EmailTooLong;
         }
-        else if (!IsWellFormedEmail(normalizedEmail))
+        else if (!EmailRules.IsWellFormedEmail(normalizedEmail))
         {
             inputStatus = SignUpInputStatus.EmailInvalid;
         }
@@ -61,22 +59,5 @@ public static class SignUpInputValidator
         bool isPasswordEmpty = password.Length == InputText.EmptyLength;
         bool hasEmptyField = isUsernameEmpty || isEmailEmpty || isPasswordEmpty;
         return hasEmptyField;
-    }
-
-    private static bool IsWellFormedEmail(string email)
-    {
-        bool isWellFormed;
-
-        try
-        {
-            MailAddress mailAddress = new MailAddress(email);
-            isWellFormed = string.Equals(mailAddress.Address, email, StringComparison.OrdinalIgnoreCase);
-        }
-        catch (FormatException)
-        {
-            isWellFormed = false;
-        }
-
-        return isWellFormed;
     }
 }
