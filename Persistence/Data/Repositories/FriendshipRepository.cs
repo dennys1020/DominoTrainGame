@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Transactions;
+using log4net;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Shared.Guards;
+using DominoTrainGame.Shared.Time;
 
 namespace DominoTrainGame.Server.Persistence.Data.Repositories;
 
@@ -17,13 +19,20 @@ public sealed class FriendshipRepository : IFriendshipRepository
     private const int BlockedStatusId = 4;
     private const int MaximumSearchResults = 10;
 
+    private static readonly ILog _logger;
+
     private readonly DatabaseExecutor _databaseExecutor;
     private readonly IClock _clock;
 
+    static FriendshipRepository()
+    {
+        _logger = LogManager.GetLogger(typeof(FriendshipRepository));
+    }
+
     public FriendshipRepository(DatabaseExecutor databaseExecutor, IClock clock)
     {
-        _databaseExecutor = ArgumentGuard.NotNull(databaseExecutor, nameof(databaseExecutor));
-        _clock = ArgumentGuard.NotNull(clock, nameof(clock));
+        _databaseExecutor = ArgumentGuard.NotNull(databaseExecutor, nameof(databaseExecutor), _logger);
+        _clock = ArgumentGuard.NotNull(clock, nameof(clock), _logger);
     }
 
     public PlayerIdentity FindRegisteredPlayer(string username)

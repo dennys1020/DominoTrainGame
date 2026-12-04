@@ -1,26 +1,35 @@
 using System;
 using System.Collections.Generic;
+using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Shared.Guards;
+using DominoTrainGame.Shared.Time;
 
 namespace DominoTrainGame.Server.Application.State;
 
 public sealed class PendingEmailCodeRegistry
 {
+    private static readonly ITraceLog _logger;
+
     private readonly Dictionary<string, PendingEmailCode> _pendingCodesByEmail =
         new Dictionary<string, PendingEmailCode>(StringComparer.OrdinalIgnoreCase);
     private readonly object _pendingCodesLock = new object();
     private readonly IClock _clock;
 
+    static PendingEmailCodeRegistry()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(PendingEmailCodeRegistry));
+    }
+
     public PendingEmailCodeRegistry(IClock clock)
     {
-        _clock = ArgumentGuard.NotNull(clock, nameof(clock));
+        _clock = ArgumentGuard.NotNull(clock, nameof(clock), _logger);
     }
 
     public void StorePendingCode(PlayerRegistration playerRegistration, string verificationCode)
     {
-        ArgumentGuard.ThrowIfNull(playerRegistration, nameof(playerRegistration));
+        ArgumentGuard.ThrowIfNull(playerRegistration, nameof(playerRegistration), _logger);
 
         PendingEmailCode pendingCode = new PendingEmailCode(playerRegistration, verificationCode, _clock.UtcNow);
 
@@ -50,7 +59,7 @@ public sealed class PendingEmailCodeRegistry
 
     public bool IsResendAvailable(PendingEmailCode pendingCode)
     {
-        ArgumentGuard.ThrowIfNull(pendingCode, nameof(pendingCode));
+        ArgumentGuard.ThrowIfNull(pendingCode, nameof(pendingCode), _logger);
 
         bool isAvailable = pendingCode.CanResend(_clock.UtcNow);
         return isAvailable;

@@ -4,10 +4,10 @@ using NSubstitute;
 using NUnit.Framework;
 using NUnit.Framework.Constraints;
 using DominoTrainGame.Server.Application.Domain;
-using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Service.Contracts;
 using DominoTrainGame.Server.Service.Faults;
 using DominoTrainGame.Server.Service.Sessions;
+using DominoTrainGame.Shared.Time;
 
 namespace DominoTrainGame.Server.Service.Tests.Unit.Sessions;
 
