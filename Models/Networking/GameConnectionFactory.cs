@@ -1,4 +1,5 @@
 using System.ServiceModel;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Callbacks;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.DominoService;
@@ -16,6 +17,13 @@ public sealed class GameConnectionFactory : IGameConnectionFactory
     private const string ProfileEndpointName = "NetTcpBinding_IProfileService";
     private const string PasswordRecoveryEndpointName = "NetTcpBinding_IPasswordRecoveryService";
 
+    private static readonly ITraceLog _logger;
+
+    static GameConnectionFactory()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(GameConnectionFactory));
+    }
+
     public ConnectionServiceClient CreateConnectionClient()
     {
         ConnectionServiceClient connectionClient = new ConnectionServiceClient(ConnectionEndpointName);
@@ -30,7 +38,7 @@ public sealed class GameConnectionFactory : IGameConnectionFactory
 
     public LobbyServiceClient CreateLobbyClient(GameClientCallback callback)
     {
-        ArgumentGuard.ThrowIfNull(callback, nameof(callback));
+        ArgumentGuard.ThrowIfNull(callback, nameof(callback), _logger);
 
         InstanceContext callbackContext = new InstanceContext(callback);
         LobbyServiceClient lobbyClient = new LobbyServiceClient(callbackContext, LobbyEndpointName);
@@ -39,7 +47,7 @@ public sealed class GameConnectionFactory : IGameConnectionFactory
 
     public FriendServiceClient CreateFriendClient(SocialClientCallback callback)
     {
-        ArgumentGuard.ThrowIfNull(callback, nameof(callback));
+        ArgumentGuard.ThrowIfNull(callback, nameof(callback), _logger);
 
         InstanceContext callbackContext = new InstanceContext(callback);
         FriendServiceClient friendClient = new FriendServiceClient(callbackContext, FriendEndpointName);

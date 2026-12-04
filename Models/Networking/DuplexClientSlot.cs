@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ServiceModel;
 using System.Threading.Tasks;
+using log4net.Ext.Trace;
 using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Networking;
 
@@ -10,22 +11,29 @@ namespace DominoTrainGame.Client.Models.Networking;
 internal sealed class DuplexClientSlot<TClient>
     where TClient : class, ICommunicationObject
 {
+    private static readonly ITraceLog _logger;
+
     private readonly GameChannelCloser _channelCloser;
     private readonly object _clientLock = new object();
     private TClient _client;
     private string _sessionToken = string.Empty;
 
+    static DuplexClientSlot()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(DuplexClientSlot<TClient>));
+    }
+
     public DuplexClientSlot(GameChannelCloser channelCloser)
     {
-        _channelCloser = ArgumentGuard.NotNull(channelCloser, nameof(channelCloser));
+        _channelCloser = ArgumentGuard.NotNull(channelCloser, nameof(channelCloser), _logger);
     }
 
     public event EventHandler<EventArgs> ClientEnded;
 
     public Task OpenAsync(TClient client, string sessionToken, Func<TClient, Task> connect)
     {
-        ArgumentGuard.ThrowIfNull(client, nameof(client));
-        ArgumentGuard.ThrowIfNull(connect, nameof(connect));
+        ArgumentGuard.ThrowIfNull(client, nameof(client), _logger);
+        ArgumentGuard.ThrowIfNull(connect, nameof(connect), _logger);
 
         Task opening = OpenCoreAsync(client, sessionToken ?? string.Empty, connect);
         return opening;
@@ -36,8 +44,8 @@ internal sealed class DuplexClientSlot<TClient>
         Func<TClient, Task<TResult>> call,
         Func<Task<TResult>> callWhenClosed)
     {
-        ArgumentGuard.ThrowIfNull(call, nameof(call));
-        ArgumentGuard.ThrowIfNull(callWhenClosed, nameof(callWhenClosed));
+        ArgumentGuard.ThrowIfNull(call, nameof(call), _logger);
+        ArgumentGuard.ThrowIfNull(callWhenClosed, nameof(callWhenClosed), _logger);
 
         TClient client;
         bool isReusable;
@@ -63,7 +71,7 @@ internal sealed class DuplexClientSlot<TClient>
 
     public void CloseAfter(Action<TClient> sendLastMessage)
     {
-        ArgumentGuard.ThrowIfNull(sendLastMessage, nameof(sendLastMessage));
+        ArgumentGuard.ThrowIfNull(sendLastMessage, nameof(sendLastMessage), _logger);
 
         foreach (TClient detachedClient in DetachClient())
         {

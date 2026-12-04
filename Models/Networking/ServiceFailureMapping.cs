@@ -1,4 +1,5 @@
 using System;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.DominoService;
 using DominoTrainGame.Shared.Guards;
 
@@ -6,7 +7,14 @@ namespace DominoTrainGame.Client.Models.Networking;
 
 internal sealed class ServiceFailureMapping<TStatus>
 {
+    private static readonly ITraceLog _logger;
+
     private readonly Func<GameServiceFaultCode, TStatus> _mapFault;
+
+    static ServiceFailureMapping()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(ServiceFailureMapping<TStatus>));
+    }
 
     public ServiceFailureMapping(
         RemoteOperation operation,
@@ -15,7 +23,7 @@ internal sealed class ServiceFailureMapping<TStatus>
         TStatus serverUnavailable)
     {
         Operation = operation;
-        _mapFault = ArgumentGuard.NotNull(mapFault, nameof(mapFault));
+        _mapFault = ArgumentGuard.NotNull(mapFault, nameof(mapFault), _logger);
         ServerError = serverError;
         ServerUnavailable = serverUnavailable;
     }

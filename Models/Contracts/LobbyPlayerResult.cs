@@ -1,12 +1,20 @@
+using log4net.Ext.Trace;
 using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.Models.Contracts;
 
 public sealed class LobbyPlayerResult
 {
+    private static readonly ITraceLog _logger;
+
+    static LobbyPlayerResult()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(LobbyPlayerResult));
+    }
+
     public LobbyPlayerResult(PlayerSummary member, bool isReady)
     {
-        Member = ArgumentGuard.NotNull(member, nameof(member));
+        Member = ArgumentGuard.NotNull(member, nameof(member), _logger);
         IsReady = isReady;
     }
 

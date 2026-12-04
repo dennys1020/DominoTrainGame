@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using log4net.Ext.Trace;
 using DominoTrainGame.Shared.Common;
 using DominoTrainGame.Shared.Guards;
 
@@ -9,8 +10,11 @@ public sealed class MatchSnapshot
 {
     private const int EmptyTableValue = 0;
 
+    private static readonly ITraceLog _logger;
+
     static MatchSnapshot()
     {
+        _logger = TraceLogManager.GetLogger(typeof(MatchSnapshot));
         MatchTurnSummary emptyTurn = new MatchTurnSummary(
             StateIdentifiers.EmptyVersion,
             StateIdentifiers.EmptyPlayerId);
@@ -27,10 +31,10 @@ public sealed class MatchSnapshot
         MatchTableSummary table,
         IReadOnlyList<MatchPlayerSummary> players)
     {
-        ArgumentGuard.ThrowIfNull(players, nameof(players));
+        ArgumentGuard.ThrowIfNull(players, nameof(players), _logger);
 
-        Turn = ArgumentGuard.NotNull(turn, nameof(turn));
-        Table = ArgumentGuard.NotNull(table, nameof(table));
+        Turn = ArgumentGuard.NotNull(turn, nameof(turn), _logger);
+        Table = ArgumentGuard.NotNull(table, nameof(table), _logger);
         Players = new List<MatchPlayerSummary>(players).AsReadOnly();
     }
 
