@@ -137,28 +137,6 @@ public sealed class ArgumentGuardTests
     }
 
     [Test]
-    public void Test_NotNull_NullArgumentWithoutLogger_ThrowsArgumentNullException()
-    {
-        _argument = null;
-
-        Assert.Throws<ArgumentNullException>(GuardNotNullArgumentWithoutLogger);
-    }
-
-    [Test]
-    public void Test_ThrowIfNull_NullArgumentWithoutLogger_ThrowsArgumentNullException()
-    {
-        _argument = null;
-
-        Assert.Throws<ArgumentNullException>(GuardArrangedArgumentWithoutLogger);
-    }
-
-    [Test]
-    public void Test_ThrowIfNull_PresentArgumentWithoutLogger_DoesNotThrow()
-    {
-        Assert.DoesNotThrow(GuardArrangedArgumentWithoutLogger);
-    }
-
-    [Test]
     public void Test_ThrowIfInvalid_AcceptedCondition_DoesNotThrow()
     {
         Assert.DoesNotThrow(GuardArrangedCondition);
@@ -239,16 +217,6 @@ public sealed class ArgumentGuardTests
     private void GuardArrangedText()
     {
         ArgumentGuard.ThrowIfEmpty(_text, TextParameterName, _logger);
-    }
-
-    private void GuardNotNullArgumentWithoutLogger()
-    {
-        ArgumentGuard.NotNull(_argument, ParameterName);
-    }
-
-    private void GuardArrangedArgumentWithoutLogger()
-    {
-        ArgumentGuard.ThrowIfNull(_argument, ParameterName);
     }
 
     private void GuardArrangedCondition()

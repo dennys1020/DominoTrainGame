@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Windows.Input;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Shared.Guards;
 
@@ -8,22 +9,29 @@ namespace DominoTrainGame.Client.ViewModel;
 
 public sealed class TrainViewModel
 {
-    private const int MaxVisibleTiles = 6;
+    private const int MaximumVisibleTiles = 6;
     private const int NoHiddenTiles = 0;
+
+    private static readonly ITraceLog _logger;
+
+    static TrainViewModel()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(TrainViewModel));
+    }
 
     public TrainViewModel(TrainSummary train, bool isLocalPlayerTrain, bool canReceiveTile, ICommand dropTileCommand)
     {
-        ArgumentGuard.ThrowIfNull(train, nameof(train));
+        ArgumentGuard.ThrowIfNull(train, nameof(train), _logger);
 
         TrainId = train.TrainId;
         OwnerUsername = train.Owner.Username;
         IsMexicanTrain = train.IsMexicanTrain;
         IsOpen = train.IsOpen;
         IsLocalPlayerTrain = isLocalPlayerTrain;
-        HiddenTileCount = Math.Max(NoHiddenTiles, train.Tiles.Count - MaxVisibleTiles);
+        HiddenTileCount = Math.Max(NoHiddenTiles, train.Tiles.Count - MaximumVisibleTiles);
         VisibleTiles = SelectVisibleTiles(train.Tiles, HiddenTileCount);
         CanReceiveTile = canReceiveTile;
-        DropTileCommand = ArgumentGuard.NotNull(dropTileCommand, nameof(dropTileCommand));
+        DropTileCommand = ArgumentGuard.NotNull(dropTileCommand, nameof(dropTileCommand), _logger);
     }
 
     public int TrainId { get; }

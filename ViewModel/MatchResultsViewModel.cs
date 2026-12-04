@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Common;
@@ -14,17 +15,23 @@ public sealed class MatchResultsViewModel : ScreenViewModel
 {
     private const int NoScore = 0;
 
+    private static readonly ITraceLog _logger;
+
     private readonly IRemoteGameServices _gameServices;
+
+    static MatchResultsViewModel()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(MatchResultsViewModel));
+    }
 
     public MatchResultsViewModel(
         IWindowService windowService,
         IRemoteGameServices gameServices,
         IRemoteMatchServices matchServices) : base(windowService)
     {
-        ArgumentGuard.ThrowIfNull(gameServices, nameof(gameServices));
-        ArgumentGuard.ThrowIfNull(matchServices, nameof(matchServices));
+        _gameServices = ArgumentGuard.NotNull(gameServices, nameof(gameServices), _logger);
+        ArgumentGuard.ThrowIfNull(matchServices, nameof(matchServices), _logger);
 
-        _gameServices = gameServices;
         bool isHost = gameServices.CurrentLobby.HostPlayerId == gameServices.CurrentPlayerId;
         Screen previousScreen = isHost ? Screen.NewGame : Screen.JoinGame;
         IReadOnlyList<RoundSummary> roundHistory = matchServices.RoundHistory;

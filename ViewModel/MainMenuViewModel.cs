@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Common;
@@ -10,11 +11,18 @@ namespace DominoTrainGame.Client.ViewModel;
 
 public sealed class MainMenuViewModel : ScreenViewModel
 {
+    private static readonly ITraceLog _logger;
+
     private readonly IRemoteAuthenticationServices _authenticationServices;
     private readonly IRemoteSocialServices _socialServices;
     private readonly PlayerAvatarLoader _avatarLoader;
     private readonly AsyncRelayCommand _connectSocialCommand;
     private readonly AsyncRelayCommand _loadAvatarCommand;
+
+    static MainMenuViewModel()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(MainMenuViewModel));
+    }
 
     public MainMenuViewModel(
         IWindowService windowService,
@@ -22,9 +30,12 @@ public sealed class MainMenuViewModel : ScreenViewModel
         IRemoteSocialServices socialServices,
         PlayerAvatarLoader avatarLoader) : base(windowService)
     {
-        _authenticationServices = ArgumentGuard.NotNull(authenticationServices, nameof(authenticationServices));
-        _socialServices = ArgumentGuard.NotNull(socialServices, nameof(socialServices));
-        _avatarLoader = ArgumentGuard.NotNull(avatarLoader, nameof(avatarLoader));
+        _authenticationServices = ArgumentGuard.NotNull(
+            authenticationServices,
+            nameof(authenticationServices),
+            _logger);
+        _socialServices = ArgumentGuard.NotNull(socialServices, nameof(socialServices), _logger);
+        _avatarLoader = ArgumentGuard.NotNull(avatarLoader, nameof(avatarLoader), _logger);
         Avatar = new AvatarViewModel();
 
         NewGameCommand = new RelayCommand(() => WindowService.Navigate(Screen.NewGame));
@@ -60,7 +71,7 @@ public sealed class MainMenuViewModel : ScreenViewModel
 
     private async Task ConnectSocialAsync()
     {
-        await RunWhileBusyAsync(() => _socialServices.ConnectAsync());
+        await RunWhileBusyAsync(_socialServices.ConnectAsync);
     }
 
     private async Task LoadOwnAvatarAsync()
