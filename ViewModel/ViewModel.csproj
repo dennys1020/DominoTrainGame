@@ -56,6 +56,8 @@
     <Compile Include="Commands\AsyncParameterRelayCommand.cs" />
     <Compile Include="Commands\RelayCommand.cs" />
     <Compile Include="Common\AvatarViewModel.cs" />
+    <Compile Include="Common\CountdownController.cs" />
+    <Compile Include="Common\CountdownTickedEventArgs.cs" />
     <Compile Include="Common\ObservableViewModel.cs" />
     <Compile Include="Common\PlayerAvatarLoader.cs" />
     <Compile Include="Common\SanctionNotices.cs" />

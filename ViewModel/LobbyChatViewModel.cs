@@ -1,8 +1,7 @@
-using System;
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.Threading;
 using System.Threading.Tasks;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.Resources.Localization;
 using DominoTrainGame.Client.ViewModel.Commands;
@@ -19,44 +18,41 @@ namespace DominoTrainGame.Client.ViewModel;
 public sealed class LobbyChatViewModel : ObservableViewModel, ISubscribingViewModel
 {
     private const int MaximumVisibleMessages = 100;
-    private const int CountdownStepSeconds = 1;
-    private const int CountdownEndSeconds = 0;
     private const string ChatMessageEmptyMessageKey = nameof(UiStrings.ChatMessageEmptyMessage);
     private const string ChatMessageTooLongMessageKey = nameof(UiStrings.ChatMessageTooLongMessage);
 
-    private static readonly TimeSpan _countdownStep;
+    private static readonly ITraceLog _logger;
 
     private readonly IWindowService _windowService;
     private readonly IRemoteGameServices _gameServices;
     private readonly ILobbyEvents _lobbyEvents;
     private readonly LocalizationViewModel _localization;
-    private readonly AsyncRelayCommand _countdownCommand;
-    private CancellationTokenSource _countdownCancellation;
+    private readonly CountdownController _sanctionCountdown;
     private string _messageText = string.Empty;
     private string _chatNotice = string.Empty;
     private string _countdownFormatKey = SanctionNotices.ChatMutedCountdownFormatKey;
-    private int _remainingSanctionSeconds;
 
     static LobbyChatViewModel()
     {
-        _countdownStep = TimeSpan.FromSeconds(CountdownStepSeconds);
+        _logger = TraceLogManager.GetLogger(typeof(LobbyChatViewModel));
     }
 
     public LobbyChatViewModel(
         IWindowService windowService,
         IRemoteGameServices gameServices,
-        LocalizationViewModel localization)
+        LocalizationViewModel localization,
+        CountdownController sanctionCountdown)
     {
-        _windowService = ArgumentGuard.NotNull(windowService, nameof(windowService));
-        _gameServices = ArgumentGuard.NotNull(gameServices, nameof(gameServices));
-        _localization = ArgumentGuard.NotNull(localization, nameof(localization));
+        _windowService = ArgumentGuard.NotNull(windowService, nameof(windowService), _logger);
+        _gameServices = ArgumentGuard.NotNull(gameServices, nameof(gameServices), _logger);
+        _localization = ArgumentGuard.NotNull(localization, nameof(localization), _logger);
+        _sanctionCountdown = ArgumentGuard.NotNull(sanctionCountdown, nameof(sanctionCountdown), _logger);
         _lobbyEvents = _gameServices.LobbyEvents;
 
-        _countdownCancellation = new CancellationTokenSource();
-        _countdownCommand = new AsyncRelayCommand(RunSanctionCountdownAsync);
         SendMessageCommand = new AsyncRelayCommand(SendMessageAsync);
 
         _lobbyEvents.LobbyMessageReceived += HandleLobbyMessageReceived;
+        _sanctionCountdown.Ticked += HandleSanctionCountdownTicked;
     }
 
     public string MessageText
@@ -67,7 +63,13 @@ public sealed class LobbyChatViewModel : ObservableViewModel, ISubscribingViewMo
         }
         set
         {
-            SetProperty(ref _messageText, value);
+            bool hasChanged = HasChanged(_messageText, value);
+            _messageText = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -79,10 +81,12 @@ public sealed class LobbyChatViewModel : ObservableViewModel, ISubscribingViewMo
         }
         private set
         {
-            bool hasChanged = SetProperty(ref _chatNotice, value);
+            bool hasChanged = HasChanged(_chatNotice, value);
+            _chatNotice = value;
 
             if (hasChanged)
             {
+                OnPropertyChanged();
                 OnPropertyChanged(nameof(HasChatNotice));
             }
         }
@@ -100,7 +104,8 @@ public sealed class LobbyChatViewModel : ObservableViewModel, ISubscribingViewMo
     public void Unsubscribe()
     {
         _lobbyEvents.LobbyMessageReceived -= HandleLobbyMessageReceived;
-        _countdownCancellation.Cancel();
+        _sanctionCountdown.Ticked -= HandleSanctionCountdownTicked;
+        _sanctionCountdown.Stop();
     }
 
     private void HandleLobbyMessageReceived(object sender, LobbyMessageReceivedEventArgs eventArgs)
@@ -196,39 +201,22 @@ public sealed class LobbyChatViewModel : ObservableViewModel, ISubscribingViewMo
         else
         {
             _countdownFormatKey = GetCountdownFormatKey(sendResult);
-            RestartSanctionCountdown(sanctionTime.RemainingSeconds);
+            _sanctionCountdown.Restart(sanctionTime.RemainingSeconds);
         }
     }
 
-    private void RestartSanctionCountdown(int remainingSeconds)
+    private void HandleSanctionCountdownTicked(object sender, CountdownTickedEventArgs eventArgs)
     {
-        _countdownCancellation.Cancel();
-        _countdownCancellation.Dispose();
-        _countdownCancellation = new CancellationTokenSource();
-        _remainingSanctionSeconds = remainingSeconds;
-        _countdownCommand.Execute(null);
+        bool isCounting = eventArgs.RemainingSeconds > CountdownController.NoRemainingSeconds;
+        ChatNotice = isCounting ? FormatSanctionCountdown(eventArgs.RemainingSeconds) : string.Empty;
     }
 
-    private async Task RunSanctionCountdownAsync()
-    {
-        CancellationToken cancellationToken = _countdownCancellation.Token;
-
-        while (_remainingSanctionSeconds > CountdownEndSeconds)
-        {
-            ChatNotice = FormatSanctionCountdown();
-            await Task.Delay(_countdownStep, cancellationToken);
-            _remainingSanctionSeconds--;
-        }
-
-        ChatNotice = string.Empty;
-    }
-
-    private string FormatSanctionCountdown()
+    private string FormatSanctionCountdown(int remainingSeconds)
     {
         string countdownNotice = string.Format(
             CultureInfo.CurrentCulture,
             _localization[_countdownFormatKey],
-            SanctionNotices.FormatRemainingTime(_remainingSanctionSeconds));
+            CountdownController.FormatRemainingTime(remainingSeconds));
         return countdownNotice;
     }
 

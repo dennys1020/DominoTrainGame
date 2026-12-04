@@ -1,6 +1,5 @@
-using System;
-using System.Globalization;
 using System.Threading.Tasks;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.Resources.Localization;
 using DominoTrainGame.Client.ViewModel.Contracts;
@@ -15,22 +14,17 @@ public static class SanctionNotices
     public const string PlayerBannedCountdownFormatKey = nameof(UiStrings.PlayerBannedCountdownFormat);
     public const string PermanentSanctionMessageKey = nameof(UiStrings.PermanentSanctionMessage);
 
-    private const int OneHour = 1;
-    private const string MinutesTimeFormat = @"m\:ss";
-    private const string HoursTimeFormat = @"h\:mm\:ss";
+    private static readonly ITraceLog _logger;
 
-    public static string FormatRemainingTime(int remainingSeconds)
+    static SanctionNotices()
     {
-        TimeSpan remainingTime = TimeSpan.FromSeconds(remainingSeconds);
-        string timeFormat = remainingTime.TotalHours >= OneHour ? HoursTimeFormat : MinutesTimeFormat;
-        string formattedTime = remainingTime.ToString(timeFormat, CultureInfo.InvariantCulture);
-        return formattedTime;
+        _logger = TraceLogManager.GetLogger(typeof(SanctionNotices));
     }
 
     public static async Task ShowPlayerBannedAsync(IWindowService windowService, IRemoteGameServices gameServices)
     {
-        ArgumentGuard.ThrowIfNull(windowService, nameof(windowService));
-        ArgumentGuard.ThrowIfNull(gameServices, nameof(gameServices));
+        ArgumentGuard.ThrowIfNull(windowService, nameof(windowService), _logger);
+        ArgumentGuard.ThrowIfNull(gameServices, nameof(gameServices), _logger);
 
         SanctionTimeResult sanctionTime = await gameServices.GetRemainingSanctionTimeAsync();
 
@@ -46,7 +40,7 @@ public static class SanctionNotices
         {
             windowService.ShowMessageErrorWith(
                 PlayerBannedCountdownFormatKey,
-                FormatRemainingTime(sanctionTime.RemainingSeconds));
+                CountdownController.FormatRemainingTime(sanctionTime.RemainingSeconds));
         }
     }
 }

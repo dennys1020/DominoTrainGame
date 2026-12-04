@@ -1,10 +1,9 @@
-using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.Resources.Localization;
 using DominoTrainGame.Client.ViewModel.Commands;
@@ -18,38 +17,39 @@ using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Client.ViewModel;
 
-public sealed class VerificationCodeViewModel : ScreenViewModel
+public sealed class VerificationCodeViewModel : ScreenViewModel, ISubscribingViewModel
 {
-    private const int CountdownStepSeconds = 1;
-    private const int NoRemainingSeconds = 0;
-    private const string CountdownTimeFormat = @"m\:ss";
     private const string InstructionFormatKey = nameof(UiStrings.VerificationInstructionFormat);
     private const string AccountVerifiedMessageKey = nameof(UiStrings.AccountVerifiedMessage);
     private const string CodeResentMessageKey = nameof(UiStrings.VerificationCodeResentMessage);
     private const string ResendCodeLabelKey = nameof(UiStrings.ResendCodeButtonLabel);
     private const string ResendCountdownFormatKey = nameof(UiStrings.ResendCodeCountdownFormat);
 
-    private static readonly TimeSpan _countdownStep;
+    private static readonly ITraceLog _logger;
 
     private readonly IRemoteAuthenticationServices _authenticationServices;
     private readonly LocalizationViewModel _localization;
-    private readonly AsyncRelayCommand _countdownCommand;
-    private CancellationTokenSource _countdownCancellation;
+    private readonly CountdownController _resendCountdown;
     private string _message = string.Empty;
     private int _remainingResendSeconds;
 
     static VerificationCodeViewModel()
     {
-        _countdownStep = TimeSpan.FromSeconds(CountdownStepSeconds);
+        _logger = TraceLogManager.GetLogger(typeof(VerificationCodeViewModel));
     }
 
     public VerificationCodeViewModel(
         IWindowService windowService,
         IRemoteAuthenticationServices authenticationServices,
-        LocalizationViewModel localization) : base(windowService)
+        LocalizationViewModel localization,
+        CountdownController resendCountdown) : base(windowService)
     {
-        _authenticationServices = ArgumentGuard.NotNull(authenticationServices, nameof(authenticationServices));
-        _localization = ArgumentGuard.NotNull(localization, nameof(localization));
+        _authenticationServices = ArgumentGuard.NotNull(
+            authenticationServices,
+            nameof(authenticationServices),
+            _logger);
+        _localization = ArgumentGuard.NotNull(localization, nameof(localization), _logger);
+        _resendCountdown = ArgumentGuard.NotNull(resendCountdown, nameof(resendCountdown), _logger);
 
         List<VerificationDigitViewModel> digits = Enumerable
             .Range(CollectionIndex.First, GameRules.VerificationCodeLength)
@@ -61,12 +61,11 @@ public sealed class VerificationCodeViewModel : ScreenViewModel
             _localization[InstructionFormatKey],
             _authenticationServices.PendingVerificationEmail);
 
-        _countdownCancellation = new CancellationTokenSource();
-        _countdownCommand = new AsyncRelayCommand(RunResendCountdownAsync);
         VerifyCommand = new AsyncRelayCommand(VerifyAsync);
         ResendCommand = new AsyncRelayCommand(ResendCodeAsync);
         CancelCommand = new RelayCommand(ReturnToSignUp);
-        _countdownCommand.Execute(null);
+        _resendCountdown.Ticked += HandleResendCountdownTicked;
+        _resendCountdown.Restart(GameRules.ResendCooldownSeconds);
     }
 
     public ReadOnlyCollection<VerificationDigitViewModel> Digits { get; }
@@ -81,7 +80,14 @@ public sealed class VerificationCodeViewModel : ScreenViewModel
         }
         private set
         {
-            SetProperty(ref _message, value ?? string.Empty);
+            string newMessage = value ?? string.Empty;
+            bool hasChanged = HasChanged(_message, newMessage);
+            _message = newMessage;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -93,17 +99,19 @@ public sealed class VerificationCodeViewModel : ScreenViewModel
         }
         private set
         {
-            bool hasChanged = SetProperty(ref _remainingResendSeconds, value);
+            bool hasChanged = HasChanged(_remainingResendSeconds, value);
+            _remainingResendSeconds = value;
 
             if (hasChanged)
             {
+                OnPropertyChanged();
                 OnPropertyChanged(nameof(CanResend));
                 OnPropertyChanged(nameof(ResendLabel));
             }
         }
     }
 
-    public bool CanResend => RemainingResendSeconds == NoRemainingSeconds;
+    public bool CanResend => RemainingResendSeconds == CountdownController.NoRemainingSeconds;
 
     public string ResendLabel
     {
@@ -121,6 +129,12 @@ public sealed class VerificationCodeViewModel : ScreenViewModel
     public AsyncRelayCommand ResendCommand { get; }
 
     public RelayCommand CancelCommand { get; }
+
+    public void Unsubscribe()
+    {
+        _resendCountdown.Ticked -= HandleResendCountdownTicked;
+        _resendCountdown.Stop();
+    }
 
     private async Task VerifyAsync()
     {
@@ -152,40 +166,23 @@ public sealed class VerificationCodeViewModel : ScreenViewModel
         if (wasResent)
         {
             ClearDigits();
-            RestartResendCountdown();
+            _resendCountdown.Restart(GameRules.ResendCooldownSeconds);
         }
 
         Message = _localization[messageKey];
     }
 
-    private async Task RunResendCountdownAsync()
+    private void HandleResendCountdownTicked(object sender, CountdownTickedEventArgs eventArgs)
     {
-        CancellationToken cancellationToken = _countdownCancellation.Token;
-        RemainingResendSeconds = GameRules.ResendCooldownSeconds;
-
-        while (RemainingResendSeconds > NoRemainingSeconds)
-        {
-            await Task.Delay(_countdownStep, cancellationToken);
-            RemainingResendSeconds--;
-        }
-    }
-
-    private void RestartResendCountdown()
-    {
-        _countdownCancellation.Cancel();
-        _countdownCancellation.Dispose();
-        _countdownCancellation = new CancellationTokenSource();
-        _countdownCommand.Execute(null);
+        RemainingResendSeconds = eventArgs.RemainingSeconds;
     }
 
     private string FormatResendCountdown()
     {
-        TimeSpan remainingTime = TimeSpan.FromSeconds(RemainingResendSeconds);
-        string formattedTime = remainingTime.ToString(CountdownTimeFormat, CultureInfo.InvariantCulture);
         string countdownLabel = string.Format(
             CultureInfo.CurrentCulture,
             _localization[ResendCountdownFormatKey],
-            formattedTime);
+            CountdownController.FormatRemainingTime(RemainingResendSeconds));
         return countdownLabel;
     }
 
@@ -199,7 +196,6 @@ public sealed class VerificationCodeViewModel : ScreenViewModel
 
     private void ReturnToSignUp()
     {
-        _countdownCancellation.Cancel();
         WindowService.Navigate(Screen.SignUp);
     }
 
@@ -209,7 +205,6 @@ public sealed class VerificationCodeViewModel : ScreenViewModel
 
         if (isVerified)
         {
-            _countdownCancellation.Cancel();
             WindowService.ShowMessage(AccountVerifiedMessageKey);
             WindowService.Navigate(Screen.Login);
         }

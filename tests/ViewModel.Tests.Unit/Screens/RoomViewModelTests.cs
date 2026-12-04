@@ -315,7 +315,11 @@ public sealed class RoomViewModelTests
             _gameServices,
             _socialServices,
             _authenticationServices);
-        _chat = new LobbyChatViewModel(_windowService, _gameServices, LocalizationViewModel.Instance);
+        _chat = new LobbyChatViewModel(
+            _windowService,
+            _gameServices,
+            LocalizationViewModel.Instance,
+            new CountdownController());
         _avatarLoader = new PlayerAvatarLoader(_profileServices, _authenticationServices);
         _room = new RoomViewModel(_windowService, _gameServices, _inviteFriends, _chat, _avatarLoader);
     }

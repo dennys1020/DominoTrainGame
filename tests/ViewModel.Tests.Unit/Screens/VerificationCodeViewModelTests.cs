@@ -4,6 +4,7 @@ using NSubstitute;
 using NUnit.Framework;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.Resources.Localization;
+using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Navigation;
@@ -24,6 +25,7 @@ public sealed class VerificationCodeViewModelTests
     private IWindowService _windowService;
     private IRemoteAuthenticationServices _authenticationServices;
     private LocalizationViewModel _localization;
+    private CountdownController _resendCountdown;
     private VerificationCodeViewModel _verification;
 
     [SetUp]
@@ -32,6 +34,7 @@ public sealed class VerificationCodeViewModelTests
         _windowService = Substitute.For<IWindowService>();
         _authenticationServices = Substitute.For<IRemoteAuthenticationServices>();
         _localization = LocalizationViewModel.Instance;
+        _resendCountdown = new CountdownController();
 
         _authenticationServices.PendingVerificationEmail.Returns(Email);
         _authenticationServices.VerifyEmailAsync(VerificationCode)
@@ -44,7 +47,7 @@ public sealed class VerificationCodeViewModelTests
     [TearDown]
     public void TearDown()
     {
-        _verification.CancelCommand.Execute(null);
+        _verification.Unsubscribe();
     }
 
     [Test]
@@ -59,6 +62,14 @@ public sealed class VerificationCodeViewModelTests
     public void Test_Constructor_NullLocalization_ThrowsArgumentNullException()
     {
         _localization = null;
+
+        Assert.Throws<ArgumentNullException>(CreateVerification);
+    }
+
+    [Test]
+    public void Test_Constructor_NullResendCountdown_ThrowsArgumentNullException()
+    {
+        _resendCountdown = null;
 
         Assert.Throws<ArgumentNullException>(CreateVerification);
     }
@@ -184,6 +195,10 @@ public sealed class VerificationCodeViewModelTests
 
     private void CreateVerification()
     {
-        _verification = new VerificationCodeViewModel(_windowService, _authenticationServices, _localization);
+        _verification = new VerificationCodeViewModel(
+            _windowService,
+            _authenticationServices,
+            _localization,
+            _resendCountdown);
     }
 }
