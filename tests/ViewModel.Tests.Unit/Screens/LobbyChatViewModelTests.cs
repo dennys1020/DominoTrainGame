@@ -4,6 +4,7 @@ using NSubstitute;
 using NUnit.Framework;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.Resources.Localization;
+using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Shared.Rules;
@@ -28,6 +29,7 @@ public sealed class LobbyChatViewModelTests
     private IRemoteGameServices _gameServices;
     private ILobbyEvents _lobbyEvents;
     private LocalizationViewModel _localization;
+    private CountdownController _sanctionCountdown;
     private LobbyChatViewModel _chat;
 
     [SetUp]
@@ -37,6 +39,7 @@ public sealed class LobbyChatViewModelTests
         _gameServices = Substitute.For<IRemoteGameServices>();
         _lobbyEvents = Substitute.For<ILobbyEvents>();
         _localization = LocalizationViewModel.Instance;
+        _sanctionCountdown = new CountdownController();
 
         _gameServices.LobbyEvents.Returns(_lobbyEvents);
         _gameServices.SendLobbyMessageAsync(MessageText).Returns(Task.FromResult(LobbyActionResult.Success));
@@ -50,6 +53,14 @@ public sealed class LobbyChatViewModelTests
     public void Test_Constructor_NullGameServices_ThrowsArgumentNullException()
     {
         _gameServices = null;
+
+        Assert.Throws<ArgumentNullException>(CreateChat);
+    }
+
+    [Test]
+    public void Test_Constructor_NullSanctionCountdown_ThrowsArgumentNullException()
+    {
+        _sanctionCountdown = null;
 
         Assert.Throws<ArgumentNullException>(CreateChat);
     }
@@ -168,6 +179,6 @@ public sealed class LobbyChatViewModelTests
 
     private void CreateChat()
     {
-        _chat = new LobbyChatViewModel(_windowService, _gameServices, _localization);
+        _chat = new LobbyChatViewModel(_windowService, _gameServices, _localization, _sanctionCountdown);
     }
 }

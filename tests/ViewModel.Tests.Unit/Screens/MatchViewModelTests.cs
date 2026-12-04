@@ -5,6 +5,7 @@ using NSubstitute;
 using NUnit.Framework;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.Resources.Localization;
+using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Navigation;
@@ -410,7 +411,11 @@ public sealed class MatchViewModelTests
 
     private void CreateMatch()
     {
-        _chat = new LobbyChatViewModel(_windowService, _gameServices, LocalizationViewModel.Instance);
+        _chat = new LobbyChatViewModel(
+            _windowService,
+            _gameServices,
+            LocalizationViewModel.Instance,
+            new CountdownController());
         _match = new MatchViewModel(_windowService, _gameServices, _matchServices, _chat);
     }
 

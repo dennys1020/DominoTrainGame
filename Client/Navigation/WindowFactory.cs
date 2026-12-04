@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Windows;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.View.Behaviors;
 using DominoTrainGame.Client.View.Views;
@@ -16,6 +17,7 @@ namespace DominoTrainGame.Client.View.Navigation;
 
 internal sealed class WindowFactory
 {
+    private static readonly ITraceLog _logger;
     private static readonly IReadOnlyDictionary<Screen, Type> _windowTypesByScreen;
 
     private readonly IRemoteAuthenticationServices _authenticationServices;
@@ -33,6 +35,7 @@ internal sealed class WindowFactory
 
     static WindowFactory()
     {
+        _logger = TraceLogManager.GetLogger(typeof(WindowFactory));
         _windowTypesByScreen = new Dictionary<Screen, Type>
         {
             [Screen.Login] = typeof(LogInWindow),
@@ -59,7 +62,7 @@ internal sealed class WindowFactory
         LocalizationViewModel localization,
         IAudioPlayer audioPlayer)
     {
-        ArgumentGuard.ThrowIfNull(remoteServices, nameof(remoteServices));
+        ArgumentGuard.ThrowIfNull(remoteServices, nameof(remoteServices), _logger);
 
         _authenticationServices = remoteServices.AuthenticationServices;
         _gameServices = remoteServices.GameServices;
@@ -67,8 +70,8 @@ internal sealed class WindowFactory
         _matchServices = remoteServices.MatchServices;
         _profileServices = remoteServices.ProfileServices;
         _userPreferences = new UserPreferencesStore();
-        _localization = ArgumentGuard.NotNull(localization, nameof(localization));
-        _audioPlayer = ArgumentGuard.NotNull(audioPlayer, nameof(audioPlayer));
+        _localization = ArgumentGuard.NotNull(localization, nameof(localization), _logger);
+        _audioPlayer = ArgumentGuard.NotNull(audioPlayer, nameof(audioPlayer), _logger);
         _invitationController = new LobbyInvitationController(_gameServices);
         _connectionLossController = new ConnectionLossController(_gameServices);
         _matchStartController = new MatchStartController(_gameServices);
@@ -169,7 +172,8 @@ internal sealed class WindowFactory
         ScreenViewModel viewModel = new VerificationCodeViewModel(
             windowService,
             _authenticationServices,
-            _localization);
+            _localization,
+            new CountdownController());
         return viewModel;
     }
 
@@ -226,7 +230,11 @@ internal sealed class WindowFactory
 
     private LobbyChatViewModel CreateLobbyChatViewModel(IWindowService windowService)
     {
-        LobbyChatViewModel chatViewModel = new LobbyChatViewModel(windowService, _gameServices, _localization);
+        LobbyChatViewModel chatViewModel = new LobbyChatViewModel(
+            windowService,
+            _gameServices,
+            _localization,
+            new CountdownController());
         return chatViewModel;
     }
 
