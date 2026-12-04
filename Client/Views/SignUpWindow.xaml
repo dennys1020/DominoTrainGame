@@ -11,23 +11,23 @@
     Style="{StaticResource AppWindowStyle}">
     <Window.Resources>
         <Style x:Key="NightLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource PixelTextLightStyle}">
-            <Setter Property="Foreground" Value="{StaticResource NightMuted}" />
+            <Setter Property="Foreground" Value="{StaticResource NightMutedBrush}" />
         </Style>
         <Style x:Key="NightTextBoxStyle" TargetType="TextBox">
             <Setter Property="Height" Value="44" />
             <Setter Property="FontFamily" Value="Consolas" />
             <Setter Property="FontSize" Value="15" />
             <Setter Property="Padding" Value="12,0" />
-            <Setter Property="Foreground" Value="{StaticResource NightText}" />
-            <Setter Property="CaretBrush" Value="{StaticResource NightAccent}" />
-            <Setter Property="SelectionBrush" Value="{StaticResource NightBorder}" />
+            <Setter Property="Foreground" Value="{StaticResource NightTextBrush}" />
+            <Setter Property="CaretBrush" Value="{StaticResource NightAccentBrush}" />
+            <Setter Property="SelectionBrush" Value="{StaticResource NightBorderBrush}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
                         <Border
                             x:Name="FrameBorder"
-                            Background="{StaticResource NightInput}"
-                            BorderBrush="{StaticResource NightBorder}"
+                            Background="{StaticResource NightInputBrush}"
+                            BorderBrush="{StaticResource NightBorderBrush}"
                             BorderThickness="2"
                             Padding="{TemplateBinding Padding}">
                             <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" />
@@ -37,7 +37,7 @@
                                 <Setter
                                     TargetName="FrameBorder"
                                     Property="BorderBrush"
-                                    Value="{StaticResource NightAccent}" />
+                                    Value="{StaticResource NightAccentBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -49,16 +49,16 @@
             <Setter Property="FontFamily" Value="Consolas" />
             <Setter Property="FontSize" Value="15" />
             <Setter Property="Padding" Value="12,0" />
-            <Setter Property="Foreground" Value="{StaticResource NightText}" />
-            <Setter Property="CaretBrush" Value="{StaticResource NightAccent}" />
-            <Setter Property="SelectionBrush" Value="{StaticResource NightBorder}" />
+            <Setter Property="Foreground" Value="{StaticResource NightTextBrush}" />
+            <Setter Property="CaretBrush" Value="{StaticResource NightAccentBrush}" />
+            <Setter Property="SelectionBrush" Value="{StaticResource NightBorderBrush}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="PasswordBox">
                         <Border
                             x:Name="FrameBorder"
-                            Background="{StaticResource NightInput}"
-                            BorderBrush="{StaticResource NightBorder}"
+                            Background="{StaticResource NightInputBrush}"
+                            BorderBrush="{StaticResource NightBorderBrush}"
                             BorderThickness="2"
                             Padding="{TemplateBinding Padding}">
                             <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" />
@@ -68,7 +68,7 @@
                                 <Setter
                                     TargetName="FrameBorder"
                                     Property="BorderBrush"
-                                    Value="{StaticResource NightAccent}" />
+                                    Value="{StaticResource NightAccentBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -76,18 +76,21 @@
             </Setter>
         </Style>
         <Style x:Key="NightButtonStyle" TargetType="Button" BasedOn="{StaticResource PixelButtonStyle}">
-            <Setter Property="Background" Value="{StaticResource NightInput}" />
-            <Setter Property="Foreground" Value="{StaticResource NightAccent}" />
+            <Setter Property="Background" Value="{StaticResource NightInputBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource NightAccentBrush}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Grid SnapsToDevicePixels="True">
-                            <Border x:Name="ShadowBorder" Background="{StaticResource NightBorder}" Margin="4,4,0,0" />
+                            <Border
+                                x:Name="ShadowBorder"
+                                Background="{StaticResource NightBorderBrush}"
+                                Margin="4,4,0,0" />
                             <Border
                                 x:Name="FaceBorder"
                                 Margin="0,0,4,4"
                                 Background="{TemplateBinding Background}"
-                                BorderBrush="{StaticResource NightAccent}"
+                                BorderBrush="{StaticResource NightAccentBrush}"
                                 BorderThickness="3"
                                 Padding="{TemplateBinding Padding}">
                                 <TextBlock
@@ -123,11 +126,11 @@
             </Setter>
         </Style>
         <Style x:Key="NightPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource NightButtonStyle}">
-            <Setter Property="Background" Value="{StaticResource NightAccent}" />
-            <Setter Property="Foreground" Value="{StaticResource NightOnAccent}" />
+            <Setter Property="Background" Value="{StaticResource NightAccentBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource NightOnAccentBrush}" />
         </Style>
     </Window.Resources>
-    <Grid IsEnabled="{Binding IsIdle}" Background="{StaticResource NightBackground}">
+    <Grid IsEnabled="{Binding IsIdle}" Background="{StaticResource NightBackgroundBrush}">
         <Rectangle Fill="{StaticResource NightGrid}" Opacity="0.6" IsHitTestVisible="False" />
         <Viewbox Style="{StaticResource ScreenViewboxStyle}">
             <Grid Width="1200" Height="820" Margin="0" TextOptions.TextFormattingMode="Display">
@@ -140,10 +143,10 @@
                     <Grid VerticalAlignment="Top" Margin="0,6,8,0">
                         <StackPanel Orientation="Horizontal">
                             <Grid Width="40" Height="46" Margin="0,0,16,0">
-                                <Border Background="{StaticResource NightBorder}" Margin="4,4,0,0" />
+                                <Border Background="{StaticResource NightBorderBrush}" Margin="4,4,0,0" />
                                 <Border
-                                    Background="{StaticResource NightInput}"
-                                    BorderBrush="{StaticResource NightAccent}"
+                                    Background="{StaticResource NightInputBrush}"
+                                    BorderBrush="{StaticResource NightAccentBrush}"
                                     BorderThickness="3"
                                     Margin="0,0,4,4">
                                     <Canvas>
@@ -165,8 +168,8 @@
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                             <Border
-                                Background="{StaticResource NightInput}"
-                                BorderBrush="{StaticResource NightAccent}"
+                                Background="{StaticResource NightInputBrush}"
+                                BorderBrush="{StaticResource NightAccentBrush}"
                                 BorderThickness="2"
                                 Padding="12,9">
                                 <TextBlock
@@ -177,11 +180,11 @@
                         </StackPanel>
                     </Grid>
                     <Grid Grid.Row="1" Margin="0,4,0,8">
-                        <Border Background="{StaticResource NightShadow}" Margin="8,8,0,0" />
+                        <Border Background="{StaticResource NightShadowBrush}" Margin="8,8,0,0" />
                         <Border
                             Margin="0,0,8,8"
-                            Background="{StaticResource NightCard}"
-                            BorderBrush="{StaticResource NightBorder}"
+                            Background="{StaticResource NightCardBrush}"
+                            BorderBrush="{StaticResource NightBorderBrush}"
                             BorderThickness="4">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -189,8 +192,8 @@
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <Border
-                                    Background="{StaticResource NightSidebar}"
-                                    BorderBrush="{StaticResource NightBorder}"
+                                    Background="{StaticResource NightSidebarBrush}"
+                                    BorderBrush="{StaticResource NightBorderBrush}"
                                     BorderThickness="0,0,4,0">
                                     <Grid ClipToBounds="True">
                                         <Rectangle
@@ -218,7 +221,7 @@
                                             <TextBlock
                                                 Text="{Binding [RegisterDescription],
                                                     Source={StaticResource Localization}}"
-                                                Foreground="{StaticResource NightMuted}"
+                                                Foreground="{StaticResource NightMutedBrush}"
                                                 TextWrapping="Wrap"
                                                 FontSize="13"
                                                 Margin="0,14,0,0" />
@@ -251,7 +254,7 @@
                                             DockPanel.Dock="Left"
                                             Margin="0,0,18,0" />
                                         <Border
-                                            Background="{StaticResource NightBorder}"
+                                            Background="{StaticResource NightBorderBrush}"
                                             Height="2"
                                             VerticalAlignment="Center" />
                                     </DockPanel>
@@ -317,7 +320,7 @@
                                                 <Hyperlink
                                                     Command="{Binding DataContext.LogInCommand,
                                                         RelativeSource={RelativeSource AncestorType=Window}}"
-                                                    Foreground="{StaticResource NightAccent}"
+                                                    Foreground="{StaticResource NightAccentBrush}"
                                                     TextDecorations="None">
                                                     <Run
                                                         Text="{Binding [LoginLabel],

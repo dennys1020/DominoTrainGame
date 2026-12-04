@@ -34,7 +34,7 @@
                         <controls:SettingsButton HorizontalAlignment="Right" VerticalAlignment="Center" />
                     </Grid>
                     <Grid Grid.Row="1" Margin="0,8,0,16" IsEnabled="{Binding IsIdle}">
-                        <Border Background="{StaticResource Ink}" Margin="8,8,0,0" />
+                        <Border Background="{StaticResource InkBrush}" Margin="8,8,0,0" />
                         <Border Style="{StaticResource MatchCardStyle}" Margin="0,0,8,8">
                             <Grid>
                                 <Grid.RowDefinitions>
@@ -56,7 +56,9 @@
                                         <ColumnDefinition Width="24" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <Border Style="{StaticResource MatchCardStyle}" Background="{StaticResource Mist}">
+                                    <Border
+                                        Style="{StaticResource MatchCardStyle}"
+                                        Background="{StaticResource MistBrush}">
                                         <Grid>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="100" />
@@ -89,13 +91,13 @@
                                                 Command="{Binding DataContext.CreateLobbyCommand,
                                                     RelativeSource={RelativeSource AncestorType=Window}}"
                                                 Grid.Row="3"
-                                                Background="{StaticResource Aqua}" />
+                                                Background="{StaticResource AquaBrush}" />
                                         </Grid>
                                     </Border>
                                     <Border
                                         Grid.Column="2"
                                         Style="{StaticResource MatchCardStyle}"
-                                        Background="{StaticResource Mist}">
+                                        Background="{StaticResource MistBrush}">
                                         <Grid>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="100" />
@@ -134,7 +136,7 @@
                                                 Command="{Binding DataContext.JoinGameCommand,
                                                     RelativeSource={RelativeSource AncestorType=Window}}"
                                                 Grid.Row="3"
-                                                Background="{StaticResource Frost}" />
+                                                Background="{StaticResource FrostBrush}" />
                                         </Grid>
                                     </Border>
                                 </Grid>

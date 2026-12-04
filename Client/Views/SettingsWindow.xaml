@@ -16,9 +16,9 @@
                     <ControlTemplate TargetType="CheckBox">
                         <Border
                             x:Name="SettingOptionCardBorder"
-                            BorderBrush="{StaticResource Ink}"
+                            BorderBrush="{StaticResource InkBrush}"
                             BorderThickness="2"
-                            Background="{StaticResource Mist}"
+                            Background="{StaticResource MistBrush}"
                             Padding="16,10"
                             SnapsToDevicePixels="True">
                             <Grid>
@@ -31,9 +31,9 @@
                                     Grid.Column="1"
                                     Width="20"
                                     Height="20"
-                                    BorderBrush="{StaticResource Ink}"
+                                    BorderBrush="{StaticResource InkBrush}"
                                     BorderThickness="2"
-                                    Background="{StaticResource Glacier}">
+                                    Background="{StaticResource GlacierBrush}">
                                     <Rectangle
                                         x:Name="SettingOptionMarkRectangle"
                                         Visibility="Collapsed"
@@ -48,13 +48,13 @@
                                 <Setter
                                     TargetName="SettingOptionCardBorder"
                                     Property="Background"
-                                    Value="{StaticResource Frost}" />
+                                    Value="{StaticResource FrostBrush}" />
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter
                                     TargetName="SettingOptionCardBorder"
                                     Property="Background"
-                                    Value="{StaticResource Aqua}" />
+                                    Value="{StaticResource AquaBrush}" />
                                 <Setter
                                     TargetName="SettingOptionMarkRectangle"
                                     Property="Visibility"
@@ -83,10 +83,10 @@
                     <Grid VerticalAlignment="Top" Margin="0,6,8,0">
                         <StackPanel Orientation="Horizontal">
                             <Grid Width="40" Height="46" Margin="0,0,16,0">
-                                <Border Background="{StaticResource Ink}" Margin="4,4,0,0" />
+                                <Border Background="{StaticResource InkBrush}" Margin="4,4,0,0" />
                                 <Border
-                                    Background="{StaticResource Glacier}"
-                                    BorderBrush="{StaticResource Ink}"
+                                    Background="{StaticResource GlacierBrush}"
+                                    BorderBrush="{StaticResource InkBrush}"
                                     BorderThickness="3"
                                     Margin="0,0,4,4">
                                     <Canvas>
@@ -107,8 +107,8 @@
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                             <Border
-                                Background="{StaticResource Frost}"
-                                BorderBrush="{StaticResource Ink}"
+                                Background="{StaticResource FrostBrush}"
+                                BorderBrush="{StaticResource InkBrush}"
                                 BorderThickness="2"
                                 Padding="12,9">
                                 <TextBlock
@@ -119,11 +119,11 @@
                         </StackPanel>
                     </Grid>
                     <Grid Grid.Row="1" Margin="0,4,0,8">
-                        <Border Background="{StaticResource Ink}" Margin="8,8,0,0" />
+                        <Border Background="{StaticResource InkBrush}" Margin="8,8,0,0" />
                         <Border
                             Margin="0,0,8,8"
-                            Background="{StaticResource Glacier}"
-                            BorderBrush="{StaticResource Ink}"
+                            Background="{StaticResource GlacierBrush}"
+                            BorderBrush="{StaticResource InkBrush}"
                             BorderThickness="4">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -131,8 +131,8 @@
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <Border
-                                    Background="{StaticResource Aqua}"
-                                    BorderBrush="{StaticResource Ink}"
+                                    Background="{StaticResource AquaBrush}"
+                                    BorderBrush="{StaticResource InkBrush}"
                                     BorderThickness="0,0,4,0">
                                     <Rectangle
                                         Margin="0,364,0,0"
@@ -165,7 +165,7 @@
                                             DockPanel.Dock="Left"
                                             Margin="0,0,18,0" />
                                         <Border
-                                            Background="{StaticResource Mint}"
+                                            Background="{StaticResource MintBrush}"
                                             Height="2"
                                             VerticalAlignment="Center" />
                                     </DockPanel>
@@ -177,8 +177,8 @@
                                         <Border
                                             Width="44"
                                             Height="44"
-                                            Background="{StaticResource Mist}"
-                                            BorderBrush="{StaticResource Ink}"
+                                            Background="{StaticResource MistBrush}"
+                                            BorderBrush="{StaticResource InkBrush}"
                                             BorderThickness="2"
                                             VerticalAlignment="Top"
                                             HorizontalAlignment="Left">
@@ -201,7 +201,7 @@
                                                 VerticalAlignment="Center" />
                                             <Border
                                                 HorizontalAlignment="Right"
-                                                Background="{StaticResource Mist}"
+                                                Background="{StaticResource MistBrush}"
                                                 Padding="9,5"
                                                 Margin="0,-4,0,0">
                                                 <TextBlock Style="{StaticResource PixelTextStyle}" FontSize="10">
@@ -231,8 +231,8 @@
                                         <Border
                                             Width="44"
                                             Height="44"
-                                            Background="{StaticResource Mist}"
-                                            BorderBrush="{StaticResource Ink}"
+                                            Background="{StaticResource MistBrush}"
+                                            BorderBrush="{StaticResource InkBrush}"
                                             BorderThickness="2"
                                             VerticalAlignment="Top"
                                             HorizontalAlignment="Left">
@@ -255,7 +255,7 @@
                                                 VerticalAlignment="Center" />
                                             <Border
                                                 HorizontalAlignment="Right"
-                                                Background="{StaticResource Mist}"
+                                                Background="{StaticResource MistBrush}"
                                                 Padding="9,5"
                                                 Margin="0,-4,0,0">
                                                 <TextBlock Style="{StaticResource PixelTextStyle}" FontSize="10">
@@ -286,7 +286,7 @@
                                             DockPanel.Dock="Left"
                                             Margin="0,0,18,0" />
                                         <Border
-                                            Background="{StaticResource Mint}"
+                                            Background="{StaticResource MintBrush}"
                                             Height="2"
                                             VerticalAlignment="Center" />
                                     </DockPanel>
@@ -308,8 +308,8 @@
                                                 <Border
                                                     Width="40"
                                                     Height="40"
-                                                    Background="{StaticResource Glacier}"
-                                                    BorderBrush="{StaticResource Ink}"
+                                                    Background="{StaticResource GlacierBrush}"
+                                                    BorderBrush="{StaticResource InkBrush}"
                                                     BorderThickness="2"
                                                     Margin="0,0,14,0">
                                                     <TextBlock
@@ -347,8 +347,8 @@
                                                 <Border
                                                     Width="40"
                                                     Height="40"
-                                                    Background="{StaticResource Glacier}"
-                                                    BorderBrush="{StaticResource Ink}"
+                                                    Background="{StaticResource GlacierBrush}"
+                                                    BorderBrush="{StaticResource InkBrush}"
                                                     BorderThickness="2"
                                                     Margin="0,0,14,0">
                                                     <TextBlock
@@ -382,7 +382,7 @@
                                             DockPanel.Dock="Left"
                                             Margin="0,0,18,0" />
                                         <Border
-                                            Background="{StaticResource Mint}"
+                                            Background="{StaticResource MintBrush}"
                                             Height="2"
                                             VerticalAlignment="Center" />
                                     </DockPanel>
@@ -422,8 +422,8 @@
                                                 HorizontalAlignment="Right"
                                                 Width="188"
                                                 Height="50"
-                                                Background="{StaticResource Ink}"
-                                                Foreground="{StaticResource Glacier}"
+                                                Background="{StaticResource InkBrush}"
+                                                Foreground="{StaticResource GlacierBrush}"
                                                 Command="{Binding DataContext.SaveCommand,
                                                     RelativeSource={RelativeSource AncestorType=Window}}" />
                                         </Grid>

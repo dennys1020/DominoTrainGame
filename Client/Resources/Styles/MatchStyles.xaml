@@ -4,11 +4,11 @@
     xmlns:behaviors="clr-namespace:DominoTrainGame.Client.View.Behaviors">
     <Style x:Key="MatchWindowStyle" TargetType="Window" BasedOn="{StaticResource AppWindowStyle}">
         <Setter Property="Height" Value="860" />
-        <Setter Property="Background" Value="{StaticResource Glacier}" />
+        <Setter Property="Background" Value="{StaticResource GlacierBrush}" />
     </Style>
     <Style x:Key="MatchCardStyle" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource Glacier}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Ink}" />
+        <Setter Property="Background" Value="{StaticResource GlacierBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource InkBrush}" />
         <Setter Property="BorderThickness" Value="3" />
         <Setter Property="Padding" Value="30" />
     </Style>
@@ -20,7 +20,7 @@
     <Style x:Key="MatchBodyStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="Consolas" />
         <Setter Property="FontSize" Value="18" />
-        <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="LineHeight" Value="26" />
     </Style>
@@ -38,7 +38,7 @@
     <Style x:Key="MatchDoubleOptionStyle" TargetType="RadioButton">
         <Setter Property="FontFamily" Value="{StaticResource PixelFont}" />
         <Setter Property="FontSize" Value="11" />
-        <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Padding" Value="16,13" />
         <Setter Property="Template">
@@ -47,8 +47,8 @@
                     <Border
                         x:Name="OptionSurfaceBorder"
                         Padding="{TemplateBinding Padding}"
-                        Background="{StaticResource Glacier}"
-                        BorderBrush="{StaticResource Ink}"
+                        Background="{StaticResource GlacierBrush}"
+                        BorderBrush="{StaticResource InkBrush}"
                         BorderThickness="2">
                         <TextBlock
                             Text="{TemplateBinding Content}"
@@ -63,19 +63,19 @@
                             <Setter
                                 TargetName="OptionSurfaceBorder"
                                 Property="Background"
-                                Value="{StaticResource Frost}" />
+                                Value="{StaticResource FrostBrush}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter
                                 TargetName="OptionSurfaceBorder"
                                 Property="Background"
-                                Value="{StaticResource Aqua}" />
+                                Value="{StaticResource AquaBrush}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter
                                 TargetName="OptionSurfaceBorder"
                                 Property="BorderBrush"
-                                Value="{StaticResource Aqua}" />
+                                Value="{StaticResource AquaBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -85,12 +85,12 @@
     <Style x:Key="MatchInputStyle" TargetType="TextBox">
         <Setter Property="FontFamily" Value="Consolas" />
         <Setter Property="FontSize" Value="28" />
-        <Setter Property="Foreground" Value="{StaticResource Ink}" />
-        <Setter Property="Background" Value="{StaticResource Mist}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Ink}" />
+        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+        <Setter Property="Background" Value="{StaticResource MistBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource InkBrush}" />
         <Setter Property="BorderThickness" Value="2" />
-        <Setter Property="CaretBrush" Value="{StaticResource Ink}" />
-        <Setter Property="SelectionBrush" Value="{StaticResource Frost}" />
+        <Setter Property="CaretBrush" Value="{StaticResource InkBrush}" />
+        <Setter Property="SelectionBrush" Value="{StaticResource FrostBrush}" />
         <Setter Property="Padding" Value="18,16" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template">
@@ -109,7 +109,7 @@
                             <Setter
                                 TargetName="InputSurfaceBorder"
                                 Property="Background"
-                                Value="{StaticResource Frost}" />
+                                Value="{StaticResource FrostBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -137,8 +137,8 @@
     <Style x:Key="DominoTileBorderStyle" TargetType="Border">
         <Setter Property="UseLayoutRounding" Value="True" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
-        <Setter Property="Background" Value="{StaticResource Mist}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Ink}" />
+        <Setter Property="Background" Value="{StaticResource MistBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource InkBrush}" />
         <Setter Property="BorderThickness" Value="2" />
     </Style>
     <Style x:Key="TrainTileBorderStyle" TargetType="Border" BasedOn="{StaticResource DominoTileBorderStyle}">
@@ -155,7 +155,7 @@
     <Style x:Key="EngineTileBorderStyle" TargetType="Border" BasedOn="{StaticResource DominoTileBorderStyle}">
         <Setter Property="Width" Value="96" />
         <Setter Property="Height" Value="48" />
-        <Setter Property="Background" Value="{StaticResource Aqua}" />
+        <Setter Property="Background" Value="{StaticResource AquaBrush}" />
     </Style>
     <Style x:Key="DominoFaceImageStyle" TargetType="Image">
         <Setter Property="Stretch" Value="None" />
@@ -227,42 +227,42 @@
         <Setter Property="Margin" Value="0,4,0,0" />
         <Setter Property="Padding" Value="6,2" />
         <Setter Property="HorizontalAlignment" Value="Left" />
-        <Setter Property="Background" Value="{StaticResource Amber}" />
+        <Setter Property="Background" Value="{StaticResource AmberBrush}" />
     </Style>
     <Style x:Key="HiddenTilesCountStyle" TargetType="TextBlock" BasedOn="{StaticResource MatchStatTextStyle}">
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Margin" Value="0,0,8,0" />
     </Style>
     <Style x:Key="TrainRowStyle" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource Glacier}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Ink}" />
+        <Setter Property="Background" Value="{StaticResource GlacierBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource InkBrush}" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="Padding" Value="12,8" />
         <Setter Property="Margin" Value="0,0,0,8" />
         <Setter Property="MinHeight" Value="56" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsMexicanTrain}" Value="True">
-                <Setter Property="Background" Value="{StaticResource Seafoam}" />
+                <Setter Property="Background" Value="{StaticResource SeafoamBrush}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding CanReceiveTile}" Value="True">
-                <Setter Property="BorderBrush" Value="{StaticResource Aqua}" />
+                <Setter Property="BorderBrush" Value="{StaticResource AquaBrush}" />
                 <Setter Property="BorderThickness" Value="4" />
             </DataTrigger>
             <DataTrigger Binding="{Binding IsOpen}" Value="True">
-                <Setter Property="Background" Value="{StaticResource Mint}" />
-                <Setter Property="BorderBrush" Value="{StaticResource Amber}" />
+                <Setter Property="Background" Value="{StaticResource MintBrush}" />
+                <Setter Property="BorderBrush" Value="{StaticResource AmberBrush}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding IsLocalPlayerTrain}" Value="True">
                 <Setter Property="BorderThickness" Value="6" />
             </DataTrigger>
             <Trigger Property="behaviors:TileDragDropBehavior.IsDragOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource Aqua}" />
+                <Setter Property="Background" Value="{StaticResource AquaBrush}" />
             </Trigger>
         </Style.Triggers>
     </Style>
     <Style x:Key="TurnBannerStyle" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource Frost}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Ink}" />
+        <Setter Property="Background" Value="{StaticResource FrostBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource InkBrush}" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="Padding" Value="12" />
     </Style>
@@ -275,19 +275,19 @@
         </Style.Triggers>
     </Style>
     <Style x:Key="ScoreboardPanelStyle" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource Frost}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Ink}" />
+        <Setter Property="Background" Value="{StaticResource FrostBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource InkBrush}" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="Padding" Value="12" />
         <Setter Property="Margin" Value="0,16,0,0" />
     </Style>
     <Style x:Key="ScoreboardRowStyle" TargetType="Border">
-        <Setter Property="BorderBrush" Value="{StaticResource Ink}" />
+        <Setter Property="BorderBrush" Value="{StaticResource InkBrush}" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
         <Setter Property="Padding" Value="0,6" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding HasTurn}" Value="True">
-                <Setter Property="Background" Value="{StaticResource Aqua}" />
+                <Setter Property="Background" Value="{StaticResource AquaBrush}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>

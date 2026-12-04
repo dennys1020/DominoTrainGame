@@ -25,7 +25,7 @@
             <Setter Property="InputMethod.IsInputMethodEnabled" Value="False" />
         </Style>
     </Window.Resources>
-    <Grid Background="{StaticResource Mist}">
+    <Grid Background="{StaticResource MistBrush}">
         <Viewbox Style="{StaticResource DialogViewboxStyle}">
             <Grid Width="520">
                 <StackPanel Margin="32" VerticalAlignment="Center">
@@ -36,7 +36,7 @@
                         Margin="0,0,0,12" />
                     <TextBlock
                         Text="{Binding Instruction}"
-                        Foreground="{StaticResource Ink}"
+                        Foreground="{StaticResource InkBrush}"
                         FontSize="14"
                         TextWrapping="Wrap"
                         Margin="0,0,0,20" />
@@ -75,7 +75,7 @@
                     </StackPanel>
                     <TextBlock
                         Text="{Binding Message}"
-                        Foreground="{StaticResource Ink}"
+                        Foreground="{StaticResource InkBrush}"
                         FontSize="13"
                         TextWrapping="Wrap"
                         Margin="0,16,0,0"
@@ -87,7 +87,7 @@
                             RelativeSource={RelativeSource AncestorType=Window}}"
                         Background="Transparent"
                         BorderThickness="0"
-                        Foreground="{StaticResource Ink}"
+                        Foreground="{StaticResource InkBrush}"
                         HorizontalAlignment="Center"
                         Cursor="Hand"
                         Margin="0,12,0,0">

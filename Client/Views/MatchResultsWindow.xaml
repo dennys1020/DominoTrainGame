@@ -56,7 +56,7 @@
                         <controls:SettingsButton HorizontalAlignment="Right" VerticalAlignment="Center" />
                     </Grid>
                     <Grid Grid.Row="1" Margin="0,8,0,16">
-                        <Border Background="{StaticResource Ink}" Margin="8,8,0,0" />
+                        <Border Background="{StaticResource InkBrush}" Margin="8,8,0,0" />
                         <Border Style="{StaticResource MatchCardStyle}" Margin="0,0,8,8">
                             <Grid>
                                 <Grid.RowDefinitions>
@@ -78,22 +78,24 @@
                                         Orientation="Horizontal"
                                         Margin="0,8,0,0">
                                         <TextBlock Style="{StaticResource MatchBodyStyle}" FontSize="16">
-                                            <Run Text="{Binding [RoundCountLabel], Source={StaticResource Localization}, Mode=OneWay}" />
+                                            <Run
+                                                Text="{Binding [RoundCountLabel],
+                                                    Source={StaticResource Localization}, Mode=OneWay}" />
                                             <Run Text="{Binding RoundCount, Mode=OneWay}" />
                                         </TextBlock>
                                     </StackPanel>
                                 </StackPanel>
                                 <Border
                                     Grid.Row="1"
-                                    BorderBrush="{StaticResource Ink}"
+                                    BorderBrush="{StaticResource InkBrush}"
                                     BorderThickness="2">
                                     <ScrollViewer
                                         HorizontalScrollBarVisibility="Auto"
                                         VerticalScrollBarVisibility="Auto">
                                         <StackPanel>
                                             <Border
-                                                Background="{StaticResource Aqua}"
-                                                BorderBrush="{StaticResource Ink}"
+                                                Background="{StaticResource AquaBrush}"
+                                                BorderBrush="{StaticResource InkBrush}"
                                                 BorderThickness="0,0,0,2"
                                                 Height="48">
                                                 <Grid>
@@ -135,21 +137,21 @@
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate>
                                                         <Border
-                                                            BorderBrush="{StaticResource Mint}"
+                                                            BorderBrush="{StaticResource MintBrush}"
                                                             BorderThickness="0,0,0,2"
                                                             MinHeight="52">
                                                             <Border.Style>
                                                                 <Style TargetType="Border">
                                                                     <Setter
                                                                         Property="Background"
-                                                                        Value="{StaticResource Glacier}" />
+                                                                        Value="{StaticResource GlacierBrush}" />
                                                                     <Style.Triggers>
                                                                         <DataTrigger
                                                                             Binding="{Binding IsWinner}"
                                                                             Value="True">
                                                                             <Setter
                                                                                 Property="Background"
-                                                                                Value="{StaticResource Frost}" />
+                                                                                Value="{StaticResource FrostBrush}" />
                                                                         </DataTrigger>
                                                                     </Style.Triggers>
                                                                 </Style>
@@ -245,7 +247,9 @@
                                                 Style="{StaticResource PixelTextStyle}"
                                                 FontSize="13"
                                                 TextWrapping="Wrap">
-                                                <Run Text="{Binding [MatchWinnerLabel], Source={StaticResource Localization}, Mode=OneWay}" />
+                                                <Run
+                                                    Text="{Binding [MatchWinnerLabel],
+                                                        Source={StaticResource Localization}, Mode=OneWay}" />
                                                 <Run Text="{Binding WinnerUsernames, Mode=OneWay}" />
                                             </TextBlock>
                                         </ScrollViewer>
@@ -272,7 +276,7 @@
                                             RelativeSource={RelativeSource AncestorType=Window}}"
                                         HorizontalAlignment="Right"
                                         Width="340"
-                                        Background="{StaticResource Aqua}" />
+                                        Background="{StaticResource AquaBrush}" />
                                 </Grid>
                             </Grid>
                         </Border>
