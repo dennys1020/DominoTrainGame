@@ -11,13 +11,13 @@ namespace DominoTrainGame.Client.View.Audio;
 internal sealed class AudioPlayer : IAudioPlayer
 {
     private const double MaximumVolume = 100;
-    private const string AudioFolderPath = @"assets\Audio";
-    private const string BackgroundMusicFileName = "background_music.mp3";
-    private const string ButtonClickFileName = "button_click.wav";
-    private const string TilePlayedFileName = "tile_played.wav";
-    private const string TurnStartedFileName = "turn_started.wav";
-    private const string RoundEndedFileName = "round_ended.wav";
-    private const string MatchFinishedFileName = "match_finished.wav";
+    private const string AudioFolderPath = @"Resources\Audio";
+    private const string BackgroundMusicFileName = "BackgroundMusic.mp3";
+    private const string ButtonClickFileName = "ButtonClick.wav";
+    private const string TilePlayedFileName = "TilePlayed.wav";
+    private const string TurnStartedFileName = "TurnStarted.wav";
+    private const string RoundEndedFileName = "RoundEnded.wav";
+    private const string MatchFinishedFileName = "MatchFinished.wav";
 
     private static readonly ITraceLog _logger;
 
