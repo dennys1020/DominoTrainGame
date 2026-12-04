@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.Resources.Localization;
 using DominoTrainGame.Client.ViewModel.Commands;
@@ -22,6 +23,7 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
     private const string MatchAbandonedMessageKey = nameof(UiStrings.MatchAbandonedMessage);
     private const int RoundNoticeSeconds = 3;
 
+    private static readonly ITraceLog _logger;
     private static readonly TimeSpan _roundNoticeDuration;
 
     private readonly IRemoteGameServices _gameServices;
@@ -43,6 +45,7 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
 
     static MatchViewModel()
     {
+        _logger = TraceLogManager.GetLogger(typeof(MatchViewModel));
         _roundNoticeDuration = TimeSpan.FromSeconds(RoundNoticeSeconds);
     }
 
@@ -52,9 +55,9 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
         IRemoteMatchServices matchServices,
         LobbyChatViewModel chat) : base(windowService)
     {
-        _gameServices = ArgumentGuard.NotNull(gameServices, nameof(gameServices));
-        _matchServices = ArgumentGuard.NotNull(matchServices, nameof(matchServices));
-        Chat = ArgumentGuard.NotNull(chat, nameof(chat));
+        _gameServices = ArgumentGuard.NotNull(gameServices, nameof(gameServices), _logger);
+        _matchServices = ArgumentGuard.NotNull(matchServices, nameof(matchServices), _logger);
+        Chat = ArgumentGuard.NotNull(chat, nameof(chat), _logger);
         _matchEvents = _matchServices.MatchEvents;
         _lobbyEvents = _gameServices.LobbyEvents;
 
@@ -94,7 +97,13 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
         }
         private set
         {
-            SetProperty(ref _enginePips, value);
+            bool hasChanged = HasChanged(_enginePips, value);
+            _enginePips = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -106,7 +115,13 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
         }
         private set
         {
-            SetProperty(ref _boneyardCount, value);
+            bool hasChanged = HasChanged(_boneyardCount, value);
+            _boneyardCount = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -118,7 +133,13 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
         }
         private set
         {
-            SetProperty(ref _isLocalPlayerTurn, value);
+            bool hasChanged = HasChanged(_isLocalPlayerTurn, value);
+            _isLocalPlayerTurn = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -130,7 +151,13 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
         }
         private set
         {
-            SetProperty(ref _turnPlayerUsername, value);
+            bool hasChanged = HasChanged(_turnPlayerUsername, value);
+            _turnPlayerUsername = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -142,7 +169,13 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
         }
         private set
         {
-            SetProperty(ref _lastRoundEnginePips, value);
+            bool hasChanged = HasChanged(_lastRoundEnginePips, value);
+            _lastRoundEnginePips = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -154,7 +187,14 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
         }
         private set
         {
-            SetProperty(ref _lastRoundWinnerUsername, value ?? string.Empty);
+            string newLastRoundWinnerUsername = value ?? string.Empty;
+            bool hasChanged = HasChanged(_lastRoundWinnerUsername, newLastRoundWinnerUsername);
+            _lastRoundWinnerUsername = newLastRoundWinnerUsername;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -166,7 +206,13 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
         }
         private set
         {
-            SetProperty(ref _hasRoundSummary, value);
+            bool hasChanged = HasChanged(_hasRoundSummary, value);
+            _hasRoundSummary = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -178,7 +224,13 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
         }
         private set
         {
-            SetProperty(ref _isRoundNoticeVisible, value);
+            bool hasChanged = HasChanged(_isRoundNoticeVisible, value);
+            _isRoundNoticeVisible = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -190,7 +242,13 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
         }
         private set
         {
-            SetProperty(ref _isReconnecting, value);
+            bool hasChanged = HasChanged(_isReconnecting, value);
+            _isReconnecting = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -414,13 +472,13 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
 
     private Task DrawTileAsync()
     {
-        Task drawTileTask = RunMoveAsync(() => _matchServices.DrawTileAsync());
+        Task drawTileTask = RunMoveAsync(_matchServices.DrawTileAsync);
         return drawTileTask;
     }
 
     private Task PassTurnAsync()
     {
-        Task passTurnTask = RunMoveAsync(() => _matchServices.PassTurnAsync());
+        Task passTurnTask = RunMoveAsync(_matchServices.PassTurnAsync);
         return passTurnTask;
     }
 

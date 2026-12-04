@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.Resources.Localization;
 using DominoTrainGame.Client.ViewModel.Commands;
@@ -22,6 +23,8 @@ public sealed class ProfileViewModel : ScreenViewModel
     private const string XAddressFormat = "https://x.com/{0}";
     private const string MemberSinceDateFormat = "d";
 
+    private static readonly ITraceLog _logger;
+
     private readonly IRemoteProfileServices _profileServices;
     private readonly ProfileOwner _profileOwner;
     private PlayerProfile _loadedProfile;
@@ -35,13 +38,18 @@ public sealed class ProfileViewModel : ScreenViewModel
     private int _totalPoints;
     private bool _isEditing;
 
+    static ProfileViewModel()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(ProfileViewModel));
+    }
+
     public ProfileViewModel(
         IWindowService windowService,
         IRemoteProfileServices profileServices,
         ProfileOwner profileOwner) : base(windowService)
     {
-        _profileServices = ArgumentGuard.NotNull(profileServices, nameof(profileServices));
-        _profileOwner = ArgumentGuard.NotNull(profileOwner, nameof(profileOwner));
+        _profileServices = ArgumentGuard.NotNull(profileServices, nameof(profileServices), _logger);
+        _profileOwner = ArgumentGuard.NotNull(profileOwner, nameof(profileOwner), _logger);
         _loadedProfile = PlayerProfile.Empty;
         _username = string.Empty;
         _biography = string.Empty;
@@ -70,10 +78,12 @@ public sealed class ProfileViewModel : ScreenViewModel
         }
         private set
         {
-            bool hasChanged = SetProperty(ref _isEditing, value);
+            bool hasChanged = HasChanged(_isEditing, value);
+            _isEditing = value;
 
             if (hasChanged)
             {
+                OnPropertyChanged();
                 OnPropertyChanged(nameof(IsViewing));
                 OnPropertyChanged(nameof(IsEditButtonVisible));
             }
@@ -92,7 +102,14 @@ public sealed class ProfileViewModel : ScreenViewModel
         }
         set
         {
-            SetProperty(ref _username, value ?? string.Empty);
+            string newUsername = value ?? string.Empty;
+            bool hasChanged = HasChanged(_username, newUsername);
+            _username = newUsername;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -104,7 +121,14 @@ public sealed class ProfileViewModel : ScreenViewModel
         }
         set
         {
-            SetProperty(ref _biography, value ?? string.Empty);
+            string newBiography = value ?? string.Empty;
+            bool hasChanged = HasChanged(_biography, newBiography);
+            _biography = newBiography;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -116,7 +140,14 @@ public sealed class ProfileViewModel : ScreenViewModel
         }
         set
         {
-            SetProperty(ref _instagramUsername, value ?? string.Empty);
+            string newInstagramUsername = value ?? string.Empty;
+            bool hasChanged = HasChanged(_instagramUsername, newInstagramUsername);
+            _instagramUsername = newInstagramUsername;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -128,7 +159,14 @@ public sealed class ProfileViewModel : ScreenViewModel
         }
         set
         {
-            SetProperty(ref _xUsername, value ?? string.Empty);
+            string newXUsername = value ?? string.Empty;
+            bool hasChanged = HasChanged(_xUsername, newXUsername);
+            _xUsername = newXUsername;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -140,7 +178,13 @@ public sealed class ProfileViewModel : ScreenViewModel
         }
         private set
         {
-            SetProperty(ref _memberSince, value);
+            bool hasChanged = HasChanged(_memberSince, value);
+            _memberSince = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -154,7 +198,13 @@ public sealed class ProfileViewModel : ScreenViewModel
         }
         private set
         {
-            SetProperty(ref _gamesPlayed, value);
+            bool hasChanged = HasChanged(_gamesPlayed, value);
+            _gamesPlayed = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -166,7 +216,13 @@ public sealed class ProfileViewModel : ScreenViewModel
         }
         private set
         {
-            SetProperty(ref _wins, value);
+            bool hasChanged = HasChanged(_wins, value);
+            _wins = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -178,7 +234,13 @@ public sealed class ProfileViewModel : ScreenViewModel
         }
         private set
         {
-            SetProperty(ref _totalPoints, value);
+            bool hasChanged = HasChanged(_totalPoints, value);
+            _totalPoints = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 

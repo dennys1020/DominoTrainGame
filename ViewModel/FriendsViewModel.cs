@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.Resources.Localization;
 using DominoTrainGame.Client.ViewModel.Commands;
@@ -27,6 +28,7 @@ public sealed class FriendsViewModel : ScreenViewModel, ISubscribingViewModel
     private const int MinimumSearchLength = 2;
     private const int EmptyCount = 0;
 
+    private static readonly ITraceLog _logger;
     private static readonly TimeSpan _searchDelay;
 
     private readonly IRemoteSocialServices _socialServices;
@@ -39,6 +41,7 @@ public sealed class FriendsViewModel : ScreenViewModel, ISubscribingViewModel
 
     static FriendsViewModel()
     {
+        _logger = TraceLogManager.GetLogger(typeof(FriendsViewModel));
         _searchDelay = TimeSpan.FromMilliseconds(SearchDelayMilliseconds);
     }
 
@@ -47,8 +50,8 @@ public sealed class FriendsViewModel : ScreenViewModel, ISubscribingViewModel
         IRemoteSocialServices socialServices,
         LocalizationViewModel localization) : base(windowService)
     {
-        _socialServices = ArgumentGuard.NotNull(socialServices, nameof(socialServices));
-        _localization = ArgumentGuard.NotNull(localization, nameof(localization));
+        _socialServices = ArgumentGuard.NotNull(socialServices, nameof(socialServices), _logger);
+        _localization = ArgumentGuard.NotNull(localization, nameof(localization), _logger);
         _isFriendsSelected = true;
         _friendUsername = string.Empty;
         _searchCancellation = new CancellationTokenSource();
@@ -71,7 +74,13 @@ public sealed class FriendsViewModel : ScreenViewModel, ISubscribingViewModel
         }
         set
         {
-            SetProperty(ref _isFriendsSelected, value);
+            bool hasChanged = HasChanged(_isFriendsSelected, value);
+            _isFriendsSelected = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -83,7 +92,13 @@ public sealed class FriendsViewModel : ScreenViewModel, ISubscribingViewModel
         }
         set
         {
-            SetProperty(ref _isRequestsSelected, value);
+            bool hasChanged = HasChanged(_isRequestsSelected, value);
+            _isRequestsSelected = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -95,7 +110,14 @@ public sealed class FriendsViewModel : ScreenViewModel, ISubscribingViewModel
         }
         set
         {
-            SetProperty(ref _friendUsername, value ?? string.Empty);
+            string newFriendUsername = value ?? string.Empty;
+            bool hasChanged = HasChanged(_friendUsername, newFriendUsername);
+            _friendUsername = newFriendUsername;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -152,14 +174,14 @@ public sealed class FriendsViewModel : ScreenViewModel, ISubscribingViewModel
 
     private async Task RefreshFriendsAsync()
     {
-        FriendListResult friendsResult = await RunWhileBusyAsync(() => _socialServices.GetFriendsAsync());
+        FriendListResult friendsResult = await RunWhileBusyAsync(_socialServices.GetFriendsAsync);
         bool isFriendListLoaded = friendsResult.Status == FriendActionResult.Success;
 
         if (isFriendListLoaded)
         {
             ShowFriends(friendsResult.Friends);
             PendingFriendshipListResult requestsResult = await RunWhileBusyAsync(
-                () => _socialServices.GetPendingRequestsAsync());
+                _socialServices.GetPendingRequestsAsync);
             ShowPendingRequests(requestsResult);
         }
         else

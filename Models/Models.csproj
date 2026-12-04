@@ -124,6 +124,12 @@
     <Compile Include="..\Shared\Networking\GameChannelCloser.cs">
       <Link>Networking\GameChannelCloser.cs</Link>
     </Compile>
+    <Compile Include="..\Shared\Time\IClock.cs">
+      <Link>Shared\IClock.cs</Link>
+    </Compile>
+    <Compile Include="..\Shared\Time\SystemClock.cs">
+      <Link>Shared\SystemClock.cs</Link>
+    </Compile>
     <Compile Include="Networking\GameConnectionFactory.cs" />
     <Compile Include="Networking\ServiceFailureMapping.cs" />
     <Compile Include="Networking\RemoteOperation.cs" />

@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Common;
@@ -12,15 +13,25 @@ namespace DominoTrainGame.Client.ViewModel;
 
 public sealed class LoginViewModel : ScreenViewModel
 {
+    private static readonly ITraceLog _logger;
+
     private readonly IRemoteAuthenticationServices _authenticationServices;
     private string _usernameOrEmail;
     private string _password;
+
+    static LoginViewModel()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(LoginViewModel));
+    }
 
     public LoginViewModel(
         IWindowService windowService,
         IRemoteAuthenticationServices authenticationServices) : base(windowService)
     {
-        _authenticationServices = ArgumentGuard.NotNull(authenticationServices, nameof(authenticationServices));
+        _authenticationServices = ArgumentGuard.NotNull(
+            authenticationServices,
+            nameof(authenticationServices),
+            _logger);
         _usernameOrEmail = string.Empty;
         _password = string.Empty;
 
@@ -41,7 +52,14 @@ public sealed class LoginViewModel : ScreenViewModel
         }
         set
         {
-            SetProperty(ref _usernameOrEmail, value ?? string.Empty);
+            string newUsernameOrEmail = value ?? string.Empty;
+            bool hasChanged = HasChanged(_usernameOrEmail, newUsernameOrEmail);
+            _usernameOrEmail = newUsernameOrEmail;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -53,7 +71,14 @@ public sealed class LoginViewModel : ScreenViewModel
         }
         set
         {
-            SetProperty(ref _password, value ?? string.Empty);
+            string newPassword = value ?? string.Empty;
+            bool hasChanged = HasChanged(_password, newPassword);
+            _password = newPassword;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 

@@ -20,10 +20,13 @@ public sealed class AvatarViewModel : ObservableViewModel
         }
         set
         {
-            bool hasChanged = SetProperty(ref _image, value ?? Array.Empty<byte>());
+            byte[] newImage = value ?? Array.Empty<byte>();
+            bool hasChanged = HasChanged(_image, newImage);
+            _image = newImage;
 
             if (hasChanged)
             {
+                OnPropertyChanged();
                 OnPropertyChanged(nameof(HasImage));
             }
         }

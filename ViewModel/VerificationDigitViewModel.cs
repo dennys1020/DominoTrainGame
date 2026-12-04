@@ -14,7 +14,14 @@ public sealed class VerificationDigitViewModel : ObservableViewModel
         }
         set
         {
-            SetProperty(ref _text, value ?? string.Empty);
+            string newText = value ?? string.Empty;
+            bool hasChanged = HasChanged(_text, newText);
+            _text = newText;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 }

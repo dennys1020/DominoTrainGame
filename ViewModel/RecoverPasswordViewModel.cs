@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.Resources.Localization;
 using DominoTrainGame.Client.ViewModel.Commands;
@@ -20,6 +21,8 @@ public sealed class RecoverPasswordViewModel : ScreenViewModel
     private const string PasswordMismatchMessageKey = nameof(UiStrings.PasswordMismatchMessage);
     private const string PasswordChangedMessageKey = nameof(UiStrings.PasswordChangedMessage);
 
+    private static readonly ITraceLog _logger;
+
     private readonly IRemoteAuthenticationServices _authenticationServices;
     private readonly LocalizationViewModel _localization;
     private string _identifier = string.Empty;
@@ -29,13 +32,21 @@ public sealed class RecoverPasswordViewModel : ScreenViewModel
     private string _message = string.Empty;
     private bool _isIdentifyStep = true;
 
+    static RecoverPasswordViewModel()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(RecoverPasswordViewModel));
+    }
+
     public RecoverPasswordViewModel(
         IWindowService windowService,
         IRemoteAuthenticationServices authenticationServices,
         LocalizationViewModel localization) : base(windowService)
     {
-        _authenticationServices = ArgumentGuard.NotNull(authenticationServices, nameof(authenticationServices));
-        _localization = ArgumentGuard.NotNull(localization, nameof(localization));
+        _authenticationServices = ArgumentGuard.NotNull(
+            authenticationServices,
+            nameof(authenticationServices),
+            _logger);
+        _localization = ArgumentGuard.NotNull(localization, nameof(localization), _logger);
 
         SendCodeCommand = new AsyncRelayCommand(SendCodeAsync);
         UpdatePasswordCommand = new AsyncRelayCommand(UpdatePasswordAsync);
@@ -49,7 +60,13 @@ public sealed class RecoverPasswordViewModel : ScreenViewModel
         }
         set
         {
-            SetProperty(ref _identifier, value);
+            bool hasChanged = HasChanged(_identifier, value);
+            _identifier = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -61,7 +78,13 @@ public sealed class RecoverPasswordViewModel : ScreenViewModel
         }
         set
         {
-            SetProperty(ref _verificationCode, value);
+            bool hasChanged = HasChanged(_verificationCode, value);
+            _verificationCode = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -73,7 +96,13 @@ public sealed class RecoverPasswordViewModel : ScreenViewModel
         }
         set
         {
-            SetProperty(ref _newPassword, value);
+            bool hasChanged = HasChanged(_newPassword, value);
+            _newPassword = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -85,7 +114,13 @@ public sealed class RecoverPasswordViewModel : ScreenViewModel
         }
         set
         {
-            SetProperty(ref _confirmPassword, value);
+            bool hasChanged = HasChanged(_confirmPassword, value);
+            _confirmPassword = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -97,7 +132,13 @@ public sealed class RecoverPasswordViewModel : ScreenViewModel
         }
         private set
         {
-            SetProperty(ref _message, value);
+            bool hasChanged = HasChanged(_message, value);
+            _message = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -109,10 +150,12 @@ public sealed class RecoverPasswordViewModel : ScreenViewModel
         }
         private set
         {
-            bool hasChanged = SetProperty(ref _isIdentifyStep, value);
+            bool hasChanged = HasChanged(_isIdentifyStep, value);
+            _isIdentifyStep = value;
 
             if (hasChanged)
             {
+                OnPropertyChanged();
                 OnPropertyChanged(nameof(IsPasswordStep));
             }
         }
