@@ -1,5 +1,6 @@
 using System;
 using System.ServiceModel;
+using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Server.Application.UseCases;
@@ -14,11 +15,18 @@ namespace DominoTrainGame.Server.Service.GameServices;
 [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single, ConcurrencyMode = ConcurrencyMode.Multiple)]
 public sealed class AuthenticationService : IAuthenticationService
 {
+    private static readonly ITraceLog _logger;
+
     private readonly ILoginUseCases _loginUseCases;
     private readonly IGuestLoginUseCases _guestLoginUseCases;
     private readonly ISignUpUseCases _signUpUseCases;
     private readonly PlayerSessionManager<IGameClientCallback> _lobbySessionManager;
     private readonly ServiceFaultTranslator _faultTranslator;
+
+    static AuthenticationService()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(AuthenticationService));
+    }
 
     public AuthenticationService(
         ILoginUseCases loginUseCases,
@@ -27,11 +35,11 @@ public sealed class AuthenticationService : IAuthenticationService
         PlayerSessionManager<IGameClientCallback> lobbySessionManager,
         ServiceFaultTranslator faultTranslator)
     {
-        _loginUseCases = ArgumentGuard.NotNull(loginUseCases, nameof(loginUseCases));
-        _guestLoginUseCases = ArgumentGuard.NotNull(guestLoginUseCases, nameof(guestLoginUseCases));
-        _signUpUseCases = ArgumentGuard.NotNull(signUpUseCases, nameof(signUpUseCases));
-        _lobbySessionManager = ArgumentGuard.NotNull(lobbySessionManager, nameof(lobbySessionManager));
-        _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator));
+        _loginUseCases = ArgumentGuard.NotNull(loginUseCases, nameof(loginUseCases), _logger);
+        _guestLoginUseCases = ArgumentGuard.NotNull(guestLoginUseCases, nameof(guestLoginUseCases), _logger);
+        _signUpUseCases = ArgumentGuard.NotNull(signUpUseCases, nameof(signUpUseCases), _logger);
+        _lobbySessionManager = ArgumentGuard.NotNull(lobbySessionManager, nameof(lobbySessionManager), _logger);
+        _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator), _logger);
     }
 
     public LoginResponse LogIn(LoginRequest request)

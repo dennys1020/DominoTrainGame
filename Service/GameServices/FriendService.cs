@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.ServiceModel;
+using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.Results;
@@ -17,18 +18,25 @@ namespace DominoTrainGame.Server.Service.GameServices;
 [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single, ConcurrencyMode = ConcurrencyMode.Multiple)]
 public sealed class FriendService : IFriendService
 {
+    private static readonly ITraceLog _logger;
+
     private readonly IFriendUseCases _friendUseCases;
     private readonly PlayerSessionManager<ISocialClientCallback> _socialSessionManager;
     private readonly ServiceFaultTranslator _faultTranslator;
+
+    static FriendService()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(FriendService));
+    }
 
     public FriendService(
         IFriendUseCases friendUseCases,
         PlayerSessionManager<ISocialClientCallback> socialSessionManager,
         ServiceFaultTranslator faultTranslator)
     {
-        _friendUseCases = ArgumentGuard.NotNull(friendUseCases, nameof(friendUseCases));
-        _socialSessionManager = ArgumentGuard.NotNull(socialSessionManager, nameof(socialSessionManager));
-        _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator));
+        _friendUseCases = ArgumentGuard.NotNull(friendUseCases, nameof(friendUseCases), _logger);
+        _socialSessionManager = ArgumentGuard.NotNull(socialSessionManager, nameof(socialSessionManager), _logger);
+        _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator), _logger);
         _socialSessionManager.PlayerConnected += HandlePlayerConnected;
         _socialSessionManager.PlayerDisconnected += HandlePlayerDisconnected;
     }

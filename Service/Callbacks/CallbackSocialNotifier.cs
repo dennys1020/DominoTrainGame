@@ -1,3 +1,4 @@
+using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Service.Contracts;
 using DominoTrainGame.Server.Service.DataContracts;
@@ -9,16 +10,23 @@ namespace DominoTrainGame.Server.Service.Callbacks;
 
 public sealed class CallbackSocialNotifier : ISocialNotifier
 {
+    private static readonly ITraceLog _logger;
+
     private readonly PlayerSessionRegistry<ISocialClientCallback> _socialSessions;
+
+    static CallbackSocialNotifier()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(CallbackSocialNotifier));
+    }
 
     public CallbackSocialNotifier(PlayerSessionRegistry<ISocialClientCallback> socialSessions)
     {
-        _socialSessions = ArgumentGuard.NotNull(socialSessions, nameof(socialSessions));
+        _socialSessions = ArgumentGuard.NotNull(socialSessions, nameof(socialSessions), _logger);
     }
 
     public void NotifyFriendStatusChanged(FriendStatusNotice notice)
     {
-        ArgumentGuard.ThrowIfNull(notice, nameof(notice));
+        ArgumentGuard.ThrowIfNull(notice, nameof(notice), _logger);
 
         FriendStatusMessage message = new FriendStatusMessage
         {

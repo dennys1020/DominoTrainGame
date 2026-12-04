@@ -5,6 +5,7 @@ using System.Data.Entity.Core;
 using System.Data.Entity.Infrastructure;
 using System.Data.Entity.Validation;
 using System.Data.SqlClient;
+using log4net;
 using DominoTrainGame.Server.Application.Errors;
 using DominoTrainGame.Shared.Guards;
 
@@ -18,10 +19,12 @@ public sealed class DatabaseExecutor
     private const int DuplicateConstraintKeyErrorNumber = 2627;
     private const int TruncatedValueErrorNumber = 8152;
 
+    private static readonly ILog _logger;
     private static readonly HashSet<int> _integrityErrorNumbers;
 
     static DatabaseExecutor()
     {
+        _logger = LogManager.GetLogger(typeof(DatabaseExecutor));
         _integrityErrorNumbers = new HashSet<int>
         {
             NullValueErrorNumber,
@@ -34,7 +37,7 @@ public sealed class DatabaseExecutor
 
     public TResult Execute<TResult>(Func<DominoGameDBEntities, TResult> operation)
     {
-        ArgumentGuard.ThrowIfNull(operation, nameof(operation));
+        ArgumentGuard.ThrowIfNull(operation, nameof(operation), _logger);
 
         TResult result = Execute<Func<DominoGameDBEntities, TResult>, TResult>(RunOperation, operation);
         return result;
@@ -42,7 +45,7 @@ public sealed class DatabaseExecutor
 
     public TResult Execute<TData, TResult>(Func<DominoGameDBEntities, TData, TResult> operation, TData operationInput)
     {
-        ArgumentGuard.ThrowIfNull(operation, nameof(operation));
+        ArgumentGuard.ThrowIfNull(operation, nameof(operation), _logger);
 
         TResult result;
 
