@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using log4net.Ext.Trace;
 using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Rules;
 
@@ -10,12 +11,15 @@ public sealed class MatchState
     private const int EnginePipsStep = 1;
     private const int InitialScore = 0;
 
+    private static readonly ITraceLog _logger;
+
     private readonly List<int> _playerIds;
     private readonly Dictionary<int, int> _scoresByPlayerId = new Dictionary<int, int>();
     private readonly Dictionary<int, int> _lastRoundScoresByPlayerId = new Dictionary<int, int>();
 
     static MatchState()
     {
+        _logger = TraceLogManager.GetLogger(typeof(MatchState));
         Empty = new MatchState();
     }
 
@@ -25,14 +29,14 @@ public sealed class MatchState
         DominoSet dominoSet,
         IReadOnlyList<Tile> shuffledTiles)
     {
-        ArgumentGuard.ThrowIfNull(playerIds, nameof(playerIds));
-        ArgumentGuard.ThrowIfNull(dominoSet, nameof(dominoSet));
+        ArgumentGuard.ThrowIfNull(playerIds, nameof(playerIds), _logger);
+        ArgumentGuard.ThrowIfNull(dominoSet, nameof(dominoSet), _logger);
         ArgumentGuard.ThrowIfOutOfRange(
             !dominoSet.SupportsPlayerCount(playerIds.Count),
             nameof(playerIds),
             "The domino set does not support that number of players.");
 
-        Code = ArgumentGuard.NotNull(code, nameof(code));
+        Code = ArgumentGuard.NotNull(code, nameof(code), _logger);
         DominoSet = dominoSet;
         _playerIds = new List<int>(playerIds);
         SyncRoot = new object();
@@ -93,7 +97,7 @@ public sealed class MatchState
 
     public void StartNextRound(IReadOnlyList<Tile> shuffledTiles)
     {
-        ArgumentGuard.ThrowIfNull(shuffledTiles, nameof(shuffledTiles));
+        ArgumentGuard.ThrowIfNull(shuffledTiles, nameof(shuffledTiles), _logger);
 
         bool canStartNextRound = CurrentRound.IsFinished && HasNextRound;
 

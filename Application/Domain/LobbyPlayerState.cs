@@ -1,3 +1,4 @@
+using log4net.Ext.Trace;
 using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Domain;
@@ -6,14 +7,17 @@ public sealed class LobbyPlayerState
 {
     private const bool EmptyReadyState = false;
 
+    private static readonly ITraceLog _logger;
+
     static LobbyPlayerState()
     {
+        _logger = TraceLogManager.GetLogger(typeof(LobbyPlayerState));
         Empty = new LobbyPlayerState(PlayerIdentity.Empty, EmptyReadyState);
     }
 
     public LobbyPlayerState(PlayerIdentity member, bool isReady)
     {
-        Member = ArgumentGuard.NotNull(member, nameof(member));
+        Member = ArgumentGuard.NotNull(member, nameof(member), _logger);
         IsReady = isReady;
     }
 

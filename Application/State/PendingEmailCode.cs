@@ -1,4 +1,5 @@
 using System;
+using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Shared.Guards;
@@ -11,6 +12,8 @@ public sealed class PendingEmailCode
     private const int MaximumFailedAttempts = 5;
     private const int CodeLifetimeMinutes = 10;
 
+    private static readonly ITraceLog _logger;
+
     private readonly string _verificationCode;
     private readonly DateTime _expiresAt;
     private readonly DateTime _resendAvailableAt;
@@ -19,6 +22,7 @@ public sealed class PendingEmailCode
 
     static PendingEmailCode()
     {
+        _logger = TraceLogManager.GetLogger(typeof(PendingEmailCode));
         Empty = new PendingEmailCode(
             new PlayerRegistration(string.Empty, string.Empty, string.Empty),
             string.Empty,
@@ -27,7 +31,7 @@ public sealed class PendingEmailCode
 
     public PendingEmailCode(PlayerRegistration playerRegistration, string verificationCode, DateTime sentAt)
     {
-        Registration = ArgumentGuard.NotNull(playerRegistration, nameof(playerRegistration));
+        Registration = ArgumentGuard.NotNull(playerRegistration, nameof(playerRegistration), _logger);
         _verificationCode = verificationCode ?? string.Empty;
         _expiresAt = sentAt.AddMinutes(CodeLifetimeMinutes);
         _resendAvailableAt = GameRules.CalculateResendAvailableAt(sentAt);

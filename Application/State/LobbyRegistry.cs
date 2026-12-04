@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.Results;
@@ -10,19 +11,26 @@ namespace DominoTrainGame.Server.Application.State;
 
 public sealed class LobbyRegistry
 {
+    private static readonly ITraceLog _logger;
+
     private readonly ILobbyCodeGenerator _codeGenerator;
     private readonly Dictionary<string, LobbyState> _lobbiesByCode =
         new Dictionary<string, LobbyState>(StringComparer.Ordinal);
     private readonly object _lobbiesLock = new object();
 
+    static LobbyRegistry()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(LobbyRegistry));
+    }
+
     public LobbyRegistry(ILobbyCodeGenerator codeGenerator)
     {
-        _codeGenerator = ArgumentGuard.NotNull(codeGenerator, nameof(codeGenerator));
+        _codeGenerator = ArgumentGuard.NotNull(codeGenerator, nameof(codeGenerator), _logger);
     }
 
     public LobbyState Create(PlayerIdentity host)
     {
-        ArgumentGuard.ThrowIfNull(host, nameof(host));
+        ArgumentGuard.ThrowIfNull(host, nameof(host), _logger);
 
         LobbyState createdLobby = LobbyState.Empty;
 
@@ -39,7 +47,7 @@ public sealed class LobbyRegistry
 
     public LobbyOutcome<JoinLobbyStatus> Join(PlayerIdentity member, string code)
     {
-        ArgumentGuard.ThrowIfNull(member, nameof(member));
+        ArgumentGuard.ThrowIfNull(member, nameof(member), _logger);
 
         LobbyOutcome<JoinLobbyStatus> lobbyJoin;
 
@@ -77,7 +85,7 @@ public sealed class LobbyRegistry
 
     public LobbyOutcome<SelectDominoSetStatus> SelectDominoSet(int playerId, DominoSet dominoSet)
     {
-        ArgumentGuard.ThrowIfNull(dominoSet, nameof(dominoSet));
+        ArgumentGuard.ThrowIfNull(dominoSet, nameof(dominoSet), _logger);
 
         LobbyOutcome<SelectDominoSetStatus> dominoSetSelection;
 

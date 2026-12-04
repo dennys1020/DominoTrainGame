@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Shared.Common;
 using DominoTrainGame.Shared.Guards;
@@ -11,6 +12,8 @@ public sealed class RoundState
 {
     private const int TurnStep = 1;
 
+    private static readonly ITraceLog _logger;
+
     private readonly List<int> _playerIds;
     private readonly Dictionary<int, List<Tile>> _handsByPlayerId;
     private readonly Dictionary<int, Train> _trainsByOwnerId;
@@ -20,13 +23,14 @@ public sealed class RoundState
 
     static RoundState()
     {
+        _logger = TraceLogManager.GetLogger(typeof(RoundState));
         Empty = new RoundState();
     }
 
     public RoundState(IReadOnlyList<int> playerIds, IReadOnlyList<Tile> shuffledTiles, int enginePips, int handSize)
     {
-        ArgumentGuard.ThrowIfNull(playerIds, nameof(playerIds));
-        ArgumentGuard.ThrowIfNull(shuffledTiles, nameof(shuffledTiles));
+        ArgumentGuard.ThrowIfNull(playerIds, nameof(playerIds), _logger);
+        ArgumentGuard.ThrowIfNull(shuffledTiles, nameof(shuffledTiles), _logger);
 
         EngineTile = new Tile(enginePips, enginePips);
         List<Tile> remainingTiles = GetTilesWithoutEngine(shuffledTiles);
@@ -92,7 +96,7 @@ public sealed class RoundState
 
     public PlayTileStatus PlayTile(int playerId, Tile tile, int trainOwnerId)
     {
-        ArgumentGuard.ThrowIfNull(tile, nameof(tile));
+        ArgumentGuard.ThrowIfNull(tile, nameof(tile), _logger);
 
         List<Tile> currentHand = CurrentHand;
         int tileIndex = FindTileIndex(currentHand, tile);
