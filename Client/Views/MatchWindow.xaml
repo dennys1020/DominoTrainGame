@@ -9,7 +9,6 @@
     Style="{StaticResource MatchWindowStyle}"
     WindowStartupLocation="CenterScreen">
     <Window.Resources>
-        <BooleanToVisibilityConverter x:Key="BoardVisibility" />
         <DataTemplate x:Key="TrainTileTemplate">
             <Border Style="{StaticResource TrainTileBorderStyle}">
                 <Grid>
@@ -19,7 +18,7 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <ContentControl Content="{Binding LeftPips}" Style="{StaticResource SideDominoHalfStyle}" />
-                    <Rectangle Grid.Column="1" Fill="{StaticResource Ink}" />
+                    <Rectangle Grid.Column="1" Fill="{StaticResource InkBrush}" />
                     <ContentControl
                         Grid.Column="2"
                         Content="{Binding RightPips}"
@@ -39,7 +38,7 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
                     <ContentControl Content="{Binding LeftPips}" Style="{StaticResource DominoHalfStyle}" />
-                    <Rectangle Grid.Row="1" Fill="{StaticResource Ink}" />
+                    <Rectangle Grid.Row="1" Fill="{StaticResource InkBrush}" />
                     <ContentControl
                         Grid.Row="2"
                         Content="{Binding RightPips}"
@@ -63,13 +62,13 @@
                             Text="{Binding [MatchMexicanTrainLabel], Source={StaticResource Localization}}"
                             Style="{StaticResource TrainLabelStyle}"
                             Visibility="{Binding IsMexicanTrain,
-                                Converter={StaticResource BoardVisibility},
+                                Converter={StaticResource BooleanToVisibilityConverter},
                                 FallbackValue=Collapsed}" />
                         <TextBlock
                             Text="{Binding [MatchOpenTrainLabel], Source={StaticResource Localization}}"
                             Style="{StaticResource TrainBadgeStyle}"
                             Visibility="{Binding IsOpen,
-                                Converter={StaticResource BoardVisibility},
+                                Converter={StaticResource BooleanToVisibilityConverter},
                                 FallbackValue=Collapsed}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -77,7 +76,7 @@
                             Text="{Binding HiddenTileCount, StringFormat=+{0}}"
                             Style="{StaticResource HiddenTilesCountStyle}"
                             Visibility="{Binding HasHiddenTiles,
-                                Converter={StaticResource BoardVisibility},
+                                Converter={StaticResource BooleanToVisibilityConverter},
                                 FallbackValue=Collapsed}" />
                         <ItemsControl
                             ItemsSource="{Binding VisibleTiles}"
@@ -132,7 +131,7 @@
                             Content="{Binding [MatchLeaveButtonLabel], Source={StaticResource Localization}}"
                             Command="{Binding LeaveMatchCommand}"
                             Style="{StaticResource MatchSmallButtonStyle}"
-                            Background="{StaticResource Frost}"
+                            Background="{StaticResource FrostBrush}"
                             VerticalAlignment="Center" />
                         <Button
                             DockPanel.Dock="Right"
@@ -140,7 +139,7 @@
                             Content="{Binding [MatchTutorialButtonLabel], Source={StaticResource Localization}}"
                             Command="{Binding TutorialCommand}"
                             Style="{StaticResource MatchSmallButtonStyle}"
-                            Background="{StaticResource Frost}"
+                            Background="{StaticResource FrostBrush}"
                             VerticalAlignment="Center" />
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Rectangle
@@ -162,10 +161,15 @@
                             <TextBlock
                                 Style="{StaticResource MatchHeaderStatStyle}"
                                 Margin="40,0,0,0"
-                                Visibility="{Binding HasRoundSummary, Converter={StaticResource BoardVisibility}}">
-                                <Run Text="{Binding [RoundEndedLabel], Source={StaticResource Localization}, Mode=OneWay}" />
+                                Visibility="{Binding HasRoundSummary,
+                                    Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <Run
+                                    Text="{Binding [RoundEndedLabel],
+                                        Source={StaticResource Localization}, Mode=OneWay}" />
                                 <Run Text="{Binding LastRoundEnginePips, Mode=OneWay}" />
-                                <Run Text="{Binding [RoundWinnerLabel], Source={StaticResource Localization}, Mode=OneWay}" />
+                                <Run
+                                    Text="{Binding [RoundWinnerLabel],
+                                        Source={StaticResource Localization}, Mode=OneWay}" />
                                 <Run Text="{Binding LastRoundWinnerUsername, Mode=OneWay}" />
                             </TextBlock>
                         </StackPanel>
@@ -176,7 +180,7 @@
                             <ColumnDefinition Width="280" />
                         </Grid.ColumnDefinitions>
                         <Grid Margin="0,0,16,0">
-                            <Border Background="{StaticResource Ink}" Margin="8,8,0,0" />
+                            <Border Background="{StaticResource InkBrush}" Margin="8,8,0,0" />
                             <Border Style="{StaticResource MatchCardStyle}" Margin="0,0,8,8" Padding="20">
                                 <DockPanel>
                                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,16">
@@ -195,7 +199,7 @@
                                                 <ContentControl
                                                     Content="{Binding EnginePips}"
                                                     Style="{StaticResource SideDominoHalfStyle}" />
-                                                <Rectangle Grid.Column="1" Fill="{StaticResource Ink}" />
+                                                <Rectangle Grid.Column="1" Fill="{StaticResource InkBrush}" />
                                                 <ContentControl
                                                     Grid.Column="2"
                                                     Content="{Binding EnginePips}"
@@ -212,7 +216,7 @@
                             </Border>
                         </Grid>
                         <Grid Grid.Column="1">
-                            <Border Background="{StaticResource Ink}" Margin="8,8,0,0" />
+                            <Border Background="{StaticResource InkBrush}" Margin="8,8,0,0" />
                             <Border Style="{StaticResource MatchCardStyle}" Margin="0,0,8,8" Padding="16">
                                 <DockPanel>
                                     <Border DockPanel.Dock="Top" Style="{StaticResource TurnBannerStyle}">
@@ -222,7 +226,7 @@
                                                     Source={StaticResource Localization}}"
                                                 Style="{StaticResource TrainLabelStyle}"
                                                 Visibility="{Binding IsLocalPlayerTurn,
-                                                    Converter={StaticResource BoardVisibility},
+                                                    Converter={StaticResource BooleanToVisibilityConverter},
                                                     FallbackValue=Collapsed}" />
                                             <StackPanel Style="{StaticResource WaitingTurnPanelStyle}">
                                                 <TextBlock
@@ -252,7 +256,7 @@
                         </Grid>
                     </Grid>
                     <Grid Grid.Row="2">
-                        <Border Background="{StaticResource Ink}" Margin="8,8,0,0" />
+                        <Border Background="{StaticResource InkBrush}" Margin="8,8,0,0" />
                         <Border Style="{StaticResource MatchCardStyle}" Margin="0,0,8,8" Padding="16">
                             <DockPanel>
                                 <StackPanel DockPanel.Dock="Right" Width="220" VerticalAlignment="Center">
@@ -261,13 +265,13 @@
                                         Command="{Binding DrawTileCommand}"
                                         IsEnabled="{Binding IsLocalPlayerTurn}"
                                         Style="{StaticResource MatchButtonStyle}"
-                                        Background="{StaticResource Aqua}" />
+                                        Background="{StaticResource AquaBrush}" />
                                     <Button
                                         Content="{Binding [MatchPassButtonLabel], Source={StaticResource Localization}}"
                                         Command="{Binding PassTurnCommand}"
                                         IsEnabled="{Binding IsLocalPlayerTurn}"
                                         Style="{StaticResource MatchButtonStyle}"
-                                        Background="{StaticResource Frost}"
+                                        Background="{StaticResource FrostBrush}"
                                         Margin="0,12,0,0" />
                                 </StackPanel>
                                 <TextBlock
@@ -291,10 +295,12 @@
                         </Border>
                     </Grid>
                 </Grid>
-                <Grid Visibility="{Binding IsRoundNoticeVisible, Converter={StaticResource BoardVisibility}}">
-                    <Rectangle Fill="{StaticResource Ink}" Opacity="0.55" />
+                <Grid
+                    Visibility="{Binding IsRoundNoticeVisible,
+                        Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Rectangle Fill="{StaticResource InkBrush}" Opacity="0.55" />
                     <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Border Background="{StaticResource Ink}" Margin="8,8,0,0" />
+                        <Border Background="{StaticResource InkBrush}" Margin="8,8,0,0" />
                         <Border Style="{StaticResource MatchCardStyle}" Margin="0,0,8,8" MinWidth="480">
                             <StackPanel AutomationProperties.LiveSetting="Assertive">
                                 <TextBlock
@@ -302,25 +308,31 @@
                                     FontSize="16"
                                     TextAlignment="Center"
                                     Margin="0,0,0,20">
-                                    <Run Text="{Binding [RoundNoticeTitle], Source={StaticResource Localization}, Mode=OneWay}" />
+                                    <Run
+                                        Text="{Binding [RoundNoticeTitle],
+                                            Source={StaticResource Localization}, Mode=OneWay}" />
                                     <Run Text="{Binding LastRoundEnginePips, Mode=OneWay}" />
                                 </TextBlock>
                                 <TextBlock Style="{StaticResource MatchSectionStyle}" TextAlignment="Center">
-                                    <Run Text="{Binding [RoundNoticeWinnerLabel], Source={StaticResource Localization}, Mode=OneWay}" />
+                                    <Run
+                                        Text="{Binding [RoundNoticeWinnerLabel],
+                                            Source={StaticResource Localization}, Mode=OneWay}" />
                                     <Run Text="{Binding LastRoundWinnerUsername, Mode=OneWay}" />
                                 </TextBlock>
                                 <TextBlock Style="{StaticResource MatchSectionStyle}" TextAlignment="Center" Margin="0">
-                                    <Run Text="{Binding [RoundNoticeNextRoundLabel], Source={StaticResource Localization}, Mode=OneWay}" />
+                                    <Run
+                                        Text="{Binding [RoundNoticeNextRoundLabel],
+                                            Source={StaticResource Localization}, Mode=OneWay}" />
                                     <Run Text="{Binding EnginePips, Mode=OneWay}" />
                                 </TextBlock>
                             </StackPanel>
                         </Border>
                     </Grid>
                 </Grid>
-                <Grid Visibility="{Binding IsReconnecting, Converter={StaticResource BoardVisibility}}">
-                    <Rectangle Fill="{StaticResource Ink}" Opacity="0.55" />
+                <Grid Visibility="{Binding IsReconnecting, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Rectangle Fill="{StaticResource InkBrush}" Opacity="0.55" />
                     <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Border Background="{StaticResource Ink}" Margin="8,8,0,0" />
+                        <Border Background="{StaticResource InkBrush}" Margin="8,8,0,0" />
                         <Border Style="{StaticResource MatchCardStyle}" Margin="0,0,8,8" MinWidth="480">
                             <TextBlock
                                 Text="{Binding [ReconnectingMessage], Source={StaticResource Localization}}"

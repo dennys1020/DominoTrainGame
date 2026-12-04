@@ -7,12 +7,9 @@
     Title="{Binding [GameTitle], Source={StaticResource Localization}}"
     Height="800"
     WindowStartupLocation="CenterScreen"
-    Background="{StaticResource Glacier}"
+    Background="{StaticResource GlacierBrush}"
     Style="{StaticResource AppWindowStyle}">
-    <Window.Resources>
-        <BooleanToVisibilityConverter x:Key="AccountFeaturesVisibility" />
-    </Window.Resources>
-    <Grid Background="{StaticResource Glacier}">
+    <Grid Background="{StaticResource GlacierBrush}">
         <Rectangle
             IsHitTestVisible="False"
             Fill="{StaticResource MenuLandscapeBrush}"
@@ -61,8 +58,18 @@
                         Style="{StaticResource PixelArtStyle}"
                         Width="20"
                         Height="20" />
-                    <Rectangle Canvas.Left="1076" Canvas.Top="166" Width="8" Height="8" Fill="{StaticResource Mint}" />
-                    <Rectangle Canvas.Left="216" Canvas.Top="256" Width="8" Height="8" Fill="{StaticResource Mint}" />
+                    <Rectangle
+                        Canvas.Left="1076"
+                        Canvas.Top="166"
+                        Width="8"
+                        Height="8"
+                        Fill="{StaticResource MintBrush}" />
+                    <Rectangle
+                        Canvas.Left="216"
+                        Canvas.Top="256"
+                        Width="8"
+                        Height="8"
+                        Fill="{StaticResource MintBrush}" />
                 </Canvas>
                 <StackPanel Margin="32,32,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
                     <Button
@@ -72,7 +79,7 @@
                             RelativeSource={RelativeSource AncestorType=Window}}"
                         Visibility="{Binding DataContext.AreAccountFeaturesAvailable,
                             RelativeSource={RelativeSource AncestorType=Window},
-                            Converter={StaticResource AccountFeaturesVisibility}}"
+                            Converter={StaticResource BooleanToVisibilityConverter}}"
                         ToolTip="{Binding [ProfileLabel], Source={StaticResource Localization}}">
                         <controls:PlayerAvatar
                             Width="41"
@@ -87,7 +94,7 @@
                             RelativeSource={RelativeSource AncestorType=Window}}"
                         Visibility="{Binding DataContext.AreAccountFeaturesAvailable,
                             RelativeSource={RelativeSource AncestorType=Window},
-                            Converter={StaticResource AccountFeaturesVisibility}}"
+                            Converter={StaticResource BooleanToVisibilityConverter}}"
                         IsEnabled="{Binding DataContext.IsIdle,
                             RelativeSource={RelativeSource AncestorType=Window}}"
                         ToolTip="{Binding [FriendsLabel], Source={StaticResource Localization}}">
@@ -125,7 +132,7 @@
                             Margin="5,5,0,0"
                             Style="{StaticResource PixelTextStyle}"
                             FontSize="48"
-                            Foreground="{StaticResource Mint}"
+                            Foreground="{StaticResource MintBrush}"
                             IsHitTestVisible="False" />
                         <TextBlock
                             Text="{Binding [GameTitle], Source={StaticResource Localization}}"
@@ -133,16 +140,16 @@
                             FontSize="48" />
                     </Grid>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,38">
-                        <Rectangle Width="40" Height="6" Fill="{StaticResource Mint}" Margin="0,0,8,0" />
-                        <Rectangle Width="40" Height="6" Fill="{StaticResource Seafoam}" Margin="0,0,8,0" />
-                        <Rectangle Width="40" Height="6" Fill="{StaticResource Aqua}" />
+                        <Rectangle Width="40" Height="6" Fill="{StaticResource MintBrush}" Margin="0,0,8,0" />
+                        <Rectangle Width="40" Height="6" Fill="{StaticResource SeafoamBrush}" Margin="0,0,8,0" />
+                        <Rectangle Width="40" Height="6" Fill="{StaticResource AquaBrush}" />
                     </StackPanel>
                     <Button
                         Content="{Binding [PlayButtonLabel], Source={StaticResource Localization}}"
                         Command="{Binding DataContext.NewGameCommand,
                             RelativeSource={RelativeSource AncestorType=Window}}"
                         Style="{StaticResource PixelButtonStyle}"
-                        Background="{StaticResource Aqua}"
+                        Background="{StaticResource AquaBrush}"
                         FontSize="18"
                         Width="380"
                         Height="76"
@@ -150,7 +157,7 @@
                     <Button
                         Content="{Binding [LogOutButtonLabel], Source={StaticResource Localization}}"
                         Style="{StaticResource PixelButtonStyle}"
-                        Background="{StaticResource Mist}"
+                        Background="{StaticResource MistBrush}"
                         FontSize="13"
                         Width="380"
                         Height="58"

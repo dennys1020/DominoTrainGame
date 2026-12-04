@@ -14,30 +14,29 @@
     SnapsToDevicePixels="True"
     MouseLeftButtonDown="OnWindowMouseLeftButtonDown">
     <Window.Resources>
-        <BooleanToVisibilityConverter x:Key="MessageButtonsVisibility" />
         <Style x:Key="AccentBorderStyle" TargetType="Border">
-            <Setter Property="Background" Value="{StaticResource Aqua}" />
+            <Setter Property="Background" Value="{StaticResource AquaBrush}" />
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsError}" Value="True">
-                    <Setter Property="Background" Value="{StaticResource Danger}" />
+                    <Setter Property="Background" Value="{StaticResource DangerBrush}" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsConfirmation}" Value="True">
-                    <Setter Property="Background" Value="{StaticResource Amber}" />
+                    <Setter Property="Background" Value="{StaticResource AmberBrush}" />
                 </DataTrigger>
             </Style.Triggers>
         </Style>
     </Window.Resources>
     <Grid TextOptions.TextFormattingMode="Display">
-        <Border Background="{StaticResource Ink}" Margin="8,8,0,0" />
+        <Border Background="{StaticResource InkBrush}" Margin="8,8,0,0" />
         <Border
             Margin="0,0,8,8"
-            Background="{StaticResource Glacier}"
-            BorderBrush="{StaticResource Ink}"
+            Background="{StaticResource GlacierBrush}"
+            BorderBrush="{StaticResource InkBrush}"
             BorderThickness="4">
             <StackPanel>
                 <Border
                     Height="16"
-                    BorderBrush="{StaticResource Ink}"
+                    BorderBrush="{StaticResource InkBrush}"
                     BorderThickness="0,0,0,4"
                     Style="{StaticResource AccentBorderStyle}" />
                 <StackPanel Margin="32,24,32,28">
@@ -64,18 +63,18 @@
                     <Button
                         Content="{Binding [AcceptButtonLabel], Source={StaticResource Localization}}"
                         Style="{StaticResource PixelButtonStyle}"
-                        Background="{StaticResource Aqua}"
+                        Background="{StaticResource AquaBrush}"
                         MinWidth="150"
                         HorizontalAlignment="Right"
                         IsDefault="{Binding IsAcknowledgement}"
                         IsCancel="{Binding IsAcknowledgement}"
                         Visibility="{Binding IsAcknowledgement,
-                            Converter={StaticResource MessageButtonsVisibility}}" />
+                            Converter={StaticResource BooleanToVisibilityConverter}}" />
                     <StackPanel
                         Orientation="Horizontal"
                         HorizontalAlignment="Right"
                         Visibility="{Binding IsConfirmation,
-                            Converter={StaticResource MessageButtonsVisibility}}">
+                            Converter={StaticResource BooleanToVisibilityConverter}}">
                         <Button
                             Content="{Binding [NoButtonLabel], Source={StaticResource Localization}}"
                             Style="{StaticResource PixelButtonStyle}"
@@ -85,7 +84,7 @@
                         <Button
                             Content="{Binding [YesButtonLabel], Source={StaticResource Localization}}"
                             Style="{StaticResource PixelButtonStyle}"
-                            Background="{StaticResource Aqua}"
+                            Background="{StaticResource AquaBrush}"
                             MinWidth="130"
                             IsDefault="{Binding IsConfirmation}"
                             Click="OnYesButtonClick" />

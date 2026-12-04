@@ -3,12 +3,9 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:sys="clr-namespace:System;assembly=mscorlib"
     x:Class="DominoTrainGame.Client.View.Views.Controls.LobbyChatPanel">
-    <UserControl.Resources>
-        <BooleanToVisibilityConverter x:Key="ChatNoticeVisibility" />
-    </UserControl.Resources>
     <Border
-        Background="{StaticResource ChatPanelBackground}"
-        BorderBrush="{StaticResource NightBorder}"
+        Background="{StaticResource ChatPanelBackgroundBrush}"
+        BorderBrush="{StaticResource NightBorderBrush}"
         BorderThickness="2"
         Padding="10">
         <Grid>
@@ -31,12 +28,12 @@
                                 <TextBlock
                                     Text="{Binding SenderUsername}"
                                     Style="{StaticResource PixelTextDarkStyle}"
-                                    Foreground="{StaticResource Mist}"
+                                    Foreground="{StaticResource MistBrush}"
                                     FontSize="8" />
                                 <TextBlock
                                     Text="{Binding Text}"
                                     Style="{StaticResource MatchBodyStyle}"
-                                    Foreground="{StaticResource NightText}"
+                                    Foreground="{StaticResource NightTextBrush}"
                                     FontSize="14"
                                     LineHeight="20"
                                     Margin="0,3,0,0" />
@@ -49,15 +46,15 @@
                 Grid.Row="1"
                 Margin="0,8,0,0"
                 Padding="8,6"
-                Background="#B33A3A"
-                BorderBrush="{StaticResource NightBorder}"
+                Background="{StaticResource DangerBrush}"
+                BorderBrush="{StaticResource NightBorderBrush}"
                 BorderThickness="1"
                 Visibility="{Binding HasChatNotice,
-                    Converter={StaticResource ChatNoticeVisibility}}">
+                    Converter={StaticResource BooleanToVisibilityConverter}}">
                 <TextBlock
                     Text="{Binding ChatNotice}"
                     Style="{StaticResource MatchBodyStyle}"
-                    Foreground="{StaticResource NightText}"
+                    Foreground="{StaticResource NightTextBrush}"
                     FontSize="12"
                     TextWrapping="Wrap" />
             </Border>
@@ -68,7 +65,7 @@
                 </Grid.ColumnDefinitions>
                 <TextBox
                     Style="{StaticResource NightTextBoxStyle}"
-                    Background="{StaticResource ChatInputBackground}"
+                    Background="{StaticResource ChatInputBackgroundBrush}"
                     Text="{Binding MessageText, UpdateSourceTrigger=PropertyChanged}"
                     MaxLength="{Binding MaximumMessageLength, Mode=OneTime}"
                     AutomationProperties.Name="{Binding [RoomChatLabel],
@@ -82,7 +79,7 @@
                 <TextBlock
                     Text="{Binding [ChatMessagePlaceholder],
                         Source={StaticResource Localization}}"
-                    Foreground="{StaticResource Mint}"
+                    Foreground="{StaticResource MintBrush}"
                     FontFamily="Consolas"
                     FontSize="15"
                     Margin="14,0,0,0"
