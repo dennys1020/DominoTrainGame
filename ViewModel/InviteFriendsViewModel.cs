@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Common;
@@ -12,10 +13,17 @@ namespace DominoTrainGame.Client.ViewModel;
 
 public sealed class InviteFriendsViewModel : ObservableViewModel
 {
+    private static readonly ITraceLog _logger;
+
     private readonly IWindowService _windowService;
     private readonly IRemoteGameServices _gameServices;
     private readonly IRemoteSocialServices _socialServices;
     private bool _isOpen;
+
+    static InviteFriendsViewModel()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(InviteFriendsViewModel));
+    }
 
     public InviteFriendsViewModel(
         IWindowService windowService,
@@ -23,11 +31,11 @@ public sealed class InviteFriendsViewModel : ObservableViewModel
         IRemoteSocialServices socialServices,
         IRemoteAuthenticationServices authenticationServices)
     {
-        ArgumentGuard.ThrowIfNull(authenticationServices, nameof(authenticationServices));
+        ArgumentGuard.ThrowIfNull(authenticationServices, nameof(authenticationServices), _logger);
 
-        _windowService = ArgumentGuard.NotNull(windowService, nameof(windowService));
-        _gameServices = ArgumentGuard.NotNull(gameServices, nameof(gameServices));
-        _socialServices = ArgumentGuard.NotNull(socialServices, nameof(socialServices));
+        _windowService = ArgumentGuard.NotNull(windowService, nameof(windowService), _logger);
+        _gameServices = ArgumentGuard.NotNull(gameServices, nameof(gameServices), _logger);
+        _socialServices = ArgumentGuard.NotNull(socialServices, nameof(socialServices), _logger);
 
         CanInviteFriends = !authenticationServices.IsGuest;
         OpenCommand = new AsyncRelayCommand(OpenAsync);
@@ -43,7 +51,13 @@ public sealed class InviteFriendsViewModel : ObservableViewModel
         }
         set
         {
-            SetProperty(ref _isOpen, value);
+            bool hasChanged = HasChanged(_isOpen, value);
+            _isOpen = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -54,7 +68,7 @@ public sealed class InviteFriendsViewModel : ObservableViewModel
 
     private async Task OpenAsync()
     {
-        FriendListResult friendsResult = await RunWhileBusyAsync(() => _socialServices.GetFriendsAsync());
+        FriendListResult friendsResult = await RunWhileBusyAsync(_socialServices.GetFriendsAsync);
 
         if (friendsResult.Status == FriendActionResult.Success)
         {

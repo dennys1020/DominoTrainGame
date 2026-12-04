@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Common;
@@ -12,16 +13,26 @@ namespace DominoTrainGame.Client.ViewModel;
 
 public sealed class SignUpViewModel : ScreenViewModel
 {
+    private static readonly ITraceLog _logger;
+
     private readonly IRemoteAuthenticationServices _authenticationServices;
     private string _email;
     private string _username;
     private string _password;
 
+    static SignUpViewModel()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(SignUpViewModel));
+    }
+
     public SignUpViewModel(
         IWindowService windowService,
         IRemoteAuthenticationServices authenticationServices) : base(windowService)
     {
-        _authenticationServices = ArgumentGuard.NotNull(authenticationServices, nameof(authenticationServices));
+        _authenticationServices = ArgumentGuard.NotNull(
+            authenticationServices,
+            nameof(authenticationServices),
+            _logger);
         _email = string.Empty;
         _username = string.Empty;
         _password = string.Empty;
@@ -38,7 +49,14 @@ public sealed class SignUpViewModel : ScreenViewModel
         }
         set
         {
-            SetProperty(ref _email, value ?? string.Empty);
+            string newEmail = value ?? string.Empty;
+            bool hasChanged = HasChanged(_email, newEmail);
+            _email = newEmail;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -50,7 +68,14 @@ public sealed class SignUpViewModel : ScreenViewModel
         }
         set
         {
-            SetProperty(ref _username, value ?? string.Empty);
+            string newUsername = value ?? string.Empty;
+            bool hasChanged = HasChanged(_username, newUsername);
+            _username = newUsername;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -62,7 +87,14 @@ public sealed class SignUpViewModel : ScreenViewModel
         }
         set
         {
-            SetProperty(ref _password, value ?? string.Empty);
+            string newPassword = value ?? string.Empty;
+            bool hasChanged = HasChanged(_password, newPassword);
+            _password = newPassword;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 

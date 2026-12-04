@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
+using log4net.Ext.Trace;
 using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.ViewModel.Common;
@@ -10,6 +11,13 @@ namespace DominoTrainGame.Client.ViewModel.Common;
 public abstract class ObservableViewModel : INotifyPropertyChanged
 {
     private const int NoActiveOperations = 0;
+
+    private static readonly ITraceLog _logger;
+
+    static ObservableViewModel()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(ObservableViewModel));
+    }
 
     private int _activeOperationCount;
     private bool _isBusy;
@@ -24,10 +32,12 @@ public abstract class ObservableViewModel : INotifyPropertyChanged
         }
         protected set
         {
-            bool hasChanged = SetProperty(ref _isBusy, value);
+            bool hasChanged = HasChanged(_isBusy, value);
+            _isBusy = value;
 
             if (hasChanged)
             {
+                OnPropertyChanged();
                 OnPropertyChanged(nameof(IsIdle));
             }
         }
@@ -35,27 +45,20 @@ public abstract class ObservableViewModel : INotifyPropertyChanged
 
     public bool IsIdle => !IsBusy;
 
-    protected bool SetProperty<TValue>(ref TValue field, TValue value, [CallerMemberName] string propertyName = "")
+    protected static bool HasChanged<TValue>(TValue currentValue, TValue newValue)
     {
-        bool hasChanged = !EqualityComparer<TValue>.Default.Equals(field, value);
-
-        if (hasChanged)
-        {
-            field = value;
-            OnPropertyChanged(propertyName);
-        }
-
+        bool hasChanged = !EqualityComparer<TValue>.Default.Equals(currentValue, newValue);
         return hasChanged;
     }
 
-    protected void OnPropertyChanged(string propertyName)
+    protected void OnPropertyChanged([CallerMemberName] string propertyName = "")
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 
     protected Task<TResult> RunWhileBusyAsync<TResult>(Func<Task<TResult>> operation)
     {
-        ArgumentGuard.ThrowIfNull(operation, nameof(operation));
+        ArgumentGuard.ThrowIfNull(operation, nameof(operation), _logger);
 
         Task<TResult> busyOperation = RunWhileBusyCoreAsync(operation);
         return busyOperation;
@@ -65,7 +68,7 @@ public abstract class ObservableViewModel : INotifyPropertyChanged
         Func<TArgument, Task<TResult>> operation,
         TArgument argument)
     {
-        ArgumentGuard.ThrowIfNull(operation, nameof(operation));
+        ArgumentGuard.ThrowIfNull(operation, nameof(operation), _logger);
 
         Task<TResult> busyOperation = RunWhileBusyCoreAsync(operation, argument);
         return busyOperation;

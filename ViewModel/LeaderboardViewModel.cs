@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Common;
@@ -16,16 +17,23 @@ namespace DominoTrainGame.Client.ViewModel;
 
 public sealed class LeaderboardViewModel : ScreenViewModel
 {
+    private static readonly ITraceLog _logger;
+
     private readonly IRemoteMatchServices _matchServices;
     private readonly List<LeaderboardEntryResult> _leaderboard = new List<LeaderboardEntryResult>();
 
     private string _playerFilter = string.Empty;
     private bool _isLeaderboardEmpty;
 
+    static LeaderboardViewModel()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(LeaderboardViewModel));
+    }
+
     public LeaderboardViewModel(IWindowService windowService, IRemoteMatchServices matchServices)
         : base(windowService)
     {
-        _matchServices = ArgumentGuard.NotNull(matchServices, nameof(matchServices));
+        _matchServices = ArgumentGuard.NotNull(matchServices, nameof(matchServices), _logger);
         RefreshCommand = new AsyncRelayCommand(RefreshAsync);
         PropertyChanged += HandlePropertyChanged;
         RefreshCommand.Execute(null);
@@ -42,7 +50,14 @@ public sealed class LeaderboardViewModel : ScreenViewModel
         }
         set
         {
-            SetProperty(ref _playerFilter, value ?? string.Empty);
+            string newPlayerFilter = value ?? string.Empty;
+            bool hasChanged = HasChanged(_playerFilter, newPlayerFilter);
+            _playerFilter = newPlayerFilter;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -54,7 +69,13 @@ public sealed class LeaderboardViewModel : ScreenViewModel
         }
         private set
         {
-            SetProperty(ref _isLeaderboardEmpty, value);
+            bool hasChanged = HasChanged(_isLeaderboardEmpty, value);
+            _isLeaderboardEmpty = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 

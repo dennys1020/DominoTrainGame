@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.Resources.Localization;
 using DominoTrainGame.Client.ViewModel.Commands;
@@ -19,6 +20,8 @@ public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
 {
     private const string RoomLostAfterReconnectMessageKey = nameof(UiStrings.RoomLostAfterReconnectMessage);
 
+    private static readonly ITraceLog _logger;
+
     private readonly IRemoteGameServices _gameServices;
     private readonly ILobbyEvents _lobbyEvents;
     private readonly Screen _previousScreen;
@@ -31,6 +34,11 @@ public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
     private int _maximumPlayers;
     private int _highestDouble = MatchRules.DoubleTwelvePips;
 
+    static RoomViewModel()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(RoomViewModel));
+    }
+
     public RoomViewModel(
         IWindowService windowService,
         IRemoteGameServices gameServices,
@@ -38,11 +46,11 @@ public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
         LobbyChatViewModel chat,
         PlayerAvatarLoader avatarLoader) : base(windowService)
     {
-        _gameServices = ArgumentGuard.NotNull(gameServices, nameof(gameServices));
+        _gameServices = ArgumentGuard.NotNull(gameServices, nameof(gameServices), _logger);
         _lobbyEvents = _gameServices.LobbyEvents;
-        InviteFriends = ArgumentGuard.NotNull(inviteFriends, nameof(inviteFriends));
-        Chat = ArgumentGuard.NotNull(chat, nameof(chat));
-        _avatarLoader = ArgumentGuard.NotNull(avatarLoader, nameof(avatarLoader));
+        InviteFriends = ArgumentGuard.NotNull(inviteFriends, nameof(inviteFriends), _logger);
+        Chat = ArgumentGuard.NotNull(chat, nameof(chat), _logger);
+        _avatarLoader = ArgumentGuard.NotNull(avatarLoader, nameof(avatarLoader), _logger);
         _loadPlayerAvatarsCommand = new AsyncRelayCommand(LoadPlayerAvatarsAsync);
 
         BackCommand = new AsyncRelayCommand(LeaveRoomAsync);
@@ -65,7 +73,13 @@ public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
         }
         private set
         {
-            SetProperty(ref _isReconnecting, value);
+            bool hasChanged = HasChanged(_isReconnecting, value);
+            _isReconnecting = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -77,7 +91,13 @@ public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
         }
         private set
         {
-            SetProperty(ref _isHost, value);
+            bool hasChanged = HasChanged(_isHost, value);
+            _isHost = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -89,7 +109,13 @@ public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
         }
         private set
         {
-            SetProperty(ref _canStartMatch, value);
+            bool hasChanged = HasChanged(_canStartMatch, value);
+            _canStartMatch = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -101,7 +127,13 @@ public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
         }
         private set
         {
-            SetProperty(ref _lobbyCode, value);
+            bool hasChanged = HasChanged(_lobbyCode, value);
+            _lobbyCode = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -113,7 +145,13 @@ public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
         }
         private set
         {
-            SetProperty(ref _maximumPlayers, value);
+            bool hasChanged = HasChanged(_maximumPlayers, value);
+            _maximumPlayers = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -125,10 +163,12 @@ public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
         }
         private set
         {
-            bool hasChanged = SetProperty(ref _highestDouble, value);
+            bool hasChanged = HasChanged(_highestDouble, value);
+            _highestDouble = value;
 
             if (hasChanged)
             {
+                OnPropertyChanged();
                 RaiseDominoSetSelectionChanged();
             }
         }
@@ -271,7 +311,7 @@ public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
 
     private async Task StartMatchAsync()
     {
-        await RunLobbyRequestAsync(() => _gameServices.StartMatchAsync());
+        await RunLobbyRequestAsync(_gameServices.StartMatchAsync);
     }
 
     private async Task SelectDominoSetAsync(int highestDouble)

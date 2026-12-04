@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
@@ -8,6 +9,8 @@ namespace DominoTrainGame.Client.ViewModel;
 
 public sealed class SettingsViewModel : ScreenViewModel
 {
+    private static readonly ITraceLog _logger;
+
     private readonly IUserPreferencesStore _userPreferences;
     private readonly IAudioPlayer _audioPlayer;
 
@@ -15,13 +18,18 @@ public sealed class SettingsViewModel : ScreenViewModel
     private double _soundEffectsVolume;
     private bool _isFullScreenEnabled;
 
+    static SettingsViewModel()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(SettingsViewModel));
+    }
+
     public SettingsViewModel(
         IWindowService windowService,
         IUserPreferencesStore userPreferences,
         IAudioPlayer audioPlayer) : base(windowService)
     {
-        _userPreferences = ArgumentGuard.NotNull(userPreferences, nameof(userPreferences));
-        _audioPlayer = ArgumentGuard.NotNull(audioPlayer, nameof(audioPlayer));
+        _userPreferences = ArgumentGuard.NotNull(userPreferences, nameof(userPreferences), _logger);
+        _audioPlayer = ArgumentGuard.NotNull(audioPlayer, nameof(audioPlayer), _logger);
         _musicVolume = _userPreferences.MusicVolume;
         _soundEffectsVolume = _userPreferences.SoundEffectsVolume;
         _isFullScreenEnabled = WindowService.IsMainWindowFullScreen();
@@ -37,7 +45,13 @@ public sealed class SettingsViewModel : ScreenViewModel
         }
         set
         {
-            SetProperty(ref _musicVolume, value);
+            bool hasChanged = HasChanged(_musicVolume, value);
+            _musicVolume = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -49,7 +63,13 @@ public sealed class SettingsViewModel : ScreenViewModel
         }
         set
         {
-            SetProperty(ref _soundEffectsVolume, value);
+            bool hasChanged = HasChanged(_soundEffectsVolume, value);
+            _soundEffectsVolume = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
@@ -61,7 +81,13 @@ public sealed class SettingsViewModel : ScreenViewModel
         }
         set
         {
-            SetProperty(ref _isFullScreenEnabled, value);
+            bool hasChanged = HasChanged(_isFullScreenEnabled, value);
+            _isFullScreenEnabled = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
         }
     }
 
