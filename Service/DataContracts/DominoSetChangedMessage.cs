@@ -1,8 +1,9 @@
 using System.Runtime.Serialization;
+using DominoTrainGame.Server.Service.Faults;
 
 namespace DominoTrainGame.Server.Service.DataContracts;
 
-[DataContract(Name = "DominoSetChangedMessage", Namespace = "http://dominotraingame/services")]
+[DataContract(Name = "DominoSetChangedMessage", Namespace = GameFaultFactory.ContractNamespace)]
 public sealed class DominoSetChangedMessage
 {
     [DataMember]

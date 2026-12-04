@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Runtime.Serialization;
+using DominoTrainGame.Server.Service.Faults;
 
 namespace DominoTrainGame.Server.Service.DataContracts;
 
-[DataContract(Name = "TrainData", Namespace =
-    "http://dominotraingame/services")]
+[DataContract(Name = "TrainData", Namespace = GameFaultFactory.ContractNamespace)]
 public sealed class TrainData
 {
     [DataMember]

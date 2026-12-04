@@ -1,8 +1,9 @@
 using System.Runtime.Serialization;
+using DominoTrainGame.Server.Service.Faults;
 
 namespace DominoTrainGame.Server.Service.DataContracts;
 
-[DataContract(Name = "LobbyPlayer", Namespace = "http://dominotraingame/services")]
+[DataContract(Name = "LobbyPlayer", Namespace = GameFaultFactory.ContractNamespace)]
 public sealed class LobbyPlayer
 {
     [DataMember]
