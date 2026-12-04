@@ -64,7 +64,7 @@ public sealed class ProfileService : IProfileService
         bool isUpdated = _faultTranslator.Execute(
             () => _profileUseCases.UpdateProfileBiography(caller.PlayerId, biography));
 
-        GameFaultFactory.ThrowIfRejected(isUpdated, GameServiceFaultCode.GuestNotAllowed);
+        GameFaultFactory.ThrowIfRejected(isUpdated, GameServiceFaultCode.PlayerNotFound);
     }
 
     public void ChangeUsername(UsernameChangeRequest request)
@@ -94,7 +94,7 @@ public sealed class ProfileService : IProfileService
         bool isUpdated = _faultTranslator.Execute(
             () => _profileUseCases.UpdateProfileSocialLinks(caller.PlayerId, socialLinks));
 
-        GameFaultFactory.ThrowIfRejected(isUpdated, GameServiceFaultCode.GuestNotAllowed);
+        GameFaultFactory.ThrowIfRejected(isUpdated, GameServiceFaultCode.PlayerNotFound);
     }
 
     public void UpdateAvatar(AvatarUpdateRequest request)
@@ -106,7 +106,7 @@ public sealed class ProfileService : IProfileService
         bool isUpdated = _faultTranslator.Execute(
             () => _profileUseCases.UpdateProfileAvatar(caller.PlayerId, imageBytes));
 
-        GameFaultFactory.ThrowIfRejected(isUpdated, GameServiceFaultCode.GuestNotAllowed);
+        GameFaultFactory.ThrowIfRejected(isUpdated, GameServiceFaultCode.PlayerNotFound);
     }
 
     private ProfileResponse FindProfileResponseByUsername(string username)
