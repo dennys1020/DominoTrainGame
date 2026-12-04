@@ -34,7 +34,7 @@
                         <controls:SettingsButton HorizontalAlignment="Right" VerticalAlignment="Center" />
                     </Grid>
                     <Grid Grid.Row="1" Margin="0,8,0,16" IsEnabled="{Binding IsIdle}">
-                        <Border Background="{StaticResource Ink}" Margin="8,8,0,0" />
+                        <Border Background="{StaticResource InkBrush}" Margin="8,8,0,0" />
                         <Border Style="{StaticResource MatchCardStyle}" Margin="0,0,8,8">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -42,8 +42,8 @@
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <Border
-                                    Background="{StaticResource Aqua}"
-                                    BorderBrush="{StaticResource Ink}"
+                                    Background="{StaticResource AquaBrush}"
+                                    BorderBrush="{StaticResource InkBrush}"
                                     BorderThickness="2"
                                     Padding="28">
                                     <StackPanel VerticalAlignment="Center">
@@ -95,7 +95,7 @@
                                         Command="{Binding DataContext.JoinLobbyCommand,
                                             RelativeSource={RelativeSource AncestorType=Window}}"
                                         Grid.Row="2"
-                                        Background="{StaticResource Aqua}" />
+                                        Background="{StaticResource AquaBrush}" />
                                 </Grid>
                             </Grid>
                         </Border>

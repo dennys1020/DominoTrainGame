@@ -8,7 +8,7 @@
         <Setter Property="MinHeight" Value="700" />
         <Setter Property="ResizeMode" Value="CanResize" />
         <Setter Property="SizeToContent" Value="Manual" />
-        <Setter Property="Background" Value="{StaticResource Mist}" />
+        <Setter Property="Background" Value="{StaticResource MistBrush}" />
         <Setter Property="UseLayoutRounding" Value="True" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
     </Style>

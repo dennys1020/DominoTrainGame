@@ -17,7 +17,7 @@
             </Style.Triggers>
         </Style>
     </Window.Style>
-    <Grid IsEnabled="{Binding IsIdle}" Background="{StaticResource NightBackground}">
+    <Grid IsEnabled="{Binding IsIdle}" Background="{StaticResource NightBackgroundBrush}">
         <Rectangle Fill="{StaticResource NightGrid}" Opacity="0.6" IsHitTestVisible="False" />
         <Viewbox Style="{StaticResource ScreenViewboxStyle}">
             <Grid Width="1200" Height="820" Margin="0" TextOptions.TextFormattingMode="Display">
@@ -30,10 +30,10 @@
                     <Grid VerticalAlignment="Top" Margin="0,6,8,0">
                         <StackPanel Orientation="Horizontal">
                             <Grid Width="40" Height="46" Margin="0,0,16,0">
-                                <Border Background="{StaticResource NightBorder}" Margin="4,4,0,0" />
+                                <Border Background="{StaticResource NightBorderBrush}" Margin="4,4,0,0" />
                                 <Border
-                                    Background="{StaticResource NightInput}"
-                                    BorderBrush="{StaticResource NightAccent}"
+                                    Background="{StaticResource NightInputBrush}"
+                                    BorderBrush="{StaticResource NightAccentBrush}"
                                     BorderThickness="3"
                                     Margin="0,0,4,4">
                                     <Canvas>
@@ -55,8 +55,8 @@
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                             <Border
-                                Background="{StaticResource NightInput}"
-                                BorderBrush="{StaticResource NightAccent}"
+                                Background="{StaticResource NightInputBrush}"
+                                BorderBrush="{StaticResource NightAccentBrush}"
                                 BorderThickness="2"
                                 Padding="12,9">
                                 <TextBlock
@@ -67,11 +67,11 @@
                         </StackPanel>
                     </Grid>
                     <Grid Grid.Row="1" Margin="0,4,0,8">
-                        <Border Background="{StaticResource NightShadow}" Margin="8,8,0,0" />
+                        <Border Background="{StaticResource NightShadowBrush}" Margin="8,8,0,0" />
                         <Border
                             Margin="0,0,8,8"
-                            Background="{StaticResource NightCard}"
-                            BorderBrush="{StaticResource NightBorder}"
+                            Background="{StaticResource NightCardBrush}"
+                            BorderBrush="{StaticResource NightBorderBrush}"
                             BorderThickness="4">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -79,8 +79,8 @@
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <Border
-                                    Background="{StaticResource NightSidebar}"
-                                    BorderBrush="{StaticResource NightBorder}"
+                                    Background="{StaticResource NightSidebarBrush}"
+                                    BorderBrush="{StaticResource NightBorderBrush}"
                                     BorderThickness="0,0,4,0">
                                     <Grid ClipToBounds="True">
                                         <Rectangle
@@ -108,7 +108,7 @@
                                             <TextBlock
                                                 Text="{Binding [LoginSidebarDescription],
                                                     Source={StaticResource Localization}}"
-                                                Foreground="{StaticResource NightMuted}"
+                                                Foreground="{StaticResource NightMutedBrush}"
                                                 TextWrapping="Wrap"
                                                 FontSize="13"
                                                 Margin="0,14,0,0" />
@@ -152,7 +152,7 @@
                                             DockPanel.Dock="Left"
                                             Margin="0,0,18,0" />
                                         <Border
-                                            Background="{StaticResource NightBorder}"
+                                            Background="{StaticResource NightBorderBrush}"
                                             Height="2"
                                             VerticalAlignment="Center" />
                                     </DockPanel>

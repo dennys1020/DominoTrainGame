@@ -3,35 +3,36 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <sys:Double x:Key="DisabledOpacity">0.45</sys:Double>
-    <SolidColorBrush x:Key="Glacier" Color="#D5FAF9" />
-    <SolidColorBrush x:Key="Mist" Color="#C1F0E2" />
-    <SolidColorBrush x:Key="Frost" Color="#7FE3D7" />
-    <SolidColorBrush x:Key="Mint" Color="#96D2C2" />
-    <SolidColorBrush x:Key="Seafoam" Color="#6DD0B7" />
-    <SolidColorBrush x:Key="Aqua" Color="#4FC7A7" />
-    <SolidColorBrush x:Key="Ink" Color="#173D35" />
-    <SolidColorBrush x:Key="Amber" Color="#E8B04B" />
-    <SolidColorBrush x:Key="Danger" Color="#B33A3A" />
-    <SolidColorBrush x:Key="NightBackground" Color="#0B1512" />
-    <SolidColorBrush x:Key="NightGridLine" Color="#14261F" />
-    <SolidColorBrush x:Key="NightCard" Color="#0E1C18" />
-    <SolidColorBrush x:Key="NightSidebar" Color="#12302A" />
-    <SolidColorBrush x:Key="NightBorder" Color="#335A50" />
-    <SolidColorBrush x:Key="NightAccent" Color="#66D9B8" />
-    <SolidColorBrush x:Key="NightOnAccent" Color="#091411" />
-    <SolidColorBrush x:Key="NightText" Color="#E5F6F0" />
-    <SolidColorBrush x:Key="NightMuted" Color="#8AAFA4" />
-    <SolidColorBrush x:Key="NightInput" Color="#0B1613" />
-    <SolidColorBrush x:Key="ChatPanelBackground" Color="#173D35" Opacity="0.72" />
-    <SolidColorBrush x:Key="ChatInputBackground" Color="#0B1613" Opacity="0.35" />
-    <SolidColorBrush x:Key="NightShadow" Color="#030706" />
-    <SolidColorBrush x:Key="SceneCloud" Color="#24564A" />
-    <SolidColorBrush x:Key="SceneSkyline" Color="#184038" />
-    <SolidColorBrush x:Key="SceneHill" Color="#1E5A4C" />
-    <SolidColorBrush x:Key="SceneLight" Color="#66D9B8" />
-    <SolidColorBrush x:Key="SceneTile" Color="#E5F6F0" />
-    <SolidColorBrush x:Key="SceneInk" Color="#020806" />
-    <SolidColorBrush x:Key="SceneWindow" Color="#A5F0D8" />
-    <SolidColorBrush x:Key="SceneBand" Color="#2E9E83" />
-    <FontFamily x:Key="PixelFont">pack://application:,,,/Client;component/assets/Fonts/#Press Start 2P</FontFamily>
+    <SolidColorBrush x:Key="GlacierBrush" Color="#D5FAF9" />
+    <SolidColorBrush x:Key="MistBrush" Color="#C1F0E2" />
+    <SolidColorBrush x:Key="FrostBrush" Color="#7FE3D7" />
+    <SolidColorBrush x:Key="MintBrush" Color="#96D2C2" />
+    <SolidColorBrush x:Key="SeafoamBrush" Color="#6DD0B7" />
+    <SolidColorBrush x:Key="AquaBrush" Color="#4FC7A7" />
+    <SolidColorBrush x:Key="InkBrush" Color="#173D35" />
+    <SolidColorBrush x:Key="AmberBrush" Color="#E8B04B" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#B33A3A" />
+    <SolidColorBrush x:Key="AcceptBrush" Color="#32CD32" />
+    <SolidColorBrush x:Key="NightBackgroundBrush" Color="#0B1512" />
+    <SolidColorBrush x:Key="NightGridLineBrush" Color="#14261F" />
+    <SolidColorBrush x:Key="NightCardBrush" Color="#0E1C18" />
+    <SolidColorBrush x:Key="NightSidebarBrush" Color="#12302A" />
+    <SolidColorBrush x:Key="NightBorderBrush" Color="#335A50" />
+    <SolidColorBrush x:Key="NightAccentBrush" Color="#66D9B8" />
+    <SolidColorBrush x:Key="NightOnAccentBrush" Color="#091411" />
+    <SolidColorBrush x:Key="NightTextBrush" Color="#E5F6F0" />
+    <SolidColorBrush x:Key="NightMutedBrush" Color="#8AAFA4" />
+    <SolidColorBrush x:Key="NightInputBrush" Color="#0B1613" />
+    <SolidColorBrush x:Key="ChatPanelBackgroundBrush" Color="#173D35" Opacity="0.72" />
+    <SolidColorBrush x:Key="ChatInputBackgroundBrush" Color="#0B1613" Opacity="0.35" />
+    <SolidColorBrush x:Key="NightShadowBrush" Color="#030706" />
+    <SolidColorBrush x:Key="SceneCloudBrush" Color="#24564A" />
+    <SolidColorBrush x:Key="SceneSkylineBrush" Color="#184038" />
+    <SolidColorBrush x:Key="SceneHillBrush" Color="#1E5A4C" />
+    <SolidColorBrush x:Key="SceneLightBrush" Color="#66D9B8" />
+    <SolidColorBrush x:Key="SceneTileBrush" Color="#E5F6F0" />
+    <SolidColorBrush x:Key="SceneInkBrush" Color="#020806" />
+    <SolidColorBrush x:Key="SceneWindowBrush" Color="#A5F0D8" />
+    <SolidColorBrush x:Key="SceneBandBrush" Color="#2E9E83" />
+    <FontFamily x:Key="PixelFont">pack://application:,,,/Client;component/Resources/Fonts/#Press Start 2P</FontFamily>
 </ResourceDictionary>
