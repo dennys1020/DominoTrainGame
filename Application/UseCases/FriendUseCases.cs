@@ -153,7 +153,7 @@ public sealed class FriendUseCases : IFriendUseCases
         }
         else
         {
-            _logger.WarnFormat(
+            _logger.InfoFormat(
                 "A friend request was rejected. PlayerId: {0}. Status: {1}.",
                 requesterPlayerId,
                 sendFriendRequestStatus);
@@ -168,7 +168,7 @@ public sealed class FriendUseCases : IFriendUseCases
         }
         else
         {
-            _logger.WarnFormat(
+            _logger.InfoFormat(
                 "A friend request answer was rejected because the request was not found. PlayerId: {0}.",
                 playerId);
         }
@@ -182,7 +182,7 @@ public sealed class FriendUseCases : IFriendUseCases
         }
         else
         {
-            _logger.WarnFormat(
+            _logger.InfoFormat(
                 "A friend removal was rejected. PlayerId: {0}. Status: {1}.",
                 playerId,
                 removeFriendStatus);
