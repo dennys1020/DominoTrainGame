@@ -33,7 +33,6 @@
       <xs:enumeration value="FriendRequestNotFound" />
       <xs:enumeration value="NotFriends" />
       <xs:enumeration value="PlayerOffline" />
-      <xs:enumeration value="ChatWarning" />
       <xs:enumeration value="ChatBlocked" />
       <xs:enumeration value="PlayerBanned" />
       <xs:enumeration value="MatchNotFound" />
@@ -46,7 +45,6 @@
       <xs:enumeration value="MustDrawFirst" />
       <xs:enumeration value="MatchAlreadyStarted" />
       <xs:enumeration value="MustSatisfyDouble" />
-      <xs:enumeration value="DominoSetTooSmall" />
       <xs:enumeration value="GuestNotAllowed" />
       <xs:enumeration value="EmailUnavailable" />
       <xs:enumeration value="VerificationNotFound" />

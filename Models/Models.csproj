@@ -173,6 +173,9 @@
     <None Include="Connected Services\DominoService\DominoTrainGame.Client.Models.DominoService.ProfileResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
+    <None Include="Connected Services\DominoService\DominoTrainGame.Client.Models.DominoService.SendLobbyMessageResponse.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
     <None Include="Connected Services\DominoService\service.wsdl" />
     <None Include="Connected Services\DominoService\service.xsd">
       <SubType>Designer</SubType>

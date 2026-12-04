@@ -156,37 +156,34 @@ namespace DominoTrainGame.Client.Models.DominoService {
         MustSatisfyDouble = 30,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        DominoSetTooSmall = 31,
+        GuestNotAllowed = 31,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        GuestNotAllowed = 32,
+        EmailUnavailable = 32,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        EmailUnavailable = 33,
+        VerificationNotFound = 33,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        VerificationNotFound = 34,
+        InvalidVerificationCode = 34,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        InvalidVerificationCode = 35,
+        VerificationCodeExpired = 35,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        VerificationCodeExpired = 36,
+        TooManyVerificationAttempts = 36,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        TooManyVerificationAttempts = 37,
+        AccountAlreadyExists = 37,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        AccountAlreadyExists = 38,
+        ResendTooSoon = 38,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        ResendTooSoon = 39,
+        UsernameAlreadyTaken = 39,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        UsernameAlreadyTaken = 40,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        AvatarStorageUnavailable = 41,
+        AvatarStorageUnavailable = 40,
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
@@ -990,13 +987,13 @@ namespace DominoTrainGame.Client.Models.DominoService {
     [System.Runtime.Serialization.DataContractAttribute(Name="SendLobbyMessageResponse", Namespace="http://dominotraingame/services")]
     [System.SerializableAttribute()]
     public partial class SendLobbyMessageResponse : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
-
+        
         [System.NonSerializedAttribute()]
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-
+        
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private DominoTrainGame.Client.Models.DominoService.ChatNotice NoticeField;
-
+        
         [global::System.ComponentModel.BrowsableAttribute(false)]
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
             get {
@@ -1006,7 +1003,7 @@ namespace DominoTrainGame.Client.Models.DominoService {
                 this.extensionDataField = value;
             }
         }
-
+        
         [System.Runtime.Serialization.DataMemberAttribute()]
         public DominoTrainGame.Client.Models.DominoService.ChatNotice Notice {
             get {
@@ -1019,9 +1016,9 @@ namespace DominoTrainGame.Client.Models.DominoService {
                 }
             }
         }
-
+        
         public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
-
+        
         protected void RaisePropertyChanged(string propertyName) {
             System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
             if ((propertyChanged != null)) {
@@ -1029,24 +1026,24 @@ namespace DominoTrainGame.Client.Models.DominoService {
             }
         }
     }
-
+    
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="ChatNotice", Namespace="http://dominotraingame/services")]
     public enum ChatNotice : int {
-
+        
         [System.Runtime.Serialization.EnumMemberAttribute()]
         None = 0,
-
+        
         [System.Runtime.Serialization.EnumMemberAttribute()]
         Warned = 1,
-
+        
         [System.Runtime.Serialization.EnumMemberAttribute()]
         ChatMuted = 2,
-
+        
         [System.Runtime.Serialization.EnumMemberAttribute()]
         GameBanned = 3,
     }
-
+    
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="FriendUsernameRequest", Namespace="http://dominotraingame/services")]
@@ -3603,7 +3600,8 @@ namespace DominoTrainGame.Client.Models.DominoService {
         System.Threading.Tasks.Task ReconnectAsync(DominoTrainGame.Client.Models.DominoService.ReconnectRequest request);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/ILobbyService/GetRemainingSanctionSeconds", ReplyAction="http://tempuri.org/ILobbyService/GetRemainingSanctionSecondsResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/ILobbyService/GetRemainingSanctionSecondsGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/ILobbyService/GetRemainingSanctionSecondsGameServiceFaultFault" +
+            "", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
         int GetRemainingSanctionSeconds();
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/ILobbyService/GetRemainingSanctionSeconds", ReplyAction="http://tempuri.org/ILobbyService/GetRemainingSanctionSecondsResponse")]
@@ -3619,37 +3617,37 @@ namespace DominoTrainGame.Client.Models.DominoService {
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
     public interface ILobbyServiceCallback {
         
-        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IGameClientCallback/ReceivePlayerJoined")]
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/ILobbyService/ReceivePlayerJoined")]
         void ReceivePlayerJoined(DominoTrainGame.Client.Models.DominoService.PlayerJoinedMessage message);
         
-        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IGameClientCallback/ReceivePlayerLeft")]
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/ILobbyService/ReceivePlayerLeft")]
         void ReceivePlayerLeft(DominoTrainGame.Client.Models.DominoService.PlayerLeftMessage message);
         
-        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IGameClientCallback/ReceivePlayerReadyChanged")]
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/ILobbyService/ReceivePlayerReadyChanged")]
         void ReceivePlayerReadyChanged(DominoTrainGame.Client.Models.DominoService.PlayerReadyChangedMessage message);
         
-        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IGameClientCallback/ReceiveDominoSetChanged")]
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/ILobbyService/ReceiveDominoSetChanged")]
         void ReceiveDominoSetChanged(DominoTrainGame.Client.Models.DominoService.DominoSetChangedMessage message);
         
-        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IGameClientCallback/ReceiveLobbyMessage")]
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/ILobbyService/ReceiveLobbyMessage")]
         void ReceiveLobbyMessage(DominoTrainGame.Client.Models.DominoService.LobbyChatMessage message);
         
-        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IGameClientCallback/ReceiveMatchStarting")]
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/ILobbyService/ReceiveMatchStarting")]
         void ReceiveMatchStarting(DominoTrainGame.Client.Models.DominoService.MatchStartingMessage message);
         
-        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IGameClientCallback/ReceiveLobbyInvitation")]
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/ILobbyService/ReceiveLobbyInvitation")]
         void ReceiveLobbyInvitation(DominoTrainGame.Client.Models.DominoService.LobbyInvitationMessage message);
         
-        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IGameClientCallback/ReceiveMatchUpdate")]
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/ILobbyService/ReceiveMatchUpdate")]
         void ReceiveMatchUpdate(DominoTrainGame.Client.Models.DominoService.MatchSnapshotMessage message);
         
-        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IGameClientCallback/ReceiveHand")]
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/ILobbyService/ReceiveHand")]
         void ReceiveHand(DominoTrainGame.Client.Models.DominoService.HandMessage message);
         
-        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IGameClientCallback/ReceiveRoundEnded")]
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/ILobbyService/ReceiveRoundEnded")]
         void ReceiveRoundEnded(DominoTrainGame.Client.Models.DominoService.RoundEndedMessage message);
         
-        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IGameClientCallback/ReceiveMatchEnded")]
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/ILobbyService/ReceiveMatchEnded")]
         void ReceiveMatchEnded(DominoTrainGame.Client.Models.DominoService.MatchEndedMessage message);
     }
     

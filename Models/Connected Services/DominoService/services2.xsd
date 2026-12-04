@@ -33,7 +33,6 @@
       <xs:enumeration value="FriendRequestNotFound" />
       <xs:enumeration value="NotFriends" />
       <xs:enumeration value="PlayerOffline" />
-      <xs:enumeration value="ChatWarning" />
       <xs:enumeration value="ChatBlocked" />
       <xs:enumeration value="PlayerBanned" />
       <xs:enumeration value="MatchNotFound" />
@@ -46,7 +45,6 @@
       <xs:enumeration value="MustDrawFirst" />
       <xs:enumeration value="MatchAlreadyStarted" />
       <xs:enumeration value="MustSatisfyDouble" />
-      <xs:enumeration value="DominoSetTooSmall" />
       <xs:enumeration value="GuestNotAllowed" />
       <xs:enumeration value="EmailUnavailable" />
       <xs:enumeration value="VerificationNotFound" />
@@ -109,6 +107,21 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="SendLobbyMessageRequest" nillable="true" type="tns:SendLobbyMessageRequest" />
+  <xs:complexType name="SendLobbyMessageResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Notice" type="tns:ChatNotice" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="SendLobbyMessageResponse" nillable="true" type="tns:SendLobbyMessageResponse" />
+  <xs:simpleType name="ChatNotice">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="None" />
+      <xs:enumeration value="Warned" />
+      <xs:enumeration value="ChatMuted" />
+      <xs:enumeration value="GameBanned" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="ChatNotice" nillable="true" type="tns:ChatNotice" />
   <xs:complexType name="FriendUsernameRequest">
     <xs:sequence>
       <xs:element minOccurs="0" name="Username" nillable="true" type="xs:string" />
