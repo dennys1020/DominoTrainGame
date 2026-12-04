@@ -12,6 +12,7 @@
                 <ResourceDictionary Source="Resources/Styles/WindowStyles.xaml" />
                 <ResourceDictionary Source="Resources/Styles/MatchStyles.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
             <x:Static x:Key="Localization" Member="localization:LocalizationViewModel.Instance" />
         </ResourceDictionary>
     </Application.Resources>

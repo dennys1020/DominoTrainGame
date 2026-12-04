@@ -8,9 +8,6 @@
     WindowStartupLocation="CenterOwner"
     ShowInTaskbar="False"
     Style="{StaticResource AppWindowStyle}">
-    <Window.Resources>
-        <BooleanToVisibilityConverter x:Key="TabVisibility" />
-    </Window.Resources>
     <Grid Margin="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -35,13 +32,13 @@
                 IsChecked="{Binding IsRequestsSelected, Mode=TwoWay}" />
         </Grid>
         <StackPanel
-            Visibility="{Binding IsFriendsSelected, Converter={StaticResource TabVisibility}}"
+            Visibility="{Binding IsFriendsSelected, Converter={StaticResource BooleanToVisibilityConverter}}"
             Grid.Row="1"
             Margin="0,20,0,0">
             <Border
                 IsEnabled="{Binding IsIdle}"
-                Background="{StaticResource Glacier}"
-                BorderBrush="{StaticResource Ink}"
+                Background="{StaticResource GlacierBrush}"
+                BorderBrush="{StaticResource InkBrush}"
                 BorderThickness="2"
                 Padding="16"
                 Margin="0,0,0,16">
@@ -50,7 +47,7 @@
                         <DataTemplate>
                             <Border
                                 Background="White"
-                                BorderBrush="{StaticResource Ink}"
+                                BorderBrush="{StaticResource InkBrush}"
                                 BorderThickness="1"
                                 Padding="10"
                                 Margin="0,0,0,6">
@@ -74,9 +71,9 @@
                                             Width="10"
                                             Height="10"
                                             Margin="12,0,6,0"
-                                            Fill="{StaticResource Mint}"
+                                            Fill="{StaticResource MintBrush}"
                                             Visibility="{Binding IsConnected,
-                                                Converter={StaticResource TabVisibility}}" />
+                                                Converter={StaticResource BooleanToVisibilityConverter}}" />
                                         <TextBlock
                                             Text="{Binding StatusLabel}"
                                             Style="{StaticResource PixelTextStyle}"
@@ -116,8 +113,8 @@
                 </ItemsControl>
             </Border>
             <Border
-                Background="{StaticResource Aqua}"
-                BorderBrush="{StaticResource Ink}"
+                Background="{StaticResource AquaBrush}"
+                BorderBrush="{StaticResource InkBrush}"
                 BorderThickness="2"
                 Padding="16">
                 <StackPanel>
@@ -139,11 +136,12 @@
                     </Grid>
                     <Border
                         Margin="0,8,0,0"
-                        Background="{StaticResource Glacier}"
-                        BorderBrush="{StaticResource Ink}"
+                        Background="{StaticResource GlacierBrush}"
+                        BorderBrush="{StaticResource InkBrush}"
                         BorderThickness="2"
                         Padding="8"
-                        Visibility="{Binding HasSearchResults, Converter={StaticResource TabVisibility}}">
+                        Visibility="{Binding HasSearchResults,
+                            Converter={StaticResource BooleanToVisibilityConverter}}">
                         <ListBox
                             IsEnabled="{Binding IsIdle}"
                             MaxHeight="240"
@@ -163,14 +161,14 @@
                                             Width="40"
                                             Height="40"
                                             CornerRadius="20"
-                                            BorderBrush="{StaticResource Ink}"
+                                            BorderBrush="{StaticResource InkBrush}"
                                             BorderThickness="2"
                                             Margin="0,0,10,0"
                                             Background="{StaticResource DefaultAvatarBrush}" />
                                         <Border
                                             Grid.Column="1"
                                             Background="Gold"
-                                            BorderBrush="{StaticResource Ink}"
+                                            BorderBrush="{StaticResource InkBrush}"
                                             BorderThickness="1"
                                             Padding="10,6"
                                             HorizontalAlignment="Left"
@@ -203,11 +201,11 @@
         <StackPanel
             Grid.Row="1"
             Margin="0,20,0,0"
-            Visibility="{Binding IsRequestsSelected, Converter={StaticResource TabVisibility}}">
+            Visibility="{Binding IsRequestsSelected, Converter={StaticResource BooleanToVisibilityConverter}}">
             <Border
                 IsEnabled="{Binding IsIdle}"
-                Background="{StaticResource Glacier}"
-                BorderBrush="{StaticResource Ink}"
+                Background="{StaticResource GlacierBrush}"
+                BorderBrush="{StaticResource InkBrush}"
                 BorderThickness="2"
                 Padding="16">
                 <ItemsControl ItemsSource="{Binding PendingRequests}">
@@ -215,7 +213,7 @@
                         <DataTemplate>
                             <Border
                                 Background="White"
-                                BorderBrush="{StaticResource Ink}"
+                                BorderBrush="{StaticResource InkBrush}"
                                 BorderThickness="1"
                                 Padding="10"
                                 Margin="0,0,0,6">
@@ -241,7 +239,7 @@
                                     <Button
                                         Grid.Column="1"
                                         Style="{StaticResource PixelIconButtonStyle}"
-                                        Background="#32CD32"
+                                        Background="{StaticResource AcceptBrush}"
                                         Width="40"
                                         Height="40"
                                         Margin="0,0,10,0"
