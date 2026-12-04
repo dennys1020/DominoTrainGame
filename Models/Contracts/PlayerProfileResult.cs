@@ -1,13 +1,21 @@
+using log4net.Ext.Trace;
 using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.Models.Contracts;
 
 public sealed class PlayerProfileResult
 {
+    private static readonly ITraceLog _logger;
+
+    static PlayerProfileResult()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(PlayerProfileResult));
+    }
+
     public PlayerProfileResult(ProfileActionResult status, PlayerProfile profile)
     {
         Status = status;
-        Profile = ArgumentGuard.NotNull(profile, nameof(profile));
+        Profile = ArgumentGuard.NotNull(profile, nameof(profile), _logger);
     }
 
     public ProfileActionResult Status { get; }

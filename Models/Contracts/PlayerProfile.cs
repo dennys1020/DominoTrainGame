@@ -1,12 +1,16 @@
 using System;
+using log4net.Ext.Trace;
 using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.Models.Contracts;
 
 public sealed class PlayerProfile
 {
+    private static readonly ITraceLog _logger;
+
     static PlayerProfile()
     {
+        _logger = TraceLogManager.GetLogger(typeof(PlayerProfile));
         Empty = new PlayerProfile(
             string.Empty,
             string.Empty,
@@ -28,8 +32,8 @@ public sealed class PlayerProfile
         Biography = biography ?? string.Empty;
         AvatarImage = avatarImage ?? Array.Empty<byte>();
         MemberSince = memberSince;
-        SocialLinks = ArgumentGuard.NotNull(socialLinks, nameof(socialLinks));
-        Statistics = ArgumentGuard.NotNull(statistics, nameof(statistics));
+        SocialLinks = ArgumentGuard.NotNull(socialLinks, nameof(socialLinks), _logger);
+        Statistics = ArgumentGuard.NotNull(statistics, nameof(statistics), _logger);
     }
 
     public static PlayerProfile Empty { get; }

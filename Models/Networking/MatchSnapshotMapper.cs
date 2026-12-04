@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.DominoService;
 using DominoTrainGame.Shared.Guards;
@@ -12,10 +13,17 @@ internal static class MatchSnapshotMapper
 {
     private const int PipValueCount = 13;
 
+    private static readonly ITraceLog _logger;
+
+    static MatchSnapshotMapper()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(MatchSnapshotMapper));
+    }
+
     public static MatchSnapshot ToMatchSnapshot(MatchSnapshotMessage message, LobbyResult lobby)
     {
-        ArgumentGuard.ThrowIfNull(message, nameof(message));
-        ArgumentGuard.ThrowIfNull(lobby, nameof(lobby));
+        ArgumentGuard.ThrowIfNull(message, nameof(message), _logger);
+        ArgumentGuard.ThrowIfNull(lobby, nameof(lobby), _logger);
 
         MatchTurnSummary turn = new MatchTurnSummary(MatchSnapshot.Empty.Version, message.CurrentPlayerId);
         MatchTableSummary table = new MatchTableSummary(
@@ -29,7 +37,7 @@ internal static class MatchSnapshotMapper
 
     public static PlayerHand ToPlayerHand(HandMessage message)
     {
-        ArgumentGuard.ThrowIfNull(message, nameof(message));
+        ArgumentGuard.ThrowIfNull(message, nameof(message), _logger);
 
         PlayerHand hand = new PlayerHand(PlayerHand.Empty.Version, MapTiles(message.Tiles));
 
@@ -38,7 +46,7 @@ internal static class MatchSnapshotMapper
 
     public static RoundSummary ToRoundSummary(RoundEndedMessage roundEndedMessage)
     {
-        ArgumentGuard.ThrowIfNull(roundEndedMessage, nameof(roundEndedMessage));
+        ArgumentGuard.ThrowIfNull(roundEndedMessage, nameof(roundEndedMessage), _logger);
 
         Dictionary<int, int> scoresByPlayerId = (roundEndedMessage.RoundScores ?? Enumerable.Empty<PlayerScoreData>())
             .Where(scoreData => scoreData != null)
