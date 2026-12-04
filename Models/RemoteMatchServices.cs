@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Callbacks;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.DominoService;
@@ -13,6 +14,7 @@ namespace DominoTrainGame.Client.Models;
 
 public sealed class RemoteMatchServices : IRemoteMatchServices
 {
+    private static readonly ITraceLog _logger;
     private static readonly ServiceFailureMapping<MatchMoveResult> _playTileFailures;
     private static readonly ServiceFailureMapping<MatchMoveResult> _drawTileFailures;
     private static readonly ServiceFailureMapping<MatchMoveResult> _passTurnFailures;
@@ -24,10 +26,10 @@ public sealed class RemoteMatchServices : IRemoteMatchServices
     private readonly GameChannelCloser _channelCloser;
     private readonly ClientSession _session;
     private readonly GameClientCallback _callback;
-    private readonly RemoteCallGuard _callGuard;
 
     static RemoteMatchServices()
     {
+        _logger = TraceLogManager.GetLogger(typeof(RemoteMatchServices));
         _playTileFailures = CreateFailures(RemoteOperation.PlayTile);
         _drawTileFailures = CreateFailures(RemoteOperation.DrawTile);
         _passTurnFailures = CreateFailures(RemoteOperation.PassTurn);
@@ -45,11 +47,10 @@ public sealed class RemoteMatchServices : IRemoteMatchServices
         ClientSession session,
         GameClientCallback callback)
     {
-        _connectionFactory = ArgumentGuard.NotNull(connectionFactory, nameof(connectionFactory));
-        _channelCloser = ArgumentGuard.NotNull(channelCloser, nameof(channelCloser));
-        _session = ArgumentGuard.NotNull(session, nameof(session));
-        _callback = ArgumentGuard.NotNull(callback, nameof(callback));
-        _callGuard = new RemoteCallGuard();
+        _connectionFactory = ArgumentGuard.NotNull(connectionFactory, nameof(connectionFactory), _logger);
+        _channelCloser = ArgumentGuard.NotNull(channelCloser, nameof(channelCloser), _logger);
+        _session = ArgumentGuard.NotNull(session, nameof(session), _logger);
+        _callback = ArgumentGuard.NotNull(callback, nameof(callback), _logger);
     }
 
     public IMatchEvents MatchEvents => _callback;
@@ -68,7 +69,7 @@ public sealed class RemoteMatchServices : IRemoteMatchServices
         if (matchingTiles.Any())
         {
             TilePlay tilePlay = new TilePlay(this, matchingTiles.First(), trainId);
-            playing = _callGuard.ExecuteAsync(tilePlay.SendAsync, _playTileFailures);
+            playing = RemoteCallGuard.ExecuteAsync(tilePlay.SendAsync, _playTileFailures);
         }
 
         return playing;
@@ -76,25 +77,25 @@ public sealed class RemoteMatchServices : IRemoteMatchServices
 
     public Task<MatchMoveResult> DrawTileAsync()
     {
-        Task<MatchMoveResult> drawing = _callGuard.ExecuteAsync(SendDrawTileAsync, _drawTileFailures);
+        Task<MatchMoveResult> drawing = RemoteCallGuard.ExecuteAsync(SendDrawTileAsync, _drawTileFailures);
         return drawing;
     }
 
     public Task<MatchMoveResult> PassTurnAsync()
     {
-        Task<MatchMoveResult> passing = _callGuard.ExecuteAsync(SendPassTurnAsync, _passTurnFailures);
+        Task<MatchMoveResult> passing = RemoteCallGuard.ExecuteAsync(SendPassTurnAsync, _passTurnFailures);
         return passing;
     }
 
     public Task<MatchMoveResult> LeaveMatchAsync()
     {
-        Task<MatchMoveResult> leaving = _callGuard.ExecuteAsync(SendLeaveMatchAsync, _leaveMatchFailures);
+        Task<MatchMoveResult> leaving = RemoteCallGuard.ExecuteAsync(SendLeaveMatchAsync, _leaveMatchFailures);
         return leaving;
     }
 
     public Task<LeaderboardResult> GetLeaderboardAsync()
     {
-        Task<LeaderboardResult> loading = _callGuard.ExecuteAsync(
+        Task<LeaderboardResult> loading = RemoteCallGuard.ExecuteAsync(
             SendLeaderboardRequestAsync,
             _leaderboardFailures,
             LeaderboardResult.CreateFailure);
@@ -215,23 +216,12 @@ public sealed class RemoteMatchServices : IRemoteMatchServices
         return sending;
     }
 
-    private async Task<TResult> CallMatchServiceAsync<TData, TResult>(
+    private Task<TResult> CallMatchServiceAsync<TData, TResult>(
         Func<MatchServiceClient, TData, Task<TResult>> call,
         TData data)
     {
-        MatchServiceClient matchClient = _connectionFactory.CreateMatchClient();
-        TResult result;
-
-        try
-        {
-            result = await call(matchClient, data).ConfigureAwait(false);
-        }
-        finally
-        {
-            _channelCloser.Close(matchClient);
-        }
-
-        return result;
+        Task<TResult> calling = _channelCloser.CloseAfterCallAsync(_connectionFactory.CreateMatchClient(), call, data);
+        return calling;
     }
 
     private SessionTokenRequest CreateSessionTokenRequest()
@@ -251,8 +241,8 @@ public sealed class RemoteMatchServices : IRemoteMatchServices
 
         public TilePlay(RemoteMatchServices matchServices, TileSummary tile, int trainId)
         {
-            _matchServices = ArgumentGuard.NotNull(matchServices, nameof(matchServices));
-            _tile = ArgumentGuard.NotNull(tile, nameof(tile));
+            _matchServices = ArgumentGuard.NotNull(matchServices, nameof(matchServices), _logger);
+            _tile = ArgumentGuard.NotNull(tile, nameof(tile), _logger);
             _trainId = trainId;
         }
 

@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.DominoService;
 using DominoTrainGame.Client.Models.Networking;
@@ -11,15 +12,16 @@ namespace DominoTrainGame.Client.Models;
 
 public sealed class RemoteProfileServices : IRemoteProfileServices
 {
+    private static readonly ITraceLog _logger;
     private static readonly ServiceFailureMapping<ProfileActionResult> _profileFailures;
 
     private readonly IGameConnectionFactory _connectionFactory;
     private readonly GameChannelCloser _channelCloser;
     private readonly ClientSession _session;
-    private readonly RemoteCallGuard _callGuard;
 
     static RemoteProfileServices()
     {
+        _logger = TraceLogManager.GetLogger(typeof(RemoteProfileServices));
         _profileFailures = new ServiceFailureMapping<ProfileActionResult>(
             RemoteOperation.Profile,
             ProfileResultMapper.MapFault,
@@ -32,10 +34,9 @@ public sealed class RemoteProfileServices : IRemoteProfileServices
         GameChannelCloser channelCloser,
         ClientSession session)
     {
-        _connectionFactory = ArgumentGuard.NotNull(connectionFactory, nameof(connectionFactory));
-        _channelCloser = ArgumentGuard.NotNull(channelCloser, nameof(channelCloser));
-        _session = ArgumentGuard.NotNull(session, nameof(session));
-        _callGuard = new RemoteCallGuard();
+        _connectionFactory = ArgumentGuard.NotNull(connectionFactory, nameof(connectionFactory), _logger);
+        _channelCloser = ArgumentGuard.NotNull(channelCloser, nameof(channelCloser), _logger);
+        _session = ArgumentGuard.NotNull(session, nameof(session), _logger);
     }
 
     public string CurrentUsername => _session.CurrentUsername;
@@ -49,7 +50,7 @@ public sealed class RemoteProfileServices : IRemoteProfileServices
         };
         ProfileCall<ProfileRequest, PlayerProfileResult> profileCall =
             new ProfileCall<ProfileRequest, PlayerProfileResult>(this, profileRequest, RequestProfileAsync);
-        Task<PlayerProfileResult> loading = _callGuard.ExecuteAsync(
+        Task<PlayerProfileResult> loading = RemoteCallGuard.ExecuteAsync(
             profileCall.SendAsync,
             _profileFailures,
             PlayerProfileResult.CreateFailure);
@@ -68,7 +69,7 @@ public sealed class RemoteProfileServices : IRemoteProfileServices
                 this,
                 biographyUpdateRequest,
                 SendBiographyAsync);
-        Task<ProfileActionResult> updating = _callGuard.ExecuteAsync(biographyCall.SendAsync, _profileFailures);
+        Task<ProfileActionResult> updating = RemoteCallGuard.ExecuteAsync(biographyCall.SendAsync, _profileFailures);
         return updating;
     }
 
@@ -84,13 +85,13 @@ public sealed class RemoteProfileServices : IRemoteProfileServices
                 this,
                 usernameChangeRequest,
                 SendUsernameChangeAsync);
-        Task<ProfileActionResult> changing = _callGuard.ExecuteAsync(usernameCall.SendAsync, _profileFailures);
+        Task<ProfileActionResult> changing = RemoteCallGuard.ExecuteAsync(usernameCall.SendAsync, _profileFailures);
         return changing;
     }
 
     public Task<ProfileActionResult> UpdateSocialLinksAsync(ProfileSocialLinks socialLinks)
     {
-        ArgumentGuard.ThrowIfNull(socialLinks, nameof(socialLinks));
+        ArgumentGuard.ThrowIfNull(socialLinks, nameof(socialLinks), _logger);
 
         SocialLinksUpdateRequest socialLinksUpdateRequest = new SocialLinksUpdateRequest
         {
@@ -103,7 +104,7 @@ public sealed class RemoteProfileServices : IRemoteProfileServices
                 this,
                 socialLinksUpdateRequest,
                 SendSocialLinksAsync);
-        Task<ProfileActionResult> updating = _callGuard.ExecuteAsync(socialLinksCall.SendAsync, _profileFailures);
+        Task<ProfileActionResult> updating = RemoteCallGuard.ExecuteAsync(socialLinksCall.SendAsync, _profileFailures);
         return updating;
     }
 
@@ -116,7 +117,7 @@ public sealed class RemoteProfileServices : IRemoteProfileServices
         };
         ProfileCall<AvatarUpdateRequest, ProfileActionResult> avatarCall =
             new ProfileCall<AvatarUpdateRequest, ProfileActionResult>(this, avatarUpdateRequest, SendAvatarAsync);
-        Task<ProfileActionResult> updating = _callGuard.ExecuteAsync(avatarCall.SendAsync, _profileFailures);
+        Task<ProfileActionResult> updating = RemoteCallGuard.ExecuteAsync(avatarCall.SendAsync, _profileFailures);
         return updating;
     }
 
@@ -170,23 +171,15 @@ public sealed class RemoteProfileServices : IRemoteProfileServices
         return ProfileActionResult.Success;
     }
 
-    private async Task<TResult> CallProfileServiceAsync<TRequest, TResult>(
+    private Task<TResult> CallProfileServiceAsync<TRequest, TResult>(
         Func<ProfileServiceClient, TRequest, Task<TResult>> call,
         TRequest request)
     {
-        ProfileServiceClient profileClient = _connectionFactory.CreateProfileClient();
-        TResult result;
-
-        try
-        {
-            result = await call(profileClient, request).ConfigureAwait(false);
-        }
-        finally
-        {
-            _channelCloser.Close(profileClient);
-        }
-
-        return result;
+        Task<TResult> calling = _channelCloser.CloseAfterCallAsync(
+            _connectionFactory.CreateProfileClient(),
+            call,
+            request);
+        return calling;
     }
 
     private sealed class ProfileCall<TRequest, TResult>
@@ -200,9 +193,9 @@ public sealed class RemoteProfileServices : IRemoteProfileServices
             TRequest request,
             Func<ProfileServiceClient, TRequest, Task<TResult>> call)
         {
-            _profileServices = ArgumentGuard.NotNull(profileServices, nameof(profileServices));
+            _profileServices = ArgumentGuard.NotNull(profileServices, nameof(profileServices), _logger);
             _request = request;
-            _call = ArgumentGuard.NotNull(call, nameof(call));
+            _call = ArgumentGuard.NotNull(call, nameof(call), _logger);
         }
 
         public Task<TResult> SendAsync()
