@@ -21,7 +21,6 @@ public sealed class RemoteSocialServices : IRemoteSocialServices
     private readonly IRemoteGameServices _gameServices;
     private readonly SocialClientCallback _callback;
     private readonly DuplexClientSlot<FriendServiceClient> _friendClientSlot;
-    private readonly RemoteCallGuard _callGuard;
 
     static RemoteSocialServices()
     {
@@ -43,7 +42,6 @@ public sealed class RemoteSocialServices : IRemoteSocialServices
         _gameServices = ArgumentGuard.NotNull(gameServices, nameof(gameServices), _logger);
         _callback = ArgumentGuard.NotNull(callback, nameof(callback), _logger);
         _friendClientSlot = new DuplexClientSlot<FriendServiceClient>(channelCloser);
-        _callGuard = new RemoteCallGuard();
         _friendClientSlot.ClientEnded += HandleFriendClientEnded;
     }
 
@@ -187,7 +185,7 @@ public sealed class RemoteSocialServices : IRemoteSocialServices
     {
         string sessionToken = _gameServices.SessionToken;
         FriendCallAttempt<TResult> callAttempt = new FriendCallAttempt<TResult>(this, sessionToken, call);
-        Task<TResult> invocation = _callGuard.ExecuteAsync(
+        Task<TResult> invocation = RemoteCallGuard.ExecuteAsync(
             callAttempt.RunAsync,
             _friendFailures,
             failureStatus => ReleaseClientWhenUnavailable(failureStatus, createFailure));

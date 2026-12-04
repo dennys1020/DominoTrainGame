@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.DominoService;
 using DominoTrainGame.Client.Models.Networking;
@@ -13,6 +14,7 @@ namespace DominoTrainGame.Client.Models;
 
 public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
 {
+    private static readonly ITraceLog _logger;
     private static readonly ServiceFailureMapping<ConnectionCheckResult> _connectionFailures;
     private static readonly ServiceFailureMapping<LoginResult> _loginFailures;
     private static readonly ServiceFailureMapping<SignUpResult> _signUpFailures;
@@ -24,10 +26,10 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
     private readonly GameChannelCloser _channelCloser;
     private readonly LobbyChannel _lobbyChannel;
     private readonly ClientSession _session;
-    private readonly RemoteCallGuard _callGuard;
 
     static RemoteAuthenticationServices()
     {
+        _logger = TraceLogManager.GetLogger(typeof(RemoteAuthenticationServices));
         _connectionFailures = new ServiceFailureMapping<ConnectionCheckResult>(
             RemoteOperation.Connection,
             FaultCodeMapper.MapConnectionFault,
@@ -66,11 +68,10 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
         LobbyChannel lobbyChannel,
         ClientSession session)
     {
-        _connectionFactory = ArgumentGuard.NotNull(connectionFactory, nameof(connectionFactory));
-        _channelCloser = ArgumentGuard.NotNull(channelCloser, nameof(channelCloser));
-        _lobbyChannel = ArgumentGuard.NotNull(lobbyChannel, nameof(lobbyChannel));
-        _session = ArgumentGuard.NotNull(session, nameof(session));
-        _callGuard = new RemoteCallGuard();
+        _connectionFactory = ArgumentGuard.NotNull(connectionFactory, nameof(connectionFactory), _logger);
+        _channelCloser = ArgumentGuard.NotNull(channelCloser, nameof(channelCloser), _logger);
+        _lobbyChannel = ArgumentGuard.NotNull(lobbyChannel, nameof(lobbyChannel), _logger);
+        _session = ArgumentGuard.NotNull(session, nameof(session), _logger);
     }
 
     public string PendingVerificationEmail => _session.PendingVerificationEmail;
@@ -81,7 +82,7 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
 
     public Task<ConnectionCheckResult> CheckConnectionAsync()
     {
-        Task<ConnectionCheckResult> connectionCheck = _callGuard.ExecuteAsync(
+        Task<ConnectionCheckResult> connectionCheck = RemoteCallGuard.ExecuteAsync(
             SendCheckConnectionAsync,
             _connectionFailures);
         return connectionCheck;
@@ -111,13 +112,13 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
     public Task<SignUpResult> SignUpAsync(string username, string email, string password)
     {
         SignUpAttempt signUpAttempt = new SignUpAttempt(this, username, email, password);
-        Task<SignUpResult> signUp = _callGuard.ExecuteAsync(signUpAttempt.SendAsync, _signUpFailures);
+        Task<SignUpResult> signUp = RemoteCallGuard.ExecuteAsync(signUpAttempt.SendAsync, _signUpFailures);
         return signUp;
     }
 
     public Task<EmailVerificationResult> VerifyEmailAsync(string verificationCode)
     {
-        Task<EmailVerificationResult> verifying = _callGuard.ExecuteAsync(
+        Task<EmailVerificationResult> verifying = RemoteCallGuard.ExecuteAsync(
             () => SendVerifyEmailAsync(verificationCode),
             _verifyEmailFailures);
         return verifying;
@@ -125,7 +126,7 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
 
     public Task<EmailVerificationResult> ResendVerificationCodeAsync()
     {
-        Task<EmailVerificationResult> resending = _callGuard.ExecuteAsync(
+        Task<EmailVerificationResult> resending = RemoteCallGuard.ExecuteAsync(
             SendResendVerificationCodeAsync,
             _resendCodeFailures);
         return resending;
@@ -143,7 +144,7 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
                 this,
                 passwordRecoveryCodeRequest,
                 SendRecoveryCodeRequestAsync);
-        Task<EmailVerificationResult> sending = _callGuard.ExecuteAsync(
+        Task<EmailVerificationResult> sending = RemoteCallGuard.ExecuteAsync(
             recoveryCall.SendAsync,
             _passwordRecoveryFailures);
         return sending;
@@ -162,49 +163,98 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
         };
         RecoveryCall<PasswordResetRequest> recoveryCall =
             new RecoveryCall<PasswordResetRequest>(this, passwordResetRequest, SendPasswordResetRequestAsync);
-        Task<EmailVerificationResult> resetting = _callGuard.ExecuteAsync(
+        Task<EmailVerificationResult> resetting = RemoteCallGuard.ExecuteAsync(
             recoveryCall.SendAsync,
             _passwordRecoveryFailures);
         return resetting;
     }
 
-    private static Task SendRecoveryCodeRequestAsync(
+    private static Task<EmailVerificationResult> SendRecoveryCodeRequestAsync(
         PasswordRecoveryServiceClient recoveryClient,
         PasswordRecoveryCodeRequest request)
     {
-        Task sending = recoveryClient.SendRecoveryCodeAsync(request);
+        Task<EmailVerificationResult> sending = RemoteCallGuard.CompleteCommandAsync(
+            recoveryClient.SendRecoveryCodeAsync(request),
+            EmailVerificationResult.Success);
         return sending;
     }
 
-    private static Task SendPasswordResetRequestAsync(
+    private static Task<EmailVerificationResult> SendPasswordResetRequestAsync(
         PasswordRecoveryServiceClient recoveryClient,
         PasswordResetRequest request)
     {
-        Task sending = recoveryClient.ResetPasswordAsync(request);
+        Task<EmailVerificationResult> sending = RemoteCallGuard.CompleteCommandAsync(
+            recoveryClient.ResetPasswordAsync(request),
+            EmailVerificationResult.Success);
         return sending;
     }
 
-    private async Task<EmailVerificationResult> CallPasswordRecoveryServiceAsync<TRequest>(
-        Func<PasswordRecoveryServiceClient, TRequest, Task> call,
+    private static Task<LoginResponse> RequestLogInAsync(
+        AuthenticationServiceClient authenticationClient,
+        LoginRequest loginRequest)
+    {
+        Task<LoginResponse> logIn = authenticationClient.LogInAsync(loginRequest);
+        return logIn;
+    }
+
+    private static Task<LoginResponse> RequestLogInAsGuestAsync(AuthenticationServiceClient authenticationClient)
+    {
+        Task<LoginResponse> logIn = authenticationClient.LogInAsGuestAsync();
+        return logIn;
+    }
+
+    private static Task<ConnectionCheckResult> RequestConnectionCheckAsync(ConnectionServiceClient connectionClient)
+    {
+        Task<ConnectionCheckResult> checking = RemoteCallGuard.CompleteCommandAsync(
+            connectionClient.CheckConnectionAsync(),
+            ConnectionCheckResult.Connected);
+        return checking;
+    }
+
+    private static Task<bool> RequestSignUpAsync(
+        AuthenticationServiceClient authenticationClient,
+        SignUpRequest signUpRequest)
+    {
+        Task<bool> signUp = authenticationClient.SignUpAsync(signUpRequest);
+        return signUp;
+    }
+
+    private static Task<EmailVerificationResult> RequestEmailVerificationAsync(
+        AuthenticationServiceClient authenticationClient,
+        VerifyEmailRequest verifyEmailRequest)
+    {
+        Task<EmailVerificationResult> verifying = RemoteCallGuard.CompleteCommandAsync(
+            authenticationClient.VerifyEmailAsync(verifyEmailRequest),
+            EmailVerificationResult.Success);
+        return verifying;
+    }
+
+    private static Task<EmailVerificationResult> RequestVerificationCodeResendAsync(
+        AuthenticationServiceClient authenticationClient,
+        ResendVerificationCodeRequest resendVerificationCodeRequest)
+    {
+        Task<EmailVerificationResult> resending = RemoteCallGuard.CompleteCommandAsync(
+            authenticationClient.ResendVerificationCodeAsync(resendVerificationCodeRequest),
+            EmailVerificationResult.Success);
+        return resending;
+    }
+
+    private Task<EmailVerificationResult> CallPasswordRecoveryServiceAsync<TRequest>(
+        Func<PasswordRecoveryServiceClient, TRequest, Task<EmailVerificationResult>> call,
         TRequest request)
     {
-        PasswordRecoveryServiceClient recoveryClient = _connectionFactory.CreatePasswordRecoveryClient();
-
-        try
-        {
-            await call(recoveryClient, request).ConfigureAwait(false);
-        }
-        finally
-        {
-            _channelCloser.Close(recoveryClient);
-        }
-
-        return EmailVerificationResult.Success;
+        Task<EmailVerificationResult> calling = _channelCloser.CloseAfterCallAsync(
+            _connectionFactory.CreatePasswordRecoveryClient(),
+            call,
+            request);
+        return calling;
     }
 
     private async Task<LoginResult> RunLoginAsync(Func<Task<LoginResult>> authenticate)
     {
-        LoginResult loginResult = await _callGuard.ExecuteAsync(authenticate, _loginFailures).ConfigureAwait(false);
+        LoginResult loginResult = await RemoteCallGuard.ExecuteAsync(
+            authenticate,
+            _loginFailures).ConfigureAwait(false);
 
         if (loginResult != LoginResult.Success)
         {
@@ -255,92 +305,57 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
         return isAuthenticated;
     }
 
-    private async Task<LoginResponse> SendLogInAsync(string identifier, string password)
+    private Task<LoginResponse> SendLogInAsync(string identifier, string password)
     {
-        AuthenticationServiceClient authenticationClient = _connectionFactory.CreateAuthenticationClient();
-        LoginResponse loginResponse;
-
-        try
+        LoginRequest loginRequest = new LoginRequest
         {
-            LoginRequest loginRequest = new LoginRequest
-            {
-                Identifier = identifier,
-                Password = password
-            };
+            Identifier = identifier,
+            Password = password
+        };
+        Task<LoginResponse> logIn = _channelCloser.CloseAfterCallAsync(
+            _connectionFactory.CreateAuthenticationClient(),
+            RequestLogInAsync,
+            loginRequest);
 
-            loginResponse = await authenticationClient.LogInAsync(loginRequest).ConfigureAwait(false);
-        }
-        finally
-        {
-            _channelCloser.Close(authenticationClient);
-        }
-
-        return loginResponse;
+        return logIn;
     }
 
-    private async Task<LoginResponse> SendLogInAsGuestAsync()
+    private Task<LoginResponse> SendLogInAsGuestAsync()
     {
-        AuthenticationServiceClient authenticationClient = _connectionFactory.CreateAuthenticationClient();
-        LoginResponse loginResponse;
-
-        try
-        {
-            loginResponse = await authenticationClient.LogInAsGuestAsync().ConfigureAwait(false);
-        }
-        finally
-        {
-            _channelCloser.Close(authenticationClient);
-        }
-
-        return loginResponse;
+        Task<LoginResponse> logIn = _channelCloser.CloseAfterCallAsync(
+            _connectionFactory.CreateAuthenticationClient(),
+            RequestLogInAsGuestAsync);
+        return logIn;
     }
 
-    private async Task<ConnectionCheckResult> SendCheckConnectionAsync()
+    private Task<ConnectionCheckResult> SendCheckConnectionAsync()
     {
-        ConnectionServiceClient connectionClient = _connectionFactory.CreateConnectionClient();
-        ConnectionCheckResult connectionResult;
-
-        try
-        {
-            await connectionClient.CheckConnectionAsync().ConfigureAwait(false);
-            connectionResult = ConnectionCheckResult.Connected;
-        }
-        finally
-        {
-            _channelCloser.Close(connectionClient);
-        }
-
-        return connectionResult;
+        Task<ConnectionCheckResult> checking = _channelCloser.CloseAfterCallAsync(
+            _connectionFactory.CreateConnectionClient(),
+            RequestConnectionCheckAsync);
+        return checking;
     }
 
     private async Task<SignUpResult> SendSignUpAsync(string username, string email, string password)
     {
-        AuthenticationServiceClient authenticationClient = _connectionFactory.CreateAuthenticationClient();
-        SignUpResult signUpResult;
-
-        try
+        SignUpRequest signUpRequest = new SignUpRequest
         {
-            SignUpRequest signUpRequest = new SignUpRequest
-            {
-                Username = username,
-                Email = email,
-                Password = password,
-                Language = CurrentLanguage
-            };
+            Username = username,
+            Email = email,
+            Password = password,
+            Language = CurrentLanguage
+        };
+        bool isRegistered = await _channelCloser.CloseAfterCallAsync(
+            _connectionFactory.CreateAuthenticationClient(),
+            RequestSignUpAsync,
+            signUpRequest).ConfigureAwait(false);
+        SignUpResult signUpResult = isRegistered
+            ? SignUpResult.Success
+            : SignUpResult.AlreadyExists;
 
-            bool isRegistered = await authenticationClient.SignUpAsync(signUpRequest).ConfigureAwait(false);
-            signUpResult = isRegistered
-                ? SignUpResult.Success
-                : SignUpResult.AlreadyExists;
-
-            if (isRegistered)
-            {
-                _session.StorePendingVerificationEmail(email);
-            }
-        }
-        finally
+        if (isRegistered)
         {
-            _channelCloser.Close(authenticationClient);
+            _session.StorePendingVerificationEmail(email);
         }
 
         return signUpResult;
@@ -348,47 +363,34 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
 
     private async Task<EmailVerificationResult> SendVerifyEmailAsync(string verificationCode)
     {
-        AuthenticationServiceClient authenticationClient = _connectionFactory.CreateAuthenticationClient();
-
-        try
+        VerifyEmailRequest verifyEmailRequest = new VerifyEmailRequest
         {
-            VerifyEmailRequest verifyEmailRequest = new VerifyEmailRequest
-            {
-                Email = _session.PendingVerificationEmail,
-                VerificationCode = verificationCode
-            };
+            Email = _session.PendingVerificationEmail,
+            VerificationCode = verificationCode
+        };
+        EmailVerificationResult verificationResult = await _channelCloser.CloseAfterCallAsync(
+            _connectionFactory.CreateAuthenticationClient(),
+            RequestEmailVerificationAsync,
+            verifyEmailRequest).ConfigureAwait(false);
 
-            await authenticationClient.VerifyEmailAsync(verifyEmailRequest).ConfigureAwait(false);
-            _session.StorePendingVerificationEmail(string.Empty);
-        }
-        finally
-        {
-            _channelCloser.Close(authenticationClient);
-        }
+        _session.StorePendingVerificationEmail(string.Empty);
 
-        return EmailVerificationResult.Success;
+        return verificationResult;
     }
 
-    private async Task<EmailVerificationResult> SendResendVerificationCodeAsync()
+    private Task<EmailVerificationResult> SendResendVerificationCodeAsync()
     {
-        AuthenticationServiceClient authenticationClient = _connectionFactory.CreateAuthenticationClient();
-
-        try
+        ResendVerificationCodeRequest resendVerificationCodeRequest = new ResendVerificationCodeRequest
         {
-            ResendVerificationCodeRequest resendVerificationCodeRequest = new ResendVerificationCodeRequest
-            {
-                Email = _session.PendingVerificationEmail,
-                Language = CurrentLanguage
-            };
+            Email = _session.PendingVerificationEmail,
+            Language = CurrentLanguage
+        };
+        Task<EmailVerificationResult> resending = _channelCloser.CloseAfterCallAsync(
+            _connectionFactory.CreateAuthenticationClient(),
+            RequestVerificationCodeResendAsync,
+            resendVerificationCodeRequest);
 
-            await authenticationClient.ResendVerificationCodeAsync(resendVerificationCodeRequest).ConfigureAwait(false);
-        }
-        finally
-        {
-            _channelCloser.Close(authenticationClient);
-        }
-
-        return EmailVerificationResult.Success;
+        return resending;
     }
 
     private sealed class LoginAttempt
@@ -404,7 +406,10 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
             string password,
             SynchronizationContext callerContext)
         {
-            _authenticationServices = ArgumentGuard.NotNull(authenticationServices, nameof(authenticationServices));
+            _authenticationServices = ArgumentGuard.NotNull(
+                authenticationServices,
+                nameof(authenticationServices),
+                _logger);
             _identifier = identifier;
             _password = password;
             _callerContext = callerContext;
@@ -429,7 +434,10 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
             RemoteAuthenticationServices authenticationServices,
             SynchronizationContext callerContext)
         {
-            _authenticationServices = ArgumentGuard.NotNull(authenticationServices, nameof(authenticationServices));
+            _authenticationServices = ArgumentGuard.NotNull(
+                authenticationServices,
+                nameof(authenticationServices),
+                _logger);
             _callerContext = callerContext;
         }
 
@@ -453,7 +461,10 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
             string email,
             string password)
         {
-            _authenticationServices = ArgumentGuard.NotNull(authenticationServices, nameof(authenticationServices));
+            _authenticationServices = ArgumentGuard.NotNull(
+                authenticationServices,
+                nameof(authenticationServices),
+                _logger);
             _username = username;
             _email = email;
             _password = password;
@@ -470,12 +481,12 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
     {
         private readonly RemoteAuthenticationServices _authenticationServices;
         private readonly TRequest _request;
-        private readonly Func<PasswordRecoveryServiceClient, TRequest, Task> _call;
+        private readonly Func<PasswordRecoveryServiceClient, TRequest, Task<EmailVerificationResult>> _call;
 
         public RecoveryCall(
             RemoteAuthenticationServices authenticationServices,
             TRequest request,
-            Func<PasswordRecoveryServiceClient, TRequest, Task> call)
+            Func<PasswordRecoveryServiceClient, TRequest, Task<EmailVerificationResult>> call)
         {
             _authenticationServices = authenticationServices;
             _request = request;

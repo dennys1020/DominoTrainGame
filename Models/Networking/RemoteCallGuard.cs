@@ -9,7 +9,7 @@ using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Client.Models.Networking;
 
-internal sealed class RemoteCallGuard
+internal static class RemoteCallGuard
 {
     private const string RejectedMessageFormat = "The server rejected a {0} request. FaultCode: {1}.";
     private const string UndeclaredFaultMessageFormat =
@@ -40,13 +40,13 @@ internal sealed class RemoteCallGuard
         return successStatus;
     }
 
-    public Task<TStatus> ExecuteAsync<TStatus>(Func<Task<TStatus>> call, ServiceFailureMapping<TStatus> failures)
+    public static Task<TStatus> ExecuteAsync<TStatus>(Func<Task<TStatus>> call, ServiceFailureMapping<TStatus> failures)
     {
         Task<TStatus> execution = ExecuteAsync(call, failures, KeepStatus<TStatus>);
         return execution;
     }
 
-    public Task<TResult> ExecuteAsync<TStatus, TResult>(
+    public static Task<TResult> ExecuteAsync<TStatus, TResult>(
         Func<Task<TResult>> call,
         ServiceFailureMapping<TStatus> failures,
         Func<TStatus, TResult> createFailure)
