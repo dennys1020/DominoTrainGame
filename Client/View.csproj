@@ -263,8 +263,8 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
-    <Resource Include="assets\Fonts\PressStart2P-Regular.ttf" />
-    <Content Include="assets\Audio\*.mp3;assets\Audio\*.wav">
+    <Resource Include="Resources\Fonts\PressStart2P-Regular.ttf" />
+    <Content Include="Resources\Audio\*.mp3;Resources\Audio\*.wav">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <None Include="Properties\Settings.settings">
@@ -280,11 +280,11 @@
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="assets\Fonts\OFL.txt" />
-    <Resource Include="Resources\Images\avatar_generic_preview.png" />
+    <Resource Include="Resources\Fonts\OFL.txt" />
+    <Resource Include="Resources\Images\AvatarGenericPreview.png" />
     <Resource Include="Resources\Images\Lock.png" />
     <Resource Include="Resources\Images\MiniDominoTile.png" />
-    <Resource Include="Resources\Images\person.png" />
+    <Resource Include="Resources\Images\Person.png" />
     <Resource Include="Resources\Images\PixelTrain.png" />
     <Resource Include="Resources\Images\Pips\Pips00.png" />
     <Resource Include="Resources\Images\Pips\Pips01.png" />
@@ -299,8 +299,8 @@
     <Resource Include="Resources\Images\Pips\Pips10.png" />
     <Resource Include="Resources\Images\Pips\Pips11.png" />
     <Resource Include="Resources\Images\Pips\Pips12.png" />
-    <Resource Include="Resources\Images\search.png" />
-    <Resource Include="Resources\Images\trash.png" />
+    <Resource Include="Resources\Images\Search.png" />
+    <Resource Include="Resources\Images\Trash.png" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Models\Models.csproj">
