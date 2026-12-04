@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using log4net.Ext.Trace;
 using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Rules;
 
@@ -9,8 +10,11 @@ public sealed class LobbyResult
 {
     private const int EmptyMaximumPlayers = 0;
 
+    private static readonly ITraceLog _logger;
+
     static LobbyResult()
     {
+        _logger = TraceLogManager.GetLogger(typeof(LobbyResult));
         Empty = CreateFailure(LobbyActionResult.LobbyNotFound);
     }
 
@@ -25,7 +29,7 @@ public sealed class LobbyResult
         Code = code ?? string.Empty;
         MaximumPlayers = maximumPlayers;
         HighestDouble = highestDouble;
-        Roster = ArgumentGuard.NotNull(roster, nameof(roster));
+        Roster = ArgumentGuard.NotNull(roster, nameof(roster), _logger);
     }
 
     public static LobbyResult Empty { get; }

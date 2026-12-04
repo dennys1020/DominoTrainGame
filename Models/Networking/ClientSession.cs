@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Shared.Common;
 using DominoTrainGame.Shared.Guards;
@@ -9,9 +10,16 @@ namespace DominoTrainGame.Client.Models.Networking;
 
 public sealed class ClientSession
 {
+    private static readonly ITraceLog _logger;
+
     private readonly object _sessionLock = new object();
     private readonly List<Func<LobbyResult, LobbyResult>> _pendingLobbyUpdates =
         new List<Func<LobbyResult, LobbyResult>>();
+    static ClientSession()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(ClientSession));
+    }
+
     private LobbyResult _currentLobby = LobbyResult.Empty;
     private int _currentPlayerId;
     private bool _isGuest;
@@ -237,7 +245,7 @@ public sealed class ClientSession
 
     public LobbyResult StoreLobby(LobbyResult lobby)
     {
-        ArgumentGuard.ThrowIfNull(lobby, nameof(lobby));
+        ArgumentGuard.ThrowIfNull(lobby, nameof(lobby), _logger);
 
         LobbyResult currentLobby;
 
@@ -275,7 +283,7 @@ public sealed class ClientSession
 
     public void StoreMatch(MatchSnapshot matchSnapshot)
     {
-        ArgumentGuard.ThrowIfNull(matchSnapshot, nameof(matchSnapshot));
+        ArgumentGuard.ThrowIfNull(matchSnapshot, nameof(matchSnapshot), _logger);
 
         lock (_sessionLock)
         {
@@ -285,7 +293,7 @@ public sealed class ClientSession
 
     public void StoreRound(RoundSummary roundSummary)
     {
-        ArgumentGuard.ThrowIfNull(roundSummary, nameof(roundSummary));
+        ArgumentGuard.ThrowIfNull(roundSummary, nameof(roundSummary), _logger);
 
         lock (_sessionLock)
         {
@@ -303,7 +311,7 @@ public sealed class ClientSession
 
     public void StoreHand(PlayerHand hand)
     {
-        ArgumentGuard.ThrowIfNull(hand, nameof(hand));
+        ArgumentGuard.ThrowIfNull(hand, nameof(hand), _logger);
 
         lock (_sessionLock)
         {
@@ -326,7 +334,7 @@ public sealed class ClientSession
 
     public bool TryApplyLobbyUpdate(long version, Func<LobbyResult, LobbyResult> update)
     {
-        ArgumentGuard.ThrowIfNull(update, nameof(update));
+        ArgumentGuard.ThrowIfNull(update, nameof(update), _logger);
 
         bool wasApplied;
 

@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Callbacks;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.DominoService;
@@ -10,15 +11,22 @@ namespace DominoTrainGame.Client.Models;
 
 public sealed class RemoteGameServices : IRemoteGameServices
 {
+    private static readonly ITraceLog _logger;
+
     private readonly LobbyChannel _lobbyChannel;
     private readonly ClientSession _session;
     private readonly GameClientCallback _callback;
 
+    static RemoteGameServices()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(RemoteGameServices));
+    }
+
     public RemoteGameServices(LobbyChannel lobbyChannel, ClientSession session, GameClientCallback callback)
     {
-        _lobbyChannel = ArgumentGuard.NotNull(lobbyChannel, nameof(lobbyChannel));
-        _session = ArgumentGuard.NotNull(session, nameof(session));
-        _callback = ArgumentGuard.NotNull(callback, nameof(callback));
+        _lobbyChannel = ArgumentGuard.NotNull(lobbyChannel, nameof(lobbyChannel), _logger);
+        _session = ArgumentGuard.NotNull(session, nameof(session), _logger);
+        _callback = ArgumentGuard.NotNull(callback, nameof(callback), _logger);
     }
 
     public ILobbyEvents LobbyEvents => _callback;
@@ -196,7 +204,7 @@ public sealed class RemoteGameServices : IRemoteGameServices
         public LobbyCommand(TRequest request, Func<LobbyServiceClient, TRequest, Task> send)
         {
             _request = request;
-            _send = ArgumentGuard.NotNull(send, nameof(send));
+            _send = ArgumentGuard.NotNull(send, nameof(send), _logger);
         }
 
         public Task SendAsync(LobbyServiceClient lobbyClient)

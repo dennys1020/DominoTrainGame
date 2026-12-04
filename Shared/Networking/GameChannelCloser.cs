@@ -1,5 +1,6 @@
 using System;
 using System.ServiceModel;
+using System.Threading.Tasks;
 using log4net.Ext.Trace;
 using DominoTrainGame.Shared.Guards;
 
@@ -38,6 +39,28 @@ public sealed class GameChannelCloser
         }
     }
 
+    public Task<TResult> CloseAfterCallAsync<TClient, TResult>(TClient client, Func<TClient, Task<TResult>> call)
+        where TClient : ICommunicationObject
+    {
+        ArgumentGuard.ThrowIfNull(client, nameof(client), _logger);
+        ArgumentGuard.ThrowIfNull(call, nameof(call), _logger);
+
+        Task<TResult> calling = CloseAfterCallCoreAsync(client, call);
+        return calling;
+    }
+
+    public Task<TResult> CloseAfterCallAsync<TClient, TRequest, TResult>(
+        TClient client,
+        Func<TClient, TRequest, Task<TResult>> call,
+        TRequest request)
+        where TClient : ICommunicationObject
+    {
+        RequestCallAttempt<TClient, TRequest, TResult> callAttempt =
+            new RequestCallAttempt<TClient, TRequest, TResult>(call, request);
+        Task<TResult> calling = CloseAfterCallAsync(client, callAttempt.SendAsync);
+        return calling;
+    }
+
     private static void CloseOrAbort(ICommunicationObject channel)
     {
         if (channel.State == CommunicationState.Faulted)
@@ -47,6 +70,43 @@ public sealed class GameChannelCloser
         else
         {
             channel.Close();
+        }
+    }
+
+    private async Task<TResult> CloseAfterCallCoreAsync<TClient, TResult>(
+        TClient client,
+        Func<TClient, Task<TResult>> call)
+        where TClient : ICommunicationObject
+    {
+        TResult result;
+
+        try
+        {
+            result = await call(client).ConfigureAwait(false);
+        }
+        finally
+        {
+            Close(client);
+        }
+
+        return result;
+    }
+
+    private sealed class RequestCallAttempt<TClient, TRequest, TResult>
+    {
+        private readonly Func<TClient, TRequest, Task<TResult>> _call;
+        private readonly TRequest _request;
+
+        public RequestCallAttempt(Func<TClient, TRequest, Task<TResult>> call, TRequest request)
+        {
+            _call = ArgumentGuard.NotNull(call, nameof(call), _logger);
+            _request = request;
+        }
+
+        public Task<TResult> SendAsync(TClient client)
+        {
+            Task<TResult> sending = _call(client, _request);
+            return sending;
         }
     }
 }
