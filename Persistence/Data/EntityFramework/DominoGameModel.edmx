@@ -565,20 +565,21 @@
         </Options>
         <!-- Diagram content (shape and connector positions) -->
         <Diagrams>
-      <Diagram DiagramId="efc8d13a70c44f35bc50a62350273db8" Name="Diagram1" ZoomLevel="69">
-        <EntityTypeShape EntityType="DominoGameDBModel.Match" Width="1.5" PointX="0.75" PointY="0.75" IsExpanded="true" />
-        <EntityTypeShape EntityType="DominoGameDBModel.MatchResult" Width="1.5" PointX="4.125" PointY="3.375" IsExpanded="true" />
-        <EntityTypeShape EntityType="DominoGameDBModel.Player" Width="1.5" PointX="0.75" PointY="3.375" IsExpanded="true" />
+      <Diagram DiagramId="efc8d13a70c44f35bc50a62350273db8" Name="Diagram1" ZoomLevel="54">
+        <EntityTypeShape EntityType="DominoGameDBModel.Match" Width="1.5" PointX="7" PointY="1.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DominoGameDBModel.MatchResult" Width="1.5" PointX="4.25" PointY="1.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DominoGameDBModel.Player" Width="1.5" PointX="0.625" PointY="2" IsExpanded="true" />
         <AssociationConnector Association="DominoGameDBModel.FK_MatchResults_Matches" ManuallyRouted="false" />
         <AssociationConnector Association="DominoGameDBModel.FK_MatchResults_Players" ManuallyRouted="false" />
         <EntityTypeShape EntityType="DominoGameDBModel.Ban" Width="1.5" PointX="4.125" PointY="8" />
-        <EntityTypeShape EntityType="DominoGameDBModel.FriendshipRequest" Width="1.5" PointX="8.25" PointY="6.875" />
-        <EntityTypeShape EntityType="DominoGameDBModel.Lobby" Width="1.5" PointX="3" PointY="0.625" />
-        <EntityTypeShape EntityType="DominoGameDBModel.PlayerProfile" Width="1.5" PointX="5.25" PointY="0.75" />
+        <EntityTypeShape EntityType="DominoGameDBModel.FriendshipRequest" Width="1.5" PointX="4.75" PointY="4.25" />
+        <EntityTypeShape EntityType="DominoGameDBModel.Lobby" Width="1.5" PointX="9.75" PointY="1.125" />
+        <EntityTypeShape EntityType="DominoGameDBModel.PlayerProfile" Width="1.5" PointX="2.125" PointY="7.125" />
         <EntityTypeShape EntityType="DominoGameDBModel.StatusFriendshipRequest" Width="1.5" PointX="6.25" PointY="10.125" />
         <AssociationConnector Association="DominoGameDBModel.FK_Bans_Players" />
         <AssociationConnector Association="DominoGameDBModel.FK_FriendshipRequests_Addressee" />
-        <AssociationConnector Association="DominoGameDBModel.FK_FriendshipRequests_Requester" />
+        <AssociationConnector Association="DominoGameDBModel.FK_FriendshipRequests_Requester" ManuallyRouted="false" >
+        </AssociationConnector>
         <AssociationConnector Association="DominoGameDBModel.FK_FriendshipRequests_Status" />
         <AssociationConnector Association="DominoGameDBModel.FK_Matches_Lobbies" />
         <AssociationConnector Association="DominoGameDBModel.FK_PlayerProfiles_Players" />

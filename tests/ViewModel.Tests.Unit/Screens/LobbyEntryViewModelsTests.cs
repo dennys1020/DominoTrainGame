@@ -39,7 +39,7 @@ public sealed class LobbyEntryViewModelsTests
     }
 
     [Test]
-    public void Test_NewGame_CreateLobbyCommand_LobbyCreated_OpensRoom()
+    public void Test_CreateLobbyCommand_LobbyCreated_OpensRoom()
     {
         NewGameViewModel newGame = new NewGameViewModel(_windowService, _gameServices);
 
@@ -49,7 +49,7 @@ public sealed class LobbyEntryViewModelsTests
     }
 
     [Test]
-    public void Test_NewGame_CreateLobbyCommand_PlayerBanned_ShowsBanMessage()
+    public void Test_CreateLobbyCommand_PlayerBanned_ShowsBanMessage()
     {
         _gameServices.CreateLobbyAsync()
             .Returns(Task.FromResult(LobbyResult.CreateFailure(LobbyActionResult.PlayerBanned)));
@@ -61,7 +61,7 @@ public sealed class LobbyEntryViewModelsTests
     }
 
     [Test]
-    public void Test_NewGame_BackCommand_Execute_OpensMainMenu()
+    public void Test_BackCommand_Execute_OpensMainMenu()
     {
         NewGameViewModel newGame = new NewGameViewModel(_windowService, _gameServices);
 
@@ -71,7 +71,7 @@ public sealed class LobbyEntryViewModelsTests
     }
 
     [Test]
-    public void Test_NewGame_JoinGameCommand_Execute_OpensJoinGame()
+    public void Test_JoinGameCommand_Execute_OpensJoinGame()
     {
         NewGameViewModel newGame = new NewGameViewModel(_windowService, _gameServices);
 
@@ -89,7 +89,7 @@ public sealed class LobbyEntryViewModelsTests
     }
 
     [Test]
-    public void Test_JoinGame_JoinLobbyCommand_LobbyJoined_OpensRoom()
+    public void Test_JoinLobbyCommand_LobbyJoined_OpensRoom()
     {
         JoinGameViewModel joinGame = new JoinGameViewModel(_windowService, _gameServices) { LobbyCode = LobbyCode };
 
@@ -99,7 +99,7 @@ public sealed class LobbyEntryViewModelsTests
     }
 
     [Test]
-    public void Test_JoinGame_JoinLobbyCommand_LobbyFull_ShowsLobbyFull()
+    public void Test_JoinLobbyCommand_LobbyFull_ShowsLobbyFull()
     {
         _gameServices.JoinLobbyAsync(LobbyCode)
             .Returns(Task.FromResult(LobbyResult.CreateFailure(LobbyActionResult.LobbyFull)));
@@ -111,7 +111,7 @@ public sealed class LobbyEntryViewModelsTests
     }
 
     [Test]
-    public void Test_JoinGame_BackCommand_Execute_OpensNewGame()
+    public void Test_BackCommand_Execute_OpensNewGame()
     {
         JoinGameViewModel joinGame = new JoinGameViewModel(_windowService, _gameServices);
 
