@@ -67,11 +67,11 @@ public sealed class ProfileUseCases : IProfileUseCases
     public bool UpdateProfileBiography(int playerId, string biography)
     {
         string normalizedBiography = ProfileInputValidator.NormalizeBiography(biography);
-        bool isUpdateProfile = _profileRepository.UpdateBiography(playerId, normalizedBiography);
+        bool isUpdated = _profileRepository.UpdateBiography(playerId, normalizedBiography);
 
-        LogProfileUpdate(BiographyFieldName, playerId, isUpdateProfile);
+        LogProfileUpdate(BiographyFieldName, playerId, isUpdated);
 
-        return isUpdateProfile;
+        return isUpdated;
     }
 
     public ChangeUsernameStatus ChangeProfileUsername(int playerId, string newUsername)
@@ -87,22 +87,22 @@ public sealed class ProfileUseCases : IProfileUseCases
     public bool UpdateProfileSocialLinks(int playerId, SocialLinks socialLinks)
     {
         SocialLinks normalizedSocialLinks = ProfileInputValidator.NormalizeSocialLinks(socialLinks);
-        bool isUpdateSocialLinks = _profileRepository.UpdateSocialLinks(playerId, normalizedSocialLinks);
+        bool isUpdated = _profileRepository.UpdateSocialLinks(playerId, normalizedSocialLinks);
 
-        LogProfileUpdate(SocialLinksFieldName, playerId, isUpdateSocialLinks);
+        LogProfileUpdate(SocialLinksFieldName, playerId, isUpdated);
 
-        return isUpdateSocialLinks;
+        return isUpdated;
     }
 
     public bool UpdateProfileAvatar(int playerId, byte[] imageBytes)
     {
         string fileExtension = AvatarImageValidator.ResolveAvatarFileExtension(imageBytes);
         PlayerProfileSummary playerProfile = _profileRepository.FindProfileByPlayerId(playerId);
-        bool isUpdateAvatar = !playerProfile.IsEmpty && ReplaceAvatarImage(playerProfile, imageBytes, fileExtension);
+        bool isUpdated = !playerProfile.IsEmpty && ReplaceAvatarImage(playerProfile, imageBytes, fileExtension);
 
-        LogProfileUpdate(AvatarFieldName, playerId, isUpdateAvatar);
+        LogProfileUpdate(AvatarFieldName, playerId, isUpdated);
 
-        return isUpdateAvatar;
+        return isUpdated;
     }
 
     private static void LogProfileUpdate(string fieldName, int playerId, bool isUpdated)
