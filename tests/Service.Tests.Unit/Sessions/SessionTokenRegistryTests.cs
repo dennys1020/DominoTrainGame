@@ -2,8 +2,8 @@ using System;
 using NSubstitute;
 using NUnit.Framework;
 using DominoTrainGame.Server.Application.Domain;
-using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Service.Sessions;
+using DominoTrainGame.Shared.Time;
 
 namespace DominoTrainGame.Server.Service.Tests.Unit.Sessions;
 

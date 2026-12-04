@@ -117,7 +117,9 @@
     <Compile Include="Email\SmtpEmailSender.cs" />
     <Compile Include="Storage\FileSystemAvatarStorage.cs" />
     <Compile Include="Time\GracePeriodScheduler.cs" />
-    <Compile Include="Time\SystemClock.cs" />
+    <Compile Include="..\Shared\Time\SystemClock.cs">
+      <Link>Shared\SystemClock.cs</Link>
+    </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

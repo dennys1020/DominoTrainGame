@@ -2,10 +2,12 @@ using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Transactions;
+using log4net;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Shared.Common;
 using DominoTrainGame.Shared.Guards;
+using DominoTrainGame.Shared.Time;
 
 namespace DominoTrainGame.Server.Persistence.Data.Repositories;
 
@@ -13,13 +15,20 @@ public sealed class PlayerRepository : IPlayerRepository
 {
     private const int MaximumMatches = 1;
 
+    private static readonly ILog _logger;
+
     private readonly DatabaseExecutor _databaseExecutor;
     private readonly IClock _clock;
 
+    static PlayerRepository()
+    {
+        _logger = LogManager.GetLogger(typeof(PlayerRepository));
+    }
+
     public PlayerRepository(DatabaseExecutor databaseExecutor, IClock clock)
     {
-        _databaseExecutor = ArgumentGuard.NotNull(databaseExecutor, nameof(databaseExecutor));
-        _clock = ArgumentGuard.NotNull(clock, nameof(clock));
+        _databaseExecutor = ArgumentGuard.NotNull(databaseExecutor, nameof(databaseExecutor), _logger);
+        _clock = ArgumentGuard.NotNull(clock, nameof(clock), _logger);
     }
 
     public PlayerCredentials FindCredentials(string identifier)
@@ -34,7 +43,7 @@ public sealed class PlayerRepository : IPlayerRepository
 
     public bool CreatePlayer(PlayerRegistration registration)
     {
-        ArgumentGuard.ThrowIfNull(registration, nameof(registration));
+        ArgumentGuard.ThrowIfNull(registration, nameof(registration), _logger);
 
         bool isRegistered = _databaseExecutor.Execute(
             context => RegisterPlayer(context, registration));
@@ -61,7 +70,7 @@ public sealed class PlayerRepository : IPlayerRepository
 
     public bool UpdatePasswordHash(PlayerCredentials credentials)
     {
-        ArgumentGuard.ThrowIfNull(credentials, nameof(credentials));
+        ArgumentGuard.ThrowIfNull(credentials, nameof(credentials), _logger);
 
         bool isUpdated = _databaseExecutor.Execute<PlayerCredentials, bool>(SavePasswordHash, credentials);
         return isUpdated;

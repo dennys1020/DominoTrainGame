@@ -80,6 +80,9 @@
     <Compile Include="..\Shared\Guards\ArgumentGuard.cs">
       <Link>Shared\ArgumentGuard.cs</Link>
     </Compile>
+    <Compile Include="..\Shared\Time\IClock.cs">
+      <Link>Shared\IClock.cs</Link>
+    </Compile>
     <Compile Include="..\Shared\Common\GameLanguage.cs">
       <Link>Shared\GameLanguage.cs</Link>
     </Compile>
@@ -99,7 +102,6 @@
     <Compile Include="Domain\PlayerIdentity.cs" />
     <Compile Include="Domain\PlayerSanction.cs" />
     <Compile Include="Domain\SanctionType.cs" />
-    <Compile Include="Ports\IClock.cs" />
     <Compile Include="Ports\IGracePeriodScheduler.cs" />
     <Compile Include="Security\VerificationCodeGenerator.cs" />
     <Compile Include="Ports\IEmailSender.cs" />

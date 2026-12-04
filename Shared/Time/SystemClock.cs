@@ -1,7 +1,6 @@
 using System;
-using DominoTrainGame.Server.Application.Ports;
 
-namespace DominoTrainGame.Server.Persistence.Time;
+namespace DominoTrainGame.Shared.Time;
 
 public sealed class SystemClock : IClock
 {

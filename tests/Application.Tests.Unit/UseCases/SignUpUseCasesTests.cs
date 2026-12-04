@@ -8,6 +8,7 @@ using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Server.Application.State;
 using DominoTrainGame.Server.Application.UseCases;
 using DominoTrainGame.Shared.Rules;
+using DominoTrainGame.Shared.Time;
 
 namespace DominoTrainGame.Server.Application.Tests.Unit.UseCases;
 
@@ -659,7 +660,6 @@ public sealed class SignUpUseCasesTests
         string password = StrongPasswordPrefix + CreateText(lengthPassword - StrongPasswordPrefix.Length);
         return password;
     }
-
 
     private bool SignUpWith(string username, string email, string password)
     {

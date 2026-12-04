@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
+using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
-using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Shared.Guards;
+using DominoTrainGame.Shared.Time;
 
 namespace DominoTrainGame.Server.Service.Sessions;
 
@@ -12,14 +13,21 @@ public sealed class SessionTokenRegistry
     private const int TokenByteLength = 32;
     private const int TokenLifetimeMinutes = 30;
 
+    private static readonly ITraceLog _logger;
+
     private readonly IClock _clock;
     private readonly Dictionary<string, IssuedSession> _sessionsByToken;
     private readonly Dictionary<int, string> _tokensByPlayerId;
     private readonly object _sessionsLock;
 
+    static SessionTokenRegistry()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(SessionTokenRegistry));
+    }
+
     public SessionTokenRegistry(IClock clock)
     {
-        _clock = ArgumentGuard.NotNull(clock, nameof(clock));
+        _clock = ArgumentGuard.NotNull(clock, nameof(clock), _logger);
         _sessionsByToken = new Dictionary<string, IssuedSession>(StringComparer.Ordinal);
         _tokensByPlayerId = new Dictionary<int, string>();
         _sessionsLock = new object();
@@ -27,7 +35,7 @@ public sealed class SessionTokenRegistry
 
     public string Issue(PlayerIdentity player)
     {
-        ArgumentGuard.ThrowIfNull(player, nameof(player));
+        ArgumentGuard.ThrowIfNull(player, nameof(player), _logger);
 
         string token = GenerateToken();
 

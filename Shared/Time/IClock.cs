@@ -1,6 +1,6 @@
 using System;
 
-namespace DominoTrainGame.Server.Application.Ports;
+namespace DominoTrainGame.Shared.Time;
 
 /// <summary>
 /// Provides the current time, so the time can be replaced in the tests.
