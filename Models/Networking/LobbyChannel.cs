@@ -9,6 +9,7 @@ using DominoTrainGame.Client.Models.DominoService;
 using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Networking;
 using DominoTrainGame.Shared.Rules;
+using DominoTrainGame.Shared.Time;
 
 namespace DominoTrainGame.Client.Models.Networking;
 
@@ -26,7 +27,7 @@ public sealed class LobbyChannel
     private readonly ClientSession _session;
     private readonly GameClientCallback _callback;
     private readonly DuplexClientSlot<LobbyServiceClient> _lobbyClientSlot;
-    private readonly RemoteCallGuard _callGuard;
+    private readonly IClock _clock;
     private readonly object _reconnectionLock = new object();
     private Task _reconnection = Task.CompletedTask;
 
@@ -46,13 +47,14 @@ public sealed class LobbyChannel
         IGameConnectionFactory connectionFactory,
         GameChannelCloser channelCloser,
         ClientSession session,
-        GameClientCallback callback)
+        GameClientCallback callback,
+        IClock clock)
     {
         _connectionFactory = ArgumentGuard.NotNull(connectionFactory, nameof(connectionFactory), _logger);
         _session = ArgumentGuard.NotNull(session, nameof(session), _logger);
         _callback = ArgumentGuard.NotNull(callback, nameof(callback), _logger);
+        _clock = ArgumentGuard.NotNull(clock, nameof(clock), _logger);
         _lobbyClientSlot = new DuplexClientSlot<LobbyServiceClient>(channelCloser);
-        _callGuard = new RemoteCallGuard();
         _lobbyClientSlot.ClientEnded += HandleLobbyClientEnded;
     }
 
@@ -153,7 +155,7 @@ public sealed class LobbyChannel
         Func<LobbyServiceClient, Task<TResult>> call,
         Func<LobbyActionResult, TResult> createFailure)
     {
-        Task<TResult> callTask = _callGuard.ExecuteAsync(
+        Task<TResult> callTask = RemoteCallGuard.ExecuteAsync(
             () => CallOpenedLobbyClientAsync(call, createFailure),
             _lobbyFailures,
             createFailure);
@@ -233,9 +235,9 @@ public sealed class LobbyChannel
 
         ReconnectResult reconnectResult = ReconnectResult.Unavailable;
         int attemptCount = NoReconnectAttempts;
-        DateTime reconnectDeadline = DateTime.UtcNow.Add(_reconnectWindow);
+        DateTime reconnectDeadline = _clock.UtcNow.Add(_reconnectWindow);
 
-        while (reconnectResult == ReconnectResult.Unavailable && DateTime.UtcNow < reconnectDeadline)
+        while (reconnectResult == ReconnectResult.Unavailable && _clock.UtcNow < reconnectDeadline)
         {
             attemptCount++;
             await Task.Delay(_reconnectDelay);
