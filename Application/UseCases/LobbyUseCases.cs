@@ -127,7 +127,7 @@ public sealed class LobbyUseCases : ILobbyUseCases
         }
         else
         {
-            _logger.WarnFormat(
+            _logger.InfoFormat(
                 "A ready state change was rejected because the player is not in a lobby. PlayerId: {0}.",
                 playerId);
         }
@@ -152,7 +152,7 @@ public sealed class LobbyUseCases : ILobbyUseCases
         }
         else
         {
-            _logger.WarnFormat(
+            _logger.InfoFormat(
                 "A domino set selection was rejected. PlayerId: {0}. Status: {1}.",
                 playerId,
                 dominoSetSelection.Status);
@@ -176,7 +176,7 @@ public sealed class LobbyUseCases : ILobbyUseCases
         }
         else
         {
-            _logger.WarnFormat(
+            _logger.InfoFormat(
                 "A lobby message was rejected because the player is not in a lobby. PlayerId: {0}.",
                 playerId);
         }
@@ -203,7 +203,7 @@ public sealed class LobbyUseCases : ILobbyUseCases
         }
         else
         {
-            _logger.WarnFormat("A match start was rejected. PlayerId: {0}. Status: {1}.", playerId, startMatchStatus);
+            _logger.InfoFormat("A match start was rejected. PlayerId: {0}. Status: {1}.", playerId, startMatchStatus);
         }
 
         return startMatchStatus;
@@ -351,7 +351,7 @@ public sealed class LobbyUseCases : ILobbyUseCases
         }
         else
         {
-            _logger.WarnFormat(
+            _logger.InfoFormat(
                 "A lobby message was rejected because the player chat is blocked. PlayerId: {0}.",
                 playerId);
         }

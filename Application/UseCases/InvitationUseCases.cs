@@ -99,7 +99,7 @@ public sealed class InvitationUseCases : IInvitationUseCases
         }
         else
         {
-            _logger.WarnFormat(
+            _logger.InfoFormat(
                 "A lobby invitation was rejected. InviterPlayerId: {0}. Status: {1}.",
                 inviterPlayerId,
                 inviteFriendStatus);
