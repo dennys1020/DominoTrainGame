@@ -1,3 +1,4 @@
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
@@ -7,18 +8,25 @@ namespace DominoTrainGame.Client.ViewModel.Navigation;
 
 public sealed class ConnectionLossController
 {
+    private static readonly ITraceLog _logger;
+
     private IWindowService _windowService;
+
+    static ConnectionLossController()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(ConnectionLossController));
+    }
 
     public ConnectionLossController(IRemoteGameServices gameServices)
     {
-        ArgumentGuard.ThrowIfNull(gameServices, nameof(gameServices));
+        ArgumentGuard.ThrowIfNull(gameServices, nameof(gameServices), _logger);
 
         gameServices.LobbyEvents.ConnectionStateChanged += HandleConnectionStateChanged;
     }
 
     public void Attach(IWindowService windowService)
     {
-        _windowService = ArgumentGuard.NotNull(windowService, nameof(windowService));
+        _windowService = ArgumentGuard.NotNull(windowService, nameof(windowService), _logger);
     }
 
     private static string GetEndedConnectionMessageKey(ConnectionState state)

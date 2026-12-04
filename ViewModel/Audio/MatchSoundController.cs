@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Shared.Common;
@@ -9,20 +10,27 @@ namespace DominoTrainGame.Client.ViewModel.Audio;
 
 public sealed class MatchSoundController
 {
+    private static readonly ITraceLog _logger;
+
     private readonly IRemoteGameServices _gameServices;
     private readonly IRemoteMatchServices _matchServices;
     private readonly IAudioPlayer _audioPlayer;
     private int _lastTurnPlayerId;
     private int _lastPlayedTileCount;
 
+    static MatchSoundController()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(MatchSoundController));
+    }
+
     public MatchSoundController(
         IRemoteGameServices gameServices,
         IRemoteMatchServices matchServices,
         IAudioPlayer audioPlayer)
     {
-        _gameServices = ArgumentGuard.NotNull(gameServices, nameof(gameServices));
-        _matchServices = ArgumentGuard.NotNull(matchServices, nameof(matchServices));
-        _audioPlayer = ArgumentGuard.NotNull(audioPlayer, nameof(audioPlayer));
+        _gameServices = ArgumentGuard.NotNull(gameServices, nameof(gameServices), _logger);
+        _matchServices = ArgumentGuard.NotNull(matchServices, nameof(matchServices), _logger);
+        _audioPlayer = ArgumentGuard.NotNull(audioPlayer, nameof(audioPlayer), _logger);
         _lastTurnPlayerId = StateIdentifiers.EmptyPlayerId;
     }
 

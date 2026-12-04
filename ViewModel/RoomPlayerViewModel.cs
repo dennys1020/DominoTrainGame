@@ -1,3 +1,4 @@
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Shared.Guards;
@@ -6,9 +7,16 @@ namespace DominoTrainGame.Client.ViewModel;
 
 public sealed class RoomPlayerViewModel
 {
+    private static readonly ITraceLog _logger;
+
+    static RoomPlayerViewModel()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(RoomPlayerViewModel));
+    }
+
     public RoomPlayerViewModel(LobbyPlayerResult player, int currentPlayerId, int hostPlayerId)
     {
-        ArgumentGuard.ThrowIfNull(player, nameof(player));
+        ArgumentGuard.ThrowIfNull(player, nameof(player), _logger);
 
         Username = player.Username;
         IsReady = player.IsReady;

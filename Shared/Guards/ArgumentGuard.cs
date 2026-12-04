@@ -1,6 +1,4 @@
 using System;
-using System.IO;
-using System.Runtime.CompilerServices;
 using log4net;
 using log4net.Ext.Trace;
 
@@ -9,7 +7,6 @@ namespace DominoTrainGame.Shared.Guards;
 public static class ArgumentGuard
 {
     private const string MissingFormat = "A required argument is missing. Parameter: {0}.";
-    private const string MissingFromSourceFormat = "A required argument is missing. Parameter: {0}. Source: {1}.";
     private const string EmptyFormat = "A required text argument is empty. Parameter: {0}.";
     private const string EmptyMessage = "The argument cannot be empty.";
     private const string InvalidFormat = "An argument was rejected. Parameter: {0}. Reason: {1}";
@@ -29,30 +26,11 @@ public static class ArgumentGuard
         return argument;
     }
 
-    public static T NotNull<T>(T argument, string parameterName, [CallerFilePath] string callerFilePath = "")
-        where T : class
-    {
-        ThrowIfNull(argument, parameterName, callerFilePath);
-        return argument;
-    }
-
     public static void ThrowIfNull(object argument, string parameterName, ILog logger)
     {
         if (argument == null)
         {
             logger.WarnFormat(MissingFormat, parameterName);
-            throw new ArgumentNullException(parameterName);
-        }
-    }
-
-    public static void ThrowIfNull(object argument, string parameterName, [CallerFilePath] string callerFilePath = "")
-    {
-        if (argument == null)
-        {
-            _logger.WarnFormat(
-                MissingFromSourceFormat,
-                parameterName,
-                Path.GetFileNameWithoutExtension(callerFilePath));
             throw new ArgumentNullException(parameterName);
         }
     }

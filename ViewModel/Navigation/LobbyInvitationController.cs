@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.Models.Resources.Localization;
 using DominoTrainGame.Client.ViewModel.Commands;
@@ -12,18 +13,25 @@ public sealed class LobbyInvitationController
 {
     private const string InvitationReceivedMessageKey = nameof(UiStrings.LobbyInvitationReceivedMessage);
 
+    private static readonly ITraceLog _logger;
+
     private readonly IRemoteGameServices _gameServices;
     private IWindowService _windowService;
 
+    static LobbyInvitationController()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(LobbyInvitationController));
+    }
+
     public LobbyInvitationController(IRemoteGameServices gameServices)
     {
-        _gameServices = ArgumentGuard.NotNull(gameServices, nameof(gameServices));
+        _gameServices = ArgumentGuard.NotNull(gameServices, nameof(gameServices), _logger);
         _gameServices.LobbyEvents.LobbyInvitationReceived += HandleLobbyInvitationReceived;
     }
 
     public void Attach(IWindowService windowService)
     {
-        _windowService = ArgumentGuard.NotNull(windowService, nameof(windowService));
+        _windowService = ArgumentGuard.NotNull(windowService, nameof(windowService), _logger);
     }
 
     private void HandleLobbyInvitationReceived(object sender, LobbyInvitationReceivedEventArgs eventArgs)

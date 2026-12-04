@@ -12,7 +12,7 @@ public sealed class TrainViewModelTests
 {
     private const int TrainId = 3;
     private const int OwnerId = 7;
-    private const int MaxVisibleTiles = 6;
+    private const int MaximumVisibleTiles = 6;
     private const int ExtraTiles = 2;
     private const int FirstTileIndex = 0;
     private const string OwnerUsername = "denisse";
@@ -46,7 +46,7 @@ public sealed class TrainViewModelTests
     [Test]
     public void Test_Constructor_FewTiles_HasNoHiddenTiles()
     {
-        TrainViewModel train = new TrainViewModel(WithTiles(MaxVisibleTiles), true, true, _dropTileCommand);
+        TrainViewModel train = new TrainViewModel(WithTiles(MaximumVisibleTiles), true, true, _dropTileCommand);
 
         Assert.That(train.HasHiddenTiles, Is.False);
     }
@@ -55,7 +55,7 @@ public sealed class TrainViewModelTests
     public void Test_Constructor_ManyTiles_HidesOldestTiles()
     {
         TrainViewModel train = new TrainViewModel(
-            WithTiles(MaxVisibleTiles + ExtraTiles),
+            WithTiles(MaximumVisibleTiles + ExtraTiles),
             true,
             true,
             _dropTileCommand);
@@ -66,7 +66,7 @@ public sealed class TrainViewModelTests
     [Test]
     public void Test_Constructor_ManyTiles_ShowsNewestTiles()
     {
-        TrainSummary trainWithTiles = WithTiles(MaxVisibleTiles + ExtraTiles);
+        TrainSummary trainWithTiles = WithTiles(MaximumVisibleTiles + ExtraTiles);
 
         TrainViewModel train = new TrainViewModel(trainWithTiles, true, true, _dropTileCommand);
 
