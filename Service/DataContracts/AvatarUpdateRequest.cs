@@ -1,8 +1,9 @@
 using System.Runtime.Serialization;
+using DominoTrainGame.Server.Service.Faults;
 
 namespace DominoTrainGame.Server.Service.DataContracts;
 
-[DataContract(Name = "AvatarUpdateRequest", Namespace = "http://dominotraingame/services")]
+[DataContract(Name = "AvatarUpdateRequest", Namespace = GameFaultFactory.ContractNamespace)]
 public sealed class AvatarUpdateRequest
 {
     [DataMember]

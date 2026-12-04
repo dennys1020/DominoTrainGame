@@ -1,8 +1,9 @@
 using System.Runtime.Serialization;
+using DominoTrainGame.Server.Service.Faults;
 
 namespace DominoTrainGame.Server.Service.DataContracts;
 
-[DataContract(Name = "MatchEndReasonCode", Namespace = "http://dominotraingame/services")]
+[DataContract(Name = "MatchEndReasonCode", Namespace = GameFaultFactory.ContractNamespace)]
 public enum MatchEndReasonCode
 {
     [EnumMember]

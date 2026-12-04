@@ -1,8 +1,9 @@
 using System.Runtime.Serialization;
+using DominoTrainGame.Server.Service.Faults;
 
 namespace DominoTrainGame.Server.Service.DataContracts;
 
-[DataContract(Name = "UsernameChangeRequest", Namespace = "http://dominotraingame/services")]
+[DataContract(Name = "UsernameChangeRequest", Namespace = GameFaultFactory.ContractNamespace)]
 public sealed class UsernameChangeRequest
 {
     [DataMember]

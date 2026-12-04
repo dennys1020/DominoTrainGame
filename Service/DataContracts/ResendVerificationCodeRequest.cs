@@ -1,8 +1,9 @@
 using System.Runtime.Serialization;
+using DominoTrainGame.Server.Service.Faults;
 
 namespace DominoTrainGame.Server.Service.DataContracts;
 
-[DataContract(Name = "ResendVerificationCodeRequest", Namespace = "http://dominotraingame/services")]
+[DataContract(Name = "ResendVerificationCodeRequest", Namespace = GameFaultFactory.ContractNamespace)]
 public sealed class ResendVerificationCodeRequest
 {
     [DataMember]

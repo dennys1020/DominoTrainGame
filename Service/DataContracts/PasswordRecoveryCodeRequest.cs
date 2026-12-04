@@ -1,8 +1,9 @@
 using System.Runtime.Serialization;
+using DominoTrainGame.Server.Service.Faults;
 
 namespace DominoTrainGame.Server.Service.DataContracts;
 
-[DataContract(Name = "PasswordRecoveryCodeRequest", Namespace = "http://dominotraingame/services")]
+[DataContract(Name = "PasswordRecoveryCodeRequest", Namespace = GameFaultFactory.ContractNamespace)]
 public sealed class PasswordRecoveryCodeRequest
 {
     [DataMember]
