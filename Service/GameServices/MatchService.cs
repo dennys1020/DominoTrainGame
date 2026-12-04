@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ServiceModel;
+using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Server.Application.UseCases;
@@ -15,10 +16,17 @@ namespace DominoTrainGame.Server.Service.GameServices;
 [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single, ConcurrencyMode = ConcurrencyMode.Multiple)]
 public sealed class MatchService : IMatchService
 {
+    private static readonly ITraceLog _logger;
+
     private readonly IMatchUseCases _matchUseCases;
     private readonly ILeaderboardUseCases _leaderboardUseCases;
     private readonly SessionTokenRegistry _sessionToken;
     private readonly ServiceFaultTranslator _faultTranslator;
+
+    static MatchService()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(MatchService));
+    }
 
     public MatchService(
         IMatchUseCases matchUseCases,
@@ -26,15 +34,15 @@ public sealed class MatchService : IMatchService
         SessionTokenRegistry sessionTokenRegistry,
         ServiceFaultTranslator faultTranslator)
     {
-        _matchUseCases = ArgumentGuard.NotNull(matchUseCases, nameof(matchUseCases));
-        _leaderboardUseCases = ArgumentGuard.NotNull(leaderboardUseCases, nameof(leaderboardUseCases));
-        _sessionToken = ArgumentGuard.NotNull(sessionTokenRegistry, nameof(sessionTokenRegistry));
-        _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator));
+        _matchUseCases = ArgumentGuard.NotNull(matchUseCases, nameof(matchUseCases), _logger);
+        _leaderboardUseCases = ArgumentGuard.NotNull(leaderboardUseCases, nameof(leaderboardUseCases), _logger);
+        _sessionToken = ArgumentGuard.NotNull(sessionTokenRegistry, nameof(sessionTokenRegistry), _logger);
+        _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator), _logger);
     }
 
     public void PlayTile(PlayTileRequest request)
     {
-        ArgumentGuard.ThrowIfNull(request, nameof(request));
+        ArgumentGuard.ThrowIfNull(request, nameof(request), _logger);
 
         PlayerIdentity caller = ResolveCaller(request.SessionToken);
         PlayTileStatus playTileStatus = _faultTranslator.Execute(
@@ -78,7 +86,7 @@ public sealed class MatchService : IMatchService
 
     private static Tile ToTile(TileData tileData)
     {
-        ArgumentGuard.ThrowIfNull(tileData, nameof(tileData));
+        ArgumentGuard.ThrowIfNull(tileData, nameof(tileData), _logger);
 
         Tile tile = new Tile(tileData.LeftPips, tileData.RightPips);
 

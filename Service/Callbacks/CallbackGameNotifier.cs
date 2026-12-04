@@ -26,12 +26,12 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
     public CallbackGameNotifier(PlayerSessionRegistry<IGameClientCallback> lobbySessions)
     {
-        _lobbySessions = ArgumentGuard.NotNull(lobbySessions, nameof(lobbySessions));
+        _lobbySessions = ArgumentGuard.NotNull(lobbySessions, nameof(lobbySessions), _logger);
     }
 
     public void NotifyPlayerJoined(PlayerJoinedNotice notice)
     {
-        ArgumentGuard.ThrowIfNull(notice, nameof(notice));
+        ArgumentGuard.ThrowIfNull(notice, nameof(notice), _logger);
 
         PlayerJoinedMessage message = new PlayerJoinedMessage
         {
@@ -48,7 +48,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
     public void NotifyPlayerLeft(PlayerLeftNotice notice)
     {
-        ArgumentGuard.ThrowIfNull(notice, nameof(notice));
+        ArgumentGuard.ThrowIfNull(notice, nameof(notice), _logger);
 
         PlayerLeftMessage message = new PlayerLeftMessage
         {
@@ -62,7 +62,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
     public void NotifyPlayerReadyChanged(PlayerReadyChangedNotice notice)
     {
-        ArgumentGuard.ThrowIfNull(notice, nameof(notice));
+        ArgumentGuard.ThrowIfNull(notice, nameof(notice), _logger);
 
         PlayerReadyChangedMessage message = new PlayerReadyChangedMessage
         {
@@ -76,7 +76,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
     public void NotifyDominoSetChanged(DominoSetChangedNotice notice)
     {
-        ArgumentGuard.ThrowIfNull(notice, nameof(notice));
+        ArgumentGuard.ThrowIfNull(notice, nameof(notice), _logger);
 
         DominoSetChangedMessage message = new DominoSetChangedMessage
         {
@@ -90,7 +90,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
     public void NotifyLobbyMessage(LobbyMessageNotice notice)
     {
-        ArgumentGuard.ThrowIfNull(notice, nameof(notice));
+        ArgumentGuard.ThrowIfNull(notice, nameof(notice), _logger);
 
         LobbyChatMessage message = new LobbyChatMessage
         {
@@ -104,7 +104,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
     public void NotifyMatchStarting(MatchStartingNotice notice)
     {
-        ArgumentGuard.ThrowIfNull(notice, nameof(notice));
+        ArgumentGuard.ThrowIfNull(notice, nameof(notice), _logger);
 
         MatchStartingMessage message = new MatchStartingMessage
         {
@@ -116,7 +116,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
     public bool TryNotifyLobbyInvitation(LobbyInvitationNotice notice)
     {
-        ArgumentGuard.ThrowIfNull(notice, nameof(notice));
+        ArgumentGuard.ThrowIfNull(notice, nameof(notice), _logger);
 
         LobbyInvitationMessage message = new LobbyInvitationMessage
         {
@@ -133,7 +133,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
     public void NotifyMatchUpdated(MatchUpdatedNotice notice)
     {
-        ArgumentGuard.ThrowIfNull(notice, nameof(notice));
+        ArgumentGuard.ThrowIfNull(notice, nameof(notice), _logger);
 
         MatchSnapshotMessage message = new MatchSnapshotMessage
         {
@@ -150,7 +150,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
     public void NotifyHandUpdated(HandUpdatedNotice notice)
     {
-        ArgumentGuard.ThrowIfNull(notice, nameof(notice));
+        ArgumentGuard.ThrowIfNull(notice, nameof(notice), _logger);
 
         HandMessage message = new HandMessage
         {
@@ -163,7 +163,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
     public void NotifyRoundEnded(RoundEndedNotice notice)
     {
-        ArgumentGuard.ThrowIfNull(notice, nameof(notice));
+        ArgumentGuard.ThrowIfNull(notice, nameof(notice), _logger);
 
         RoundEndedMessage message = new RoundEndedMessage
         {
@@ -177,7 +177,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
     public void NotifyMatchEnded(MatchEndedNotice notice)
     {
-        ArgumentGuard.ThrowIfNull(notice, nameof(notice));
+        ArgumentGuard.ThrowIfNull(notice, nameof(notice), _logger);
 
         MatchEndedMessage message = new MatchEndedMessage
         {

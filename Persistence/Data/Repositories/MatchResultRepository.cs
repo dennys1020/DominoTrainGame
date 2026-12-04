@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Transactions;
+using log4net;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Shared.Guards;
@@ -11,16 +12,23 @@ namespace DominoTrainGame.Server.Persistence.Data.Repositories;
 
 public sealed class MatchResultRepository : IMatchResultRepository
 {
+    private static readonly ILog _logger;
+
     private readonly DatabaseExecutor _databaseExecutor;
+
+    static MatchResultRepository()
+    {
+        _logger = LogManager.GetLogger(typeof(MatchResultRepository));
+    }
 
     public MatchResultRepository(DatabaseExecutor databaseExecutor)
     {
-        _databaseExecutor = ArgumentGuard.NotNull(databaseExecutor, nameof(databaseExecutor));
+        _databaseExecutor = ArgumentGuard.NotNull(databaseExecutor, nameof(databaseExecutor), _logger);
     }
 
     public bool SaveMatchResults(FinishedMatchRecord finishedMatch)
     {
-        ArgumentGuard.ThrowIfNull(finishedMatch, nameof(finishedMatch));
+        ArgumentGuard.ThrowIfNull(finishedMatch, nameof(finishedMatch), _logger);
 
         bool wasSaved = _databaseExecutor.Execute(InsertFinishedMatch, finishedMatch);
         return wasSaved;

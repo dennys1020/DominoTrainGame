@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using log4net;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Shared.Guards;
@@ -14,11 +15,18 @@ public sealed class SanctionRepository : ISanctionRepository
     private const string ChatMuteReason = "Repeated offensive language in the lobby chat.";
     private const string GameBanReason = "Repeated chat sanctions for offensive language.";
 
+    private static readonly ILog _logger;
+
     private readonly DatabaseExecutor _databaseExecutor;
+
+    static SanctionRepository()
+    {
+        _logger = LogManager.GetLogger(typeof(SanctionRepository));
+    }
 
     public SanctionRepository(DatabaseExecutor databaseExecutor)
     {
-        _databaseExecutor = ArgumentGuard.NotNull(databaseExecutor, nameof(databaseExecutor));
+        _databaseExecutor = ArgumentGuard.NotNull(databaseExecutor, nameof(databaseExecutor), _logger);
     }
 
     public PlayerSanction FindActiveSanction(int playerId, DateTime now)
@@ -37,7 +45,7 @@ public sealed class SanctionRepository : ISanctionRepository
 
     public bool AddSanction(SanctionRecord sanctionRecord)
     {
-        ArgumentGuard.ThrowIfNull(sanctionRecord, nameof(sanctionRecord));
+        ArgumentGuard.ThrowIfNull(sanctionRecord, nameof(sanctionRecord), _logger);
 
         bool wasSaved = _databaseExecutor.Execute(context => InsertBan(context, sanctionRecord));
         return wasSaved;

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ServiceModel;
+using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Server.Application.UseCases;
@@ -15,11 +16,18 @@ namespace DominoTrainGame.Server.Service.GameServices;
 [ServiceBehavior(InstanceContextMode = InstanceContextMode.Single, ConcurrencyMode = ConcurrencyMode.Multiple)]
 public sealed class LobbyService : ILobbyService
 {
+    private static readonly ITraceLog _logger;
+
     private readonly ILobbyUseCases _lobbyUseCases;
     private readonly IInvitationUseCases _invitationUseCases;
     private readonly IReconnectionUseCases _reconnectionUseCases;
     private readonly PlayerSessionManager<IGameClientCallback> _lobbySessionManager;
     private readonly ServiceFaultTranslator _faultTranslator;
+
+    static LobbyService()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(LobbyService));
+    }
 
     public LobbyService(
         ILobbyUseCases lobbyUseCases,
@@ -28,11 +36,11 @@ public sealed class LobbyService : ILobbyService
         PlayerSessionManager<IGameClientCallback> lobbySessionManager,
         ServiceFaultTranslator faultTranslator)
     {
-        _lobbyUseCases = ArgumentGuard.NotNull(lobbyUseCases, nameof(lobbyUseCases));
-        _invitationUseCases = ArgumentGuard.NotNull(invitationUseCases, nameof(invitationUseCases));
-        _reconnectionUseCases = ArgumentGuard.NotNull(reconnectionUseCases, nameof(reconnectionUseCases));
-        _lobbySessionManager = ArgumentGuard.NotNull(lobbySessionManager, nameof(lobbySessionManager));
-        _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator));
+        _lobbyUseCases = ArgumentGuard.NotNull(lobbyUseCases, nameof(lobbyUseCases), _logger);
+        _invitationUseCases = ArgumentGuard.NotNull(invitationUseCases, nameof(invitationUseCases), _logger);
+        _reconnectionUseCases = ArgumentGuard.NotNull(reconnectionUseCases, nameof(reconnectionUseCases), _logger);
+        _lobbySessionManager = ArgumentGuard.NotNull(lobbySessionManager, nameof(lobbySessionManager), _logger);
+        _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator), _logger);
         _lobbySessionManager.PlayerDisconnected += HandlePlayerDisconnected;
     }
 

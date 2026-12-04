@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Transactions;
+using log4net;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Shared.Guards;
 
@@ -7,11 +8,18 @@ namespace DominoTrainGame.Server.Persistence.Data.Repositories;
 
 internal sealed class GuestPlayerCreation
 {
+    private static readonly ILog _logger;
+
     private readonly string _username;
+
+    static GuestPlayerCreation()
+    {
+        _logger = LogManager.GetLogger(typeof(GuestPlayerCreation));
+    }
 
     public GuestPlayerCreation(string username)
     {
-        _username = ArgumentGuard.NotNull(username, nameof(username));
+        _username = ArgumentGuard.NotNull(username, nameof(username), _logger);
     }
 
     public PlayerIdentity Create(DominoGameDBEntities context)
