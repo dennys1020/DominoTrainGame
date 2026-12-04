@@ -1,3 +1,4 @@
+using log4net.Ext.Trace;
 using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Rules;
 
@@ -5,16 +6,19 @@ namespace DominoTrainGame.Server.Application.Domain;
 
 public sealed class LobbyState
 {
+    private static readonly ITraceLog _logger;
+
     static LobbyState()
     {
+        _logger = TraceLogManager.GetLogger(typeof(LobbyState));
         Empty = new LobbyState(string.Empty, LobbyRoster.Empty, DominoSet.DoubleTwelve);
     }
 
     public LobbyState(string code, LobbyRoster roster, DominoSet dominoSet)
     {
-        Code = ArgumentGuard.NotNull(code, nameof(code));
-        Roster = ArgumentGuard.NotNull(roster, nameof(roster));
-        DominoSet = ArgumentGuard.NotNull(dominoSet, nameof(dominoSet));
+        Code = ArgumentGuard.NotNull(code, nameof(code), _logger);
+        Roster = ArgumentGuard.NotNull(roster, nameof(roster), _logger);
+        DominoSet = ArgumentGuard.NotNull(dominoSet, nameof(dominoSet), _logger);
     }
 
     public static LobbyState Empty { get; }

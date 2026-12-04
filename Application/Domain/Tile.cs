@@ -1,3 +1,4 @@
+using log4net.Ext.Trace;
 using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Domain;
@@ -7,8 +8,11 @@ public sealed class Tile
     public const int MinimumPips = 0;
     public const int EmptyPips = -1;
 
+    private static readonly ITraceLog _logger;
+
     static Tile()
     {
+        _logger = TraceLogManager.GetLogger(typeof(Tile));
         Empty = new Tile(EmptyPips, EmptyPips);
     }
 
@@ -42,7 +46,7 @@ public sealed class Tile
 
     public bool IsSameTile(Tile otherTile)
     {
-        ArgumentGuard.ThrowIfNull(otherTile, nameof(otherTile));
+        ArgumentGuard.ThrowIfNull(otherTile, nameof(otherTile), _logger);
 
         bool hasSameOrientation = LeftPips == otherTile.LeftPips && RightPips == otherTile.RightPips;
         bool hasInvertedOrientation = LeftPips == otherTile.RightPips && RightPips == otherTile.LeftPips;

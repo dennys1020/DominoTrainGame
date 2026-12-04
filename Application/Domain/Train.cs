@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using log4net.Ext.Trace;
 using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Rules;
 
@@ -9,10 +10,13 @@ public sealed class Train
 {
     private const int EmptyOwnerId = -1;
 
+    private static readonly ITraceLog _logger;
+
     private readonly List<Tile> _tiles;
 
     static Train()
     {
+        _logger = TraceLogManager.GetLogger(typeof(Train));
         Empty = new Train(EmptyOwnerId, Tile.EmptyPips);
     }
 
@@ -40,7 +44,7 @@ public sealed class Train
 
     public bool CanAccept(Tile tile)
     {
-        ArgumentGuard.ThrowIfNull(tile, nameof(tile));
+        ArgumentGuard.ThrowIfNull(tile, nameof(tile), _logger);
 
         bool canAccept = tile.HasPips(EndPips);
         return canAccept;

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using log4net.Ext.Trace;
 using DominoTrainGame.Shared.Common;
 using DominoTrainGame.Shared.Guards;
 
@@ -11,14 +12,17 @@ public sealed class LobbyRoster
     private const long VersionStep = 1;
     private const bool InitialReadyState = false;
 
+    private static readonly ITraceLog _logger;
+
     static LobbyRoster()
     {
+        _logger = TraceLogManager.GetLogger(typeof(LobbyRoster));
         Empty = new LobbyRoster(StateIdentifiers.EmptyVersion, new List<LobbyPlayerState>());
     }
 
     public LobbyRoster(long version, IReadOnlyList<LobbyPlayerState> players)
     {
-        ArgumentGuard.ThrowIfNull(players, nameof(players));
+        ArgumentGuard.ThrowIfNull(players, nameof(players), _logger);
 
         Version = version;
         Players = new List<LobbyPlayerState>(players).AsReadOnly();
@@ -46,7 +50,7 @@ public sealed class LobbyRoster
 
     public LobbyRoster WithPlayer(PlayerIdentity member)
     {
-        ArgumentGuard.ThrowIfNull(member, nameof(member));
+        ArgumentGuard.ThrowIfNull(member, nameof(member), _logger);
 
         List<LobbyPlayerState> players = new List<LobbyPlayerState>(Players)
         {

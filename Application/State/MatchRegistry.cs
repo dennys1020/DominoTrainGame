@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Shared.Guards;
 
@@ -7,14 +8,21 @@ namespace DominoTrainGame.Server.Application.State;
 
 public sealed class MatchRegistry
 {
+    private static readonly ITraceLog _logger;
+
     private readonly Dictionary<string, MatchState> _matchesByCode =
         new Dictionary<string, MatchState>(StringComparer.Ordinal);
     private readonly Dictionary<int, MatchState> _matchesByPlayerId = new Dictionary<int, MatchState>();
     private readonly object _matchesLock = new object();
 
+    static MatchRegistry()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(MatchRegistry));
+    }
+
     public bool TryAdd(MatchState match)
     {
-        ArgumentGuard.ThrowIfNull(match, nameof(match));
+        ArgumentGuard.ThrowIfNull(match, nameof(match), _logger);
         ArgumentGuard.ThrowIfInvalid(
             string.IsNullOrWhiteSpace(match.Code),
             nameof(match),
@@ -56,7 +64,7 @@ public sealed class MatchRegistry
 
     public void RemoveMatch(MatchState matchState)
     {
-        ArgumentGuard.ThrowIfNull(matchState, nameof(matchState));
+        ArgumentGuard.ThrowIfNull(matchState, nameof(matchState), _logger);
 
         lock (_matchesLock)
         {
@@ -68,7 +76,7 @@ public sealed class MatchRegistry
                 _matchesByCode.Remove(matchState.Code);
             }
 
-            foreach(int playerId in matchState.PlayerIds)
+            foreach (int playerId in matchState.PlayerIds)
             {
                 _matchesByPlayerId.Remove(playerId);
             }

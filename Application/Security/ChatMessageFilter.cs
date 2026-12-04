@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Shared.Common;
 using DominoTrainGame.Shared.Guards;
@@ -14,12 +15,19 @@ public sealed class ChatMessageFilter : IChatMessageFilter
     private const int SingleRepetition = 1;
     private const int DoubleRepetition = 2;
 
+    private static readonly ITraceLog _logger;
+
     private readonly HashSet<string> _forbiddenWords = new HashSet<string>(StringComparer.Ordinal);
     private readonly List<string> _forbiddenPrefixes = new List<string>();
 
+    static ChatMessageFilter()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(ChatMessageFilter));
+    }
+
     public ChatMessageFilter(IForbiddenWordSource forbiddenWordSource)
     {
-        ArgumentGuard.ThrowIfNull(forbiddenWordSource, nameof(forbiddenWordSource));
+        ArgumentGuard.ThrowIfNull(forbiddenWordSource, nameof(forbiddenWordSource), _logger);
 
         foreach (string forbiddenEntry in forbiddenWordSource.LoadEntries())
         {
