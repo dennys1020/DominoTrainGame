@@ -73,6 +73,14 @@ internal sealed class WindowService : IWindowService
         }
     }
 
+    public void CloseFloatingWindow(Screen screen)
+    {
+        if (_floatingWindowsByScreen.ContainsKey(screen))
+        {
+            _floatingWindowsByScreen[screen].Close();
+        }
+    }
+
     public void ShowPlayerProfile(string username)
     {
         Window profileDialog = _windowFactory.CreatePlayerProfileDialog(username);

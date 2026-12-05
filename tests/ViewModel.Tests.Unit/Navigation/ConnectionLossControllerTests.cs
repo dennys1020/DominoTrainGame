@@ -100,6 +100,36 @@ public sealed class ConnectionLossControllerTests
     }
 
     [Test]
+    public void Test_Reconnecting_WindowAttached_ShowsReconnectingNotice()
+    {
+        _controller.Attach(_windowService);
+
+        RaiseConnectionState(ConnectionState.Reconnecting);
+
+        _windowService.Received().ShowFloatingWindow(Screen.Reconnecting);
+    }
+
+    [Test]
+    public void Test_Reconnected_WindowAttached_ClosesReconnectingNotice()
+    {
+        _controller.Attach(_windowService);
+
+        RaiseConnectionState(ConnectionState.Reconnected);
+
+        _windowService.Received().CloseFloatingWindow(Screen.Reconnecting);
+    }
+
+    [Test]
+    public void Test_Reconnected_WindowAttached_StaysInWindow()
+    {
+        _controller.Attach(_windowService);
+
+        RaiseConnectionState(ConnectionState.Reconnected);
+
+        _windowService.DidNotReceive().Navigate(Screen.Login);
+    }
+
+    [Test]
     public void Test_Reconnecting_WindowAttached_StaysInWindow()
     {
         _controller.Attach(_windowService);

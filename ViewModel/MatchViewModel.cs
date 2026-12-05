@@ -29,7 +29,6 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
     private readonly IRemoteGameServices _gameServices;
     private readonly IRemoteMatchServices _matchServices;
     private readonly IMatchEvents _matchEvents;
-    private readonly ILobbyEvents _lobbyEvents;
     private readonly AsyncParameterRelayCommand<string> _closeMatchCommand;
     private readonly AsyncRelayCommand _showRoundNoticeCommand;
 
@@ -39,7 +38,6 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
     private bool _isLocalPlayerTurn;
     private bool _hasRoundSummary;
     private bool _isRoundNoticeVisible;
-    private bool _isReconnecting;
     private string _turnPlayerUsername = string.Empty;
     private string _lastRoundWinnerUsername = string.Empty;
 
@@ -59,7 +57,6 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
         _matchServices = ArgumentGuard.NotNull(matchServices, nameof(matchServices), _logger);
         Chat = ArgumentGuard.NotNull(chat, nameof(chat), _logger);
         _matchEvents = _matchServices.MatchEvents;
-        _lobbyEvents = _gameServices.LobbyEvents;
 
         DrawTileCommand = new AsyncRelayCommand(DrawTileAsync);
         PassTurnCommand = new AsyncRelayCommand(PassTurnAsync);
@@ -77,7 +74,6 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
         _matchEvents.MatchFinished += HandleMatchFinished;
         _matchEvents.MatchAbandoned += HandleMatchAbandoned;
         _matchEvents.MatchLost += HandleMatchLost;
-        _lobbyEvents.ConnectionStateChanged += HandleConnectionStateChanged;
     }
 
     public LobbyChatViewModel Chat { get; }
@@ -234,24 +230,6 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
         }
     }
 
-    public bool IsReconnecting
-    {
-        get
-        {
-            return _isReconnecting;
-        }
-        private set
-        {
-            bool hasChanged = HasChanged(_isReconnecting, value);
-            _isReconnecting = value;
-
-            if (hasChanged)
-            {
-                OnPropertyChanged();
-            }
-        }
-    }
-
     public AsyncRelayCommand DrawTileCommand { get; }
 
     public AsyncRelayCommand PassTurnCommand { get; }
@@ -268,7 +246,6 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
         _matchEvents.MatchFinished -= HandleMatchFinished;
         _matchEvents.MatchAbandoned -= HandleMatchAbandoned;
         _matchEvents.MatchLost -= HandleMatchLost;
-        _lobbyEvents.ConnectionStateChanged -= HandleConnectionStateChanged;
         Chat.Unsubscribe();
     }
 
@@ -332,11 +309,6 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
     private void HandleMatchLost(object sender, EventArgs eventArgs)
     {
         RequestMatchClose(MatchMessageKeys.GetMessageKey(MatchMoveResult.MatchNotFound));
-    }
-
-    private void HandleConnectionStateChanged(object sender, ConnectionStateChangedEventArgs eventArgs)
-    {
-        IsReconnecting = eventArgs.State == ConnectionState.Reconnecting;
     }
 
     private void RequestMatchClose(string messageKey)

@@ -17,5 +17,6 @@ public enum Screen
     Profile,
     Friends,
     ChangePassword,
-    Leaderboard
+    Leaderboard,
+    Reconnecting
 }

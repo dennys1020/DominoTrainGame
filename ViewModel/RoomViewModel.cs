@@ -29,7 +29,6 @@ public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
     private readonly AsyncRelayCommand _loadPlayerAvatarsCommand;
     private bool _canStartMatch;
     private bool _isHost;
-    private bool _isReconnecting;
     private string _lobbyCode = string.Empty;
     private int _maximumPlayers;
     private int _highestDouble = MatchRules.DoubleTwelvePips;
@@ -63,24 +62,6 @@ public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
 
         _lobbyEvents.LobbyChanged += HandleLobbyChanged;
         _lobbyEvents.ConnectionStateChanged += HandleConnectionStateChanged;
-    }
-
-    public bool IsReconnecting
-    {
-        get
-        {
-            return _isReconnecting;
-        }
-        private set
-        {
-            bool hasChanged = HasChanged(_isReconnecting, value);
-            _isReconnecting = value;
-
-            if (hasChanged)
-            {
-                OnPropertyChanged();
-            }
-        }
     }
 
     public bool IsHost
@@ -261,18 +242,9 @@ public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
 
     private void HandleConnectionStateChanged(object sender, ConnectionStateChangedEventArgs eventArgs)
     {
-        switch (eventArgs.State)
+        if (eventArgs.State == ConnectionState.Reconnected)
         {
-            case ConnectionState.Reconnecting:
-                IsReconnecting = true;
-                break;
-            case ConnectionState.Reconnected:
-                IsReconnecting = false;
-                RestoreRoomAfterReconnect();
-                break;
-            default:
-                IsReconnecting = false;
-                break;
+            RestoreRoomAfterReconnect();
         }
     }
 

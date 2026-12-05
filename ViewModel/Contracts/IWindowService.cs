@@ -27,6 +27,12 @@ public interface IWindowService
     void ShowFloatingWindow(Screen screen);
 
     /// <summary>
+    /// Closes the floating window of a screen when it is open over the current window.
+    /// </summary>
+    /// <param name="screen">The screen of the floating window to close.</param>
+    void CloseFloatingWindow(Screen screen);
+
+    /// <summary>
     /// Shows the read only profile of another player as a modal dialog.
     /// </summary>
     /// <param name="username">The username of the profile owner.</param>

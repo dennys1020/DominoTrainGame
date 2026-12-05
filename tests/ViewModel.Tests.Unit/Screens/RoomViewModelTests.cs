@@ -133,21 +133,13 @@ public sealed class RoomViewModelTests
     }
 
     [Test]
-    public void Test_ConnectionReconnecting_AnyRoom_ShowsReconnecting()
+    public void Test_ConnectionReconnecting_LobbyLost_StaysInRoom()
     {
+        _gameServices.CurrentLobby.Returns(LobbyResult.Empty);
+
         RaiseConnectionState(ConnectionState.Reconnecting);
 
-        Assert.That(_room.IsReconnecting, Is.True);
-    }
-
-    [Test]
-    public void Test_ConnectionReconnected_LobbyKept_HidesReconnecting()
-    {
-        RaiseConnectionState(ConnectionState.Reconnecting);
-
-        RaiseConnectionState(ConnectionState.Reconnected);
-
-        Assert.That(_room.IsReconnecting, Is.False);
+        _windowService.DidNotReceive().Navigate(Screen.NewGame);
     }
 
     [Test]
@@ -168,16 +160,6 @@ public sealed class RoomViewModelTests
         RaiseConnectionState(ConnectionState.Reconnected);
 
         _windowService.Received().Navigate(Screen.NewGame);
-    }
-
-    [Test]
-    public void Test_ConnectionLost_WhileReconnecting_HidesReconnecting()
-    {
-        RaiseConnectionState(ConnectionState.Reconnecting);
-
-        RaiseConnectionState(ConnectionState.Lost);
-
-        Assert.That(_room.IsReconnecting, Is.False);
     }
 
     [Test]

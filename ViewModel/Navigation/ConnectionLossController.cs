@@ -37,18 +37,31 @@ public sealed class ConnectionLossController
         return messageKey;
     }
 
+    private static void ShowConnectionState(IWindowService windowService, ConnectionState state)
+    {
+        switch (state)
+        {
+            case ConnectionState.Reconnecting:
+                windowService.ShowFloatingWindow(Screen.Reconnecting);
+                break;
+            case ConnectionState.Reconnected:
+                windowService.CloseFloatingWindow(Screen.Reconnecting);
+                break;
+            default:
+                windowService.CloseDialogs();
+                windowService.ShowMessageError(GetEndedConnectionMessageKey(state));
+                windowService.Navigate(Screen.Login);
+                break;
+        }
+    }
+
     private void HandleConnectionStateChanged(object sender, ConnectionStateChangedEventArgs eventArgs)
     {
         IWindowService windowService = _windowService;
-        bool hasWindow = windowService != null;
-        bool hasConnectionEnded = eventArgs.State == ConnectionState.Lost
-            || eventArgs.State == ConnectionState.Expired;
 
-        if (hasWindow && hasConnectionEnded)
+        if (windowService != null)
         {
-            windowService.CloseDialogs();
-            windowService.ShowMessageError(GetEndedConnectionMessageKey(eventArgs.State));
-            windowService.Navigate(Screen.Login);
+            ShowConnectionState(windowService, eventArgs.State);
         }
     }
 }
