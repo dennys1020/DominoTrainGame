@@ -111,6 +111,28 @@ public sealed class DatabaseExecutorTests
     }
 
     [Test]
+    public void Test_Execute_ConfigurationInvalid_ReportsConfigurationFailure()
+    {
+        _operationException = new ConfigurationErrorsException(ConfigurationErrorMessage);
+
+        Assert.That(
+            ExecuteFailingOperation,
+            Throws.TypeOf<DatabaseUnavailableException>()
+                .With.Property(nameof(DatabaseUnavailableException.FailureKind))
+                .EqualTo(DatabaseFailureKind.Configuration));
+    }
+
+    [Test]
+    public void Test_Execute_DatabaseServerUnreachable_ReportsUnreachableFailure()
+    {
+        Assert.That(
+            ExecuteConnectionOpening,
+            Throws.TypeOf<DatabaseUnavailableException>()
+                .With.Property(nameof(DatabaseUnavailableException.FailureKind))
+                .EqualTo(DatabaseFailureKind.Unreachable));
+    }
+
+    [Test]
     public void Test_Execute_EntityFrameworkFails_KeepsOriginalExceptionAsInner()
     {
         _operationException = new EntityException(EntityErrorMessage);

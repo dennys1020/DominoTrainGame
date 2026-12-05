@@ -164,6 +164,7 @@
     <Compile Include="Ports\FinishedMatchRecord.cs" />
     <Compile Include="Ports\IMatchResultRepository.cs" />
     <Compile Include="Errors\DatabaseUnavailableException.cs" />
+    <Compile Include="Errors\DatabaseFailureKind.cs" />
     <Compile Include="Errors\DataIntegrityException.cs" />
     <Compile Include="Ports\IConnectionRepository.cs" />
     <Compile Include="Ports\IPasswordHasher.cs" />
