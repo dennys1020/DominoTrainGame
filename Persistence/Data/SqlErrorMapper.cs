@@ -15,8 +15,13 @@ public static class SqlErrorMapper
     private const int DatabaseNotOpenedErrorNumber = 4060;
     private const int MissingObjectErrorNumber = 208;
     private const int MissingColumnErrorNumber = 207;
+    private const int NetworkNameUnavailableErrorNumber = 64;
+    private const int ClosedPipeErrorNumber = 233;
+    private const int ConnectionAbortedErrorNumber = 10053;
+    private const int ConnectionResetErrorNumber = 10054;
 
     private static readonly Dictionary<int, DatabaseFailureKind> _failureKindsByErrorNumber;
+    private static readonly HashSet<int> _brokenConnectionErrorNumbers;
 
     static SqlErrorMapper()
     {
@@ -30,6 +35,13 @@ public static class SqlErrorMapper
             [DatabaseNotOpenedErrorNumber] = DatabaseFailureKind.DatabaseNotFound,
             [MissingObjectErrorNumber] = DatabaseFailureKind.SchemaMissing,
             [MissingColumnErrorNumber] = DatabaseFailureKind.SchemaMissing
+        };
+        _brokenConnectionErrorNumbers = new HashSet<int>
+        {
+            NetworkNameUnavailableErrorNumber,
+            ClosedPipeErrorNumber,
+            ConnectionAbortedErrorNumber,
+            ConnectionResetErrorNumber
         };
     }
 
@@ -54,6 +66,12 @@ public static class SqlErrorMapper
             ? _failureKindsByErrorNumber[errorNumber]
             : DatabaseFailureKind.Unreachable;
         return failureKind;
+    }
+
+    public static bool IsBrokenConnection(Exception exception)
+    {
+        bool isBrokenConnection = _brokenConnectionErrorNumbers.Contains(FindSqlErrorNumber(exception));
+        return isBrokenConnection;
     }
 
     private static bool IsEndOfSearch(Exception exception)
