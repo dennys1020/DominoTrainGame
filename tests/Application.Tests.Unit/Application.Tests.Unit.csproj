@@ -22,4 +22,8 @@
     <ProjectReference Include="..\..\Application\Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\..\Shared\Logging\SafeExceptionPatternConverter.cs" Link="Shared\SafeExceptionPatternConverter.cs" />
+  </ItemGroup>
+
 </Project>
