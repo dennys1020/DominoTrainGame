@@ -271,15 +271,6 @@ public sealed class MatchViewModelTests
     }
 
     [Test]
-    public void Test_ConnectionReconnecting_AnyMatch_ShowsReconnecting()
-    {
-        _lobbyEvents.ConnectionStateChanged += Raise.EventWith(
-            new ConnectionStateChangedEventArgs(ConnectionState.Reconnecting));
-
-        Assert.That(_match.IsReconnecting, Is.True);
-    }
-
-    [Test]
     public void Test_DrawTileCommand_MoveAccepted_DoesNotShowError()
     {
         _match.DrawTileCommand.Execute(null);
