@@ -71,6 +71,9 @@
     <Compile Include="..\Shared\Logging\LogConfigurator.cs">
       <Link>Shared\LogConfigurator.cs</Link>
     </Compile>
+    <Compile Include="..\Shared\Logging\SafeExceptionPatternConverter.cs">
+      <Link>Shared\SafeExceptionPatternConverter.cs</Link>
+    </Compile>
     <Compile Include="..\Shared\Networking\GameChannelCloser.cs">
       <Link>Shared\GameChannelCloser.cs</Link>
     </Compile>
