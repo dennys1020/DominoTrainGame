@@ -79,6 +79,14 @@ internal sealed class WindowService : IWindowService
         ShowOwnedDialog(profileDialog);
     }
 
+    public void CloseDialogs()
+    {
+        foreach (Window ownedWindow in _window.OwnedWindows)
+        {
+            ownedWindow.Close();
+        }
+    }
+
     public void ShowMessage(string messageKey)
     {
         string message = _localization[messageKey];

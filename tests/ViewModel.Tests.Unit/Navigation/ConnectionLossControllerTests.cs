@@ -70,6 +70,36 @@ public sealed class ConnectionLossControllerTests
     }
 
     [Test]
+    public void Test_ConnectionLost_WindowAttached_ClosesDialogs()
+    {
+        _controller.Attach(_windowService);
+
+        RaiseConnectionState(ConnectionState.Lost);
+
+        _windowService.Received().CloseDialogs();
+    }
+
+    [Test]
+    public void Test_SessionExpired_WindowAttached_ClosesDialogs()
+    {
+        _controller.Attach(_windowService);
+
+        RaiseConnectionState(ConnectionState.Expired);
+
+        _windowService.Received().CloseDialogs();
+    }
+
+    [Test]
+    public void Test_Reconnecting_WindowAttached_KeepsDialogsOpen()
+    {
+        _controller.Attach(_windowService);
+
+        RaiseConnectionState(ConnectionState.Reconnecting);
+
+        _windowService.DidNotReceive().CloseDialogs();
+    }
+
+    [Test]
     public void Test_Reconnecting_WindowAttached_StaysInWindow()
     {
         _controller.Attach(_windowService);

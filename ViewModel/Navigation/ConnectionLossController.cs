@@ -46,6 +46,7 @@ public sealed class ConnectionLossController
 
         if (hasWindow && hasConnectionEnded)
         {
+            windowService.CloseDialogs();
             windowService.ShowMessageError(GetEndedConnectionMessageKey(eventArgs.State));
             windowService.Navigate(Screen.Login);
         }

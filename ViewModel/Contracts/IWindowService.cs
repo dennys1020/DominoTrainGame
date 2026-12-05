@@ -33,6 +33,11 @@ public interface IWindowService
     void ShowPlayerProfile(string username);
 
     /// <summary>
+    /// Closes every dialog and floating window that is open over the current window.
+    /// </summary>
+    void CloseDialogs();
+
+    /// <summary>
     /// Shows an information message.
     /// </summary>
     /// <param name="messageKey">The resource key of the message.</param>
