@@ -11,8 +11,19 @@ public sealed class ServiceFaultTranslator
 {
     private const string InvalidInputMessageFormat =
         "A request was rejected because its input is invalid. Operation: {0}.";
-    private const string DatabaseUnavailableMessageFormat =
-        "A request failed because the database is unavailable. Operation: {0}.";
+    private const string DatabaseUnreachableMessageFormat =
+        "A request failed because the database server could not be reached. Operation: {0}. SqlErrorNumber: {1}.";
+    private const string DatabaseAccessDeniedMessageFormat =
+        "A request failed because the database rejected the login or a permission. Operation: {0}. " +
+        "SqlErrorNumber: {1}.";
+    private const string DatabaseNotFoundMessageFormat =
+        "A request failed because the database does not exist or the login cannot open it. Operation: {0}. " +
+        "SqlErrorNumber: {1}.";
+    private const string DatabaseSchemaMissingMessageFormat =
+        "A request failed because the database has no tables or misses part of the model. Operation: {0}. " +
+        "SqlErrorNumber: {1}.";
+    private const string DatabaseConfigurationMessageFormat =
+        "A request failed because the database configuration is missing or invalid. Operation: {0}.";
     private const string EmailUnavailableMessageFormat =
         "A request failed because the verification email could not be sent. Operation: {0}.";
     private const string DataIntegrityMessageFormat =
@@ -86,10 +97,13 @@ public sealed class ServiceFaultTranslator
     {
         ArgumentGuard.ThrowIfNull(exception, nameof(exception), _logger);
 
-        FaultException<GameServiceFault> fault = CreateLoggedFault(
-            DatabaseUnavailableMessageFormat,
-            exception,
-            GameServiceFaultCode.DatabaseUnavailable);
+        string logMessage = string.Format(
+            CultureInfo.InvariantCulture,
+            SelectDatabaseMessageFormat(exception.FailureKind),
+            FindOperationName(),
+            exception.SqlErrorNumber);
+        _logger.Error(logMessage, exception);
+        FaultException<GameServiceFault> fault = GameFaultFactory.Create(GameServiceFaultCode.DatabaseUnavailable);
 
         return fault;
     }
@@ -106,6 +120,32 @@ public sealed class ServiceFaultTranslator
         return fault;
     }
 
+    private static string SelectDatabaseMessageFormat(DatabaseFailureKind failureKind)
+    {
+        string messageFormat;
+
+        switch (failureKind)
+        {
+            case DatabaseFailureKind.AccessDenied:
+                messageFormat = DatabaseAccessDeniedMessageFormat;
+                break;
+            case DatabaseFailureKind.DatabaseNotFound:
+                messageFormat = DatabaseNotFoundMessageFormat;
+                break;
+            case DatabaseFailureKind.SchemaMissing:
+                messageFormat = DatabaseSchemaMissingMessageFormat;
+                break;
+            case DatabaseFailureKind.Configuration:
+                messageFormat = DatabaseConfigurationMessageFormat;
+                break;
+            default:
+                messageFormat = DatabaseUnreachableMessageFormat;
+                break;
+        }
+
+        return messageFormat;
+    }
+
     private static FaultException<GameServiceFault> CreateLoggedFault(
         string messageFormat,
         Exception exception,
@@ -119,8 +159,13 @@ public sealed class ServiceFaultTranslator
 
     private static string CreateLogMessage(string messageFormat)
     {
-        string operationName = OperationContext.Current?.IncomingMessageHeaders.Action ?? string.Empty;
-        string message = string.Format(CultureInfo.InvariantCulture, messageFormat, operationName);
+        string message = string.Format(CultureInfo.InvariantCulture, messageFormat, FindOperationName());
         return message;
+    }
+
+    private static string FindOperationName()
+    {
+        string operationName = OperationContext.Current?.IncomingMessageHeaders.Action ?? string.Empty;
+        return operationName;
     }
 }

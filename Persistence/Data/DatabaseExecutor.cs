@@ -51,10 +51,7 @@ public sealed class DatabaseExecutor
 
         try
         {
-            using (DominoGameDBEntities context = DatabaseContextFactory.Create())
-            {
-                result = operation(context, operationInput);
-            }
+            result = RunInNewContext(operation, operationInput);
         }
         catch (DbEntityValidationException exception)
         {
@@ -70,26 +67,22 @@ public sealed class DatabaseExecutor
         }
         catch (DbUpdateException exception)
         {
-            throw new DatabaseUnavailableException(
-                "The changes could not be saved in the database.",
-                exception);
+            throw CreateUnavailableException("The changes could not be saved in the database.", exception);
         }
         catch (SqlException exception)
         {
-            throw new DatabaseUnavailableException(
-                "The database server could not complete the request.",
-                exception);
+            throw CreateUnavailableException("The database server could not complete the request.", exception);
         }
         catch (EntityException exception)
         {
-            throw new DatabaseUnavailableException(
-                "The Entity Framework model could not complete the request.",
-                exception);
+            throw CreateUnavailableException("The Entity Framework model could not complete the request.", exception);
         }
         catch (ConfigurationErrorsException exception)
         {
             throw new DatabaseUnavailableException(
                 "The database configuration is missing or invalid.",
+                DatabaseFailureKind.Configuration,
+                DatabaseUnavailableException.NoSqlErrorNumber,
                 exception);
         }
 
@@ -98,9 +91,33 @@ public sealed class DatabaseExecutor
 
     private static bool IsIntegrityViolation(DbUpdateException exception)
     {
-        bool isIntegrityViolation = exception.GetBaseException() is SqlException sqlException
-            && _integrityErrorNumbers.Contains(sqlException.Number);
+        bool isIntegrityViolation = _integrityErrorNumbers.Contains(SqlErrorMapper.FindSqlErrorNumber(exception));
         return isIntegrityViolation;
+    }
+
+    private static DatabaseUnavailableException CreateUnavailableException(string message, Exception exception)
+    {
+        int sqlErrorNumber = SqlErrorMapper.FindSqlErrorNumber(exception);
+        DatabaseUnavailableException unavailableException = new DatabaseUnavailableException(
+            message,
+            SqlErrorMapper.MapFailureKind(sqlErrorNumber),
+            sqlErrorNumber,
+            exception);
+        return unavailableException;
+    }
+
+    private static TResult RunInNewContext<TData, TResult>(
+        Func<DominoGameDBEntities, TData, TResult> operation,
+        TData operationInput)
+    {
+        TResult result;
+
+        using (DominoGameDBEntities context = DatabaseContextFactory.Create())
+        {
+            result = operation(context, operationInput);
+        }
+
+        return result;
     }
 
     private static TResult RunOperation<TResult>(
