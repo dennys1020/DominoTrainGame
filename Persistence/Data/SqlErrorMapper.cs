@@ -49,7 +49,7 @@ public static class SqlErrorMapper
     {
         Exception currentException = exception;
 
-        while (!IsEndOfSearch(currentException))
+        while (!IsSqlExceptionOrChainEnd(currentException))
         {
             currentException = currentException.InnerException;
         }
@@ -74,11 +74,11 @@ public static class SqlErrorMapper
         return isBrokenConnection;
     }
 
-    private static bool IsEndOfSearch(Exception exception)
+    private static bool IsSqlExceptionOrChainEnd(Exception exception)
     {
         bool isChainEnd = exception == null;
         bool isSqlException = exception is SqlException;
-        bool isEndOfSearch = isChainEnd || isSqlException;
-        return isEndOfSearch;
+        bool isSqlExceptionOrChainEnd = isChainEnd || isSqlException;
+        return isSqlExceptionOrChainEnd;
     }
 }
