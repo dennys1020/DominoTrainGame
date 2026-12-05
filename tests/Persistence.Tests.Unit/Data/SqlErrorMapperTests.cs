@@ -42,4 +42,14 @@ public sealed class SqlErrorMapperTests
 
         Assert.That(errorNumber, Is.EqualTo(DatabaseUnavailableException.NoSqlErrorNumber));
     }
+
+    [Test]
+    public void Test_IsBrokenConnection_WithoutSqlException_ReturnsFalse()
+    {
+        EntityException exception = new EntityException(ProviderErrorMessage);
+
+        bool isBrokenConnection = SqlErrorMapper.IsBrokenConnection(exception);
+
+        Assert.That(isBrokenConnection, Is.False);
+    }
 }

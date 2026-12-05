@@ -51,7 +51,7 @@ public sealed class DatabaseExecutor
 
         try
         {
-            result = RunInNewContext(operation, operationInput);
+            result = RunRecoveringBrokenConnection(operation, operationInput);
         }
         catch (DbEntityValidationException exception)
         {
@@ -95,6 +95,12 @@ public sealed class DatabaseExecutor
         return isIntegrityViolation;
     }
 
+    private static bool IsBrokenConnection(Exception exception)
+    {
+        bool isBrokenConnection = SqlErrorMapper.IsBrokenConnection(exception);
+        return isBrokenConnection;
+    }
+
     private static DatabaseUnavailableException CreateUnavailableException(string message, Exception exception)
     {
         int sqlErrorNumber = SqlErrorMapper.FindSqlErrorNumber(exception);
@@ -104,6 +110,46 @@ public sealed class DatabaseExecutor
             sqlErrorNumber,
             exception);
         return unavailableException;
+    }
+
+    private static TResult RunRecoveringBrokenConnection<TData, TResult>(
+        Func<DominoGameDBEntities, TData, TResult> operation,
+        TData operationInput)
+    {
+        TResult result;
+
+        try
+        {
+            result = RunInNewContext(operation, operationInput);
+        }
+        catch (DbUpdateException exception) when (IsBrokenConnection(exception))
+        {
+            result = RetryAfterClearingPools(operation, operationInput, exception);
+        }
+        catch (EntityException exception) when (IsBrokenConnection(exception))
+        {
+            result = RetryAfterClearingPools(operation, operationInput, exception);
+        }
+        catch (SqlException exception) when (IsBrokenConnection(exception))
+        {
+            result = RetryAfterClearingPools(operation, operationInput, exception);
+        }
+
+        return result;
+    }
+
+    private static TResult RetryAfterClearingPools<TData, TResult>(
+        Func<DominoGameDBEntities, TData, TResult> operation,
+        TData operationInput,
+        Exception brokenConnectionException)
+    {
+        _logger.Warn(
+            "A pooled database connection was broken. The pools were cleared to retry once.",
+            brokenConnectionException);
+        SqlConnection.ClearAllPools();
+
+        TResult result = RunInNewContext(operation, operationInput);
+        return result;
     }
 
     private static TResult RunInNewContext<TData, TResult>(
