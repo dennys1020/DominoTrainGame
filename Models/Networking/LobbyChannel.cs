@@ -204,18 +204,24 @@ public sealed class LobbyChannel
         if (reconnectionPlan.CanReconnect)
         {
             _logger.Warn("The lobby channel ended. Trying to reconnect with the session token.");
-            ScheduleReconnection(reconnectionPlan.LobbyCode);
+            PostToCallerContext(StartReconnection, reconnectionPlan.LobbyCode);
         }
         else
         {
             _logger.Warn("The lobby channel ended and there is no session token to reconnect.");
+            PostToCallerContext(ReportPostedConnectionState, ConnectionState.Lost);
         }
     }
 
-    private void ScheduleReconnection(string lobbyCode)
+    private void PostToCallerContext(SendOrPostCallback action, object state)
     {
         SynchronizationContext callerContext = _session.CallerContext;
-        callerContext.Post(StartReconnection, lobbyCode);
+        callerContext.Post(action, state);
+    }
+
+    private void ReportPostedConnectionState(object state)
+    {
+        _callback.ReportConnectionState((ConnectionState)state);
     }
 
     private void StartReconnection(object state)
