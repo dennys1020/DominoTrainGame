@@ -17,6 +17,8 @@ public sealed class MatchState
     private readonly Dictionary<int, int> _scoresByPlayerId = new Dictionary<int, int>();
     private readonly Dictionary<int, int> _lastRoundScoresByPlayerId = new Dictionary<int, int>();
     private readonly HashSet<int> _disconnectedPlayerIds = new HashSet<int>();
+    private readonly List<int> _droppedPlayerIds = new List<int>();
+    private readonly List<int> _abandonedPlayerIds = new List<int>();
 
     static MatchState()
     {
@@ -86,6 +88,10 @@ public sealed class MatchState
 
     public IReadOnlyCollection<int> DisconnectedPlayerIds => _disconnectedPlayerIds;
 
+    public IReadOnlyList<int> RankedPlayerIds => _playerIds.Concat(_droppedPlayerIds).ToList();
+
+    public IReadOnlyList<int> AbandonedPlayerIds => _abandonedPlayerIds;
+
     public bool IsWaitingForDisconnectedPlayer =>
         !IsFinished && _disconnectedPlayerIds.Contains(CurrentRound.CurrentPlayerId);
 
@@ -95,7 +101,9 @@ public sealed class MatchState
 
         if (wasRemoved)
         {
-            _disconnectedPlayerIds.Remove(playerId);
+            bool wasDisconnected = _disconnectedPlayerIds.Remove(playerId);
+            List<int> departedPlayerIds = wasDisconnected ? _droppedPlayerIds : _abandonedPlayerIds;
+            departedPlayerIds.Add(playerId);
             CurrentRound.RemovePlayer(playerId);
         }
 

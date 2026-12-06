@@ -32,6 +32,24 @@ public static class MatchRanking
         return playerResults;
     }
 
+    public static IReadOnlyList<PlayerMatchResult> RankWithAbandonedLast(
+        IReadOnlyDictionary<int, int> totalScoresByPlayerId,
+        IReadOnlyDictionary<int, int> abandonedScoresByPlayerId)
+    {
+        ArgumentGuard.ThrowIfNull(abandonedScoresByPlayerId, nameof(abandonedScoresByPlayerId), _logger);
+
+        List<PlayerMatchResult> playerResults =
+            new List<PlayerMatchResult>(RankByLowestScore(totalScoresByPlayerId));
+        int abandonedRank = totalScoresByPlayerId.Count + FirstRank;
+
+        foreach (KeyValuePair<int, int> abandonedScore in abandonedScoresByPlayerId)
+        {
+            playerResults.Add(new PlayerMatchResult(abandonedScore.Key, abandonedRank, abandonedScore.Value));
+        }
+
+        return playerResults;
+    }
+
     public static IReadOnlyList<LeaderboardEntry> RankByMostWins(
         IReadOnlyList<PlayerStatistics> statisticsByMostWins)
     {

@@ -23,14 +23,12 @@ public sealed class MatchUseCasesTests
     private const int ThirdPlayerId = 21;
     private const int PlayerWithoutMatchId = 40;
     private const int ExpectedCallCount = 1;
-    private const int FirstArgumentIndex = 0;
     private const int HandSizeAfterDraw = 6;
     private const int SecondRoundEnginePips = 5;
-    private const int EngineTileCount = 1;
     private const int FirstRoundIndex = 0;
     private const int DoubleSixRoundCount = 7;
     private const int UnplayableDoublePips = 3;
-    private const int TurnWaitActionIndex = 2;
+    private const int SecondRank = 2;
     private const string MatchCode = "ABC123";
     private const string DatabaseErrorMessage = "The database is unavailable.";
     private const string DataIntegrityErrorMessage = "The match results violate the database rules.";
@@ -985,6 +983,86 @@ public sealed class MatchUseCasesTests
         _turnWaitScheduler.Received(ExpectedCallCount).Cancel(FirstPlayerId);
     }
 
+    [Test]
+    public void Test_LeaveMatch_DisconnectedPlayerWithFewerPoints_SavesPlayerFirst()
+    {
+        StartMatchWithTiles(CreateChainTiles());
+        PlayFirstPlayerChain();
+        _matchUseCases.MarkPlayerDisconnected(FirstPlayerId);
+
+        _matchUseCases.LeaveMatch(FirstPlayerId);
+
+        Assert.That(FindSavedRanksByPlayerId()[FirstPlayerId], Is.EqualTo(MatchRanking.FirstRank));
+    }
+
+    [Test]
+    public void Test_LeaveMatch_DisconnectedPlayerWithFewerPoints_SavesRemainingPlayerSecond()
+    {
+        StartMatchWithTiles(CreateChainTiles());
+        PlayFirstPlayerChain();
+        _matchUseCases.MarkPlayerDisconnected(FirstPlayerId);
+
+        _matchUseCases.LeaveMatch(FirstPlayerId);
+
+        Assert.That(FindSavedRanksByPlayerId()[SecondPlayerId], Is.EqualTo(SecondRank));
+    }
+
+    [Test]
+    public void Test_LeaveMatch_PlayerWithFewerPointsLeavesByChoice_SavesPlayerLast()
+    {
+        StartMatchWithTiles(CreateChainTiles());
+        PlayFirstPlayerChain();
+
+        _matchUseCases.LeaveMatch(FirstPlayerId);
+
+        Assert.That(FindSavedRanksByPlayerId()[FirstPlayerId], Is.EqualTo(SecondRank));
+    }
+
+    [Test]
+    public void Test_LeaveMatch_PlayerWithFewerPointsLeavesByChoice_SavesRemainingPlayerFirst()
+    {
+        StartMatchWithTiles(CreateChainTiles());
+        PlayFirstPlayerChain();
+
+        _matchUseCases.LeaveMatch(FirstPlayerId);
+
+        Assert.That(FindSavedRanksByPlayerId()[SecondPlayerId], Is.EqualTo(MatchRanking.FirstRank));
+    }
+
+    [Test]
+    public void Test_LeaveMatch_TwoPlayersLeaveByChoice_SavesBothInSameLastPlace()
+    {
+        _matchUseCases.LeaveMatch(ThirdPlayerId);
+
+        _matchUseCases.LeaveMatch(SecondPlayerId);
+
+        Assert.That(FindSavedRanksByPlayerId()[ThirdPlayerId], Is.EqualTo(SecondRank));
+    }
+
+    [Test]
+    public void Test_LeaveMatch_PlayerDroppedBeforeMatchEnd_KeepsPlayerInRanking()
+    {
+        _matchUseCases.MarkPlayerDisconnected(ThirdPlayerId);
+        _matchUseCases.LeaveMatch(ThirdPlayerId);
+
+        _matchUseCases.LeaveMatch(SecondPlayerId);
+
+        Assert.That(FindSavedRanksByPlayerId()[ThirdPlayerId], Is.EqualTo(MatchRanking.FirstRank));
+    }
+
+    [Test]
+    public void Test_LeaveMatch_PlayerDroppedBeforeMatchEnd_SavesLeavingPlayerAfterRankedPlayers()
+    {
+        _matchUseCases.MarkPlayerDisconnected(ThirdPlayerId);
+        _matchUseCases.LeaveMatch(ThirdPlayerId);
+
+        _matchUseCases.LeaveMatch(SecondPlayerId);
+
+        Dictionary<int, int> savedRanksByPlayerId = FindSavedRanksByPlayerId();
+
+        Assert.That(savedRanksByPlayerId[SecondPlayerId], Is.GreaterThan(savedRanksByPlayerId[ThirdPlayerId]));
+    }
+
     private void CreateMatchUseCases()
     {
         _matchUseCases = new MatchUseCases(
@@ -998,7 +1076,7 @@ public sealed class MatchUseCasesTests
     private Action<int> FindTurnWaitAction()
     {
         ICall startCall = _turnWaitScheduler.ReceivedCalls().First();
-        Action<int> skipDisconnectedTurn = (Action<int>)startCall.GetArguments()[TurnWaitActionIndex];
+        Action<int> skipDisconnectedTurn = startCall.GetArguments().OfType<Action<int>>().Single();
         return skipDisconnectedTurn;
     }
 
@@ -1014,10 +1092,16 @@ public sealed class MatchUseCasesTests
         return playerIds;
     }
 
-    private static List<Tile> CreateBlockableTiles()
+    private static int CountDealtTiles()
     {
         int playerCount = CreateBlockablePlayerIds().Count;
-        int requiredTileCount = DominoSet.DoubleSix.GetHandSize(playerCount) * playerCount + EngineTileCount;
+        int dealtTileCount = DominoSet.DoubleSix.GetHandSize(playerCount) * playerCount;
+        return dealtTileCount;
+    }
+
+    private static List<Tile> CreateBlockableTiles()
+    {
+        int dealtTileCount = CountDealtTiles();
         Tile playableTile = CreatePlayableTile();
         List<Tile> tiles = CollectDoubleSixDoubles();
         tiles.Add(playableTile);
@@ -1026,7 +1110,7 @@ public sealed class MatchUseCasesTests
         {
             bool isFillerTile = !tile.IsDouble && !tile.IsSameTile(playableTile);
 
-            if (isFillerTile && tiles.Count < requiredTileCount)
+            if (isFillerTile && tiles.Count <= dealtTileCount)
             {
                 tiles.Add(tile);
             }
@@ -1085,8 +1169,7 @@ public sealed class MatchUseCasesTests
 
     private static List<Tile> CreateChainTiles()
     {
-        int playerCount = CreateBlockablePlayerIds().Count;
-        int requiredTileCount = DominoSet.DoubleSix.GetHandSize(playerCount) * playerCount + EngineTileCount;
+        int dealtTileCount = CountDealtTiles();
         List<Tile> tiles = new List<Tile> { CreateEngineTile() };
         List<Tile> candidateTiles = CollectDoubleSixDoubles();
         tiles.AddRange(CreateFirstPlayerChain());
@@ -1096,7 +1179,7 @@ public sealed class MatchUseCasesTests
         {
             bool isUnused = !IsInTiles(tiles, tile);
 
-            if (isUnused && tiles.Count < requiredTileCount)
+            if (isUnused && tiles.Count <= dealtTileCount)
             {
                 tiles.Add(tile);
             }
@@ -1205,19 +1288,28 @@ public sealed class MatchUseCasesTests
 
         foreach (ICall notifierCall in _gameNotifier.ReceivedCalls())
         {
-            if (notifierCall.GetArguments()[FirstArgumentIndex] is TNotice notice)
-            {
-                notices.Add(notice);
-            }
+            notices.AddRange(notifierCall.GetArguments().OfType<TNotice>());
         }
 
         return notices;
     }
 
+    private Dictionary<int, int> FindSavedRanksByPlayerId()
+    {
+        Dictionary<int, int> savedRanksByPlayerId = new Dictionary<int, int>();
+
+        foreach (PlayerMatchResult playerResult in FindSavedMatch().PlayerResults)
+        {
+            savedRanksByPlayerId.Add(playerResult.PlayerId, playerResult.FinalRank);
+        }
+
+        return savedRanksByPlayerId;
+    }
+
     private FinishedMatchRecord FindSavedMatch()
     {
         ICall saveCall = _matchResultRepository.ReceivedCalls().Single();
-        FinishedMatchRecord finishedMatch = (FinishedMatchRecord)saveCall.GetArguments()[FirstArgumentIndex];
+        FinishedMatchRecord finishedMatch = saveCall.GetArguments().OfType<FinishedMatchRecord>().Single();
         return finishedMatch;
     }
 }
