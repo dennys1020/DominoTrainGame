@@ -21,6 +21,8 @@ public sealed class RemoteSocialServices : IRemoteSocialServices
     private readonly IRemoteGameServices _gameServices;
     private readonly SocialClientCallback _callback;
     private readonly DuplexClientSlot<FriendServiceClient> _friendClientSlot;
+    private readonly object _friendChannelReopeningLock = new object();
+    private Task _friendChannelReopening = Task.CompletedTask;
 
     static RemoteSocialServices()
     {
@@ -43,6 +45,7 @@ public sealed class RemoteSocialServices : IRemoteSocialServices
         _callback = ArgumentGuard.NotNull(callback, nameof(callback), _logger);
         _friendClientSlot = new DuplexClientSlot<FriendServiceClient>(channelCloser);
         _friendClientSlot.ClientEnded += HandleFriendClientEnded;
+        _gameServices.LobbyEvents.ConnectionStateChanged += HandleConnectionStateChanged;
     }
 
     public IFriendEvents FriendEvents => _callback;
@@ -179,17 +182,26 @@ public sealed class RemoteSocialServices : IRemoteSocialServices
         return commandTask;
     }
 
-    private Task<TResult> InvokeFriendServiceAsync<TResult>(
+    private async Task<TResult> InvokeFriendServiceAsync<TResult>(
         Func<FriendServiceClient, Task<TResult>> call,
         Func<FriendActionResult, TResult> createFailure)
     {
+        Task pendingReopening;
+
+        lock (_friendChannelReopeningLock)
+        {
+            pendingReopening = _friendChannelReopening;
+        }
+
+        await pendingReopening.ConfigureAwait(false);
+
         string sessionToken = _gameServices.SessionToken;
         FriendCallAttempt<TResult> callAttempt = new FriendCallAttempt<TResult>(this, sessionToken, call);
-        Task<TResult> invocation = RemoteCallGuard.ExecuteAsync(
+        TResult result = await RemoteCallGuard.ExecuteAsync(
             callAttempt.RunAsync,
             _friendFailures,
-            failureStatus => ReleaseClientWhenUnavailable(failureStatus, createFailure));
-        return invocation;
+            failureStatus => ReleaseClientWhenUnavailable(failureStatus, createFailure)).ConfigureAwait(false);
+        return result;
     }
 
     private async Task<TResult> OpenAndCallAsync<TResult>(
@@ -227,6 +239,27 @@ public sealed class RemoteSocialServices : IRemoteSocialServices
     private void HandleFriendClientEnded(object sender, EventArgs eventArgs)
     {
         _logger.Warn("The friends channel ended. It will be opened again on the next friends request.");
+    }
+
+    private void HandleConnectionStateChanged(object sender, ConnectionStateChangedEventArgs eventArgs)
+    {
+        bool hasReconnected = eventArgs.State == ConnectionState.Reconnected;
+
+        if (hasReconnected)
+        {
+            Task reopening = ReopenFriendChannelAsync();
+
+            lock (_friendChannelReopeningLock)
+            {
+                _friendChannelReopening = reopening;
+            }
+        }
+    }
+
+    private async Task ReopenFriendChannelAsync()
+    {
+        FriendActionResult reopeningResult = await ConnectAsync().ConfigureAwait(false);
+        _logger.InfoFormat("The friends channel was opened again after reconnecting. Status: {0}.", reopeningResult);
     }
 
     private sealed class FriendCallAttempt<TResult>
