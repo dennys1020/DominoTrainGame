@@ -20,17 +20,19 @@ internal static class MatchSnapshotMapper
         _logger = TraceLogManager.GetLogger(typeof(MatchSnapshotMapper));
     }
 
-    public static MatchSnapshot ToMatchSnapshot(MatchSnapshotMessage message, LobbyResult lobby)
+    public static MatchSnapshot ToMatchSnapshot(
+        MatchSnapshotMessage message,
+        IReadOnlyDictionary<int, string> usernamesById)
     {
         ArgumentGuard.ThrowIfNull(message, nameof(message), _logger);
-        ArgumentGuard.ThrowIfNull(lobby, nameof(lobby), _logger);
+        ArgumentGuard.ThrowIfNull(usernamesById, nameof(usernamesById), _logger);
 
         MatchTurnSummary turn = new MatchTurnSummary(MatchSnapshot.Empty.Version, message.CurrentPlayerId);
         MatchTableSummary table = new MatchTableSummary(
             GetEnginePips(message.EngineTile),
             message.BoneyardCount,
-            MapTrains(message.Trains, lobby));
-        MatchSnapshot snapshot = new MatchSnapshot(turn, table, MapPlayers(message.Players, lobby));
+            MapTrains(message.Trains, usernamesById));
+        MatchSnapshot snapshot = new MatchSnapshot(turn, table, MapPlayers(message.Players, usernamesById));
 
         return snapshot;
     }
@@ -63,19 +65,21 @@ internal static class MatchSnapshotMapper
         return enginePips;
     }
 
-    private static List<TrainSummary> MapTrains(IEnumerable<TrainData> trains, LobbyResult lobby)
+    private static List<TrainSummary> MapTrains(
+        IEnumerable<TrainData> trains,
+        IReadOnlyDictionary<int, string> usernamesById)
     {
         List<TrainSummary> trainSummaries = (trains ?? Enumerable.Empty<TrainData>())
             .Where(train => train != null)
-            .Select(train => MapTrain(train, lobby))
+            .Select(train => MapTrain(train, usernamesById))
             .ToList();
 
         return trainSummaries;
     }
 
-    private static TrainSummary MapTrain(TrainData train, LobbyResult lobby)
+    private static TrainSummary MapTrain(TrainData train, IReadOnlyDictionary<int, string> usernamesById)
     {
-        PlayerSummary owner = new PlayerSummary(train.OwnerId, FindUsername(lobby, train.OwnerId));
+        PlayerSummary owner = new PlayerSummary(train.OwnerId, FindUsername(usernamesById, train.OwnerId));
         TrainSummary emptyTrain = new TrainSummary(train.OwnerId, owner, GetTrainStatus(train));
         TrainSummary trainSummary = emptyTrain.WithTiles(MapTiles(train.Tiles));
 
@@ -98,14 +102,10 @@ internal static class MatchSnapshotMapper
         return trainStatus;
     }
 
-    private static string FindUsername(LobbyResult lobby, int playerId)
+    private static string FindUsername(IReadOnlyDictionary<int, string> usernamesById, int playerId)
     {
-        string username = lobby.Players
-            .Where(player => player.PlayerId == playerId)
-            .Select(player => player.Username)
-            .FirstOrDefault();
-
-        return username ?? string.Empty;
+        string username = usernamesById.ContainsKey(playerId) ? usernamesById[playerId] : string.Empty;
+        return username;
     }
 
     private static List<TileSummary> MapTiles(IEnumerable<TileData> tiles)
@@ -128,19 +128,23 @@ internal static class MatchSnapshotMapper
         return tileSummary;
     }
 
-    private static List<MatchPlayerSummary> MapPlayers(IEnumerable<MatchPlayerData> players, LobbyResult lobby)
+    private static List<MatchPlayerSummary> MapPlayers(
+        IEnumerable<MatchPlayerData> players,
+        IReadOnlyDictionary<int, string> usernamesById)
     {
         List<MatchPlayerSummary> playerSummaries = (players ?? Enumerable.Empty<MatchPlayerData>())
             .Where(player => player != null)
-            .Select(player => MapPlayer(player, lobby))
+            .Select(player => MapPlayer(player, usernamesById))
             .ToList();
 
         return playerSummaries;
     }
 
-    private static MatchPlayerSummary MapPlayer(MatchPlayerData player, LobbyResult lobby)
+    private static MatchPlayerSummary MapPlayer(MatchPlayerData player, IReadOnlyDictionary<int, string> usernamesById)
     {
-        PlayerSummary playerSummary = new PlayerSummary(player.PlayerId, FindUsername(lobby, player.PlayerId));
+        PlayerSummary playerSummary = new PlayerSummary(
+            player.PlayerId,
+            FindUsername(usernamesById, player.PlayerId));
         MatchPlayerSummary matchPlayerSummary = new MatchPlayerSummary(
             playerSummary,
             player.Score,
