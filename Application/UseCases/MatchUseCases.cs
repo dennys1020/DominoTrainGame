@@ -310,11 +310,13 @@ public sealed class MatchUseCases : IMatchUseCases
 
     private static FinishedMatchRecord CreateFinishedMatchRecord(MatchState matchState)
     {
-        Dictionary<int, int> totalScoresByPlayerId =
-            CollectScoresByPlayer(matchState.PlayerIds, matchState.ScoresByPlayerId);
+        Dictionary<int, int> rankedScoresByPlayerId =
+            CollectScoresByPlayer(matchState.RankedPlayerIds, matchState.ScoresByPlayerId);
+        Dictionary<int, int> abandonedScoresByPlayerId =
+            CollectScoresByPlayer(matchState.AbandonedPlayerIds, matchState.ScoresByPlayerId);
         FinishedMatchRecord finishedMatch = new FinishedMatchRecord(
             matchState.Code,
-            MatchRanking.RankByLowestScore(totalScoresByPlayerId));
+            MatchRanking.RankWithAbandonedLast(rankedScoresByPlayerId, abandonedScoresByPlayerId));
         return finishedMatch;
     }
 
