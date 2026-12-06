@@ -156,12 +156,22 @@ public sealed class RoundState
 
         if (passTurnStatus == PassTurnStatus.Success)
         {
-            _trainsByOwnerId[CurrentPlayerId].Open();
-            RegisterPass();
-            AdvanceTurn();
+            EndTurnWithoutPlay();
         }
 
         return passTurnStatus;
+    }
+
+    public bool SkipTurn(int playerId)
+    {
+        bool isPlayerTurn = playerId == CurrentPlayerId;
+
+        if (isPlayerTurn)
+        {
+            EndTurnWithoutPlay();
+        }
+
+        return isPlayerTurn;
     }
 
     public void RemovePlayer(int playerId)
@@ -261,6 +271,13 @@ public sealed class RoundState
         }
 
         return tileIndex;
+    }
+
+    private void EndTurnWithoutPlay()
+    {
+        _trainsByOwnerId[CurrentPlayerId].Open();
+        RegisterPass();
+        AdvanceTurn();
     }
 
     private void AdvanceTurn()

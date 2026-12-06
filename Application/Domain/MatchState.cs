@@ -16,6 +16,7 @@ public sealed class MatchState
     private readonly List<int> _playerIds;
     private readonly Dictionary<int, int> _scoresByPlayerId = new Dictionary<int, int>();
     private readonly Dictionary<int, int> _lastRoundScoresByPlayerId = new Dictionary<int, int>();
+    private readonly HashSet<int> _disconnectedPlayerIds = new HashSet<int>();
 
     static MatchState()
     {
@@ -83,16 +84,36 @@ public sealed class MatchState
 
     public bool IsFinished => CurrentRound.IsFinished && !HasNextRound;
 
+    public bool IsWaitingForDisconnectedPlayer =>
+        !IsFinished && _disconnectedPlayerIds.Contains(CurrentRound.CurrentPlayerId);
+
     public bool RemovePlayer(int playerId)
     {
         bool wasRemoved = _playerIds.Remove(playerId);
 
         if (wasRemoved)
         {
+            _disconnectedPlayerIds.Remove(playerId);
             CurrentRound.RemovePlayer(playerId);
         }
 
         return wasRemoved;
+    }
+
+    public void MarkDisconnected(int playerId)
+    {
+        _disconnectedPlayerIds.Add(playerId);
+    }
+
+    public void MarkConnected(int playerId)
+    {
+        _disconnectedPlayerIds.Remove(playerId);
+    }
+
+    public bool SkipDisconnectedTurn(int playerId)
+    {
+        bool wasSkipped = IsWaitingForDisconnectedPlayer && CurrentRound.SkipTurn(playerId);
+        return wasSkipped;
     }
 
     public void StartNextRound(IReadOnlyList<Tile> shuffledTiles)

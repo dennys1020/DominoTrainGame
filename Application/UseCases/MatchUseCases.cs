@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
@@ -6,33 +7,39 @@ using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Server.Application.State;
 using DominoTrainGame.Shared.Guards;
+using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Server.Application.UseCases;
 
 public sealed class MatchUseCases : IMatchUseCases
 {
     private static readonly ITraceLog _logger;
+    private static readonly TimeSpan _disconnectedTurnWait;
 
     private readonly MatchRegistry _matchRegistry;
     private readonly ITileShuffler _tileShuffler;
     private readonly IGameNotifier _gameNotifier;
     private readonly IMatchResultRepository _matchResultRepository;
+    private readonly IGracePeriodScheduler _turnWaitScheduler;
 
     static MatchUseCases()
     {
         _logger = TraceLogManager.GetLogger(typeof(MatchUseCases));
+        _disconnectedTurnWait = TimeSpan.FromSeconds(MatchRules.DisconnectedTurnWaitSeconds);
     }
 
     public MatchUseCases(
         MatchRegistry matchRegistry,
         ITileShuffler tileShuffler,
         IGameNotifier gameNotifier,
-        IMatchResultRepository matchResultRepository)
+        IMatchResultRepository matchResultRepository,
+        IGracePeriodScheduler turnWaitScheduler)
     {
         _matchRegistry = ArgumentGuard.NotNull(matchRegistry, nameof(matchRegistry), _logger);
         _tileShuffler = ArgumentGuard.NotNull(tileShuffler, nameof(tileShuffler), _logger);
         _gameNotifier = ArgumentGuard.NotNull(gameNotifier, nameof(gameNotifier), _logger);
         _matchResultRepository = ArgumentGuard.NotNull(matchResultRepository, nameof(matchResultRepository), _logger);
+        _turnWaitScheduler = ArgumentGuard.NotNull(turnWaitScheduler, nameof(turnWaitScheduler), _logger);
     }
 
     public bool StartMatch(string code, IReadOnlyList<int> playerIds, DominoSet dominoSet)
@@ -83,7 +90,7 @@ public sealed class MatchUseCases : IMatchUseCases
 
         if (playTileStatus == PlayTileStatus.Success)
         {
-            NotifyTurnResult(matchState, new List<int> { playerId }, hasEndedRound);
+            CompleteTurn(matchState, new List<int> { playerId }, hasEndedRound);
         }
         else
         {
@@ -139,7 +146,7 @@ public sealed class MatchUseCases : IMatchUseCases
 
         if (passTurnStatus == PassTurnStatus.Success)
         {
-            NotifyTurnResult(matchState, new List<int>(), hasEndedRound);
+            CompleteTurn(matchState, new List<int>(), hasEndedRound);
         }
         else
         {
@@ -166,6 +173,41 @@ public sealed class MatchUseCases : IMatchUseCases
                 playerId);
         }
 
+        return isInMatch;
+    }
+
+    public bool MarkPlayerDisconnected(int playerId)
+    {
+        MatchState matchState = _matchRegistry.FindByPlayer(playerId);
+        bool isInMatch = !matchState.IsEmpty;
+
+        if (isInMatch)
+        {
+            lock (matchState.SyncRoot)
+            {
+                matchState.MarkDisconnected(playerId);
+            }
+
+            ScheduleDisconnectedTurnSkip(matchState);
+        }
+
+        return isInMatch;
+    }
+
+    public bool MarkPlayerReconnected(int playerId)
+    {
+        MatchState matchState = _matchRegistry.FindByPlayer(playerId);
+        bool isInMatch = !matchState.IsEmpty;
+
+        if (isInMatch)
+        {
+            lock (matchState.SyncRoot)
+            {
+                matchState.MarkConnected(playerId);
+            }
+        }
+
+        _turnWaitScheduler.Cancel(playerId);
         return isInMatch;
     }
 
@@ -325,11 +367,13 @@ public sealed class MatchUseCases : IMatchUseCases
 
     private void CompleteLeave(MatchState matchState, int playerId, bool hasEnoughPlayers)
     {
+        _turnWaitScheduler.Cancel(playerId);
         NotifyUpdates(matchState, matchState.PlayerIds, new List<int>());
 
         if (hasEnoughPlayers)
         {
             _logger.InfoFormat("A player left the match. PlayerId: {0}.", playerId);
+            ScheduleDisconnectedTurnSkip(matchState);
         }
         else
         {
@@ -338,7 +382,7 @@ public sealed class MatchUseCases : IMatchUseCases
         }
     }
 
-    private void NotifyTurnResult(MatchState matchState, IReadOnlyList<int> turnHandOwnerIds, bool hasEndedRound)
+    private void CompleteTurn(MatchState matchState, IReadOnlyList<int> turnHandOwnerIds, bool hasEndedRound)
     {
         IReadOnlyList<int> handOwnerIds = hasEndedRound ? matchState.PlayerIds : turnHandOwnerIds;
         NotifyUpdates(matchState, matchState.PlayerIds, handOwnerIds);
@@ -346,6 +390,47 @@ public sealed class MatchUseCases : IMatchUseCases
         if (hasEndedRound)
         {
             NotifyRoundEnded(matchState);
+        }
+
+        ScheduleDisconnectedTurnSkip(matchState);
+    }
+
+    private void ScheduleDisconnectedTurnSkip(MatchState matchState)
+    {
+        bool isWaitingForDisconnectedPlayer;
+        int currentPlayerId;
+
+        lock (matchState.SyncRoot)
+        {
+            isWaitingForDisconnectedPlayer = matchState.IsWaitingForDisconnectedPlayer;
+            currentPlayerId = matchState.CurrentRound.CurrentPlayerId;
+        }
+
+        if (isWaitingForDisconnectedPlayer)
+        {
+            _turnWaitScheduler.Start(currentPlayerId, _disconnectedTurnWait, SkipDisconnectedTurn);
+        }
+    }
+
+    private void SkipDisconnectedTurn(int playerId)
+    {
+        MatchState matchState = _matchRegistry.FindByPlayer(playerId);
+        bool wasSkipped = false;
+        bool hasEndedRound = false;
+
+        if (!matchState.IsEmpty)
+        {
+            lock (matchState.SyncRoot)
+            {
+                wasSkipped = matchState.SkipDisconnectedTurn(playerId);
+                hasEndedRound = wasSkipped && CloseRoundIfFinished(matchState);
+            }
+        }
+
+        if (wasSkipped)
+        {
+            _logger.InfoFormat("The turn of a disconnected player was skipped. PlayerId: {0}.", playerId);
+            CompleteTurn(matchState, new List<int>(), hasEndedRound);
         }
     }
 

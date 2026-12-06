@@ -30,15 +30,24 @@ public sealed class MatchUseCasesTests
     private const int FirstRoundIndex = 0;
     private const int DoubleSixRoundCount = 7;
     private const int UnplayableDoublePips = 3;
+    private const int TurnWaitActionIndex = 2;
     private const string MatchCode = "ABC123";
     private const string DatabaseErrorMessage = "The database is unavailable.";
     private const string DataIntegrityErrorMessage = "The match results violate the database rules.";
+
+    private static readonly TimeSpan _disconnectedTurnWait;
 
     private MatchRegistry _matchRegistry;
     private ITileShuffler _tileShuffler;
     private IGameNotifier _gameNotifier;
     private IMatchResultRepository _matchResultRepository;
+    private IGracePeriodScheduler _turnWaitScheduler;
     private MatchUseCases _matchUseCases;
+
+    static MatchUseCasesTests()
+    {
+        _disconnectedTurnWait = TimeSpan.FromSeconds(MatchRules.DisconnectedTurnWaitSeconds);
+    }
 
     [SetUp]
     public void SetUp()
@@ -47,6 +56,7 @@ public sealed class MatchUseCasesTests
         _tileShuffler = Substitute.For<ITileShuffler>();
         _gameNotifier = Substitute.For<IGameNotifier>();
         _matchResultRepository = Substitute.For<IMatchResultRepository>();
+        _turnWaitScheduler = Substitute.For<IGracePeriodScheduler>();
 
         _tileShuffler.Shuffle(Arg.Any<IReadOnlyList<Tile>>()).Returns(DominoSet.DoubleSix.CreateTiles());
         _matchResultRepository.SaveMatchResults(Arg.Any<FinishedMatchRecord>()).Returns(true);
@@ -87,6 +97,14 @@ public sealed class MatchUseCasesTests
     public void Test_Constructor_NullMatchResultRepository_ThrowsArgumentNullException()
     {
         _matchResultRepository = null;
+
+        Assert.Throws<ArgumentNullException>(CreateMatchUseCases);
+    }
+
+    [Test]
+    public void Test_Constructor_NullTurnWaitScheduler_ThrowsArgumentNullException()
+    {
+        _turnWaitScheduler = null;
 
         Assert.Throws<ArgumentNullException>(CreateMatchUseCases);
     }
@@ -733,9 +751,209 @@ public sealed class MatchUseCasesTests
         Assert.That(currentPlayerId, Is.EqualTo(SecondPlayerId));
     }
 
+    [Test]
+    public void Test_MarkPlayerDisconnected_PlayerInTurn_ReturnsTrue()
+    {
+        bool wasMarked = _matchUseCases.MarkPlayerDisconnected(FirstPlayerId);
+
+        Assert.That(wasMarked, Is.True);
+    }
+
+    [Test]
+    public void Test_MarkPlayerDisconnected_PlayerInTurn_StartsTurnWaitOnce()
+    {
+        _matchUseCases.MarkPlayerDisconnected(FirstPlayerId);
+
+        _turnWaitScheduler.Received(ExpectedCallCount)
+            .Start(FirstPlayerId, _disconnectedTurnWait, Arg.Any<Action<int>>());
+    }
+
+    [Test]
+    public void Test_MarkPlayerDisconnected_PlayerNotInTurn_DoesNotStartTurnWait()
+    {
+        _matchUseCases.MarkPlayerDisconnected(SecondPlayerId);
+
+        _turnWaitScheduler.DidNotReceive().Start(Arg.Any<int>(), Arg.Any<TimeSpan>(), Arg.Any<Action<int>>());
+    }
+
+    [Test]
+    public void Test_MarkPlayerDisconnected_PlayerWithoutMatch_ReturnsFalse()
+    {
+        bool wasMarked = _matchUseCases.MarkPlayerDisconnected(PlayerWithoutMatchId);
+
+        Assert.That(wasMarked, Is.False);
+    }
+
+    [Test]
+    public void Test_MarkPlayerReconnected_PlayerInMatch_ReturnsTrue()
+    {
+        _matchUseCases.MarkPlayerDisconnected(FirstPlayerId);
+
+        bool wasMarked = _matchUseCases.MarkPlayerReconnected(FirstPlayerId);
+
+        Assert.That(wasMarked, Is.True);
+    }
+
+    [Test]
+    public void Test_MarkPlayerReconnected_PlayerInMatch_CancelsTurnWaitOnce()
+    {
+        _matchUseCases.MarkPlayerDisconnected(FirstPlayerId);
+
+        _matchUseCases.MarkPlayerReconnected(FirstPlayerId);
+
+        _turnWaitScheduler.Received(ExpectedCallCount).Cancel(FirstPlayerId);
+    }
+
+    [Test]
+    public void Test_MarkPlayerReconnected_PlayerWithoutMatch_ReturnsFalse()
+    {
+        bool wasMarked = _matchUseCases.MarkPlayerReconnected(PlayerWithoutMatchId);
+
+        Assert.That(wasMarked, Is.False);
+    }
+
+    [Test]
+    public void Test_TurnWaitExpires_DisconnectedPlayerInTurn_GivesTurnToNextPlayer()
+    {
+        _matchUseCases.MarkPlayerDisconnected(FirstPlayerId);
+        Action<int> skipDisconnectedTurn = FindTurnWaitAction();
+
+        skipDisconnectedTurn(FirstPlayerId);
+
+        int currentPlayerId = _matchRegistry.FindByPlayer(FirstPlayerId).CurrentRound.CurrentPlayerId;
+
+        Assert.That(currentPlayerId, Is.EqualTo(SecondPlayerId));
+    }
+
+    [Test]
+    public void Test_TurnWaitExpires_DisconnectedPlayerInTurn_OpensPlayerTrain()
+    {
+        _matchUseCases.MarkPlayerDisconnected(FirstPlayerId);
+        Action<int> skipDisconnectedTurn = FindTurnWaitAction();
+
+        skipDisconnectedTurn(FirstPlayerId);
+
+        bool isTrainOpen = _matchRegistry.FindByPlayer(FirstPlayerId).CurrentRound.FindTrain(FirstPlayerId).IsOpen;
+
+        Assert.That(isTrainOpen, Is.True);
+    }
+
+    [Test]
+    public void Test_TurnWaitExpires_DisconnectedPlayerInTurn_SendsBoardToAllPlayers()
+    {
+        _matchUseCases.MarkPlayerDisconnected(FirstPlayerId);
+        Action<int> skipDisconnectedTurn = FindTurnWaitAction();
+
+        skipDisconnectedTurn(FirstPlayerId);
+
+        MatchUpdatedNotice boardNotice = FindNotices<MatchUpdatedNotice>().Single();
+        List<int> matchPlayerIds = new List<int> { FirstPlayerId, SecondPlayerId, ThirdPlayerId };
+
+        Assert.That(boardNotice.RecipientPlayerIds, Is.EqualTo(matchPlayerIds));
+    }
+
+    [Test]
+    public void Test_TurnWaitExpires_PlayerReconnected_KeepsTurn()
+    {
+        _matchUseCases.MarkPlayerDisconnected(FirstPlayerId);
+        Action<int> skipDisconnectedTurn = FindTurnWaitAction();
+        _matchUseCases.MarkPlayerReconnected(FirstPlayerId);
+
+        skipDisconnectedTurn(FirstPlayerId);
+
+        int currentPlayerId = _matchRegistry.FindByPlayer(FirstPlayerId).CurrentRound.CurrentPlayerId;
+
+        Assert.That(currentPlayerId, Is.EqualTo(FirstPlayerId));
+    }
+
+    [Test]
+    public void Test_TurnWaitExpires_OtherDisconnectedPlayerInTurn_KeepsCurrentTurn()
+    {
+        _matchUseCases.MarkPlayerDisconnected(FirstPlayerId);
+        _matchUseCases.MarkPlayerDisconnected(SecondPlayerId);
+        Action<int> skipDisconnectedTurn = FindTurnWaitAction();
+        _matchUseCases.DrawTile(FirstPlayerId);
+        _matchUseCases.PassTurn(FirstPlayerId);
+
+        skipDisconnectedTurn(FirstPlayerId);
+
+        int currentPlayerId = _matchRegistry.FindByPlayer(FirstPlayerId).CurrentRound.CurrentPlayerId;
+
+        Assert.That(currentPlayerId, Is.EqualTo(SecondPlayerId));
+    }
+
+    [Test]
+    public void Test_TurnWaitExpires_PlayerLeftMatch_DoesNotNotifyBoard()
+    {
+        _matchUseCases.MarkPlayerDisconnected(FirstPlayerId);
+        Action<int> skipDisconnectedTurn = FindTurnWaitAction();
+        _matchUseCases.LeaveMatch(FirstPlayerId);
+        _gameNotifier.ClearReceivedCalls();
+
+        skipDisconnectedTurn(FirstPlayerId);
+
+        _gameNotifier.DidNotReceive().NotifyMatchUpdated(Arg.Any<MatchUpdatedNotice>());
+    }
+
+    [Test]
+    public void Test_TurnWaitExpires_LastPassOfBlockedRound_NotifiesRoundEnded()
+    {
+        StartBlockableMatch();
+        _matchUseCases.PassTurn(FirstPlayerId);
+        _matchUseCases.MarkPlayerDisconnected(SecondPlayerId);
+        Action<int> skipDisconnectedTurn = FindTurnWaitAction();
+
+        skipDisconnectedTurn(SecondPlayerId);
+
+        _gameNotifier.Received(ExpectedCallCount).NotifyRoundEnded(Arg.Any<RoundEndedNotice>());
+    }
+
+    [Test]
+    public void Test_PassTurn_NextPlayerDisconnected_StartsTurnWaitForNextPlayer()
+    {
+        _matchUseCases.MarkPlayerDisconnected(SecondPlayerId);
+        _matchUseCases.DrawTile(FirstPlayerId);
+
+        _matchUseCases.PassTurn(FirstPlayerId);
+
+        _turnWaitScheduler.Received(ExpectedCallCount)
+            .Start(SecondPlayerId, _disconnectedTurnWait, Arg.Any<Action<int>>());
+    }
+
+    [Test]
+    public void Test_LeaveMatch_NextPlayerDisconnected_StartsTurnWaitForNextPlayer()
+    {
+        _matchUseCases.MarkPlayerDisconnected(SecondPlayerId);
+
+        _matchUseCases.LeaveMatch(FirstPlayerId);
+
+        _turnWaitScheduler.Received(ExpectedCallCount)
+            .Start(SecondPlayerId, _disconnectedTurnWait, Arg.Any<Action<int>>());
+    }
+
+    [Test]
+    public void Test_LeaveMatch_PlayerInMatch_CancelsTurnWaitOnce()
+    {
+        _matchUseCases.LeaveMatch(FirstPlayerId);
+
+        _turnWaitScheduler.Received(ExpectedCallCount).Cancel(FirstPlayerId);
+    }
+
     private void CreateMatchUseCases()
     {
-        _matchUseCases = new MatchUseCases(_matchRegistry, _tileShuffler, _gameNotifier, _matchResultRepository);
+        _matchUseCases = new MatchUseCases(
+            _matchRegistry,
+            _tileShuffler,
+            _gameNotifier,
+            _matchResultRepository,
+            _turnWaitScheduler);
+    }
+
+    private Action<int> FindTurnWaitAction()
+    {
+        ICall startCall = _turnWaitScheduler.ReceivedCalls().First();
+        Action<int> skipDisconnectedTurn = (Action<int>)startCall.GetArguments()[TurnWaitActionIndex];
+        return skipDisconnectedTurn;
     }
 
     private static Tile CreatePlayableTile()
