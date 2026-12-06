@@ -721,6 +721,9 @@ on the train</value>
   <data name="MatchScoreboardLabel" xml:space="preserve">
     <value>Scoreboard</value>
   </data>
+  <data name="MatchPlayerDisconnectedLabel" xml:space="preserve">
+    <value>Disconnected</value>
+  </data>
   <data name="RoundEndedLabel" xml:space="preserve">
     <value>Double</value>
   </data>

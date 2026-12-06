@@ -777,6 +777,27 @@ public sealed class MatchUseCasesTests
     }
 
     [Test]
+    public void Test_MarkPlayerDisconnected_PlayerInMatch_SendsBoardToAllPlayers()
+    {
+        _matchUseCases.MarkPlayerDisconnected(SecondPlayerId);
+
+        MatchUpdatedNotice boardNotice = FindNotices<MatchUpdatedNotice>().Single();
+        List<int> matchPlayerIds = new List<int> { FirstPlayerId, SecondPlayerId, ThirdPlayerId };
+
+        Assert.That(boardNotice.RecipientPlayerIds, Is.EqualTo(matchPlayerIds));
+    }
+
+    [Test]
+    public void Test_MarkPlayerDisconnected_PlayerInMatch_ReportsPlayerDisconnected()
+    {
+        _matchUseCases.MarkPlayerDisconnected(SecondPlayerId);
+
+        MatchUpdatedNotice boardNotice = FindNotices<MatchUpdatedNotice>().Single();
+
+        Assert.That(boardNotice.IsPlayerDisconnected(SecondPlayerId), Is.True);
+    }
+
+    [Test]
     public void Test_MarkPlayerDisconnected_PlayerWithoutMatch_ReturnsFalse()
     {
         bool wasMarked = _matchUseCases.MarkPlayerDisconnected(PlayerWithoutMatchId);
@@ -802,6 +823,30 @@ public sealed class MatchUseCasesTests
         _matchUseCases.MarkPlayerReconnected(FirstPlayerId);
 
         _turnWaitScheduler.Received(ExpectedCallCount).Cancel(FirstPlayerId);
+    }
+
+    [Test]
+    public void Test_MarkPlayerReconnected_PlayerInMatch_ReportsPlayerConnected()
+    {
+        _matchUseCases.MarkPlayerDisconnected(SecondPlayerId);
+        _gameNotifier.ClearReceivedCalls();
+
+        _matchUseCases.MarkPlayerReconnected(SecondPlayerId);
+
+        MatchUpdatedNotice boardNotice = FindNotices<MatchUpdatedNotice>().Single();
+
+        Assert.That(boardNotice.IsPlayerDisconnected(SecondPlayerId), Is.False);
+    }
+
+    [Test]
+    public void Test_MarkPlayerReconnected_PlayerInMatch_SendsOnlyPlayerHand()
+    {
+        _matchUseCases.MarkPlayerDisconnected(SecondPlayerId);
+        _gameNotifier.ClearReceivedCalls();
+
+        _matchUseCases.MarkPlayerReconnected(SecondPlayerId);
+
+        Assert.That(FindHandOwnerIds(), Is.EqualTo(new List<int> { SecondPlayerId }));
     }
 
     [Test]
@@ -843,6 +888,7 @@ public sealed class MatchUseCasesTests
     {
         _matchUseCases.MarkPlayerDisconnected(FirstPlayerId);
         Action<int> skipDisconnectedTurn = FindTurnWaitAction();
+        _gameNotifier.ClearReceivedCalls();
 
         skipDisconnectedTurn(FirstPlayerId);
 

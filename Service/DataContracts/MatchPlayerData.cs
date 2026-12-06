@@ -12,4 +12,6 @@ public sealed class MatchPlayerData
     public int TileCount { get; set; }
     [DataMember]
     public int Score { get; set; }
+    [DataMember]
+    public bool IsDisconnected { get; set; }
 }

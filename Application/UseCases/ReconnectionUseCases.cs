@@ -70,8 +70,7 @@ public sealed class ReconnectionUseCases : IReconnectionUseCases
 
         if (wasSeatHeld)
         {
-            _matchUseCases.MarkPlayerReconnected(playerId);
-            wasReconnected = _matchUseCases.SendMatchState(playerId);
+            wasReconnected = _matchUseCases.MarkPlayerReconnected(playerId);
         }
 
         if (wasReconnected)

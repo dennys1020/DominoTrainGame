@@ -355,8 +355,8 @@ public sealed class MatchViewModelTests
         };
         List<MatchPlayerSummary> players = new List<MatchPlayerSummary>
         {
-            new MatchPlayerSummary(localPlayer, LowScore),
-            new MatchPlayerSummary(otherPlayer, HighScore)
+            new MatchPlayerSummary(localPlayer, LowScore, false),
+            new MatchPlayerSummary(otherPlayer, HighScore, false)
         };
         MatchSnapshot snapshot = MatchSnapshotFactory.Create(turnPlayerId, trains, players);
         return snapshot;

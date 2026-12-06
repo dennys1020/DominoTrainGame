@@ -140,7 +140,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
             CurrentPlayerId = notice.CurrentPlayerId,
             BoneyardCount = notice.BoneyardCount,
             EngineTile = ToTileData(notice.EngineTile),
-            Players = ToPlayerData(notice.TileCountsByPlayerId, notice.ScoresByPlayerId),
+            Players = ToPlayerData(notice),
             Trains = ToTrainData(notice.Trains)
         };
 
@@ -256,19 +256,18 @@ public sealed class CallbackGameNotifier : IGameNotifier
         return tileData;
     }
 
-    private static List<MatchPlayerData> ToPlayerData(
-        IReadOnlyDictionary<int, int> tileCountsByPlayerId,
-        IReadOnlyDictionary<int, int> scoresByPlayerId)
+    private static List<MatchPlayerData> ToPlayerData(MatchUpdatedNotice notice)
     {
         List<MatchPlayerData> players = new List<MatchPlayerData>();
 
-        foreach (KeyValuePair<int, int> tileCount in tileCountsByPlayerId)
+        foreach (KeyValuePair<int, int> tileCount in notice.TileCountsByPlayerId)
         {
             MatchPlayerData player = new MatchPlayerData
             {
                 PlayerId = tileCount.Key,
                 TileCount = tileCount.Value,
-                Score = scoresByPlayerId[tileCount.Key]
+                Score = notice.ScoresByPlayerId[tileCount.Key],
+                IsDisconnected = notice.IsPlayerDisconnected(tileCount.Key)
             };
 
             players.Add(player);

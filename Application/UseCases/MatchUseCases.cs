@@ -188,6 +188,7 @@ public sealed class MatchUseCases : IMatchUseCases
                 matchState.MarkDisconnected(playerId);
             }
 
+            NotifyUpdates(matchState, matchState.PlayerIds, new List<int>());
             ScheduleDisconnectedTurnSkip(matchState);
         }
 
@@ -205,6 +206,8 @@ public sealed class MatchUseCases : IMatchUseCases
             {
                 matchState.MarkConnected(playerId);
             }
+
+            NotifyUpdates(matchState, matchState.PlayerIds, new List<int> { playerId });
         }
 
         _turnWaitScheduler.Cancel(playerId);
@@ -251,7 +254,8 @@ public sealed class MatchUseCases : IMatchUseCases
             round.EngineTile,
             CountTilesByPlayer(matchState),
             CollectScoresByPlayer(matchState.PlayerIds, matchState.ScoresByPlayerId),
-            CreateTrainSnapshots(round));
+            CreateTrainSnapshots(round),
+            matchState.DisconnectedPlayerIds);
         return notice;
     }
 

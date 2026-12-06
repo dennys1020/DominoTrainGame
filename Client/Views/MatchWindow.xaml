@@ -98,10 +98,15 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock
-                        Text="{Binding Username}"
-                        Style="{StaticResource TrainLabelStyle}"
-                        VerticalAlignment="Center" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Username}" Style="{StaticResource TrainLabelStyle}" />
+                        <TextBlock
+                            Text="{Binding [MatchPlayerDisconnectedLabel], Source={StaticResource Localization}}"
+                            Style="{StaticResource TrainLabelStyle}"
+                            Foreground="{StaticResource DangerBrush}"
+                            Visibility="{Binding IsDisconnected,
+                                Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    </StackPanel>
                     <TextBlock
                         Grid.Column="1"
                         Text="{Binding Score}"

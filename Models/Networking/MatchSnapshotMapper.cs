@@ -141,7 +141,10 @@ internal static class MatchSnapshotMapper
     private static MatchPlayerSummary MapPlayer(MatchPlayerData player, LobbyResult lobby)
     {
         PlayerSummary playerSummary = new PlayerSummary(player.PlayerId, FindUsername(lobby, player.PlayerId));
-        MatchPlayerSummary matchPlayerSummary = new MatchPlayerSummary(playerSummary, player.Score);
+        MatchPlayerSummary matchPlayerSummary = new MatchPlayerSummary(
+            playerSummary,
+            player.Score,
+            player.IsDisconnected);
 
         return matchPlayerSummary;
     }
