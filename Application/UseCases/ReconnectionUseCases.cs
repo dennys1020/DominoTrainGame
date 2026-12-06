@@ -49,6 +49,7 @@ public sealed class ReconnectionUseCases : IReconnectionUseCases
         if (isSeatHeld)
         {
             _gracePeriodScheduler.Start(playerId, _gracePeriod, ExpireGracePeriod);
+            _matchUseCases.MarkPlayerDisconnected(playerId);
             _logger.InfoFormat(
                 "A disconnected player keeps the match seat during the grace period. PlayerId: {0}. Seconds: {1}.",
                 playerId,
@@ -69,6 +70,7 @@ public sealed class ReconnectionUseCases : IReconnectionUseCases
 
         if (wasSeatHeld)
         {
+            _matchUseCases.MarkPlayerReconnected(playerId);
             wasReconnected = _matchUseCases.SendMatchState(playerId);
         }
 

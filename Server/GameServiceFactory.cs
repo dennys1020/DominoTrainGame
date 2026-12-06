@@ -74,11 +74,13 @@ internal static class GameServiceFactory
         MatchRegistry matchRegistry = new MatchRegistry();
         ITileShuffler tileShuffler = new TileShuffler();
         IMatchResultRepository matchResultRepository = new MatchResultRepository(databaseExecutor);
+        IGracePeriodScheduler turnWaitScheduler = new GracePeriodScheduler();
         IMatchUseCases matchUseCases = new MatchUseCases(
             matchRegistry,
             tileShuffler,
             gameNotifier,
-            matchResultRepository);
+            matchResultRepository,
+            turnWaitScheduler);
         ILeaderboardUseCases leaderboardUseCases = new LeaderboardUseCases(matchResultRepository);
         IGracePeriodScheduler gracePeriodScheduler = new GracePeriodScheduler();
         IReconnectionUseCases reconnectionUseCases = new ReconnectionUseCases(

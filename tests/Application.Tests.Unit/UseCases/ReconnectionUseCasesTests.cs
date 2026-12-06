@@ -122,6 +122,14 @@ public sealed class ReconnectionUseCasesTests
     }
 
     [Test]
+    public void Test_HoldSeat_PlayerInActiveMatch_MarksPlayerDisconnectedOnce()
+    {
+        _reconnectionUseCases.HoldSeat(DisconnectedPlayerId);
+
+        _matchUseCases.Received(ExpectedCallCount).MarkPlayerDisconnected(DisconnectedPlayerId);
+    }
+
+    [Test]
     public void Test_HoldSeat_PlayerWithoutMatch_ReturnsFalse()
     {
         bool isSeatHeld = _reconnectionUseCases.HoldSeat(PlayerWithoutMatchId);
@@ -135,6 +143,14 @@ public sealed class ReconnectionUseCasesTests
         _reconnectionUseCases.HoldSeat(PlayerWithoutMatchId);
 
         _gracePeriodScheduler.DidNotReceive().Start(Arg.Any<int>(), Arg.Any<TimeSpan>(), Arg.Any<Action<int>>());
+    }
+
+    [Test]
+    public void Test_HoldSeat_PlayerWithoutMatch_DoesNotMarkPlayerDisconnected()
+    {
+        _reconnectionUseCases.HoldSeat(PlayerWithoutMatchId);
+
+        _matchUseCases.DidNotReceive().MarkPlayerDisconnected(Arg.Any<int>());
     }
 
     [Test]
@@ -179,6 +195,14 @@ public sealed class ReconnectionUseCasesTests
         _reconnectionUseCases.Reconnect(DisconnectedPlayerId, _matchCode);
 
         _matchUseCases.Received(ExpectedCallCount).SendMatchState(DisconnectedPlayerId);
+    }
+
+    [Test]
+    public void Test_Reconnect_HeldSeatInSameMatch_MarksPlayerReconnectedOnce()
+    {
+        _reconnectionUseCases.Reconnect(DisconnectedPlayerId, _matchCode);
+
+        _matchUseCases.Received(ExpectedCallCount).MarkPlayerReconnected(DisconnectedPlayerId);
     }
 
     [Test]
@@ -227,6 +251,16 @@ public sealed class ReconnectionUseCasesTests
         _reconnectionUseCases.Reconnect(DisconnectedPlayerId, _matchCode);
 
         _matchUseCases.DidNotReceive().SendMatchState(Arg.Any<int>());
+    }
+
+    [Test]
+    public void Test_Reconnect_NoHeldSeat_DoesNotMarkPlayerReconnected()
+    {
+        _gracePeriodScheduler.Cancel(DisconnectedPlayerId).Returns(false);
+
+        _reconnectionUseCases.Reconnect(DisconnectedPlayerId, _matchCode);
+
+        _matchUseCases.DidNotReceive().MarkPlayerReconnected(Arg.Any<int>());
     }
 
     [Test]

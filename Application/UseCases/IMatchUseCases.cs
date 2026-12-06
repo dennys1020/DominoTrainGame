@@ -70,6 +70,21 @@ public interface IMatchUseCases
     bool SendMatchState(int playerId);
 
     /// <summary>
+    /// Marks a player of a match as disconnected. While the player stays disconnected, each turn of that
+    /// player is skipped after a short wait, as if the player passed without drawing.
+    /// </summary>
+    /// <param name="playerId">The player that lost the connection.</param>
+    /// <returns><c>true</c> when the player was marked; <c>false</c> when the player is not in a match.</returns>
+    bool MarkPlayerDisconnected(int playerId);
+
+    /// <summary>
+    /// Marks a disconnected player as connected again and stops the wait for the current turn of that player.
+    /// </summary>
+    /// <param name="playerId">The player that came back.</param>
+    /// <returns><c>true</c> when the player was marked; <c>false</c> when the player is not in a match.</returns>
+    bool MarkPlayerReconnected(int playerId);
+
+    /// <summary>
     /// Removes a player from the match and returns the hand of that player to the boneyard.
     /// </summary>
     /// <remarks>

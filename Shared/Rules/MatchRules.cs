@@ -8,6 +8,7 @@ public static class MatchRules
     public const int MexicanTrainOwnerId = 0;
     public const int MinimumPlayerCount = 2;
     public const int ReconnectionGracePeriodSeconds = 120;
+    public const int DisconnectedTurnWaitSeconds = 15;
 
     public static bool IsMexicanTrain(int trainOwnerId)
     {
