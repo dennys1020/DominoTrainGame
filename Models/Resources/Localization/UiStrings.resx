@@ -721,6 +721,9 @@ en el tren</value>
   <data name="MatchScoreboardLabel" xml:space="preserve">
     <value>Puntaje</value>
   </data>
+  <data name="MatchPlayerDisconnectedLabel" xml:space="preserve">
+    <value>Desconectado</value>
+  </data>
   <data name="RoundEndedLabel" xml:space="preserve">
     <value>Ronda del doble</value>
   </data>

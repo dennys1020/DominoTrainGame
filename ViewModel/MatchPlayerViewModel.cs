@@ -20,6 +20,7 @@ public sealed class MatchPlayerViewModel
         Username = player.Player.Username;
         Score = player.Score;
         HasTurn = player.Player.PlayerId == turnPlayerId;
+        IsDisconnected = player.IsDisconnected;
     }
 
     public string Username { get; }
@@ -27,4 +28,6 @@ public sealed class MatchPlayerViewModel
     public int Score { get; }
 
     public bool HasTurn { get; }
+
+    public bool IsDisconnected { get; }
 }

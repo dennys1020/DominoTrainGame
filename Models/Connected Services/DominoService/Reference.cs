@@ -1789,6 +1789,9 @@ namespace DominoTrainGame.Client.Models.DominoService {
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private bool IsDisconnectedField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
         private int PlayerIdField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
@@ -1804,6 +1807,19 @@ namespace DominoTrainGame.Client.Models.DominoService {
             }
             set {
                 this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public bool IsDisconnected {
+            get {
+                return this.IsDisconnectedField;
+            }
+            set {
+                if ((this.IsDisconnectedField.Equals(value) != true)) {
+                    this.IsDisconnectedField = value;
+                    this.RaisePropertyChanged("IsDisconnected");
+                }
             }
         }
         

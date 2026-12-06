@@ -1151,6 +1151,15 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Desconectado.
+        /// </summary>
+        public static string MatchPlayerDisconnectedLabel {
+            get {
+                return ResourceManager.GetString("MatchPlayerDisconnectedLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Puntos por ronda y total acumulado..
         /// </summary>
         public static string MatchResultsDescription {

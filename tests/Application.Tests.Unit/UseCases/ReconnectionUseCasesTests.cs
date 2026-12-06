@@ -55,7 +55,7 @@ public sealed class ReconnectionUseCasesTests
 
         _matchRegistry.TryAdd(_matchState);
         _gracePeriodScheduler.Cancel(DisconnectedPlayerId).Returns(true);
-        _matchUseCases.SendMatchState(DisconnectedPlayerId).Returns(true);
+        _matchUseCases.MarkPlayerReconnected(DisconnectedPlayerId).Returns(true);
 
         _matchCode = MatchCode;
         CreateReconnectionUseCases();
@@ -190,14 +190,6 @@ public sealed class ReconnectionUseCasesTests
     }
 
     [Test]
-    public void Test_Reconnect_HeldSeatInSameMatch_SendsMatchStateOnce()
-    {
-        _reconnectionUseCases.Reconnect(DisconnectedPlayerId, _matchCode);
-
-        _matchUseCases.Received(ExpectedCallCount).SendMatchState(DisconnectedPlayerId);
-    }
-
-    [Test]
     public void Test_Reconnect_HeldSeatInSameMatch_MarksPlayerReconnectedOnce()
     {
         _reconnectionUseCases.Reconnect(DisconnectedPlayerId, _matchCode);
@@ -244,16 +236,6 @@ public sealed class ReconnectionUseCasesTests
     }
 
     [Test]
-    public void Test_Reconnect_NoHeldSeat_DoesNotSendMatchState()
-    {
-        _gracePeriodScheduler.Cancel(DisconnectedPlayerId).Returns(false);
-
-        _reconnectionUseCases.Reconnect(DisconnectedPlayerId, _matchCode);
-
-        _matchUseCases.DidNotReceive().SendMatchState(Arg.Any<int>());
-    }
-
-    [Test]
     public void Test_Reconnect_NoHeldSeat_DoesNotMarkPlayerReconnected()
     {
         _gracePeriodScheduler.Cancel(DisconnectedPlayerId).Returns(false);
@@ -266,7 +248,7 @@ public sealed class ReconnectionUseCasesTests
     [Test]
     public void Test_Reconnect_MatchStateNotSent_ReturnsFalse()
     {
-        _matchUseCases.SendMatchState(DisconnectedPlayerId).Returns(false);
+        _matchUseCases.MarkPlayerReconnected(DisconnectedPlayerId).Returns(false);
 
         bool wasReconnected = _reconnectionUseCases.Reconnect(DisconnectedPlayerId, _matchCode);
 

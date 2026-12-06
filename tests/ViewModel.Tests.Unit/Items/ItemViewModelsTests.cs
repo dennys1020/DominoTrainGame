@@ -172,7 +172,7 @@ public sealed class ItemViewModelsTests
     public void Test_MatchPlayer_PlayerWithTurn_HasTurn()
     {
         MatchPlayerViewModel player = new MatchPlayerViewModel(
-            new MatchPlayerSummary(new PlayerSummary(PlayerId, Username), Score),
+            new MatchPlayerSummary(new PlayerSummary(PlayerId, Username), Score, false),
             PlayerId);
 
         Assert.That(player.HasTurn, Is.True);
@@ -182,10 +182,20 @@ public sealed class ItemViewModelsTests
     public void Test_MatchPlayer_Player_KeepsScore()
     {
         MatchPlayerViewModel player = new MatchPlayerViewModel(
-            new MatchPlayerSummary(new PlayerSummary(PlayerId, Username), Score),
+            new MatchPlayerSummary(new PlayerSummary(PlayerId, Username), Score, false),
             OtherPlayerId);
 
         Assert.That(player.Score, Is.EqualTo(Score));
+    }
+
+    [Test]
+    public void Test_MatchPlayer_DisconnectedPlayer_IsDisconnected()
+    {
+        MatchPlayerViewModel player = new MatchPlayerViewModel(
+            new MatchPlayerSummary(new PlayerSummary(PlayerId, Username), Score, true),
+            OtherPlayerId);
+
+        Assert.That(player.IsDisconnected, Is.True);
     }
 
     [Test]

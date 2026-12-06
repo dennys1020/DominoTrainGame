@@ -168,8 +168,8 @@ public sealed class MatchResultsViewModelTests
     {
         List<MatchPlayerSummary> players = new List<MatchPlayerSummary>
         {
-            new MatchPlayerSummary(new PlayerSummary(HostPlayerId, HostUsername), HostRoundScore),
-            new MatchPlayerSummary(new PlayerSummary(MemberPlayerId, MemberUsername), MemberRoundScore)
+            new MatchPlayerSummary(new PlayerSummary(HostPlayerId, HostUsername), HostRoundScore, false),
+            new MatchPlayerSummary(new PlayerSummary(MemberPlayerId, MemberUsername), MemberRoundScore, false)
         };
         MatchSnapshot snapshot = MatchSnapshotFactory.Create(HostPlayerId, new List<TrainSummary>(), players);
         return snapshot;

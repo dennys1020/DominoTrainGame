@@ -84,6 +84,8 @@ public sealed class MatchState
 
     public bool IsFinished => CurrentRound.IsFinished && !HasNextRound;
 
+    public IReadOnlyCollection<int> DisconnectedPlayerIds => _disconnectedPlayerIds;
+
     public bool IsWaitingForDisconnectedPlayer =>
         !IsFinished && _disconnectedPlayerIds.Contains(CurrentRound.CurrentPlayerId);
 
