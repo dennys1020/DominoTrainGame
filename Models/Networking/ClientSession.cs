@@ -31,6 +31,7 @@ public sealed class ClientSession
     private MatchSnapshot _matchSnapshot = MatchSnapshot.Empty;
     private PlayerHand _playerHand = PlayerHand.Empty;
     private List<RoundSummary> _roundHistory = new List<RoundSummary>();
+    private Dictionary<int, string> _matchUsernamesById = new Dictionary<int, string>();
 
     public LobbyResult CurrentLobby
     {
@@ -182,6 +183,21 @@ public sealed class ClientSession
         }
     }
 
+    public IReadOnlyDictionary<int, string> MatchUsernames
+    {
+        get
+        {
+            IReadOnlyDictionary<int, string> matchUsernames;
+
+            lock (_sessionLock)
+            {
+                matchUsernames = new Dictionary<int, string>(_matchUsernamesById);
+            }
+
+            return matchUsernames;
+        }
+    }
+
     public IReadOnlyList<RoundSummary> RoundHistory
     {
         get
@@ -265,11 +281,18 @@ public sealed class ClientSession
         return currentLobby;
     }
 
-    public void StoreMatchCode(string matchCode)
+    public void StartMatch(string matchCode)
     {
         lock (_sessionLock)
         {
             _currentMatchCode = matchCode ?? string.Empty;
+            _roundHistory = new List<RoundSummary>();
+            _matchUsernamesById = new Dictionary<int, string>();
+
+            foreach (LobbyPlayerResult player in _currentLobby.Players)
+            {
+                _matchUsernamesById[player.PlayerId] = player.Username;
+            }
         }
     }
 
@@ -301,14 +324,6 @@ public sealed class ClientSession
         }
     }
 
-    public void ClearRoundHistory()
-    {
-        lock (_sessionLock)
-        {
-            _roundHistory = new List<RoundSummary>();
-        }
-    }
-
     public void StoreHand(PlayerHand hand)
     {
         ArgumentGuard.ThrowIfNull(hand, nameof(hand), _logger);
@@ -329,6 +344,7 @@ public sealed class ClientSession
             _playerHand = PlayerHand.Empty;
             _pendingLobbyUpdates.Clear();
             _roundHistory = new List<RoundSummary>();
+            _matchUsernamesById = new Dictionary<int, string>();
         }
     }
 

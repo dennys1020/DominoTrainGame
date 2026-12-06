@@ -118,8 +118,7 @@ public sealed class GameClientCallback : ILobbyServiceCallback, ILobbyEvents, IM
         }
         else
         {
-            _session.ClearRoundHistory();
-            _session.StoreMatchCode(message.Code);
+            _session.StartMatch(message.Code);
             OnMatchStarting(new MatchStartingEventArgs(message.Code));
         }
     }
@@ -149,7 +148,7 @@ public sealed class GameClientCallback : ILobbyServiceCallback, ILobbyEvents, IM
         }
         else
         {
-            MatchSnapshot snapshot = MatchSnapshotMapper.ToMatchSnapshot(message, _session.CurrentLobby);
+            MatchSnapshot snapshot = MatchSnapshotMapper.ToMatchSnapshot(message, _session.MatchUsernames);
 
             _session.StoreMatch(snapshot);
             OnMatchChanged(EventArgs.Empty);
