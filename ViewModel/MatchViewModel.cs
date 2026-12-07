@@ -36,6 +36,7 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
     private int _boneyardCount;
     private int _lastRoundEnginePips;
     private bool _isLocalPlayerTurn;
+    private bool _isSendingMove;
     private bool _hasRoundSummary;
     private bool _isRoundNoticeVisible;
     private string _turnPlayerUsername = string.Empty;
@@ -135,9 +136,31 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
             if (hasChanged)
             {
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(CanMakeMove));
             }
         }
     }
+
+    public bool IsSendingMove
+    {
+        get
+        {
+            return _isSendingMove;
+        }
+        private set
+        {
+            bool hasChanged = HasChanged(_isSendingMove, value);
+            _isSendingMove = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(CanMakeMove));
+            }
+        }
+    }
+
+    public bool CanMakeMove => IsLocalPlayerTurn && !IsSendingMove;
 
     public string TurnPlayerUsername
     {
@@ -457,7 +480,17 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
 
     private async Task RunMoveAsync(Func<Task<MatchMoveResult>> sendMove)
     {
-        MatchMoveResult moveResult = await RunWhileBusyAsync(sendMove);
+        MatchMoveResult moveResult;
+        IsSendingMove = true;
+
+        try
+        {
+            moveResult = await RunWhileBusyAsync(sendMove);
+        }
+        finally
+        {
+            IsSendingMove = false;
+        }
 
         if (moveResult != MatchMoveResult.Success)
         {
