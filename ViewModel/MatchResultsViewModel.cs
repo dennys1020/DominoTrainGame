@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using log4net.Ext.Trace;
@@ -13,7 +14,9 @@ namespace DominoTrainGame.Client.ViewModel;
 
 public sealed class MatchResultsViewModel : ScreenViewModel
 {
-    private const int NoScore = 0;
+    public const string NotPlayedRoundMark = "—";
+
+    private const int FirstResultIndex = 0;
 
     private static readonly ITraceLog _logger;
 
@@ -37,7 +40,7 @@ public sealed class MatchResultsViewModel : ScreenViewModel
         IReadOnlyList<RoundSummary> roundHistory = matchServices.RoundHistory;
 
         RoundLabels = roundHistory.Select(round => round.EnginePips).ToList();
-        Players = CreatePlayerResults(matchServices.CurrentMatch.Players, roundHistory);
+        Players = CreatePlayerResults(matchServices.FinalResults, roundHistory);
         WinnerUsernames = UsernameList.Join(Players.Where(row => row.IsWinner).Select(row => row.Username));
 
         BackCommand = new RelayCommand(() => WindowService.Navigate(previousScreen));
@@ -64,44 +67,48 @@ public sealed class MatchResultsViewModel : ScreenViewModel
     public RelayCommand RoomCommand { get; }
 
     private static IReadOnlyList<PlayerResultViewModel> CreatePlayerResults(
-            IReadOnlyList<MatchPlayerSummary> players,
+            IReadOnlyList<MatchPlayerResult> finalResults,
             IReadOnlyList<RoundSummary> roundHistory)
     {
-        Dictionary<int, IReadOnlyList<int>> roundScoresByPlayerId = players.ToDictionary(
-            player => player.Player.PlayerId,
-            player => GetPlayerRoundScores(roundHistory, player.Player.PlayerId));
-        int winningTotal = roundScoresByPlayerId.Values
-            .Select(roundScores => roundScores.Sum())
-            .DefaultIfEmpty()
-            .Min();
-        List<PlayerResultViewModel> playerResults = players
-            .Select(player => CreatePlayerResult(player.Player, roundScoresByPlayerId, winningTotal))
-            .ToList();
+        List<MatchPlayerResult> resultsByRank = new List<MatchPlayerResult>(finalResults);
+        List<PlayerResultViewModel> playerResults = new List<PlayerResultViewModel>();
+        resultsByRank.Sort(CompareByRank);
+
+        foreach (MatchPlayerResult finalResult in resultsByRank)
+        {
+            playerResults.Add(new PlayerResultViewModel(
+                finalResult,
+                GetPlayerRoundScores(roundHistory, finalResult.Player.PlayerId),
+                resultsByRank[FirstResultIndex].FinalRank));
+        }
 
         return playerResults;
     }
 
-    private static PlayerResultViewModel CreatePlayerResult(
-        PlayerSummary player,
-        IReadOnlyDictionary<int, IReadOnlyList<int>> roundScoresByPlayerId,
-        int winningTotal)
+    private static int CompareByRank(MatchPlayerResult firstResult, MatchPlayerResult secondResult)
     {
-        PlayerResultViewModel playerResult = new PlayerResultViewModel(
-            player,
-            roundScoresByPlayerId[player.PlayerId],
-            winningTotal);
-        return playerResult;
+        int comparison = firstResult.FinalRank.CompareTo(secondResult.FinalRank);
+        return comparison;
     }
 
-    private static IReadOnlyList<int> GetPlayerRoundScores(IReadOnlyList<RoundSummary> roundHistory, int playerId)
+    private static IReadOnlyList<string> GetPlayerRoundScores(IReadOnlyList<RoundSummary> roundHistory, int playerId)
     {
-        List<int> roundScores = roundHistory.Select(round => GetPlayerRoundScore(round, playerId)).ToList();
+        List<string> roundScores = new List<string>();
+
+        foreach (RoundSummary round in roundHistory)
+        {
+            roundScores.Add(FormatRoundScore(round, playerId));
+        }
+
         return roundScores;
     }
 
-    private static int GetPlayerRoundScore(RoundSummary round, int playerId)
+    private static string FormatRoundScore(RoundSummary round, int playerId)
     {
-        int roundScore = round.ScoresByPlayerId.ContainsKey(playerId) ? round.ScoresByPlayerId[playerId] : NoScore;
+        bool hasPlayedRound = round.ScoresByPlayerId.ContainsKey(playerId);
+        string roundScore = hasPlayedRound
+            ? round.ScoresByPlayerId[playerId].ToString(CultureInfo.CurrentCulture)
+            : NotPlayedRoundMark;
         return roundScore;
     }
 

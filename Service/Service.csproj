@@ -124,6 +124,7 @@
     <Compile Include="DataContracts\LeaderboardEntryData.cs" />
     <Compile Include="DataContracts\RoundEndedMessage.cs" />
     <Compile Include="DataContracts\MatchEndedMessage.cs" />
+    <Compile Include="DataContracts\MatchResultData.cs" />
     <Compile Include="DataContracts\SignUpRequest.cs" />
     <Compile Include="DataContracts\VerifyEmailRequest.cs" />
     <Compile Include="DataContracts\ResendVerificationCodeRequest.cs" />

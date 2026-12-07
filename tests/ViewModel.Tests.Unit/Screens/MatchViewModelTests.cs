@@ -247,19 +247,19 @@ public sealed class MatchViewModelTests
     }
 
     [Test]
-    public void Test_MatchAbandoned_AnyMatch_LeavesLobby()
+    public void Test_MatchAbandoned_AnyMatch_StaysInLobby()
     {
         RaiseMatchEvent(EventKind.MatchAbandoned);
 
-        _gameServices.Received().LeaveLobbyAsync();
+        _gameServices.DidNotReceive().LeaveLobbyAsync();
     }
 
     [Test]
-    public void Test_MatchAbandoned_AnyMatch_OpensMainMenu()
+    public void Test_MatchAbandoned_AnyMatch_OpensMatchResults()
     {
         RaiseMatchEvent(EventKind.MatchAbandoned);
 
-        _windowService.Received().Navigate(Screen.Main);
+        _windowService.Received().Navigate(Screen.MatchResults);
     }
 
     [Test]

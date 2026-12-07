@@ -192,6 +192,8 @@ public sealed class GameClientCallback : ILobbyServiceCallback, ILobbyEvents, IM
         }
         else
         {
+            _session.StoreFinalResults(
+                MatchSnapshotMapper.ToPlayerResults(matchEndedMessage, _session.MatchUsernames));
             _session.ForgetMatch();
             PublishMatchEnd(matchEndedMessage.EndReason);
         }

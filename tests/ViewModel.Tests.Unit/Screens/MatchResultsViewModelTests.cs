@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using NSubstitute;
 using NUnit.Framework;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Navigation;
-using DominoTrainGame.Client.ViewModel.Tests.Unit.TestData;
 
 namespace DominoTrainGame.Client.ViewModel.Tests.Unit.Screens;
 
@@ -14,18 +14,18 @@ namespace DominoTrainGame.Client.ViewModel.Tests.Unit.Screens;
 public sealed class MatchResultsViewModelTests
 {
     private const int HostPlayerId = 7;
-    private const int MemberPlayerId = 12;
+    private const int MemberPlayerId = 13;
     private const int AbsentPlayerId = 21;
     private const int MaximumPlayers = 4;
     private const int FirstEnginePips = 12;
     private const int SecondEnginePips = 11;
-    private const int RoundCount = 2;
     private const int HostRoundScore = 5;
     private const int MemberRoundScore = 20;
+    private const int MemberTotalScore = 40;
+    private const int HostFinalRank = 1;
+    private const int MemberFinalRank = 2;
     private const int FirstPlayerIndex = 0;
-    private const int LastRoundIndex = 1;
-    private const int NoScore = 0;
-    private const long RosterVersion = 1;
+    private const long RosterVersion = 3;
     private const string HostUsername = "samuel";
     private const string MemberUsername = "denisse";
     private const string LobbyCode = "LBY123";
@@ -45,7 +45,7 @@ public sealed class MatchResultsViewModelTests
         _gameServices.CurrentPlayerId.Returns(HostPlayerId);
         _gameServices.CurrentLobby.Returns(CreateLobby());
         _gameServices.LeaveLobbyAsync().Returns(Task.FromResult(LobbyActionResult.Success));
-        _matchServices.CurrentMatch.Returns(CreateSnapshot());
+        _matchServices.FinalResults.Returns(CreateFinalResults());
         _matchServices.RoundHistory.Returns(CreateRoundHistory());
         CreateResults();
     }
@@ -69,13 +69,25 @@ public sealed class MatchResultsViewModelTests
     [Test]
     public void Test_Constructor_PlayedRounds_ShowsOneColumnPerRound()
     {
-        Assert.That(_results.RoundCount, Is.EqualTo(RoundCount));
+        Assert.That(_results.RoundCount, Is.EqualTo(CreateRoundHistory().Count));
     }
 
     [Test]
-    public void Test_Constructor_LowestTotal_ShowsWinner()
+    public void Test_Constructor_BestRank_ShowsWinner()
     {
         Assert.That(_results.WinnerUsernames, Is.EqualTo(HostUsername));
+    }
+
+    [Test]
+    public void Test_Constructor_ResultsOutOfOrder_ShowsBestRankFirst()
+    {
+        Assert.That(_results.Players[FirstPlayerIndex].Username, Is.EqualTo(HostUsername));
+    }
+
+    [Test]
+    public void Test_Constructor_FinalResults_ShowsServerTotal()
+    {
+        Assert.That(_results.Players[FirstPlayerIndex].TotalScore, Is.EqualTo(HostRoundScore));
     }
 
     [Test]
@@ -85,9 +97,11 @@ public sealed class MatchResultsViewModelTests
     }
 
     [Test]
-    public void Test_Constructor_PlayerMissingInRound_CountsNoScore()
+    public void Test_Constructor_PlayerMissingInRound_ShowsNotPlayedMark()
     {
-        Assert.That(_results.Players[FirstPlayerIndex].Scores[LastRoundIndex], Is.EqualTo(NoScore));
+        Assert.That(
+            _results.Players[FirstPlayerIndex].Scores.Last(),
+            Is.EqualTo(MatchResultsViewModel.NotPlayedRoundMark));
     }
 
     [Test]
@@ -164,15 +178,14 @@ public sealed class MatchResultsViewModelTests
         return lobby;
     }
 
-    private static MatchSnapshot CreateSnapshot()
+    private static List<MatchPlayerResult> CreateFinalResults()
     {
-        List<MatchPlayerSummary> players = new List<MatchPlayerSummary>
+        List<MatchPlayerResult> finalResults = new List<MatchPlayerResult>
         {
-            new MatchPlayerSummary(new PlayerSummary(HostPlayerId, HostUsername), HostRoundScore, false),
-            new MatchPlayerSummary(new PlayerSummary(MemberPlayerId, MemberUsername), MemberRoundScore, false)
+            new MatchPlayerResult(new PlayerSummary(MemberPlayerId, MemberUsername), MemberFinalRank, MemberTotalScore),
+            new MatchPlayerResult(new PlayerSummary(HostPlayerId, HostUsername), HostFinalRank, HostRoundScore)
         };
-        MatchSnapshot snapshot = MatchSnapshotFactory.Create(HostPlayerId, new List<TrainSummary>(), players);
-        return snapshot;
+        return finalResults;
     }
 
     private static List<RoundSummary> CreateRoundHistory()

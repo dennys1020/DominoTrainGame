@@ -32,6 +32,7 @@ public sealed class ClientSession
     private PlayerHand _playerHand = PlayerHand.Empty;
     private List<RoundSummary> _roundHistory = new List<RoundSummary>();
     private Dictionary<int, string> _matchUsernamesById = new Dictionary<int, string>();
+    private List<MatchPlayerResult> _finalResults = new List<MatchPlayerResult>();
 
     public LobbyResult CurrentLobby
     {
@@ -198,6 +199,21 @@ public sealed class ClientSession
         }
     }
 
+    public IReadOnlyList<MatchPlayerResult> FinalResults
+    {
+        get
+        {
+            IReadOnlyList<MatchPlayerResult> finalResults;
+
+            lock (_sessionLock)
+            {
+                finalResults = new List<MatchPlayerResult>(_finalResults);
+            }
+
+            return finalResults;
+        }
+    }
+
     public IReadOnlyList<RoundSummary> RoundHistory
     {
         get
@@ -286,8 +302,7 @@ public sealed class ClientSession
         lock (_sessionLock)
         {
             _currentMatchCode = matchCode ?? string.Empty;
-            _roundHistory = new List<RoundSummary>();
-            _matchUsernamesById = new Dictionary<int, string>();
+            ResetMatchHistory();
 
             foreach (LobbyPlayerResult player in _currentLobby.Players)
             {
@@ -324,6 +339,16 @@ public sealed class ClientSession
         }
     }
 
+    public void StoreFinalResults(IReadOnlyList<MatchPlayerResult> finalResults)
+    {
+        ArgumentGuard.ThrowIfNull(finalResults, nameof(finalResults), _logger);
+
+        lock (_sessionLock)
+        {
+            _finalResults = new List<MatchPlayerResult>(finalResults);
+        }
+    }
+
     public void StoreHand(PlayerHand hand)
     {
         ArgumentGuard.ThrowIfNull(hand, nameof(hand), _logger);
@@ -343,8 +368,7 @@ public sealed class ClientSession
             _matchSnapshot = MatchSnapshot.Empty;
             _playerHand = PlayerHand.Empty;
             _pendingLobbyUpdates.Clear();
-            _roundHistory = new List<RoundSummary>();
-            _matchUsernamesById = new Dictionary<int, string>();
+            ResetMatchHistory();
         }
     }
 
@@ -391,5 +415,12 @@ public sealed class ClientSession
         }
 
         return reconnectionPlan;
+    }
+
+    private void ResetMatchHistory()
+    {
+        _roundHistory = new List<RoundSummary>();
+        _finalResults = new List<MatchPlayerResult>();
+        _matchUsernamesById = new Dictionary<int, string>();
     }
 }

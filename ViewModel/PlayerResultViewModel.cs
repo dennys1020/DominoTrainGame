@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Shared.Guards;
@@ -14,19 +13,19 @@ public sealed class PlayerResultViewModel
         _logger = TraceLogManager.GetLogger(typeof(PlayerResultViewModel));
     }
 
-    public PlayerResultViewModel(PlayerSummary player, IReadOnlyList<int> roundScores, int winningTotal)
+    public PlayerResultViewModel(MatchPlayerResult result, IReadOnlyList<string> roundScores, int winningRank)
     {
-        ArgumentGuard.ThrowIfNull(player, nameof(player), _logger);
+        ArgumentGuard.ThrowIfNull(result, nameof(result), _logger);
 
-        Username = player.Username;
-        Scores = roundScores ?? new List<int>();
-        TotalScore = Scores.Sum();
-        IsWinner = TotalScore == winningTotal;
+        Username = result.Player.Username;
+        Scores = roundScores ?? new List<string>();
+        TotalScore = result.TotalScore;
+        IsWinner = result.FinalRank == winningRank;
     }
 
     public string Username { get; }
 
-    public IReadOnlyList<int> Scores { get; }
+    public IReadOnlyList<string> Scores { get; }
 
     public int TotalScore { get; }
 
