@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.ServiceModel;
 using System.Threading.Tasks;
 using log4net.Ext.Trace;
@@ -80,6 +81,19 @@ internal sealed class DuplexClientSlot<TClient>
         }
     }
 
+    private static bool HasEnded(CommunicationState clientState)
+    {
+        bool hasEnded = clientState == CommunicationState.Closed || clientState == CommunicationState.Faulted;
+        return hasEnded;
+    }
+
+    private static List<TClient> ListExistingClients(TClient client)
+    {
+        TClient[] candidateClients = { client };
+        List<TClient> existingClients = candidateClients.OfType<TClient>().ToList();
+        return existingClients;
+    }
+
     private async Task OpenCoreAsync(TClient client, string sessionToken, Func<TClient, Task> connect)
     {
         bool isConnected = false;
@@ -101,19 +115,16 @@ internal sealed class DuplexClientSlot<TClient>
 
     private List<TClient> DetachClient()
     {
-        List<TClient> detachedClients = new List<TClient>();
+        TClient detachedClient;
 
         lock (_clientLock)
         {
-            if (_client != null)
-            {
-                detachedClients.Add(_client);
-            }
-
+            detachedClient = _client;
             _client = null;
             _sessionToken = string.Empty;
         }
 
+        List<TClient> detachedClients = ListExistingClients(detachedClient);
         return detachedClients;
     }
 
@@ -131,9 +142,9 @@ internal sealed class DuplexClientSlot<TClient>
             _sessionToken = sessionToken;
         }
 
-        if (previousClient != null)
+        foreach (TClient replacedClient in ListExistingClients(previousClient))
         {
-            _channelCloser.Close(previousClient);
+            _channelCloser.Close(replacedClient);
         }
     }
 
@@ -145,7 +156,8 @@ internal sealed class DuplexClientSlot<TClient>
         lock (_clientLock)
         {
             endedClient = _client;
-            isCurrentClient = ReferenceEquals(sender, endedClient);
+            CommunicationState endedClientState = endedClient?.State ?? CommunicationState.Created;
+            isCurrentClient = HasEnded(endedClientState);
 
             if (isCurrentClient)
             {
