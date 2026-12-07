@@ -166,7 +166,13 @@ public sealed class LobbyService : ILobbyService
 
     public void LogOut()
     {
-        _lobbySessionManager.EndSession();
+        PlayerIdentity player = _lobbySessionManager.EndSession();
+        bool hasPlayer = !player.IsEmpty;
+
+        if (hasPlayer)
+        {
+            _reconnectionUseCases.AbandonMatch(player.PlayerId);
+        }
     }
 
     private static bool IsDeliveredMessage(SendMessageStatus sendMessageStatus)

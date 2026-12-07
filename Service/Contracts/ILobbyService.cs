@@ -177,7 +177,8 @@ public interface ILobbyService
     int GetRemainingSanctionSeconds();
 
     /// <summary>
-    /// Revokes the session token of the player before the client closes the channel.
+    /// Revokes the session token of the player before the client closes the channel, and takes the player out of the
+    /// match, because the player cannot come back to it.
     /// </summary>
     [OperationContract(IsInitiating = false, IsOneWay = true)]
     void LogOut();

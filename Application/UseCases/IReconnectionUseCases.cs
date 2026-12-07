@@ -28,4 +28,15 @@ public interface IReconnectionUseCases
     /// Thrown when <paramref name="matchCode"/> is null or empty.
     /// </exception>
     bool Reconnect(int playerId, string matchCode);
+
+    /// <summary>
+    /// Takes out of the match a player that logged out, so the match does not wait for a player that cannot come
+    /// back.
+    /// </summary>
+    /// <remarks>
+    /// The match closes as when the player leaves it, so it ends when too few players remain.
+    /// </remarks>
+    /// <param name="playerId">The player that logged out.</param>
+    /// <returns><c>true</c> when the player was in a match and left it; otherwise, <c>false</c>.</returns>
+    bool AbandonMatch(int playerId);
 }
