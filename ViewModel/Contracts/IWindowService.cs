@@ -27,6 +27,13 @@ public interface IWindowService
     void ShowFloatingWindow(Screen screen);
 
     /// <summary>
+    /// Shows the window of a screen over the current window and disables the current window until that
+    /// floating window closes, so the player cannot act on a state that may be out of date.
+    /// </summary>
+    /// <param name="screen">The screen to show.</param>
+    void ShowBlockingWindow(Screen screen);
+
+    /// <summary>
     /// Closes the floating window of a screen when it is open over the current window.
     /// </summary>
     /// <param name="screen">The screen of the floating window to close.</param>

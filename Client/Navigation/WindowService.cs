@@ -27,6 +27,7 @@ internal sealed class WindowService : IWindowService
     private readonly WindowFactory _windowFactory;
     private readonly LocalizationViewModel _localization;
     private readonly Dictionary<Screen, Window> _floatingWindowsByScreen;
+    private readonly HashSet<Screen> _blockingScreens;
 
     static WindowService()
     {
@@ -39,6 +40,7 @@ internal sealed class WindowService : IWindowService
         _windowFactory = ArgumentGuard.NotNull(windowFactory, nameof(windowFactory), _logger);
         _localization = ArgumentGuard.NotNull(localization, nameof(localization), _logger);
         _floatingWindowsByScreen = new Dictionary<Screen, Window>();
+        _blockingScreens = new HashSet<Screen>();
     }
 
     public void Navigate(Screen screen)
@@ -71,6 +73,13 @@ internal sealed class WindowService : IWindowService
             _floatingWindowsByScreen[screen] = floatingWindow;
             floatingWindow.Show();
         }
+    }
+
+    public void ShowBlockingWindow(Screen screen)
+    {
+        _blockingScreens.Add(screen);
+        _window.IsEnabled = false;
+        ShowFloatingWindow(screen);
     }
 
     public void CloseFloatingWindow(Screen screen)
@@ -211,8 +220,11 @@ internal sealed class WindowService : IWindowService
             if (_floatingWindowsByScreen[openScreen] == closedWindow)
             {
                 _floatingWindowsByScreen.Remove(openScreen);
+                _blockingScreens.Remove(openScreen);
             }
         }
+
+        _window.IsEnabled = !_blockingScreens.Any();
     }
 
     private bool ShowMessageWindow(string message, MessageKind kind)
