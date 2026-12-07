@@ -174,6 +174,40 @@ public sealed class ReconnectionUseCasesTests
     }
 
     [Test]
+    public void Test_AbandonMatch_PlayerInMatch_LeavesMatchOnce()
+    {
+        _reconnectionUseCases.AbandonMatch(DisconnectedPlayerId);
+
+        _matchUseCases.Received(ExpectedCallCount).LeaveMatch(DisconnectedPlayerId);
+    }
+
+    [Test]
+    public void Test_AbandonMatch_PlayerInMatch_ReturnsTrue()
+    {
+        _matchUseCases.LeaveMatch(DisconnectedPlayerId).Returns(true);
+
+        bool hasAbandoned = _reconnectionUseCases.AbandonMatch(DisconnectedPlayerId);
+
+        Assert.That(hasAbandoned, Is.True);
+    }
+
+    [Test]
+    public void Test_AbandonMatch_PlayerWithoutMatch_DoesNotLeaveMatch()
+    {
+        _reconnectionUseCases.AbandonMatch(PlayerWithoutMatchId);
+
+        _matchUseCases.DidNotReceive().LeaveMatch(Arg.Any<int>());
+    }
+
+    [Test]
+    public void Test_AbandonMatch_PlayerWithoutMatch_ReturnsFalse()
+    {
+        bool hasAbandoned = _reconnectionUseCases.AbandonMatch(PlayerWithoutMatchId);
+
+        Assert.That(hasAbandoned, Is.False);
+    }
+
+    [Test]
     public void Test_Reconnect_HeldSeatInSameMatch_ReturnsTrue()
     {
         bool wasReconnected = _reconnectionUseCases.Reconnect(DisconnectedPlayerId, _matchCode);

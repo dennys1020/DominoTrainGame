@@ -31,6 +31,7 @@ public sealed partial class App : Application
 
     private WindowFactory _windowFactory;
     private IAudioPlayer _audioPlayer;
+    private IRemoteAuthenticationServices _authenticationServices;
 
     static App()
     {
@@ -46,6 +47,7 @@ public sealed partial class App : Application
         GameChannelCloser channelCloser = new GameChannelCloser();
         IGameConnectionFactory connectionFactory = new GameConnectionFactory();
         RemoteServices remoteServices = CreateRemoteServices(connectionFactory, channelCloser);
+        _authenticationServices = remoteServices.AuthenticationServices;
         LocalizationViewModel localization = LocalizationViewModel.Instance;
         _audioPlayer = StartAudio();
         _windowFactory = new WindowFactory(remoteServices, localization, _audioPlayer);
@@ -55,6 +57,12 @@ public sealed partial class App : Application
             ButtonBase.ClickEvent,
             new RoutedEventHandler(HandleButtonClick));
         ShowLoginWindow(_windowFactory);
+    }
+
+    protected override void OnExit(ExitEventArgs eventArgs)
+    {
+        _authenticationServices?.LogOut();
+        base.OnExit(eventArgs);
     }
 
     private static RemoteServices CreateRemoteServices(

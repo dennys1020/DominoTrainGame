@@ -63,7 +63,7 @@ public sealed class PlayerSessionManager<TCallback>
         ConnectPlayer(player, sessionToken);
     }
 
-    public void EndSession()
+    public PlayerIdentity EndSession()
     {
         PlayerIdentity player = _sessions.FindPlayer(OperationContext.Current.SessionId);
 
@@ -81,6 +81,8 @@ public sealed class PlayerSessionManager<TCallback>
                 _channelName,
                 player.PlayerId);
         }
+
+        return player;
     }
 
     public PlayerIdentity ResolveCaller()

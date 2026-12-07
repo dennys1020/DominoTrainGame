@@ -87,6 +87,20 @@ public sealed class ReconnectionUseCases : IReconnectionUseCases
         return wasReconnected;
     }
 
+    public bool AbandonMatch(int playerId)
+    {
+        MatchState matchState = _matchRegistry.FindByPlayer(playerId);
+        bool hasAbandoned = false;
+
+        if (!matchState.IsEmpty)
+        {
+            _logger.InfoFormat("A player logged out during a match and leaves it. PlayerId: {0}.", playerId);
+            hasAbandoned = _matchUseCases.LeaveMatch(playerId);
+        }
+
+        return hasAbandoned;
+    }
+
     private void ExpireGracePeriod(int playerId)
     {
         _logger.InfoFormat("The reconnection grace period expired. PlayerId: {0}.", playerId);
