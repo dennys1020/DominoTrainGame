@@ -100,13 +100,13 @@ public sealed class ConnectionLossControllerTests
     }
 
     [Test]
-    public void Test_Reconnecting_WindowAttached_ShowsReconnectingNotice()
+    public void Test_Reconnecting_WindowAttached_BlocksWindowWithReconnectingNotice()
     {
         _controller.Attach(_windowService);
 
         RaiseConnectionState(ConnectionState.Reconnecting);
 
-        _windowService.Received().ShowFloatingWindow(Screen.Reconnecting);
+        _windowService.Received().ShowBlockingWindow(Screen.Reconnecting);
     }
 
     [Test]

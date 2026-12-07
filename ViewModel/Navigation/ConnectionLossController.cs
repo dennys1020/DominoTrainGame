@@ -42,7 +42,7 @@ public sealed class ConnectionLossController
         switch (state)
         {
             case ConnectionState.Reconnecting:
-                windowService.ShowFloatingWindow(Screen.Reconnecting);
+                windowService.ShowBlockingWindow(Screen.Reconnecting);
                 break;
             case ConnectionState.Reconnected:
                 windowService.CloseFloatingWindow(Screen.Reconnecting);
