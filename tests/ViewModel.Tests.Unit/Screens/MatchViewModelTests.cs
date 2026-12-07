@@ -167,6 +167,16 @@ public sealed class MatchViewModelTests
     }
 
     [Test]
+    public void Test_MatchChanged_OtherPlayerTurn_DisablesMoves()
+    {
+        _matchServices.CurrentMatch.Returns(CreateSnapshot(OtherPlayerId));
+
+        _matchEvents.MatchChanged += Raise.Event<EventHandler<EventArgs>>(this, EventArgs.Empty);
+
+        Assert.That(_match.CanMakeMove, Is.False);
+    }
+
+    [Test]
     public void Test_HandChanged_EmptyHand_KeepsPreviousTiles()
     {
         _matchServices.CurrentHand.Returns(PlayerHand.Empty);
@@ -279,6 +289,29 @@ public sealed class MatchViewModelTests
     }
 
     [Test]
+    public void Test_DrawTileCommand_MoveWithoutAnswer_DisablesMoves()
+    {
+        TaskCompletionSource<MatchMoveResult> pendingAnswer = new TaskCompletionSource<MatchMoveResult>();
+        _matchServices.DrawTileAsync().Returns(pendingAnswer.Task);
+
+        _match.DrawTileCommand.Execute(null);
+
+        Assert.That(_match.CanMakeMove, Is.False);
+    }
+
+    [TestCase(MatchMoveResult.Success)]
+    [TestCase(MatchMoveResult.NotYourTurn)]
+    [TestCase(MatchMoveResult.ServerUnavailable)]
+    public void Test_DrawTileCommand_MoveAnswered_EnablesMovesAgain(MatchMoveResult moveResult)
+    {
+        _matchServices.DrawTileAsync().Returns(Task.FromResult(moveResult));
+
+        _match.DrawTileCommand.Execute(null);
+
+        Assert.That(_match.CanMakeMove, Is.True);
+    }
+
+    [Test]
     public void Test_DrawTileCommand_BoneyardEmpty_ShowsBoneyardEmpty()
     {
         _matchServices.DrawTileAsync().Returns(Task.FromResult(MatchMoveResult.BoneyardEmpty));
@@ -304,6 +337,17 @@ public sealed class MatchViewModelTests
         _match.Trains[FirstTrainIndex].DropTileCommand.Execute(TileId);
 
         _matchServices.Received().PlayTileAsync(TileId, LocalTrainId);
+    }
+
+    [Test]
+    public void Test_DropTileCommand_MoveWithoutAnswer_DisablesMoves()
+    {
+        TaskCompletionSource<MatchMoveResult> pendingAnswer = new TaskCompletionSource<MatchMoveResult>();
+        _matchServices.PlayTileAsync(TileId, LocalTrainId).Returns(pendingAnswer.Task);
+
+        _match.Trains[FirstTrainIndex].DropTileCommand.Execute(TileId);
+
+        Assert.That(_match.CanMakeMove, Is.False);
     }
 
     [Test]
