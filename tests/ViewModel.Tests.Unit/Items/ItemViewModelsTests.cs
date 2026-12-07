@@ -13,8 +13,9 @@ public sealed class ItemViewModelsTests
     private const int OtherPlayerId = 12;
     private const int RequestId = 30;
     private const int Score = 15;
-    private const int SecondScore = 5;
     private const int TotalScore = 20;
+    private const int FirstRank = 1;
+    private const int LastRank = 3;
     private const string Username = "denisse";
     private const string StatusLabel = "En linea";
     private const string MessageText = "hola a todos";
@@ -147,25 +148,47 @@ public sealed class ItemViewModelsTests
     }
 
     [Test]
-    public void Test_PlayerResult_LowestTotal_IsWinner()
+    public void Test_PlayerResult_WinningRank_IsWinner()
     {
         PlayerResultViewModel result = new PlayerResultViewModel(
-            new PlayerSummary(PlayerId, Username),
-            new List<int> { Score, SecondScore },
-            TotalScore);
+            CreatePlayerResult(FirstRank),
+            new List<string>(),
+            FirstRank);
 
         Assert.That(result.IsWinner, Is.True);
     }
 
     [Test]
-    public void Test_PlayerResult_NullScores_HasZeroTotal()
+    public void Test_PlayerResult_LowerRank_IsNotWinner()
     {
         PlayerResultViewModel result = new PlayerResultViewModel(
-            new PlayerSummary(PlayerId, Username),
-            null,
-            TotalScore);
+            CreatePlayerResult(LastRank),
+            new List<string>(),
+            FirstRank);
 
-        Assert.That(result.TotalScore, Is.Zero);
+        Assert.That(result.IsWinner, Is.False);
+    }
+
+    [Test]
+    public void Test_PlayerResult_ServerTotal_KeepsTotal()
+    {
+        PlayerResultViewModel result = new PlayerResultViewModel(
+            CreatePlayerResult(FirstRank),
+            new List<string>(),
+            FirstRank);
+
+        Assert.That(result.TotalScore, Is.EqualTo(TotalScore));
+    }
+
+    [Test]
+    public void Test_PlayerResult_NullScores_HasNoScores()
+    {
+        PlayerResultViewModel result = new PlayerResultViewModel(
+            CreatePlayerResult(FirstRank),
+            null,
+            FirstRank);
+
+        Assert.That(result.Scores, Is.Empty);
     }
 
     [Test]
@@ -240,6 +263,13 @@ public sealed class ItemViewModelsTests
     {
         LobbyPlayerResult player = new LobbyPlayerResult(new PlayerSummary(PlayerId, Username), true);
         return player;
+    }
+
+    private static MatchPlayerResult CreatePlayerResult(int finalRank)
+    {
+        PlayerSummary player = new PlayerSummary(PlayerId, Username);
+        MatchPlayerResult playerResult = new MatchPlayerResult(player, finalRank, TotalScore);
+        return playerResult;
     }
 
     private static Task IgnoreRequestAsync(PendingFriendshipResult request)

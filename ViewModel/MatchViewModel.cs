@@ -303,7 +303,8 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
 
     private void HandleMatchAbandoned(object sender, EventArgs eventArgs)
     {
-        RequestMatchClose(MatchAbandonedMessageKey);
+        WindowService.ShowMessage(MatchAbandonedMessageKey);
+        WindowService.Navigate(Screen.MatchResults);
     }
 
     private void HandleMatchLost(object sender, EventArgs eventArgs)

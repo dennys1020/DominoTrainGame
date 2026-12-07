@@ -65,6 +65,7 @@
     <Compile Include="Contracts\IMatchEvents.cs" />
     <Compile Include="Contracts\IRemoteMatchServices.cs" />
     <Compile Include="Contracts\MatchPlayerSummary.cs" />
+    <Compile Include="Contracts\MatchPlayerResult.cs" />
     <Compile Include="Contracts\MatchMoveResult.cs" />
     <Compile Include="Contracts\MatchSnapshot.cs" />
     <Compile Include="Contracts\MatchTableSummary.cs" />

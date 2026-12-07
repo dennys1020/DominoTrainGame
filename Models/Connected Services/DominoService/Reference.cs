@@ -2155,6 +2155,9 @@ namespace DominoTrainGame.Client.Models.DominoService {
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private DominoTrainGame.Client.Models.DominoService.MatchEndReasonCode EndReasonField;
         
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private DominoTrainGame.Client.Models.DominoService.MatchResultData[] ResultsField;
+        
         [global::System.ComponentModel.BrowsableAttribute(false)]
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
             get {
@@ -2174,6 +2177,96 @@ namespace DominoTrainGame.Client.Models.DominoService {
                 if ((this.EndReasonField.Equals(value) != true)) {
                     this.EndReasonField = value;
                     this.RaisePropertyChanged("EndReason");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public DominoTrainGame.Client.Models.DominoService.MatchResultData[] Results {
+            get {
+                return this.ResultsField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.ResultsField, value) != true)) {
+                    this.ResultsField = value;
+                    this.RaisePropertyChanged("Results");
+                }
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName) {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null)) {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="MatchResultData", Namespace="http://dominotraingame/services")]
+    [System.SerializableAttribute()]
+    public partial class MatchResultData : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+        
+        [System.NonSerializedAttribute()]
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private int FinalRankField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private int PlayerIdField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private int TotalScoreField;
+        
+        [global::System.ComponentModel.BrowsableAttribute(false)]
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
+            get {
+                return this.extensionDataField;
+            }
+            set {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public int FinalRank {
+            get {
+                return this.FinalRankField;
+            }
+            set {
+                if ((this.FinalRankField.Equals(value) != true)) {
+                    this.FinalRankField = value;
+                    this.RaisePropertyChanged("FinalRank");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public int PlayerId {
+            get {
+                return this.PlayerIdField;
+            }
+            set {
+                if ((this.PlayerIdField.Equals(value) != true)) {
+                    this.PlayerIdField = value;
+                    this.RaisePropertyChanged("PlayerId");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public int TotalScore {
+            get {
+                return this.TotalScoreField;
+            }
+            set {
+                if ((this.TotalScoreField.Equals(value) != true)) {
+                    this.TotalScoreField = value;
+                    this.RaisePropertyChanged("TotalScore");
                 }
             }
         }

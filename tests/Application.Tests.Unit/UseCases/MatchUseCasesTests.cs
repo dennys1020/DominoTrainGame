@@ -986,11 +986,9 @@ public sealed class MatchUseCasesTests
     [Test]
     public void Test_LeaveMatch_DisconnectedPlayerWithFewerPoints_SavesPlayerFirst()
     {
-        StartMatchWithTiles(CreateChainTiles());
-        PlayFirstPlayerChain();
-        _matchUseCases.MarkPlayerDisconnected(FirstPlayerId);
+        PlayFirstRoundWonByFirstPlayer();
 
-        _matchUseCases.LeaveMatch(FirstPlayerId);
+        DropPlayer(FirstPlayerId);
 
         Assert.That(FindSavedRanksByPlayerId()[FirstPlayerId], Is.EqualTo(MatchRanking.FirstRank));
     }
@@ -998,11 +996,9 @@ public sealed class MatchUseCasesTests
     [Test]
     public void Test_LeaveMatch_DisconnectedPlayerWithFewerPoints_SavesRemainingPlayerSecond()
     {
-        StartMatchWithTiles(CreateChainTiles());
-        PlayFirstPlayerChain();
-        _matchUseCases.MarkPlayerDisconnected(FirstPlayerId);
+        PlayFirstRoundWonByFirstPlayer();
 
-        _matchUseCases.LeaveMatch(FirstPlayerId);
+        DropPlayer(FirstPlayerId);
 
         Assert.That(FindSavedRanksByPlayerId()[SecondPlayerId], Is.EqualTo(SecondRank));
     }
@@ -1010,8 +1006,7 @@ public sealed class MatchUseCasesTests
     [Test]
     public void Test_LeaveMatch_PlayerWithFewerPointsLeavesByChoice_SavesPlayerLast()
     {
-        StartMatchWithTiles(CreateChainTiles());
-        PlayFirstPlayerChain();
+        PlayFirstRoundWonByFirstPlayer();
 
         _matchUseCases.LeaveMatch(FirstPlayerId);
 
@@ -1021,12 +1016,23 @@ public sealed class MatchUseCasesTests
     [Test]
     public void Test_LeaveMatch_PlayerWithFewerPointsLeavesByChoice_SavesRemainingPlayerFirst()
     {
-        StartMatchWithTiles(CreateChainTiles());
-        PlayFirstPlayerChain();
+        PlayFirstRoundWonByFirstPlayer();
 
         _matchUseCases.LeaveMatch(FirstPlayerId);
 
         Assert.That(FindSavedRanksByPlayerId()[SecondPlayerId], Is.EqualTo(MatchRanking.FirstRank));
+    }
+
+    [Test]
+    public void Test_LeaveMatch_TooFewPlayersRemain_SendsSavedRankingToRemainingPlayer()
+    {
+        _matchUseCases.LeaveMatch(ThirdPlayerId);
+
+        _matchUseCases.LeaveMatch(SecondPlayerId);
+
+        MatchEndedNotice matchNotice = FindNotices<MatchEndedNotice>().Single();
+
+        Assert.That(matchNotice.PlayerResults, Is.EqualTo(FindSavedMatch().PlayerResults));
     }
 
     [Test]
@@ -1042,8 +1048,7 @@ public sealed class MatchUseCasesTests
     [Test]
     public void Test_LeaveMatch_PlayerDroppedBeforeMatchEnd_KeepsPlayerInRanking()
     {
-        _matchUseCases.MarkPlayerDisconnected(ThirdPlayerId);
-        _matchUseCases.LeaveMatch(ThirdPlayerId);
+        DropPlayer(ThirdPlayerId);
 
         _matchUseCases.LeaveMatch(SecondPlayerId);
 
@@ -1053,8 +1058,7 @@ public sealed class MatchUseCasesTests
     [Test]
     public void Test_LeaveMatch_PlayerDroppedBeforeMatchEnd_SavesLeavingPlayerAfterRankedPlayers()
     {
-        _matchUseCases.MarkPlayerDisconnected(ThirdPlayerId);
-        _matchUseCases.LeaveMatch(ThirdPlayerId);
+        DropPlayer(ThirdPlayerId);
 
         _matchUseCases.LeaveMatch(SecondPlayerId);
 
@@ -1228,6 +1232,18 @@ public sealed class MatchUseCasesTests
             PassSecondPlayerInTurn();
             _matchUseCases.PlayTile(FirstPlayerId, chainTile, FirstPlayerId);
         }
+    }
+
+    private void PlayFirstRoundWonByFirstPlayer()
+    {
+        StartMatchWithTiles(CreateChainTiles());
+        PlayFirstPlayerChain();
+    }
+
+    private void DropPlayer(int playerId)
+    {
+        _matchUseCases.MarkPlayerDisconnected(playerId);
+        _matchUseCases.LeaveMatch(playerId);
     }
 
     private void PassSecondPlayerInTurn()

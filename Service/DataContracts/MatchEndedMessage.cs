@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Runtime.Serialization;
 using DominoTrainGame.Server.Service.Faults;
 
@@ -8,4 +9,6 @@ public sealed class MatchEndedMessage
 {
     [DataMember]
     public MatchEndReasonCode EndReason { get; set; }
+    [DataMember]
+    public List<MatchResultData> Results { get; set; }
 }

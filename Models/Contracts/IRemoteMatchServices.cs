@@ -59,4 +59,10 @@ public interface IRemoteMatchServices
     /// Gets the summaries of the rounds already played in the current match.
     /// </summary>
     IReadOnlyList<RoundSummary> RoundHistory { get; }
+
+    /// <summary>
+    /// Gets the final place and total score of every player of the last finished match, as the server ranked
+    /// them, or an empty list when no match has finished yet.
+    /// </summary>
+    IReadOnlyList<MatchPlayerResult> FinalResults { get; }
 }

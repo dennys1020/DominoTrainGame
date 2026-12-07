@@ -14,13 +14,19 @@ public sealed class MatchEndedNotice
         _logger = TraceLogManager.GetLogger(typeof(MatchEndedNotice));
     }
 
-    public MatchEndedNotice(IReadOnlyList<int> recipientPlayerIds, MatchEndReason endReason)
+    public MatchEndedNotice(
+        IReadOnlyList<int> recipientPlayerIds,
+        MatchEndReason endReason,
+        IReadOnlyList<PlayerMatchResult> playerResults)
     {
         RecipientPlayerIds = ArgumentGuard.NotNull(recipientPlayerIds, nameof(recipientPlayerIds), _logger);
         EndReason = endReason;
+        PlayerResults = ArgumentGuard.NotNull(playerResults, nameof(playerResults), _logger);
     }
 
     public IReadOnlyList<int> RecipientPlayerIds { get; }
 
     public MatchEndReason EndReason { get; }
+
+    public IReadOnlyList<PlayerMatchResult> PlayerResults { get; }
 }

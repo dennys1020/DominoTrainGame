@@ -181,7 +181,8 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
         MatchEndedMessage message = new MatchEndedMessage
         {
-            EndReason = ToMatchEndReasonCode(notice.EndReason)
+            EndReason = ToMatchEndReasonCode(notice.EndReason),
+            Results = ToResultData(notice.PlayerResults)
         };
 
         Broadcast(notice.RecipientPlayerIds, callback => callback.ReceiveMatchEnded(message));
@@ -254,6 +255,25 @@ public sealed class CallbackGameNotifier : IGameNotifier
         };
 
         return tileData;
+    }
+
+    private static List<MatchResultData> ToResultData(IReadOnlyList<PlayerMatchResult> playerResults)
+    {
+        List<MatchResultData> results = new List<MatchResultData>();
+
+        foreach (PlayerMatchResult playerResult in playerResults)
+        {
+            MatchResultData result = new MatchResultData
+            {
+                PlayerId = playerResult.PlayerId,
+                FinalRank = playerResult.FinalRank,
+                TotalScore = playerResult.TotalScore
+            };
+
+            results.Add(result);
+        }
+
+        return results;
     }
 
     private static List<MatchPlayerData> ToPlayerData(MatchUpdatedNotice notice)

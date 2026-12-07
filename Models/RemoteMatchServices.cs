@@ -61,6 +61,8 @@ public sealed class RemoteMatchServices : IRemoteMatchServices
 
     public IReadOnlyList<RoundSummary> RoundHistory => _session.RoundHistory;
 
+    public IReadOnlyList<MatchPlayerResult> FinalResults => _session.FinalResults;
+
     public Task<MatchMoveResult> PlayTileAsync(int tileId, int trainId)
     {
         List<TileSummary> matchingTiles = FindHandTiles(tileId);

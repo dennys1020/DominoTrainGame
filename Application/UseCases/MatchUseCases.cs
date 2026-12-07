@@ -466,8 +466,11 @@ public sealed class MatchUseCases : IMatchUseCases
 
         lock (matchState.SyncRoot)
         {
-            notice = new MatchEndedNotice(new List<int>(matchState.PlayerIds), endReason);
             finishedMatch = CreateFinishedMatchRecord(matchState);
+            notice = new MatchEndedNotice(
+                new List<int>(matchState.PlayerIds),
+                endReason,
+                finishedMatch.PlayerResults);
         }
 
         _gameNotifier.NotifyMatchEnded(notice);

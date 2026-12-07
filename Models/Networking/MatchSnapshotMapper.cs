@@ -37,6 +37,25 @@ internal static class MatchSnapshotMapper
         return snapshot;
     }
 
+    public static IReadOnlyList<MatchPlayerResult> ToPlayerResults(
+        MatchEndedMessage message,
+        IReadOnlyDictionary<int, string> usernamesById)
+    {
+        ArgumentGuard.ThrowIfNull(message, nameof(message), _logger);
+        ArgumentGuard.ThrowIfNull(usernamesById, nameof(usernamesById), _logger);
+
+        List<MatchPlayerResult> playerResults = new List<MatchPlayerResult>();
+        IEnumerable<MatchResultData> results = message.Results ?? Array.Empty<MatchResultData>();
+
+        foreach (MatchResultData result in results.OfType<MatchResultData>())
+        {
+            PlayerSummary player = CreatePlayer(result.PlayerId, usernamesById);
+            playerResults.Add(new MatchPlayerResult(player, result.FinalRank, result.TotalScore));
+        }
+
+        return playerResults;
+    }
+
     public static PlayerHand ToPlayerHand(HandMessage message)
     {
         ArgumentGuard.ThrowIfNull(message, nameof(message), _logger);
@@ -79,7 +98,7 @@ internal static class MatchSnapshotMapper
 
     private static TrainSummary MapTrain(TrainData train, IReadOnlyDictionary<int, string> usernamesById)
     {
-        PlayerSummary owner = new PlayerSummary(train.OwnerId, FindUsername(usernamesById, train.OwnerId));
+        PlayerSummary owner = CreatePlayer(train.OwnerId, usernamesById);
         TrainSummary emptyTrain = new TrainSummary(train.OwnerId, owner, GetTrainStatus(train));
         TrainSummary trainSummary = emptyTrain.WithTiles(MapTiles(train.Tiles));
 
@@ -102,10 +121,11 @@ internal static class MatchSnapshotMapper
         return trainStatus;
     }
 
-    private static string FindUsername(IReadOnlyDictionary<int, string> usernamesById, int playerId)
+    private static PlayerSummary CreatePlayer(int playerId, IReadOnlyDictionary<int, string> usernamesById)
     {
         string username = usernamesById.ContainsKey(playerId) ? usernamesById[playerId] : string.Empty;
-        return username;
+        PlayerSummary player = new PlayerSummary(playerId, username);
+        return player;
     }
 
     private static List<TileSummary> MapTiles(IEnumerable<TileData> tiles)
@@ -142,11 +162,8 @@ internal static class MatchSnapshotMapper
 
     private static MatchPlayerSummary MapPlayer(MatchPlayerData player, IReadOnlyDictionary<int, string> usernamesById)
     {
-        PlayerSummary playerSummary = new PlayerSummary(
-            player.PlayerId,
-            FindUsername(usernamesById, player.PlayerId));
         MatchPlayerSummary matchPlayerSummary = new MatchPlayerSummary(
-            playerSummary,
+            CreatePlayer(player.PlayerId, usernamesById),
             player.Score,
             player.IsDisconnected);
 
