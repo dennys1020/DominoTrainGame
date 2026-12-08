@@ -36,43 +36,43 @@ public sealed class ProfileService : IProfileService
         _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator), _logger);
     }
 
-    public ProfileResponse GetProfile(ProfileRequest request)
+    public ProfileResponse GetProfile(ProfileRequest profileRequest)
     {
-        string username = request?.Username;
-        TokenCallerResolver.ResolveRegisteredCaller(_sessionTokens, request?.SessionToken);
+        string username = profileRequest?.Username;
+        TokenCallerResolver.ResolveRegisteredCaller(_sessionTokens, profileRequest?.SessionToken);
         ProfileResponse profileResponse = FindProfileResponseByUsername(username);
 
         return profileResponse;
     }
 
-    public ProfileResponse GetOwnProfile(SessionTokenRequest request)
+    public ProfileResponse GetOwnProfile(SessionTokenRequest ownProfileRequest)
     {
         PlayerIdentity caller = TokenCallerResolver.ResolveRegisteredCaller(
             _sessionTokens,
-            request?.SessionToken);
+            ownProfileRequest?.SessionToken);
         ProfileResponse profileResponse = FindProfileResponseByUsername(caller.Username);
 
         return profileResponse;
     }
 
-    public void UpdateBiography(BiographyUpdateRequest request)
+    public void UpdateBiography(BiographyUpdateRequest updateBiographyRequest)
     {
-        string biography = request?.Biography;
+        string biography = updateBiographyRequest?.Biography;
         PlayerIdentity caller = TokenCallerResolver.ResolveRegisteredCaller(
             _sessionTokens,
-            request?.SessionToken);
+            updateBiographyRequest?.SessionToken);
         bool isUpdated = _faultTranslator.Execute(
             () => _profileUseCases.UpdateProfileBiography(caller.PlayerId, biography));
 
         GameFaultFactory.ThrowIfRejected(isUpdated, GameServiceFaultCode.PlayerNotFound);
     }
 
-    public void ChangeUsername(UsernameChangeRequest request)
+    public void ChangeUsername(UsernameChangeRequest changeUsernameRequest)
     {
-        string newUsername = InputText.Normalize(request?.NewUsername);
+        string newUsername = InputText.Normalize(changeUsernameRequest?.NewUsername);
         PlayerIdentity caller = TokenCallerResolver.ResolveRegisteredCaller(
             _sessionTokens,
-            request?.SessionToken);
+            changeUsernameRequest?.SessionToken);
         ChangeUsernameStatus changeUsernameStatus = _faultTranslator.Execute(
             () => _profileUseCases.ChangeProfileUsername(caller.PlayerId, newUsername));
 
@@ -83,26 +83,26 @@ public sealed class ProfileService : IProfileService
         _sessionTokens.UpdateUsername(caller.PlayerId, newUsername);
     }
 
-    public void UpdateSocialLinks(SocialLinksUpdateRequest request)
+    public void UpdateSocialLinks(SocialLinksUpdateRequest socialLinksRequest)
     {
         PlayerIdentity caller = TokenCallerResolver.ResolveRegisteredCaller(
             _sessionTokens,
-            request?.SessionToken);
+            socialLinksRequest?.SessionToken);
         SocialLinks socialLinks = new SocialLinks(
-            request?.InstagramUsername,
-            request?.TwitterUsername);
+            socialLinksRequest?.InstagramUsername,
+            socialLinksRequest?.TwitterUsername);
         bool isUpdated = _faultTranslator.Execute(
             () => _profileUseCases.UpdateProfileSocialLinks(caller.PlayerId, socialLinks));
 
         GameFaultFactory.ThrowIfRejected(isUpdated, GameServiceFaultCode.PlayerNotFound);
     }
 
-    public void UpdateAvatar(AvatarUpdateRequest request)
+    public void UpdateAvatar(AvatarUpdateRequest updateAvatarRequest)
     {
-        byte[] imageBytes = request?.ImageBytes;
+        byte[] imageBytes = updateAvatarRequest?.ImageBytes;
         PlayerIdentity caller = TokenCallerResolver.ResolveRegisteredCaller(
             _sessionTokens,
-            request?.SessionToken);
+            updateAvatarRequest?.SessionToken);
         bool isUpdated = _faultTranslator.Execute(
             () => _profileUseCases.UpdateProfileAvatar(caller.PlayerId, imageBytes));
 

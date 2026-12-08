@@ -20,14 +20,14 @@ public interface ILobbyService
     /// <summary>
     /// Binds the channel to the player that owns the session token and closes any older channel of that player.
     /// </summary>
-    /// <param name="request">The session token returned by the login.</param>
+    /// <param name="connectRequest">The session token returned by the login.</param>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <see cref="GameServiceFaultCode.InvalidSessionToken"/> when the token is unknown or expired, or
     /// <see cref="GameServiceFaultCode.AlreadyConnected"/> when the channel is already bound to a player.
     /// </exception>
     [OperationContract(IsInitiating = true)]
     [FaultContract(typeof(GameServiceFault))]
-    void Connect(SessionTokenRequest request);
+    void Connect(SessionTokenRequest connectRequest);
 
     /// <summary>
     /// Creates a lobby where the player is the host.
@@ -46,7 +46,7 @@ public interface ILobbyService
     /// <summary>
     /// Adds the player to the lobby with the given code.
     /// </summary>
-    /// <param name="request">The code of the lobby, in any letter case.</param>
+    /// <param name="joinLobbyRequest">The code of the lobby, in any letter case.</param>
     /// <returns>The lobby with its current roster.</returns>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <see cref="GameServiceFaultCode.InvalidLobbyRequest"/> when the code does not have the lobby code
@@ -59,7 +59,7 @@ public interface ILobbyService
     /// </exception>
     [OperationContract(IsInitiating = false)]
     [FaultContract(typeof(GameServiceFault))]
-    LobbyResponse JoinLobby(JoinLobbyRequest request);
+    LobbyResponse JoinLobby(JoinLobbyRequest joinLobbyRequest);
 
     /// <summary>
     /// Removes the player from the lobby. Nothing happens when the player is not in a lobby.
@@ -74,19 +74,19 @@ public interface ILobbyService
     /// <summary>
     /// Changes the ready state of the player.
     /// </summary>
-    /// <param name="request">The new ready state.</param>
+    /// <param name="setReadyRequest">The new ready state.</param>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <see cref="GameServiceFaultCode.LobbyNotFound"/> when the player is not in a lobby, or
     /// <see cref="GameServiceFaultCode.SessionNotFound"/> when the channel has no connected player.
     /// </exception>
     [OperationContract(IsInitiating = false)]
     [FaultContract(typeof(GameServiceFault))]
-    void SetReady(SetReadyRequest request);
+    void SetReady(SetReadyRequest setReadyRequest);
 
     /// <summary>
     /// Changes the domino set of the lobby.
     /// </summary>
-    /// <param name="request">The highest double of the set: six, nine or twelve.</param>
+    /// <param name="selectDominoSetRequest">The highest double of the set: six, nine or twelve.</param>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <see cref="GameServiceFaultCode.InvalidInput"/> when the highest double is not six, nine or twelve,
     /// <see cref="GameServiceFaultCode.LobbyNotFound"/> when the player is not in a lobby,
@@ -95,12 +95,12 @@ public interface ILobbyService
     /// </exception>
     [OperationContract(IsInitiating = false)]
     [FaultContract(typeof(GameServiceFault))]
-    void SelectDominoSet(SelectDominoSetRequest request);
+    void SelectDominoSet(SelectDominoSetRequest selectDominoSetRequest);
 
     /// <summary>
     /// Sends a chat message to the members of the lobby after the offensive words are censored.
     /// </summary>
-    /// <param name="request">The text of the message.</param>
+    /// <param name="sendLobbyMessageRequest">The text of the message.</param>
     /// <returns>
     /// The notice for the player after the message was sent: none, a warning, a new chat mute or a new game ban.
     /// </returns>
@@ -113,7 +113,7 @@ public interface ILobbyService
     /// </exception>
     [OperationContract(IsInitiating = false)]
     [FaultContract(typeof(GameServiceFault))]
-    SendLobbyMessageResponse SendLobbyMessage(SendLobbyMessageRequest request);
+    SendLobbyMessageResponse SendLobbyMessage(SendLobbyMessageRequest sendLobbyMessageRequest);
 
     /// <summary>
     /// Starts the match of the lobby.
@@ -132,7 +132,7 @@ public interface ILobbyService
     /// <summary>
     /// Invites a connected friend to the lobby of the player.
     /// </summary>
-    /// <param name="request">The username of the friend to invite.</param>
+    /// <param name="inviteFriendRequest">The username of the friend to invite.</param>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <see cref="GameServiceFaultCode.GuestNotAllowed"/> when the player is a guest,
     /// <see cref="GameServiceFaultCode.InvalidInput"/> when the username is empty or too long,
@@ -146,12 +146,12 @@ public interface ILobbyService
     /// </exception>
     [OperationContract(IsInitiating = false)]
     [FaultContract(typeof(GameServiceFault))]
-    void InviteFriend(FriendUsernameRequest request);
+    void InviteFriend(FriendUsernameRequest inviteFriendRequest);
 
     /// <summary>
     /// Returns the player to the match that was kept during the grace period and sends its current state.
     /// </summary>
-    /// <param name="request">The code of the match that the player had.</param>
+    /// <param name="reconnectRequest">The code of the match that the player had.</param>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <see cref="GameServiceFaultCode.InvalidInput"/> when the code is empty,
     /// <see cref="GameServiceFaultCode.MatchNotFound"/> when the player has no kept seat in that match, or
@@ -159,7 +159,7 @@ public interface ILobbyService
     /// </exception>
     [OperationContract(IsInitiating = false)]
     [FaultContract(typeof(GameServiceFault))]
-    void Reconnect(ReconnectRequest request);
+    void Reconnect(ReconnectRequest reconnectRequest);
 
     /// <summary>
     /// Finds how many seconds are left of the active chat mute or game ban of the connected player.

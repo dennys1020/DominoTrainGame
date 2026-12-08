@@ -2,7 +2,7 @@ using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Service.Contracts;
 using DominoTrainGame.Server.Service.DataContracts;
-using DominoTrainGame.Server.Service.GameServices;
+using DominoTrainGame.Server.Service.Mapping;
 using DominoTrainGame.Server.Service.Sessions;
 using DominoTrainGame.Shared.Guards;
 
@@ -31,7 +31,7 @@ public sealed class CallbackSocialNotifier : ISocialNotifier
         FriendStatusMessage message = new FriendStatusMessage
         {
             PlayerId = notice.PlayerId,
-            Status = PlayerStatusCodes.FromStatus(notice.Status)
+            Status = PlayerStatusCodeMapper.ToStatusCode(notice.Status)
         };
 
         foreach (int recipientPlayerId in notice.RecipientPlayerIds)

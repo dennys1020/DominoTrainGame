@@ -8,7 +8,7 @@ internal static class FriendResultMapper
 {
     public static FriendResult ToFriendResult(FriendResponse friendResponse)
     {
-        FriendStatus friendStatus = FriendStatusCodes.ToFriendStatus(friendResponse.Status);
+        FriendStatus friendStatus = FriendStatusMapper.ToFriendStatus(friendResponse.Status);
         FriendResult friend = new FriendResult(friendResponse.PlayerId, friendResponse.Username, friendStatus);
         return friend;
     }

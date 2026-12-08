@@ -16,7 +16,7 @@ public interface IAuthenticationService
     /// <summary>
     /// Logs in a registered player with a username or email and a password.
     /// </summary>
-    /// <param name="request">The username or email and the password.</param>
+    /// <param name="logInRequest">The username or email and the password.</param>
     /// <returns>
     /// The player identifier and a new session token, or a response with <c>IsAuthenticated</c> set to <c>false</c>
     /// when the credentials are not valid.
@@ -28,12 +28,12 @@ public interface IAuthenticationService
     /// </exception>
     [OperationContract]
     [FaultContract(typeof(GameServiceFault))]
-    LoginResponse LogIn(LoginRequest request);
+    LoginResponse LogIn(LoginRequest logInRequest);
 
     /// <summary>
     /// Starts the registration of a new account and sends a verification code to its email.
     /// </summary>
-    /// <param name="request">The username, email, password and language of the new account.</param>
+    /// <param name="signUpRequest">The username, email, password and language of the new account.</param>
     /// <returns><c>true</c> when the code was sent; <c>false</c> when the username or the email is in use.</returns>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <see cref="GameServiceFaultCode.InvalidInput"/> when a field is empty, too long, too short or
@@ -42,7 +42,7 @@ public interface IAuthenticationService
     /// </exception>
     [OperationContract]
     [FaultContract(typeof(GameServiceFault))]
-    bool SignUp(SignUpRequest request);
+    bool SignUp(SignUpRequest signUpRequest);
 
     /// <summary>
     /// Logs in a new guest player with a generated username.
@@ -61,7 +61,7 @@ public interface IAuthenticationService
     /// <summary>
     /// Checks the verification code of a pending registration and creates the account.
     /// </summary>
-    /// <param name="request">The email of the registration and the code entered by the player.</param>
+    /// <param name="verifyEmailRequest">The email of the registration and the code entered by the player.</param>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <see cref="GameServiceFaultCode.VerificationNotFound"/> when the email has no pending registration,
     /// <see cref="GameServiceFaultCode.InvalidVerificationCode"/> when the code is wrong,
@@ -73,12 +73,12 @@ public interface IAuthenticationService
     /// </exception>
     [OperationContract]
     [FaultContract(typeof(GameServiceFault))]
-    void VerifyEmail(VerifyEmailRequest request);
+    void VerifyEmail(VerifyEmailRequest verifyEmailRequest);
 
     /// <summary>
     /// Sends a new verification code to the email of a pending registration.
     /// </summary>
-    /// <param name="request">The email of the registration and the language of the client.</param>
+    /// <param name="resendCodeRequest">The email of the registration and the language of the client.</param>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <see cref="GameServiceFaultCode.VerificationNotFound"/> when the email has no pending registration,
     /// <see cref="GameServiceFaultCode.ResendTooSoon"/> when the previous code was sent too recently, or
@@ -86,5 +86,5 @@ public interface IAuthenticationService
     /// </exception>
     [OperationContract]
     [FaultContract(typeof(GameServiceFault))]
-    void ResendVerificationCode(ResendVerificationCodeRequest request);
+    void ResendVerificationCode(ResendVerificationCodeRequest resendCodeRequest);
 }

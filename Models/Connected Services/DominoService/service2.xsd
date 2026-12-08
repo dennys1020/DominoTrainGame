@@ -4,7 +4,7 @@
   <xs:element name="LogIn">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q1="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q1:LoginRequest" />
+        <xs:element xmlns:q1="http://dominotraingame/services" minOccurs="0" name="logInRequest" nillable="true" type="q1:LoginRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -18,7 +18,7 @@
   <xs:element name="SignUp">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q3="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q3:SignUpRequest" />
+        <xs:element xmlns:q3="http://dominotraingame/services" minOccurs="0" name="signUpRequest" nillable="true" type="q3:SignUpRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -44,7 +44,7 @@
   <xs:element name="VerifyEmail">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q5="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q5:VerifyEmailRequest" />
+        <xs:element xmlns:q5="http://dominotraingame/services" minOccurs="0" name="verifyEmailRequest" nillable="true" type="q5:VerifyEmailRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -56,7 +56,7 @@
   <xs:element name="ResendVerificationCode">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q6="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q6:ResendVerificationCodeRequest" />
+        <xs:element xmlns:q6="http://dominotraingame/services" minOccurs="0" name="resendCodeRequest" nillable="true" type="q6:ResendVerificationCodeRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>

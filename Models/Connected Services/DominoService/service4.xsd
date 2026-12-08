@@ -4,7 +4,7 @@
   <xs:element name="Connect">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q1="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q1:SessionTokenRequest" />
+        <xs:element xmlns:q1="http://dominotraingame/services" minOccurs="0" name="connectRequest" nillable="true" type="q1:SessionTokenRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -28,7 +28,7 @@
   <xs:element name="JoinLobby">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q3="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q3:JoinLobbyRequest" />
+        <xs:element xmlns:q3="http://dominotraingame/services" minOccurs="0" name="joinLobbyRequest" nillable="true" type="q3:JoinLobbyRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -52,7 +52,7 @@
   <xs:element name="SetReady">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q5="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q5:SetReadyRequest" />
+        <xs:element xmlns:q5="http://dominotraingame/services" minOccurs="0" name="setReadyRequest" nillable="true" type="q5:SetReadyRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -64,7 +64,7 @@
   <xs:element name="SelectDominoSet">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q6="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q6:SelectDominoSetRequest" />
+        <xs:element xmlns:q6="http://dominotraingame/services" minOccurs="0" name="selectDominoSetRequest" nillable="true" type="q6:SelectDominoSetRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -76,7 +76,7 @@
   <xs:element name="SendLobbyMessage">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q7="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q7:SendLobbyMessageRequest" />
+        <xs:element xmlns:q7="http://dominotraingame/services" minOccurs="0" name="sendLobbyMessageRequest" nillable="true" type="q7:SendLobbyMessageRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -100,7 +100,7 @@
   <xs:element name="InviteFriend">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q9="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q9:FriendUsernameRequest" />
+        <xs:element xmlns:q9="http://dominotraingame/services" minOccurs="0" name="inviteFriendRequest" nillable="true" type="q9:FriendUsernameRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -112,7 +112,7 @@
   <xs:element name="Reconnect">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q10="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q10:ReconnectRequest" />
+        <xs:element xmlns:q10="http://dominotraingame/services" minOccurs="0" name="reconnectRequest" nillable="true" type="q10:ReconnectRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>

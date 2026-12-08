@@ -2204,6 +2204,17 @@ namespace DominoTrainGame.Client.Models.DominoService {
         }
     }
     
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="MatchEndReasonCode", Namespace="http://dominotraingame/services")]
+    public enum MatchEndReasonCode : int {
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        AllRoundsPlayed = 0,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        NotEnoughPlayers = 1,
+    }
+    
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="MatchResultData", Namespace="http://dominotraingame/services")]
@@ -2279,17 +2290,6 @@ namespace DominoTrainGame.Client.Models.DominoService {
                 propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
             }
         }
-    }
-    
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="MatchEndReasonCode", Namespace="http://dominotraingame/services")]
-    public enum MatchEndReasonCode : int {
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        AllRoundsPlayed = 0,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        NotEnoughPlayers = 1,
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
@@ -3531,17 +3531,17 @@ namespace DominoTrainGame.Client.Models.DominoService {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/LogIn", ReplyAction="http://tempuri.org/IAuthenticationService/LogInResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IAuthenticationService/LogInGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        DominoTrainGame.Client.Models.DominoService.LoginResponse LogIn(DominoTrainGame.Client.Models.DominoService.LoginRequest request);
+        DominoTrainGame.Client.Models.DominoService.LoginResponse LogIn(DominoTrainGame.Client.Models.DominoService.LoginRequest logInRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/LogIn", ReplyAction="http://tempuri.org/IAuthenticationService/LogInResponse")]
-        System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.LoginResponse> LogInAsync(DominoTrainGame.Client.Models.DominoService.LoginRequest request);
+        System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.LoginResponse> LogInAsync(DominoTrainGame.Client.Models.DominoService.LoginRequest logInRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/SignUp", ReplyAction="http://tempuri.org/IAuthenticationService/SignUpResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IAuthenticationService/SignUpGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        bool SignUp(DominoTrainGame.Client.Models.DominoService.SignUpRequest request);
+        bool SignUp(DominoTrainGame.Client.Models.DominoService.SignUpRequest signUpRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/SignUp", ReplyAction="http://tempuri.org/IAuthenticationService/SignUpResponse")]
-        System.Threading.Tasks.Task<bool> SignUpAsync(DominoTrainGame.Client.Models.DominoService.SignUpRequest request);
+        System.Threading.Tasks.Task<bool> SignUpAsync(DominoTrainGame.Client.Models.DominoService.SignUpRequest signUpRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/LogInAsGuest", ReplyAction="http://tempuri.org/IAuthenticationService/LogInAsGuestResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IAuthenticationService/LogInAsGuestGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
@@ -3552,18 +3552,18 @@ namespace DominoTrainGame.Client.Models.DominoService {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/VerifyEmail", ReplyAction="http://tempuri.org/IAuthenticationService/VerifyEmailResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IAuthenticationService/VerifyEmailGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        void VerifyEmail(DominoTrainGame.Client.Models.DominoService.VerifyEmailRequest request);
+        void VerifyEmail(DominoTrainGame.Client.Models.DominoService.VerifyEmailRequest verifyEmailRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/VerifyEmail", ReplyAction="http://tempuri.org/IAuthenticationService/VerifyEmailResponse")]
-        System.Threading.Tasks.Task VerifyEmailAsync(DominoTrainGame.Client.Models.DominoService.VerifyEmailRequest request);
+        System.Threading.Tasks.Task VerifyEmailAsync(DominoTrainGame.Client.Models.DominoService.VerifyEmailRequest verifyEmailRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/ResendVerificationCode", ReplyAction="http://tempuri.org/IAuthenticationService/ResendVerificationCodeResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IAuthenticationService/ResendVerificationCodeGameServiceFaultF" +
             "ault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        void ResendVerificationCode(DominoTrainGame.Client.Models.DominoService.ResendVerificationCodeRequest request);
+        void ResendVerificationCode(DominoTrainGame.Client.Models.DominoService.ResendVerificationCodeRequest resendCodeRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAuthenticationService/ResendVerificationCode", ReplyAction="http://tempuri.org/IAuthenticationService/ResendVerificationCodeResponse")]
-        System.Threading.Tasks.Task ResendVerificationCodeAsync(DominoTrainGame.Client.Models.DominoService.ResendVerificationCodeRequest request);
+        System.Threading.Tasks.Task ResendVerificationCodeAsync(DominoTrainGame.Client.Models.DominoService.ResendVerificationCodeRequest resendCodeRequest);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -3593,20 +3593,20 @@ namespace DominoTrainGame.Client.Models.DominoService {
                 base(binding, remoteAddress) {
         }
         
-        public DominoTrainGame.Client.Models.DominoService.LoginResponse LogIn(DominoTrainGame.Client.Models.DominoService.LoginRequest request) {
-            return base.Channel.LogIn(request);
+        public DominoTrainGame.Client.Models.DominoService.LoginResponse LogIn(DominoTrainGame.Client.Models.DominoService.LoginRequest logInRequest) {
+            return base.Channel.LogIn(logInRequest);
         }
         
-        public System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.LoginResponse> LogInAsync(DominoTrainGame.Client.Models.DominoService.LoginRequest request) {
-            return base.Channel.LogInAsync(request);
+        public System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.LoginResponse> LogInAsync(DominoTrainGame.Client.Models.DominoService.LoginRequest logInRequest) {
+            return base.Channel.LogInAsync(logInRequest);
         }
         
-        public bool SignUp(DominoTrainGame.Client.Models.DominoService.SignUpRequest request) {
-            return base.Channel.SignUp(request);
+        public bool SignUp(DominoTrainGame.Client.Models.DominoService.SignUpRequest signUpRequest) {
+            return base.Channel.SignUp(signUpRequest);
         }
         
-        public System.Threading.Tasks.Task<bool> SignUpAsync(DominoTrainGame.Client.Models.DominoService.SignUpRequest request) {
-            return base.Channel.SignUpAsync(request);
+        public System.Threading.Tasks.Task<bool> SignUpAsync(DominoTrainGame.Client.Models.DominoService.SignUpRequest signUpRequest) {
+            return base.Channel.SignUpAsync(signUpRequest);
         }
         
         public DominoTrainGame.Client.Models.DominoService.LoginResponse LogInAsGuest() {
@@ -3617,20 +3617,20 @@ namespace DominoTrainGame.Client.Models.DominoService {
             return base.Channel.LogInAsGuestAsync();
         }
         
-        public void VerifyEmail(DominoTrainGame.Client.Models.DominoService.VerifyEmailRequest request) {
-            base.Channel.VerifyEmail(request);
+        public void VerifyEmail(DominoTrainGame.Client.Models.DominoService.VerifyEmailRequest verifyEmailRequest) {
+            base.Channel.VerifyEmail(verifyEmailRequest);
         }
         
-        public System.Threading.Tasks.Task VerifyEmailAsync(DominoTrainGame.Client.Models.DominoService.VerifyEmailRequest request) {
-            return base.Channel.VerifyEmailAsync(request);
+        public System.Threading.Tasks.Task VerifyEmailAsync(DominoTrainGame.Client.Models.DominoService.VerifyEmailRequest verifyEmailRequest) {
+            return base.Channel.VerifyEmailAsync(verifyEmailRequest);
         }
         
-        public void ResendVerificationCode(DominoTrainGame.Client.Models.DominoService.ResendVerificationCodeRequest request) {
-            base.Channel.ResendVerificationCode(request);
+        public void ResendVerificationCode(DominoTrainGame.Client.Models.DominoService.ResendVerificationCodeRequest resendCodeRequest) {
+            base.Channel.ResendVerificationCode(resendCodeRequest);
         }
         
-        public System.Threading.Tasks.Task ResendVerificationCodeAsync(DominoTrainGame.Client.Models.DominoService.ResendVerificationCodeRequest request) {
-            return base.Channel.ResendVerificationCodeAsync(request);
+        public System.Threading.Tasks.Task ResendVerificationCodeAsync(DominoTrainGame.Client.Models.DominoService.ResendVerificationCodeRequest resendCodeRequest) {
+            return base.Channel.ResendVerificationCodeAsync(resendCodeRequest);
         }
     }
     
@@ -3640,10 +3640,10 @@ namespace DominoTrainGame.Client.Models.DominoService {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/ILobbyService/Connect", ReplyAction="http://tempuri.org/ILobbyService/ConnectResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/ILobbyService/ConnectGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        void Connect(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest request);
+        void Connect(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest connectRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/ILobbyService/Connect", ReplyAction="http://tempuri.org/ILobbyService/ConnectResponse")]
-        System.Threading.Tasks.Task ConnectAsync(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest request);
+        System.Threading.Tasks.Task ConnectAsync(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest connectRequest);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/ILobbyService/CreateLobby", ReplyAction="http://tempuri.org/ILobbyService/CreateLobbyResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/ILobbyService/CreateLobbyGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
@@ -3654,10 +3654,10 @@ namespace DominoTrainGame.Client.Models.DominoService {
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/ILobbyService/JoinLobby", ReplyAction="http://tempuri.org/ILobbyService/JoinLobbyResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/ILobbyService/JoinLobbyGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        DominoTrainGame.Client.Models.DominoService.LobbyResponse JoinLobby(DominoTrainGame.Client.Models.DominoService.JoinLobbyRequest request);
+        DominoTrainGame.Client.Models.DominoService.LobbyResponse JoinLobby(DominoTrainGame.Client.Models.DominoService.JoinLobbyRequest joinLobbyRequest);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/ILobbyService/JoinLobby", ReplyAction="http://tempuri.org/ILobbyService/JoinLobbyResponse")]
-        System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.LobbyResponse> JoinLobbyAsync(DominoTrainGame.Client.Models.DominoService.JoinLobbyRequest request);
+        System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.LobbyResponse> JoinLobbyAsync(DominoTrainGame.Client.Models.DominoService.JoinLobbyRequest joinLobbyRequest);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/ILobbyService/LeaveLobby", ReplyAction="http://tempuri.org/ILobbyService/LeaveLobbyResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/ILobbyService/LeaveLobbyGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
@@ -3668,24 +3668,24 @@ namespace DominoTrainGame.Client.Models.DominoService {
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/ILobbyService/SetReady", ReplyAction="http://tempuri.org/ILobbyService/SetReadyResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/ILobbyService/SetReadyGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        void SetReady(DominoTrainGame.Client.Models.DominoService.SetReadyRequest request);
+        void SetReady(DominoTrainGame.Client.Models.DominoService.SetReadyRequest setReadyRequest);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/ILobbyService/SetReady", ReplyAction="http://tempuri.org/ILobbyService/SetReadyResponse")]
-        System.Threading.Tasks.Task SetReadyAsync(DominoTrainGame.Client.Models.DominoService.SetReadyRequest request);
+        System.Threading.Tasks.Task SetReadyAsync(DominoTrainGame.Client.Models.DominoService.SetReadyRequest setReadyRequest);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/ILobbyService/SelectDominoSet", ReplyAction="http://tempuri.org/ILobbyService/SelectDominoSetResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/ILobbyService/SelectDominoSetGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        void SelectDominoSet(DominoTrainGame.Client.Models.DominoService.SelectDominoSetRequest request);
+        void SelectDominoSet(DominoTrainGame.Client.Models.DominoService.SelectDominoSetRequest selectDominoSetRequest);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/ILobbyService/SelectDominoSet", ReplyAction="http://tempuri.org/ILobbyService/SelectDominoSetResponse")]
-        System.Threading.Tasks.Task SelectDominoSetAsync(DominoTrainGame.Client.Models.DominoService.SelectDominoSetRequest request);
+        System.Threading.Tasks.Task SelectDominoSetAsync(DominoTrainGame.Client.Models.DominoService.SelectDominoSetRequest selectDominoSetRequest);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/ILobbyService/SendLobbyMessage", ReplyAction="http://tempuri.org/ILobbyService/SendLobbyMessageResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/ILobbyService/SendLobbyMessageGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        DominoTrainGame.Client.Models.DominoService.SendLobbyMessageResponse SendLobbyMessage(DominoTrainGame.Client.Models.DominoService.SendLobbyMessageRequest request);
+        DominoTrainGame.Client.Models.DominoService.SendLobbyMessageResponse SendLobbyMessage(DominoTrainGame.Client.Models.DominoService.SendLobbyMessageRequest sendLobbyMessageRequest);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/ILobbyService/SendLobbyMessage", ReplyAction="http://tempuri.org/ILobbyService/SendLobbyMessageResponse")]
-        System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.SendLobbyMessageResponse> SendLobbyMessageAsync(DominoTrainGame.Client.Models.DominoService.SendLobbyMessageRequest request);
+        System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.SendLobbyMessageResponse> SendLobbyMessageAsync(DominoTrainGame.Client.Models.DominoService.SendLobbyMessageRequest sendLobbyMessageRequest);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/ILobbyService/StartMatch", ReplyAction="http://tempuri.org/ILobbyService/StartMatchResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/ILobbyService/StartMatchGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
@@ -3696,17 +3696,17 @@ namespace DominoTrainGame.Client.Models.DominoService {
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/ILobbyService/InviteFriend", ReplyAction="http://tempuri.org/ILobbyService/InviteFriendResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/ILobbyService/InviteFriendGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        void InviteFriend(DominoTrainGame.Client.Models.DominoService.FriendUsernameRequest request);
+        void InviteFriend(DominoTrainGame.Client.Models.DominoService.FriendUsernameRequest inviteFriendRequest);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/ILobbyService/InviteFriend", ReplyAction="http://tempuri.org/ILobbyService/InviteFriendResponse")]
-        System.Threading.Tasks.Task InviteFriendAsync(DominoTrainGame.Client.Models.DominoService.FriendUsernameRequest request);
+        System.Threading.Tasks.Task InviteFriendAsync(DominoTrainGame.Client.Models.DominoService.FriendUsernameRequest inviteFriendRequest);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/ILobbyService/Reconnect", ReplyAction="http://tempuri.org/ILobbyService/ReconnectResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/ILobbyService/ReconnectGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        void Reconnect(DominoTrainGame.Client.Models.DominoService.ReconnectRequest request);
+        void Reconnect(DominoTrainGame.Client.Models.DominoService.ReconnectRequest reconnectRequest);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/ILobbyService/Reconnect", ReplyAction="http://tempuri.org/ILobbyService/ReconnectResponse")]
-        System.Threading.Tasks.Task ReconnectAsync(DominoTrainGame.Client.Models.DominoService.ReconnectRequest request);
+        System.Threading.Tasks.Task ReconnectAsync(DominoTrainGame.Client.Models.DominoService.ReconnectRequest reconnectRequest);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/ILobbyService/GetRemainingSanctionSeconds", ReplyAction="http://tempuri.org/ILobbyService/GetRemainingSanctionSecondsResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/ILobbyService/GetRemainingSanctionSecondsGameServiceFaultFault" +
@@ -3788,12 +3788,12 @@ namespace DominoTrainGame.Client.Models.DominoService {
                 base(callbackInstance, binding, remoteAddress) {
         }
         
-        public void Connect(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest request) {
-            base.Channel.Connect(request);
+        public void Connect(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest connectRequest) {
+            base.Channel.Connect(connectRequest);
         }
         
-        public System.Threading.Tasks.Task ConnectAsync(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest request) {
-            return base.Channel.ConnectAsync(request);
+        public System.Threading.Tasks.Task ConnectAsync(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest connectRequest) {
+            return base.Channel.ConnectAsync(connectRequest);
         }
         
         public DominoTrainGame.Client.Models.DominoService.LobbyResponse CreateLobby() {
@@ -3804,12 +3804,12 @@ namespace DominoTrainGame.Client.Models.DominoService {
             return base.Channel.CreateLobbyAsync();
         }
         
-        public DominoTrainGame.Client.Models.DominoService.LobbyResponse JoinLobby(DominoTrainGame.Client.Models.DominoService.JoinLobbyRequest request) {
-            return base.Channel.JoinLobby(request);
+        public DominoTrainGame.Client.Models.DominoService.LobbyResponse JoinLobby(DominoTrainGame.Client.Models.DominoService.JoinLobbyRequest joinLobbyRequest) {
+            return base.Channel.JoinLobby(joinLobbyRequest);
         }
         
-        public System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.LobbyResponse> JoinLobbyAsync(DominoTrainGame.Client.Models.DominoService.JoinLobbyRequest request) {
-            return base.Channel.JoinLobbyAsync(request);
+        public System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.LobbyResponse> JoinLobbyAsync(DominoTrainGame.Client.Models.DominoService.JoinLobbyRequest joinLobbyRequest) {
+            return base.Channel.JoinLobbyAsync(joinLobbyRequest);
         }
         
         public void LeaveLobby() {
@@ -3820,28 +3820,28 @@ namespace DominoTrainGame.Client.Models.DominoService {
             return base.Channel.LeaveLobbyAsync();
         }
         
-        public void SetReady(DominoTrainGame.Client.Models.DominoService.SetReadyRequest request) {
-            base.Channel.SetReady(request);
+        public void SetReady(DominoTrainGame.Client.Models.DominoService.SetReadyRequest setReadyRequest) {
+            base.Channel.SetReady(setReadyRequest);
         }
         
-        public System.Threading.Tasks.Task SetReadyAsync(DominoTrainGame.Client.Models.DominoService.SetReadyRequest request) {
-            return base.Channel.SetReadyAsync(request);
+        public System.Threading.Tasks.Task SetReadyAsync(DominoTrainGame.Client.Models.DominoService.SetReadyRequest setReadyRequest) {
+            return base.Channel.SetReadyAsync(setReadyRequest);
         }
         
-        public void SelectDominoSet(DominoTrainGame.Client.Models.DominoService.SelectDominoSetRequest request) {
-            base.Channel.SelectDominoSet(request);
+        public void SelectDominoSet(DominoTrainGame.Client.Models.DominoService.SelectDominoSetRequest selectDominoSetRequest) {
+            base.Channel.SelectDominoSet(selectDominoSetRequest);
         }
         
-        public System.Threading.Tasks.Task SelectDominoSetAsync(DominoTrainGame.Client.Models.DominoService.SelectDominoSetRequest request) {
-            return base.Channel.SelectDominoSetAsync(request);
+        public System.Threading.Tasks.Task SelectDominoSetAsync(DominoTrainGame.Client.Models.DominoService.SelectDominoSetRequest selectDominoSetRequest) {
+            return base.Channel.SelectDominoSetAsync(selectDominoSetRequest);
         }
         
-        public DominoTrainGame.Client.Models.DominoService.SendLobbyMessageResponse SendLobbyMessage(DominoTrainGame.Client.Models.DominoService.SendLobbyMessageRequest request) {
-            return base.Channel.SendLobbyMessage(request);
+        public DominoTrainGame.Client.Models.DominoService.SendLobbyMessageResponse SendLobbyMessage(DominoTrainGame.Client.Models.DominoService.SendLobbyMessageRequest sendLobbyMessageRequest) {
+            return base.Channel.SendLobbyMessage(sendLobbyMessageRequest);
         }
         
-        public System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.SendLobbyMessageResponse> SendLobbyMessageAsync(DominoTrainGame.Client.Models.DominoService.SendLobbyMessageRequest request) {
-            return base.Channel.SendLobbyMessageAsync(request);
+        public System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.SendLobbyMessageResponse> SendLobbyMessageAsync(DominoTrainGame.Client.Models.DominoService.SendLobbyMessageRequest sendLobbyMessageRequest) {
+            return base.Channel.SendLobbyMessageAsync(sendLobbyMessageRequest);
         }
         
         public void StartMatch() {
@@ -3852,20 +3852,20 @@ namespace DominoTrainGame.Client.Models.DominoService {
             return base.Channel.StartMatchAsync();
         }
         
-        public void InviteFriend(DominoTrainGame.Client.Models.DominoService.FriendUsernameRequest request) {
-            base.Channel.InviteFriend(request);
+        public void InviteFriend(DominoTrainGame.Client.Models.DominoService.FriendUsernameRequest inviteFriendRequest) {
+            base.Channel.InviteFriend(inviteFriendRequest);
         }
         
-        public System.Threading.Tasks.Task InviteFriendAsync(DominoTrainGame.Client.Models.DominoService.FriendUsernameRequest request) {
-            return base.Channel.InviteFriendAsync(request);
+        public System.Threading.Tasks.Task InviteFriendAsync(DominoTrainGame.Client.Models.DominoService.FriendUsernameRequest inviteFriendRequest) {
+            return base.Channel.InviteFriendAsync(inviteFriendRequest);
         }
         
-        public void Reconnect(DominoTrainGame.Client.Models.DominoService.ReconnectRequest request) {
-            base.Channel.Reconnect(request);
+        public void Reconnect(DominoTrainGame.Client.Models.DominoService.ReconnectRequest reconnectRequest) {
+            base.Channel.Reconnect(reconnectRequest);
         }
         
-        public System.Threading.Tasks.Task ReconnectAsync(DominoTrainGame.Client.Models.DominoService.ReconnectRequest request) {
-            return base.Channel.ReconnectAsync(request);
+        public System.Threading.Tasks.Task ReconnectAsync(DominoTrainGame.Client.Models.DominoService.ReconnectRequest reconnectRequest) {
+            return base.Channel.ReconnectAsync(reconnectRequest);
         }
         
         public int GetRemainingSanctionSeconds() {
@@ -3891,10 +3891,10 @@ namespace DominoTrainGame.Client.Models.DominoService {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendService/Connect", ReplyAction="http://tempuri.org/IFriendService/ConnectResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IFriendService/ConnectGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        void Connect(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest request);
+        void Connect(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest connectRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IFriendService/Connect", ReplyAction="http://tempuri.org/IFriendService/ConnectResponse")]
-        System.Threading.Tasks.Task ConnectAsync(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest request);
+        System.Threading.Tasks.Task ConnectAsync(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest connectRequest);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/IFriendService/GetFriends", ReplyAction="http://tempuri.org/IFriendService/GetFriendsResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IFriendService/GetFriendsGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
@@ -3912,38 +3912,38 @@ namespace DominoTrainGame.Client.Models.DominoService {
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/IFriendService/SearchPlayers", ReplyAction="http://tempuri.org/IFriendService/SearchPlayersResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IFriendService/SearchPlayersGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        DominoTrainGame.Client.Models.DominoService.PlayerSearchResponse[] SearchPlayers(DominoTrainGame.Client.Models.DominoService.PlayerSearchRequest request);
+        DominoTrainGame.Client.Models.DominoService.PlayerSearchResponse[] SearchPlayers(DominoTrainGame.Client.Models.DominoService.PlayerSearchRequest searchPlayersRequest);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/IFriendService/SearchPlayers", ReplyAction="http://tempuri.org/IFriendService/SearchPlayersResponse")]
-        System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.PlayerSearchResponse[]> SearchPlayersAsync(DominoTrainGame.Client.Models.DominoService.PlayerSearchRequest request);
+        System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.PlayerSearchResponse[]> SearchPlayersAsync(DominoTrainGame.Client.Models.DominoService.PlayerSearchRequest searchPlayersRequest);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/IFriendService/SendFriendRequest", ReplyAction="http://tempuri.org/IFriendService/SendFriendRequestResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IFriendService/SendFriendRequestGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        void SendFriendRequest(DominoTrainGame.Client.Models.DominoService.FriendUsernameRequest request);
+        void SendFriendRequest(DominoTrainGame.Client.Models.DominoService.FriendUsernameRequest newFriendRequest);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/IFriendService/SendFriendRequest", ReplyAction="http://tempuri.org/IFriendService/SendFriendRequestResponse")]
-        System.Threading.Tasks.Task SendFriendRequestAsync(DominoTrainGame.Client.Models.DominoService.FriendUsernameRequest request);
+        System.Threading.Tasks.Task SendFriendRequestAsync(DominoTrainGame.Client.Models.DominoService.FriendUsernameRequest newFriendRequest);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/IFriendService/AcceptFriendRequest", ReplyAction="http://tempuri.org/IFriendService/AcceptFriendRequestResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IFriendService/AcceptFriendRequestGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        void AcceptFriendRequest(DominoTrainGame.Client.Models.DominoService.FriendshipDecisionRequest request);
+        void AcceptFriendRequest(DominoTrainGame.Client.Models.DominoService.FriendshipDecisionRequest acceptanceRequest);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/IFriendService/AcceptFriendRequest", ReplyAction="http://tempuri.org/IFriendService/AcceptFriendRequestResponse")]
-        System.Threading.Tasks.Task AcceptFriendRequestAsync(DominoTrainGame.Client.Models.DominoService.FriendshipDecisionRequest request);
+        System.Threading.Tasks.Task AcceptFriendRequestAsync(DominoTrainGame.Client.Models.DominoService.FriendshipDecisionRequest acceptanceRequest);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/IFriendService/RejectFriendRequest", ReplyAction="http://tempuri.org/IFriendService/RejectFriendRequestResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IFriendService/RejectFriendRequestGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        void RejectFriendRequest(DominoTrainGame.Client.Models.DominoService.FriendshipDecisionRequest request);
+        void RejectFriendRequest(DominoTrainGame.Client.Models.DominoService.FriendshipDecisionRequest rejectionRequest);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/IFriendService/RejectFriendRequest", ReplyAction="http://tempuri.org/IFriendService/RejectFriendRequestResponse")]
-        System.Threading.Tasks.Task RejectFriendRequestAsync(DominoTrainGame.Client.Models.DominoService.FriendshipDecisionRequest request);
+        System.Threading.Tasks.Task RejectFriendRequestAsync(DominoTrainGame.Client.Models.DominoService.FriendshipDecisionRequest rejectionRequest);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/IFriendService/RemoveFriend", ReplyAction="http://tempuri.org/IFriendService/RemoveFriendResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IFriendService/RemoveFriendGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        void RemoveFriend(DominoTrainGame.Client.Models.DominoService.FriendUsernameRequest request);
+        void RemoveFriend(DominoTrainGame.Client.Models.DominoService.FriendUsernameRequest friendRemovalRequest);
         
         [System.ServiceModel.OperationContractAttribute(IsInitiating=false, Action="http://tempuri.org/IFriendService/RemoveFriend", ReplyAction="http://tempuri.org/IFriendService/RemoveFriendResponse")]
-        System.Threading.Tasks.Task RemoveFriendAsync(DominoTrainGame.Client.Models.DominoService.FriendUsernameRequest request);
+        System.Threading.Tasks.Task RemoveFriendAsync(DominoTrainGame.Client.Models.DominoService.FriendUsernameRequest friendRemovalRequest);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -3984,12 +3984,12 @@ namespace DominoTrainGame.Client.Models.DominoService {
                 base(callbackInstance, binding, remoteAddress) {
         }
         
-        public void Connect(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest request) {
-            base.Channel.Connect(request);
+        public void Connect(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest connectRequest) {
+            base.Channel.Connect(connectRequest);
         }
         
-        public System.Threading.Tasks.Task ConnectAsync(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest request) {
-            return base.Channel.ConnectAsync(request);
+        public System.Threading.Tasks.Task ConnectAsync(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest connectRequest) {
+            return base.Channel.ConnectAsync(connectRequest);
         }
         
         public DominoTrainGame.Client.Models.DominoService.FriendResponse[] GetFriends() {
@@ -4008,44 +4008,44 @@ namespace DominoTrainGame.Client.Models.DominoService {
             return base.Channel.GetPendingRequestsAsync();
         }
         
-        public DominoTrainGame.Client.Models.DominoService.PlayerSearchResponse[] SearchPlayers(DominoTrainGame.Client.Models.DominoService.PlayerSearchRequest request) {
-            return base.Channel.SearchPlayers(request);
+        public DominoTrainGame.Client.Models.DominoService.PlayerSearchResponse[] SearchPlayers(DominoTrainGame.Client.Models.DominoService.PlayerSearchRequest searchPlayersRequest) {
+            return base.Channel.SearchPlayers(searchPlayersRequest);
         }
         
-        public System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.PlayerSearchResponse[]> SearchPlayersAsync(DominoTrainGame.Client.Models.DominoService.PlayerSearchRequest request) {
-            return base.Channel.SearchPlayersAsync(request);
+        public System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.PlayerSearchResponse[]> SearchPlayersAsync(DominoTrainGame.Client.Models.DominoService.PlayerSearchRequest searchPlayersRequest) {
+            return base.Channel.SearchPlayersAsync(searchPlayersRequest);
         }
         
-        public void SendFriendRequest(DominoTrainGame.Client.Models.DominoService.FriendUsernameRequest request) {
-            base.Channel.SendFriendRequest(request);
+        public void SendFriendRequest(DominoTrainGame.Client.Models.DominoService.FriendUsernameRequest newFriendRequest) {
+            base.Channel.SendFriendRequest(newFriendRequest);
         }
         
-        public System.Threading.Tasks.Task SendFriendRequestAsync(DominoTrainGame.Client.Models.DominoService.FriendUsernameRequest request) {
-            return base.Channel.SendFriendRequestAsync(request);
+        public System.Threading.Tasks.Task SendFriendRequestAsync(DominoTrainGame.Client.Models.DominoService.FriendUsernameRequest newFriendRequest) {
+            return base.Channel.SendFriendRequestAsync(newFriendRequest);
         }
         
-        public void AcceptFriendRequest(DominoTrainGame.Client.Models.DominoService.FriendshipDecisionRequest request) {
-            base.Channel.AcceptFriendRequest(request);
+        public void AcceptFriendRequest(DominoTrainGame.Client.Models.DominoService.FriendshipDecisionRequest acceptanceRequest) {
+            base.Channel.AcceptFriendRequest(acceptanceRequest);
         }
         
-        public System.Threading.Tasks.Task AcceptFriendRequestAsync(DominoTrainGame.Client.Models.DominoService.FriendshipDecisionRequest request) {
-            return base.Channel.AcceptFriendRequestAsync(request);
+        public System.Threading.Tasks.Task AcceptFriendRequestAsync(DominoTrainGame.Client.Models.DominoService.FriendshipDecisionRequest acceptanceRequest) {
+            return base.Channel.AcceptFriendRequestAsync(acceptanceRequest);
         }
         
-        public void RejectFriendRequest(DominoTrainGame.Client.Models.DominoService.FriendshipDecisionRequest request) {
-            base.Channel.RejectFriendRequest(request);
+        public void RejectFriendRequest(DominoTrainGame.Client.Models.DominoService.FriendshipDecisionRequest rejectionRequest) {
+            base.Channel.RejectFriendRequest(rejectionRequest);
         }
         
-        public System.Threading.Tasks.Task RejectFriendRequestAsync(DominoTrainGame.Client.Models.DominoService.FriendshipDecisionRequest request) {
-            return base.Channel.RejectFriendRequestAsync(request);
+        public System.Threading.Tasks.Task RejectFriendRequestAsync(DominoTrainGame.Client.Models.DominoService.FriendshipDecisionRequest rejectionRequest) {
+            return base.Channel.RejectFriendRequestAsync(rejectionRequest);
         }
         
-        public void RemoveFriend(DominoTrainGame.Client.Models.DominoService.FriendUsernameRequest request) {
-            base.Channel.RemoveFriend(request);
+        public void RemoveFriend(DominoTrainGame.Client.Models.DominoService.FriendUsernameRequest friendRemovalRequest) {
+            base.Channel.RemoveFriend(friendRemovalRequest);
         }
         
-        public System.Threading.Tasks.Task RemoveFriendAsync(DominoTrainGame.Client.Models.DominoService.FriendUsernameRequest request) {
-            return base.Channel.RemoveFriendAsync(request);
+        public System.Threading.Tasks.Task RemoveFriendAsync(DominoTrainGame.Client.Models.DominoService.FriendUsernameRequest friendRemovalRequest) {
+            return base.Channel.RemoveFriendAsync(friendRemovalRequest);
         }
     }
     
@@ -4055,24 +4055,24 @@ namespace DominoTrainGame.Client.Models.DominoService {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IMatchService/PlayTile", ReplyAction="http://tempuri.org/IMatchService/PlayTileResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IMatchService/PlayTileGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        void PlayTile(DominoTrainGame.Client.Models.DominoService.PlayTileRequest request);
+        void PlayTile(DominoTrainGame.Client.Models.DominoService.PlayTileRequest playTileRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IMatchService/PlayTile", ReplyAction="http://tempuri.org/IMatchService/PlayTileResponse")]
-        System.Threading.Tasks.Task PlayTileAsync(DominoTrainGame.Client.Models.DominoService.PlayTileRequest request);
+        System.Threading.Tasks.Task PlayTileAsync(DominoTrainGame.Client.Models.DominoService.PlayTileRequest playTileRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IMatchService/DrawTile", ReplyAction="http://tempuri.org/IMatchService/DrawTileResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IMatchService/DrawTileGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        void DrawTile(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest request);
+        void DrawTile(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest drawTileRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IMatchService/DrawTile", ReplyAction="http://tempuri.org/IMatchService/DrawTileResponse")]
-        System.Threading.Tasks.Task DrawTileAsync(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest request);
+        System.Threading.Tasks.Task DrawTileAsync(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest drawTileRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IMatchService/PassTurn", ReplyAction="http://tempuri.org/IMatchService/PassTurnResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IMatchService/PassTurnGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        void PassTurn(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest request);
+        void PassTurn(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest passTurnRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IMatchService/PassTurn", ReplyAction="http://tempuri.org/IMatchService/PassTurnResponse")]
-        System.Threading.Tasks.Task PassTurnAsync(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest request);
+        System.Threading.Tasks.Task PassTurnAsync(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest passTurnRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IMatchService/LeaveMatch", ReplyAction="http://tempuri.org/IMatchService/LeaveMatchResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IMatchService/LeaveMatchGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
@@ -4116,28 +4116,28 @@ namespace DominoTrainGame.Client.Models.DominoService {
                 base(binding, remoteAddress) {
         }
         
-        public void PlayTile(DominoTrainGame.Client.Models.DominoService.PlayTileRequest request) {
-            base.Channel.PlayTile(request);
+        public void PlayTile(DominoTrainGame.Client.Models.DominoService.PlayTileRequest playTileRequest) {
+            base.Channel.PlayTile(playTileRequest);
         }
         
-        public System.Threading.Tasks.Task PlayTileAsync(DominoTrainGame.Client.Models.DominoService.PlayTileRequest request) {
-            return base.Channel.PlayTileAsync(request);
+        public System.Threading.Tasks.Task PlayTileAsync(DominoTrainGame.Client.Models.DominoService.PlayTileRequest playTileRequest) {
+            return base.Channel.PlayTileAsync(playTileRequest);
         }
         
-        public void DrawTile(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest request) {
-            base.Channel.DrawTile(request);
+        public void DrawTile(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest drawTileRequest) {
+            base.Channel.DrawTile(drawTileRequest);
         }
         
-        public System.Threading.Tasks.Task DrawTileAsync(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest request) {
-            return base.Channel.DrawTileAsync(request);
+        public System.Threading.Tasks.Task DrawTileAsync(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest drawTileRequest) {
+            return base.Channel.DrawTileAsync(drawTileRequest);
         }
         
-        public void PassTurn(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest request) {
-            base.Channel.PassTurn(request);
+        public void PassTurn(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest passTurnRequest) {
+            base.Channel.PassTurn(passTurnRequest);
         }
         
-        public System.Threading.Tasks.Task PassTurnAsync(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest request) {
-            return base.Channel.PassTurnAsync(request);
+        public System.Threading.Tasks.Task PassTurnAsync(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest passTurnRequest) {
+            return base.Channel.PassTurnAsync(passTurnRequest);
         }
         
         public void LeaveMatch(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest leaveMatchRequest) {
@@ -4163,45 +4163,45 @@ namespace DominoTrainGame.Client.Models.DominoService {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/GetProfile", ReplyAction="http://tempuri.org/IProfileService/GetProfileResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IProfileService/GetProfileGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        DominoTrainGame.Client.Models.DominoService.ProfileResponse GetProfile(DominoTrainGame.Client.Models.DominoService.ProfileRequest request);
+        DominoTrainGame.Client.Models.DominoService.ProfileResponse GetProfile(DominoTrainGame.Client.Models.DominoService.ProfileRequest profileRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/GetProfile", ReplyAction="http://tempuri.org/IProfileService/GetProfileResponse")]
-        System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.ProfileResponse> GetProfileAsync(DominoTrainGame.Client.Models.DominoService.ProfileRequest request);
+        System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.ProfileResponse> GetProfileAsync(DominoTrainGame.Client.Models.DominoService.ProfileRequest profileRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/GetOwnProfile", ReplyAction="http://tempuri.org/IProfileService/GetOwnProfileResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IProfileService/GetOwnProfileGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        DominoTrainGame.Client.Models.DominoService.ProfileResponse GetOwnProfile(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest request);
+        DominoTrainGame.Client.Models.DominoService.ProfileResponse GetOwnProfile(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest ownProfileRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/GetOwnProfile", ReplyAction="http://tempuri.org/IProfileService/GetOwnProfileResponse")]
-        System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.ProfileResponse> GetOwnProfileAsync(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest request);
+        System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.ProfileResponse> GetOwnProfileAsync(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest ownProfileRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/UpdateBiography", ReplyAction="http://tempuri.org/IProfileService/UpdateBiographyResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IProfileService/UpdateBiographyGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        void UpdateBiography(DominoTrainGame.Client.Models.DominoService.BiographyUpdateRequest request);
+        void UpdateBiography(DominoTrainGame.Client.Models.DominoService.BiographyUpdateRequest updateBiographyRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/UpdateBiography", ReplyAction="http://tempuri.org/IProfileService/UpdateBiographyResponse")]
-        System.Threading.Tasks.Task UpdateBiographyAsync(DominoTrainGame.Client.Models.DominoService.BiographyUpdateRequest request);
+        System.Threading.Tasks.Task UpdateBiographyAsync(DominoTrainGame.Client.Models.DominoService.BiographyUpdateRequest updateBiographyRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/ChangeUsername", ReplyAction="http://tempuri.org/IProfileService/ChangeUsernameResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IProfileService/ChangeUsernameGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        void ChangeUsername(DominoTrainGame.Client.Models.DominoService.UsernameChangeRequest request);
+        void ChangeUsername(DominoTrainGame.Client.Models.DominoService.UsernameChangeRequest changeUsernameRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/ChangeUsername", ReplyAction="http://tempuri.org/IProfileService/ChangeUsernameResponse")]
-        System.Threading.Tasks.Task ChangeUsernameAsync(DominoTrainGame.Client.Models.DominoService.UsernameChangeRequest request);
+        System.Threading.Tasks.Task ChangeUsernameAsync(DominoTrainGame.Client.Models.DominoService.UsernameChangeRequest changeUsernameRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/UpdateSocialLinks", ReplyAction="http://tempuri.org/IProfileService/UpdateSocialLinksResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IProfileService/UpdateSocialLinksGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        void UpdateSocialLinks(DominoTrainGame.Client.Models.DominoService.SocialLinksUpdateRequest request);
+        void UpdateSocialLinks(DominoTrainGame.Client.Models.DominoService.SocialLinksUpdateRequest socialLinksRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/UpdateSocialLinks", ReplyAction="http://tempuri.org/IProfileService/UpdateSocialLinksResponse")]
-        System.Threading.Tasks.Task UpdateSocialLinksAsync(DominoTrainGame.Client.Models.DominoService.SocialLinksUpdateRequest request);
+        System.Threading.Tasks.Task UpdateSocialLinksAsync(DominoTrainGame.Client.Models.DominoService.SocialLinksUpdateRequest socialLinksRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/UpdateAvatar", ReplyAction="http://tempuri.org/IProfileService/UpdateAvatarResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IProfileService/UpdateAvatarGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        void UpdateAvatar(DominoTrainGame.Client.Models.DominoService.AvatarUpdateRequest request);
+        void UpdateAvatar(DominoTrainGame.Client.Models.DominoService.AvatarUpdateRequest updateAvatarRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/UpdateAvatar", ReplyAction="http://tempuri.org/IProfileService/UpdateAvatarResponse")]
-        System.Threading.Tasks.Task UpdateAvatarAsync(DominoTrainGame.Client.Models.DominoService.AvatarUpdateRequest request);
+        System.Threading.Tasks.Task UpdateAvatarAsync(DominoTrainGame.Client.Models.DominoService.AvatarUpdateRequest updateAvatarRequest);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -4231,52 +4231,52 @@ namespace DominoTrainGame.Client.Models.DominoService {
                 base(binding, remoteAddress) {
         }
         
-        public DominoTrainGame.Client.Models.DominoService.ProfileResponse GetProfile(DominoTrainGame.Client.Models.DominoService.ProfileRequest request) {
-            return base.Channel.GetProfile(request);
+        public DominoTrainGame.Client.Models.DominoService.ProfileResponse GetProfile(DominoTrainGame.Client.Models.DominoService.ProfileRequest profileRequest) {
+            return base.Channel.GetProfile(profileRequest);
         }
         
-        public System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.ProfileResponse> GetProfileAsync(DominoTrainGame.Client.Models.DominoService.ProfileRequest request) {
-            return base.Channel.GetProfileAsync(request);
+        public System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.ProfileResponse> GetProfileAsync(DominoTrainGame.Client.Models.DominoService.ProfileRequest profileRequest) {
+            return base.Channel.GetProfileAsync(profileRequest);
         }
         
-        public DominoTrainGame.Client.Models.DominoService.ProfileResponse GetOwnProfile(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest request) {
-            return base.Channel.GetOwnProfile(request);
+        public DominoTrainGame.Client.Models.DominoService.ProfileResponse GetOwnProfile(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest ownProfileRequest) {
+            return base.Channel.GetOwnProfile(ownProfileRequest);
         }
         
-        public System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.ProfileResponse> GetOwnProfileAsync(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest request) {
-            return base.Channel.GetOwnProfileAsync(request);
+        public System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.ProfileResponse> GetOwnProfileAsync(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest ownProfileRequest) {
+            return base.Channel.GetOwnProfileAsync(ownProfileRequest);
         }
         
-        public void UpdateBiography(DominoTrainGame.Client.Models.DominoService.BiographyUpdateRequest request) {
-            base.Channel.UpdateBiography(request);
+        public void UpdateBiography(DominoTrainGame.Client.Models.DominoService.BiographyUpdateRequest updateBiographyRequest) {
+            base.Channel.UpdateBiography(updateBiographyRequest);
         }
         
-        public System.Threading.Tasks.Task UpdateBiographyAsync(DominoTrainGame.Client.Models.DominoService.BiographyUpdateRequest request) {
-            return base.Channel.UpdateBiographyAsync(request);
+        public System.Threading.Tasks.Task UpdateBiographyAsync(DominoTrainGame.Client.Models.DominoService.BiographyUpdateRequest updateBiographyRequest) {
+            return base.Channel.UpdateBiographyAsync(updateBiographyRequest);
         }
         
-        public void ChangeUsername(DominoTrainGame.Client.Models.DominoService.UsernameChangeRequest request) {
-            base.Channel.ChangeUsername(request);
+        public void ChangeUsername(DominoTrainGame.Client.Models.DominoService.UsernameChangeRequest changeUsernameRequest) {
+            base.Channel.ChangeUsername(changeUsernameRequest);
         }
         
-        public System.Threading.Tasks.Task ChangeUsernameAsync(DominoTrainGame.Client.Models.DominoService.UsernameChangeRequest request) {
-            return base.Channel.ChangeUsernameAsync(request);
+        public System.Threading.Tasks.Task ChangeUsernameAsync(DominoTrainGame.Client.Models.DominoService.UsernameChangeRequest changeUsernameRequest) {
+            return base.Channel.ChangeUsernameAsync(changeUsernameRequest);
         }
         
-        public void UpdateSocialLinks(DominoTrainGame.Client.Models.DominoService.SocialLinksUpdateRequest request) {
-            base.Channel.UpdateSocialLinks(request);
+        public void UpdateSocialLinks(DominoTrainGame.Client.Models.DominoService.SocialLinksUpdateRequest socialLinksRequest) {
+            base.Channel.UpdateSocialLinks(socialLinksRequest);
         }
         
-        public System.Threading.Tasks.Task UpdateSocialLinksAsync(DominoTrainGame.Client.Models.DominoService.SocialLinksUpdateRequest request) {
-            return base.Channel.UpdateSocialLinksAsync(request);
+        public System.Threading.Tasks.Task UpdateSocialLinksAsync(DominoTrainGame.Client.Models.DominoService.SocialLinksUpdateRequest socialLinksRequest) {
+            return base.Channel.UpdateSocialLinksAsync(socialLinksRequest);
         }
         
-        public void UpdateAvatar(DominoTrainGame.Client.Models.DominoService.AvatarUpdateRequest request) {
-            base.Channel.UpdateAvatar(request);
+        public void UpdateAvatar(DominoTrainGame.Client.Models.DominoService.AvatarUpdateRequest updateAvatarRequest) {
+            base.Channel.UpdateAvatar(updateAvatarRequest);
         }
         
-        public System.Threading.Tasks.Task UpdateAvatarAsync(DominoTrainGame.Client.Models.DominoService.AvatarUpdateRequest request) {
-            return base.Channel.UpdateAvatarAsync(request);
+        public System.Threading.Tasks.Task UpdateAvatarAsync(DominoTrainGame.Client.Models.DominoService.AvatarUpdateRequest updateAvatarRequest) {
+            return base.Channel.UpdateAvatarAsync(updateAvatarRequest);
         }
     }
     
@@ -4287,17 +4287,17 @@ namespace DominoTrainGame.Client.Models.DominoService {
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPasswordRecoveryService/SendRecoveryCode", ReplyAction="http://tempuri.org/IPasswordRecoveryService/SendRecoveryCodeResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IPasswordRecoveryService/SendRecoveryCodeGameServiceFaultFault" +
             "", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        void SendRecoveryCode(DominoTrainGame.Client.Models.DominoService.PasswordRecoveryCodeRequest request);
+        void SendRecoveryCode(DominoTrainGame.Client.Models.DominoService.PasswordRecoveryCodeRequest recoveryCodeRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPasswordRecoveryService/SendRecoveryCode", ReplyAction="http://tempuri.org/IPasswordRecoveryService/SendRecoveryCodeResponse")]
-        System.Threading.Tasks.Task SendRecoveryCodeAsync(DominoTrainGame.Client.Models.DominoService.PasswordRecoveryCodeRequest request);
+        System.Threading.Tasks.Task SendRecoveryCodeAsync(DominoTrainGame.Client.Models.DominoService.PasswordRecoveryCodeRequest recoveryCodeRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPasswordRecoveryService/ResetPassword", ReplyAction="http://tempuri.org/IPasswordRecoveryService/ResetPasswordResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IPasswordRecoveryService/ResetPasswordGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        void ResetPassword(DominoTrainGame.Client.Models.DominoService.PasswordResetRequest request);
+        void ResetPassword(DominoTrainGame.Client.Models.DominoService.PasswordResetRequest resetPasswordRequest);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPasswordRecoveryService/ResetPassword", ReplyAction="http://tempuri.org/IPasswordRecoveryService/ResetPasswordResponse")]
-        System.Threading.Tasks.Task ResetPasswordAsync(DominoTrainGame.Client.Models.DominoService.PasswordResetRequest request);
+        System.Threading.Tasks.Task ResetPasswordAsync(DominoTrainGame.Client.Models.DominoService.PasswordResetRequest resetPasswordRequest);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -4327,20 +4327,20 @@ namespace DominoTrainGame.Client.Models.DominoService {
                 base(binding, remoteAddress) {
         }
         
-        public void SendRecoveryCode(DominoTrainGame.Client.Models.DominoService.PasswordRecoveryCodeRequest request) {
-            base.Channel.SendRecoveryCode(request);
+        public void SendRecoveryCode(DominoTrainGame.Client.Models.DominoService.PasswordRecoveryCodeRequest recoveryCodeRequest) {
+            base.Channel.SendRecoveryCode(recoveryCodeRequest);
         }
         
-        public System.Threading.Tasks.Task SendRecoveryCodeAsync(DominoTrainGame.Client.Models.DominoService.PasswordRecoveryCodeRequest request) {
-            return base.Channel.SendRecoveryCodeAsync(request);
+        public System.Threading.Tasks.Task SendRecoveryCodeAsync(DominoTrainGame.Client.Models.DominoService.PasswordRecoveryCodeRequest recoveryCodeRequest) {
+            return base.Channel.SendRecoveryCodeAsync(recoveryCodeRequest);
         }
         
-        public void ResetPassword(DominoTrainGame.Client.Models.DominoService.PasswordResetRequest request) {
-            base.Channel.ResetPassword(request);
+        public void ResetPassword(DominoTrainGame.Client.Models.DominoService.PasswordResetRequest resetPasswordRequest) {
+            base.Channel.ResetPassword(resetPasswordRequest);
         }
         
-        public System.Threading.Tasks.Task ResetPasswordAsync(DominoTrainGame.Client.Models.DominoService.PasswordResetRequest request) {
-            return base.Channel.ResetPasswordAsync(request);
+        public System.Threading.Tasks.Task ResetPasswordAsync(DominoTrainGame.Client.Models.DominoService.PasswordResetRequest resetPasswordRequest) {
+            return base.Channel.ResetPasswordAsync(resetPasswordRequest);
         }
     }
 }

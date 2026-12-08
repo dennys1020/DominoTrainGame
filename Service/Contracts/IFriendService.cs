@@ -20,7 +20,7 @@ public interface IFriendService
     /// <summary>
     /// Binds the channel to the registered player that owns the session token.
     /// </summary>
-    /// <param name="request">The session token returned by the login.</param>
+    /// <param name="connectRequest">The session token returned by the login.</param>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <see cref="GameServiceFaultCode.InvalidSessionToken"/> when the token is unknown or expired,
     /// <see cref="GameServiceFaultCode.GuestNotAllowed"/> when the player is a guest, or
@@ -28,7 +28,7 @@ public interface IFriendService
     /// </exception>
     [OperationContract(IsInitiating = true)]
     [FaultContract(typeof(GameServiceFault))]
-    void Connect(SessionTokenRequest request);
+    void Connect(SessionTokenRequest connectRequest);
 
     /// <summary>
     /// Gets the friends of the player with the current status of each one.
@@ -59,7 +59,7 @@ public interface IFriendService
     /// <summary>
     /// Searches the registered players whose username contains a fragment.
     /// </summary>
-    /// <param name="request">The fragment of the username.</param>
+    /// <param name="searchPlayersRequest">The fragment of the username.</param>
     /// <returns>A limited list of players ordered by username, or an empty list when none matches.</returns>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <see cref="GameServiceFaultCode.InvalidInput"/> when the fragment is empty or too long,
@@ -69,12 +69,12 @@ public interface IFriendService
     /// </exception>
     [OperationContract(IsInitiating = false)]
     [FaultContract(typeof(GameServiceFault))]
-    List<PlayerSearchResponse> SearchPlayers(PlayerSearchRequest request);
+    List<PlayerSearchResponse> SearchPlayers(PlayerSearchRequest searchPlayersRequest);
 
     /// <summary>
     /// Sends a friend request to a registered player.
     /// </summary>
-    /// <param name="request">The username of the player that receives the request.</param>
+    /// <param name="newFriendRequest">The username of the player that receives the request.</param>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <see cref="GameServiceFaultCode.InvalidInput"/> when the username is empty or too long,
     /// <see cref="GameServiceFaultCode.PlayerNotFound"/> when no registered player has that username,
@@ -88,12 +88,12 @@ public interface IFriendService
     /// </exception>
     [OperationContract(IsInitiating = false)]
     [FaultContract(typeof(GameServiceFault))]
-    void SendFriendRequest(FriendUsernameRequest request);
+    void SendFriendRequest(FriendUsernameRequest newFriendRequest);
 
     /// <summary>
     /// Accepts a friend request that the player received.
     /// </summary>
-    /// <param name="request">The identifier of the request.</param>
+    /// <param name="acceptanceRequest">The identifier of the request.</param>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <see cref="GameServiceFaultCode.FriendRequestNotFound"/> when the request is not pending or was not
     /// sent to the player, <see cref="GameServiceFaultCode.SessionNotFound"/> when the channel has no connected player,
@@ -102,12 +102,12 @@ public interface IFriendService
     /// </exception>
     [OperationContract(IsInitiating = false)]
     [FaultContract(typeof(GameServiceFault))]
-    void AcceptFriendRequest(FriendshipDecisionRequest request);
+    void AcceptFriendRequest(FriendshipDecisionRequest acceptanceRequest);
 
     /// <summary>
     /// Rejects a friend request that the player received.
     /// </summary>
-    /// <param name="request">The identifier of the request.</param>
+    /// <param name="rejectionRequest">The identifier of the request.</param>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <see cref="GameServiceFaultCode.FriendRequestNotFound"/> when the request is not pending or was not
     /// sent to the player, <see cref="GameServiceFaultCode.SessionNotFound"/> when the channel has no connected player,
@@ -116,12 +116,12 @@ public interface IFriendService
     /// </exception>
     [OperationContract(IsInitiating = false)]
     [FaultContract(typeof(GameServiceFault))]
-    void RejectFriendRequest(FriendshipDecisionRequest request);
+    void RejectFriendRequest(FriendshipDecisionRequest rejectionRequest);
 
     /// <summary>
     /// Removes a friend of the player.
     /// </summary>
-    /// <param name="request">The username of the friend to remove.</param>
+    /// <param name="friendRemovalRequest">The username of the friend to remove.</param>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <see cref="GameServiceFaultCode.InvalidInput"/> when the username is empty or too long,
     /// <see cref="GameServiceFaultCode.PlayerNotFound"/> when no registered player has that username,
@@ -132,5 +132,5 @@ public interface IFriendService
     /// </exception>
     [OperationContract(IsInitiating = false)]
     [FaultContract(typeof(GameServiceFault))]
-    void RemoveFriend(FriendUsernameRequest request);
+    void RemoveFriend(FriendUsernameRequest friendRemovalRequest);
 }

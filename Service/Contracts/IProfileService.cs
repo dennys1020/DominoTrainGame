@@ -13,7 +13,7 @@ public interface IProfileService
     /// <summary>
     /// Gets the profile, the avatar image and the statistics of a registered player.
     /// </summary>
-    /// <param name="request">The session token of the caller and the username of the profile owner.</param>
+    /// <param name="profileRequest">The session token of the caller and the username of the profile owner.</param>
     /// <returns>The profile of the player.</returns>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <c>SessionNotFound</c>, <c>GuestNotAllowed</c>, <c>PlayerNotFound</c>, <c>InvalidInput</c>
@@ -21,12 +21,12 @@ public interface IProfileService
     /// </exception>
     [OperationContract]
     [FaultContract(typeof(GameServiceFault))]
-    ProfileResponse GetProfile(ProfileRequest request);
+    ProfileResponse GetProfile(ProfileRequest profileRequest);
 
     /// <summary>
     /// Gets the profile, the avatar image and the statistics of the caller.
     /// </summary>
-    /// <param name="request">The session token of the caller.</param>
+    /// <param name="ownProfileRequest">The session token of the caller.</param>
     /// <returns>The profile of the caller.</returns>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <c>SessionNotFound</c>, <c>GuestNotAllowed</c>, <c>PlayerNotFound</c>
@@ -34,53 +34,53 @@ public interface IProfileService
     /// </exception>
     [OperationContract]
     [FaultContract(typeof(GameServiceFault))]
-    ProfileResponse GetOwnProfile(SessionTokenRequest request);
+    ProfileResponse GetOwnProfile(SessionTokenRequest ownProfileRequest);
 
     /// <summary>
     /// Replaces the biography of the caller.
     /// </summary>
-    /// <param name="request">The session token of the caller and the new biography.</param>
+    /// <param name="updateBiographyRequest">The session token of the caller and the new biography.</param>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <c>SessionNotFound</c>, <c>GuestNotAllowed</c>, <c>InvalidInput</c>
     /// or <c>DatabaseUnavailable</c>.
     /// </exception>
     [OperationContract]
     [FaultContract(typeof(GameServiceFault))]
-    void UpdateBiography(BiographyUpdateRequest request);
+    void UpdateBiography(BiographyUpdateRequest updateBiographyRequest);
 
     /// <summary>
     /// Changes the username of the caller and renews the session with the new name.
     /// </summary>
-    /// <param name="request">The session token of the caller and the new username.</param>
+    /// <param name="changeUsernameRequest">The session token of the caller and the new username.</param>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <c>SessionNotFound</c>, <c>GuestNotAllowed</c>, <c>UsernameAlreadyTaken</c>,
     /// <c>InvalidInput</c> or <c>DatabaseUnavailable</c>.
     /// </exception>
     [OperationContract]
     [FaultContract(typeof(GameServiceFault))]
-    void ChangeUsername(UsernameChangeRequest request);
+    void ChangeUsername(UsernameChangeRequest changeUsernameRequest);
 
     /// <summary>
     /// Replaces the social network usernames of the caller.
     /// </summary>
-    /// <param name="request">The session token of the caller and the three social network usernames.</param>
+    /// <param name="socialLinksRequest">The session token of the caller and the three social network usernames.</param>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <c>SessionNotFound</c>, <c>GuestNotAllowed</c>, <c>InvalidInput</c>
     /// or <c>DatabaseUnavailable</c>.
     /// </exception>
     [OperationContract]
     [FaultContract(typeof(GameServiceFault))]
-    void UpdateSocialLinks(SocialLinksUpdateRequest request);
+    void UpdateSocialLinks(SocialLinksUpdateRequest socialLinksRequest);
 
     /// <summary>
     /// Replaces the avatar image of the caller with a PNG or JPG image of at most 1 MB.
     /// </summary>
-    /// <param name="request">The session token of the caller and the content of the image.</param>
+    /// <param name="updateAvatarRequest">The session token of the caller and the content of the image.</param>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <c>SessionNotFound</c>, <c>GuestNotAllowed</c>, <c>InvalidInput</c>,
     /// <c>DatabaseUnavailable</c> or <c>AvatarStorageUnavailable</c>.
     /// </exception>
     [OperationContract]
     [FaultContract(typeof(GameServiceFault))]
-    void UpdateAvatar(AvatarUpdateRequest request);
+    void UpdateAvatar(AvatarUpdateRequest updateAvatarRequest);
 }

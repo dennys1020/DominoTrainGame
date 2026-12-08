@@ -18,9 +18,9 @@ public interface IMatchService
     /// <summary>
     /// Plays a tile from the hand of the player on a train.
     /// </summary>
-    /// <param name="request">The session token, the tile and the owner of the target train.</param>
+    /// <param name="playTileRequest">The session token, the tile and the owner of the target train.</param>
     /// <exception cref="System.ArgumentNullException">
-    /// Thrown when <paramref name="request"/> is null.
+    /// Thrown when <paramref name="playTileRequest"/> is null.
     /// </exception>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <see cref="GameServiceFaultCode.InvalidInput"/> when the tile is missing,
@@ -34,12 +34,12 @@ public interface IMatchService
     /// </exception>
     [OperationContract]
     [FaultContract(typeof(GameServiceFault))]
-    void PlayTile(PlayTileRequest request);
+    void PlayTile(PlayTileRequest playTileRequest);
 
     /// <summary>
     /// Takes a tile from the boneyard.
     /// </summary>
-    /// <param name="request">The session token.</param>
+    /// <param name="drawTileRequest">The session token.</param>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <see cref="GameServiceFaultCode.MatchNotFound"/> when the player is not in a match,
     /// <see cref="GameServiceFaultCode.NotYourTurn"/> when it is not the turn of the player,
@@ -49,12 +49,12 @@ public interface IMatchService
     /// </exception>
     [OperationContract]
     [FaultContract(typeof(GameServiceFault))]
-    void DrawTile(SessionTokenRequest request);
+    void DrawTile(SessionTokenRequest drawTileRequest);
 
     /// <summary>
     /// Ends the turn of a player that cannot play.
     /// </summary>
-    /// <param name="request">The session token.</param>
+    /// <param name="passTurnRequest">The session token.</param>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <see cref="GameServiceFaultCode.MatchNotFound"/> when the player is not in a match,
     /// <see cref="GameServiceFaultCode.NotYourTurn"/> when it is not the turn of the player,
@@ -63,7 +63,7 @@ public interface IMatchService
     /// </exception>
     [OperationContract]
     [FaultContract(typeof(GameServiceFault))]
-    void PassTurn(SessionTokenRequest request);
+    void PassTurn(SessionTokenRequest passTurnRequest);
 
     /// <summary>
     /// Removes the player from the match. The match continues while at least two players stay.

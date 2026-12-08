@@ -13,7 +13,7 @@ public interface IPasswordRecoveryService
     /// <summary>
     /// Sends a verification code to the email of the account.
     /// </summary>
-    /// <param name="request">The username or email of the account and the language of the client.</param>
+    /// <param name="recoveryCodeRequest">The username or email of the account and the language of the client.</param>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <see cref="GameServiceFaultCode.VerificationNotFound"/> when no registered account uses the
     /// identifier, <see cref="GameServiceFaultCode.ResendTooSoon"/> when a code was sent a moment ago,
@@ -22,12 +22,12 @@ public interface IPasswordRecoveryService
     /// </exception>
     [OperationContract]
     [FaultContract(typeof(GameServiceFault))]
-    void SendRecoveryCode(PasswordRecoveryCodeRequest request);
+    void SendRecoveryCode(PasswordRecoveryCodeRequest recoveryCodeRequest);
 
     /// <summary>
     /// Saves the new password of the account when the verification code is correct.
     /// </summary>
-    /// <param name="request">The username or email of the account, the code and the new password.</param>
+    /// <param name="resetPasswordRequest">The username or email of the account, the code and the new password.</param>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <see cref="GameServiceFaultCode.InvalidInput"/> when the new password is empty, too short or too
     /// long, <see cref="GameServiceFaultCode.VerificationNotFound"/> when no code was requested for the account,
@@ -38,5 +38,5 @@ public interface IPasswordRecoveryService
     /// </exception>
     [OperationContract]
     [FaultContract(typeof(GameServiceFault))]
-    void ResetPassword(PasswordResetRequest request);
+    void ResetPassword(PasswordResetRequest resetPasswordRequest);
 }
