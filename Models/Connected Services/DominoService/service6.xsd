@@ -4,7 +4,7 @@
   <xs:element name="Connect">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q1="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q1:SessionTokenRequest" />
+        <xs:element xmlns:q1="http://dominotraingame/services" minOccurs="0" name="connectRequest" nillable="true" type="q1:SessionTokenRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -40,7 +40,7 @@
   <xs:element name="SearchPlayers">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q4="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q4:PlayerSearchRequest" />
+        <xs:element xmlns:q4="http://dominotraingame/services" minOccurs="0" name="searchPlayersRequest" nillable="true" type="q4:PlayerSearchRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -54,7 +54,7 @@
   <xs:element name="SendFriendRequest">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q6="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q6:FriendUsernameRequest" />
+        <xs:element xmlns:q6="http://dominotraingame/services" minOccurs="0" name="newFriendRequest" nillable="true" type="q6:FriendUsernameRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -66,7 +66,7 @@
   <xs:element name="AcceptFriendRequest">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q7="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q7:FriendshipDecisionRequest" />
+        <xs:element xmlns:q7="http://dominotraingame/services" minOccurs="0" name="acceptanceRequest" nillable="true" type="q7:FriendshipDecisionRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -78,7 +78,7 @@
   <xs:element name="RejectFriendRequest">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q8="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q8:FriendshipDecisionRequest" />
+        <xs:element xmlns:q8="http://dominotraingame/services" minOccurs="0" name="rejectionRequest" nillable="true" type="q8:FriendshipDecisionRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -90,7 +90,7 @@
   <xs:element name="RemoveFriend">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q9="http://dominotraingame/services" minOccurs="0" name="request" nillable="true" type="q9:FriendUsernameRequest" />
+        <xs:element xmlns:q9="http://dominotraingame/services" minOccurs="0" name="friendRemovalRequest" nillable="true" type="q9:FriendUsernameRequest" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>

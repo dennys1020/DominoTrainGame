@@ -211,6 +211,7 @@
   <xs:element name="ArrayOfMatchPlayerData" nillable="true" type="tns:ArrayOfMatchPlayerData" />
   <xs:complexType name="MatchPlayerData">
     <xs:sequence>
+      <xs:element minOccurs="0" name="IsDisconnected" type="xs:boolean" />
       <xs:element minOccurs="0" name="PlayerId" type="xs:int" />
       <xs:element minOccurs="0" name="Score" type="xs:int" />
       <xs:element minOccurs="0" name="TileCount" type="xs:int" />
@@ -274,6 +275,7 @@
   <xs:complexType name="MatchEndedMessage">
     <xs:sequence>
       <xs:element minOccurs="0" name="EndReason" type="tns:MatchEndReasonCode" />
+      <xs:element minOccurs="0" name="Results" nillable="true" type="tns:ArrayOfMatchResultData" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="MatchEndedMessage" nillable="true" type="tns:MatchEndedMessage" />
@@ -284,4 +286,18 @@
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="MatchEndReasonCode" nillable="true" type="tns:MatchEndReasonCode" />
+  <xs:complexType name="ArrayOfMatchResultData">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="MatchResultData" nillable="true" type="tns:MatchResultData" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfMatchResultData" nillable="true" type="tns:ArrayOfMatchResultData" />
+  <xs:complexType name="MatchResultData">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="FinalRank" type="xs:int" />
+      <xs:element minOccurs="0" name="PlayerId" type="xs:int" />
+      <xs:element minOccurs="0" name="TotalScore" type="xs:int" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="MatchResultData" nillable="true" type="tns:MatchResultData" />
 </xs:schema>

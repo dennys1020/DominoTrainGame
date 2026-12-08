@@ -2,9 +2,9 @@ using DominoTrainGame.Server.Application.Results;
 
 namespace DominoTrainGame.Server.Service.Faults;
 
-internal static class VerificationFaultCodes
+internal static class VerificationFaultCodeMapper
 {
-    public static GameServiceFaultCode FromResendStatus(ResendVerificationCodeStatus resendStatus)
+    public static GameServiceFaultCode ToResendFaultCode(ResendVerificationCodeStatus resendStatus)
     {
         GameServiceFaultCode faultCode;
 
@@ -24,7 +24,7 @@ internal static class VerificationFaultCodes
         return faultCode;
     }
 
-    public static GameServiceFaultCode FromVerifyEmailStatus(VerifyEmailStatus verifyEmailStatus)
+    public static GameServiceFaultCode ToVerifyEmailFaultCode(VerifyEmailStatus verifyEmailStatus)
     {
         GameServiceFaultCode faultCode;
 

@@ -10,6 +10,7 @@ using DominoTrainGame.Server.Application.UseCases;
 using DominoTrainGame.Server.Service.Contracts;
 using DominoTrainGame.Server.Service.DataContracts;
 using DominoTrainGame.Server.Service.Faults;
+using DominoTrainGame.Server.Service.Mapping;
 using DominoTrainGame.Server.Service.Sessions;
 using DominoTrainGame.Shared.Guards;
 
@@ -41,9 +42,9 @@ public sealed class FriendService : IFriendService
         _socialSessionManager.PlayerDisconnected += HandlePlayerDisconnected;
     }
 
-    public void Connect(SessionTokenRequest request)
+    public void Connect(SessionTokenRequest connectRequest)
     {
-        string sessionToken = request?.SessionToken ?? string.Empty;
+        string sessionToken = connectRequest?.SessionToken ?? string.Empty;
         _socialSessionManager.ConnectRegisteredPlayer(sessionToken);
     }
 
@@ -70,9 +71,9 @@ public sealed class FriendService : IFriendService
         return pendingFriendshipResponses;
     }
 
-    public List<PlayerSearchResponse> SearchPlayers(PlayerSearchRequest request)
+    public List<PlayerSearchResponse> SearchPlayers(PlayerSearchRequest searchPlayersRequest)
     {
-        string usernameFragment = request?.UsernameFragment ?? string.Empty;
+        string usernameFragment = searchPlayersRequest?.UsernameFragment ?? string.Empty;
         int playerId = _socialSessionManager.ResolveRegisteredCaller().PlayerId;
         IReadOnlyList<PlayerIdentity> players = _faultTranslator.Execute(
             () => _friendUseCases.SearchPlayers(playerId, usernameFragment));
@@ -82,9 +83,9 @@ public sealed class FriendService : IFriendService
         return playerSearchResponses;
     }
 
-    public void SendFriendRequest(FriendUsernameRequest request)
+    public void SendFriendRequest(FriendUsernameRequest newFriendRequest)
     {
-        string addresseeUsername = request?.Username ?? string.Empty;
+        string addresseeUsername = newFriendRequest?.Username ?? string.Empty;
         int playerId = _socialSessionManager.ResolveRegisteredCaller().PlayerId;
         SendFriendRequestStatus sendFriendRequestStatus = _faultTranslator.Execute(
             () => _friendUseCases.SendFriendRequest(playerId, addresseeUsername));
@@ -92,27 +93,27 @@ public sealed class FriendService : IFriendService
         GameFaultFactory.ThrowIfRejected(sendFriendRequestStatus, SendFriendRequestStatus.Success, MapSendFaultCode);
     }
 
-    public void AcceptFriendRequest(FriendshipDecisionRequest request)
+    public void AcceptFriendRequest(FriendshipDecisionRequest acceptanceRequest)
     {
-        int requestId = request?.RequestId ?? default;
+        int requestId = acceptanceRequest?.RequestId ?? default;
         int playerId = _socialSessionManager.ResolveRegisteredCaller().PlayerId;
         bool isAccepted = _faultTranslator.Execute(() => _friendUseCases.AcceptFriendRequest(playerId, requestId));
 
         GameFaultFactory.ThrowIfRejected(isAccepted, GameServiceFaultCode.FriendRequestNotFound);
     }
 
-    public void RejectFriendRequest(FriendshipDecisionRequest request)
+    public void RejectFriendRequest(FriendshipDecisionRequest rejectionRequest)
     {
-        int requestId = request?.RequestId ?? default;
+        int requestId = rejectionRequest?.RequestId ?? default;
         int playerId = _socialSessionManager.ResolveRegisteredCaller().PlayerId;
         bool isRejected = _faultTranslator.Execute(() => _friendUseCases.RejectFriendRequest(playerId, requestId));
 
         GameFaultFactory.ThrowIfRejected(isRejected, GameServiceFaultCode.FriendRequestNotFound);
     }
 
-    public void RemoveFriend(FriendUsernameRequest request)
+    public void RemoveFriend(FriendUsernameRequest friendRemovalRequest)
     {
-        string friendUsername = request?.Username ?? string.Empty;
+        string friendUsername = friendRemovalRequest?.Username ?? string.Empty;
         int playerId = _socialSessionManager.ResolveRegisteredCaller().PlayerId;
         RemoveFriendStatus removeFriendStatus = _faultTranslator.Execute(
             () => _friendUseCases.RemoveFriend(playerId, friendUsername));
@@ -126,7 +127,7 @@ public sealed class FriendService : IFriendService
         {
             PlayerId = friend.PlayerId,
             Username = friend.Username,
-            Status = PlayerStatusCodes.FromStatus(friend.Status)
+            Status = PlayerStatusCodeMapper.ToStatusCode(friend.Status)
         };
 
         return friendResponse;

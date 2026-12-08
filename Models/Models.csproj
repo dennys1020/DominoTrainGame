@@ -279,7 +279,7 @@
     <Compile Include="Callbacks\SocialClientCallback.cs" />
     <Compile Include="Contracts\FriendStatus.cs" />
     <Compile Include="Contracts\FriendStatusChangedEventArgs.cs" />
-    <Compile Include="Networking\FriendStatusCodes.cs" />
+    <Compile Include="Networking\FriendStatusMapper.cs" />
     <Compile Include="Contracts\IRemoteSocialServices.cs" />
     <Compile Include="Contracts\IFriendEvents.cs" />
     <Compile Include="Contracts\PlayerSearchResult.cs" />

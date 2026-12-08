@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.ServiceModel;
 using log4net.Ext.Trace;
@@ -40,28 +39,28 @@ public sealed class MatchService : IMatchService
         _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator), _logger);
     }
 
-    public void PlayTile(PlayTileRequest request)
+    public void PlayTile(PlayTileRequest playTileRequest)
     {
-        ArgumentGuard.ThrowIfNull(request, nameof(request), _logger);
+        ArgumentGuard.ThrowIfNull(playTileRequest, nameof(playTileRequest), _logger);
 
-        PlayerIdentity caller = ResolveCaller(request.SessionToken);
+        PlayerIdentity caller = ResolveCaller(playTileRequest.SessionToken);
         PlayTileStatus playTileStatus = _faultTranslator.Execute(
-            () => _matchUseCases.PlayTile(caller.PlayerId, ToTile(request.Tile), request.TrainOwnerId));
+            () => _matchUseCases.PlayTile(caller.PlayerId, ToTile(playTileRequest.Tile), playTileRequest.TrainOwnerId));
 
         GameFaultFactory.ThrowIfRejected(playTileStatus, PlayTileStatus.Success, MapPlayTileFaultCode);
     }
 
-    public void DrawTile(SessionTokenRequest request)
+    public void DrawTile(SessionTokenRequest drawTileRequest)
     {
-        PlayerIdentity caller = ResolveCaller(request?.SessionToken);
+        PlayerIdentity caller = ResolveCaller(drawTileRequest?.SessionToken);
         DrawTileStatus drawTileStatus = _faultTranslator.Execute(() => _matchUseCases.DrawTile(caller.PlayerId));
 
         GameFaultFactory.ThrowIfRejected(drawTileStatus, DrawTileStatus.Success, MapDrawTileFaultCode);
     }
 
-    public void PassTurn(SessionTokenRequest request)
+    public void PassTurn(SessionTokenRequest passTurnRequest)
     {
-        PlayerIdentity caller = ResolveCaller(request?.SessionToken);
+        PlayerIdentity caller = ResolveCaller(passTurnRequest?.SessionToken);
         PassTurnStatus passTurnStatus = _faultTranslator.Execute(() => _matchUseCases.PassTurn(caller.PlayerId));
 
         GameFaultFactory.ThrowIfRejected(passTurnStatus, PassTurnStatus.Success, MapPassTurnFaultCode);

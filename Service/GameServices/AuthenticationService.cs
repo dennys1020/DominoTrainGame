@@ -42,10 +42,10 @@ public sealed class AuthenticationService : IAuthenticationService
         _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator), _logger);
     }
 
-    public LoginResponse LogIn(LoginRequest request)
+    public LoginResponse LogIn(LoginRequest logInRequest)
     {
         PlayerIdentity player = _faultTranslator.Execute(
-            () => _loginUseCases.LogIn(request?.Identifier, request?.Password));
+            () => _loginUseCases.LogIn(logInRequest?.Identifier, logInRequest?.Password));
 
         LoginResponse loginResponse = CreateLoginResponse(player);
         return loginResponse;
@@ -58,37 +58,37 @@ public sealed class AuthenticationService : IAuthenticationService
         return loginResponse;
     }
 
-    public bool SignUp(SignUpRequest request)
+    public bool SignUp(SignUpRequest signUpRequest)
     {
         SignUpDetails details = new SignUpDetails(
-            request?.Username,
-            request?.Email,
-            request?.Password);
-        bool isRegistered = _faultTranslator.Execute(() => _signUpUseCases.SignUp(details, request?.Language));
+            signUpRequest?.Username,
+            signUpRequest?.Email,
+            signUpRequest?.Password);
+        bool isRegistered = _faultTranslator.Execute(() => _signUpUseCases.SignUp(details, signUpRequest?.Language));
 
         return isRegistered;
     }
 
-    public void VerifyEmail(VerifyEmailRequest request)
+    public void VerifyEmail(VerifyEmailRequest verifyEmailRequest)
     {
         VerifyEmailStatus verifyEmailStatus = _faultTranslator.Execute(
-            () => _signUpUseCases.VerifyEmail(request?.Email, request?.VerificationCode));
+            () => _signUpUseCases.VerifyEmail(verifyEmailRequest?.Email, verifyEmailRequest?.VerificationCode));
 
         GameFaultFactory.ThrowIfRejected(
             verifyEmailStatus,
             VerifyEmailStatus.Success,
-            VerificationFaultCodes.FromVerifyEmailStatus);
+            VerificationFaultCodeMapper.ToVerifyEmailFaultCode);
     }
 
-    public void ResendVerificationCode(ResendVerificationCodeRequest request)
+    public void ResendVerificationCode(ResendVerificationCodeRequest resendCodeRequest)
     {
         ResendVerificationCodeStatus resendStatus = _faultTranslator.Execute(
-            () => _signUpUseCases.ResendVerificationCode(request?.Email, request?.Language));
+            () => _signUpUseCases.ResendVerificationCode(resendCodeRequest?.Email, resendCodeRequest?.Language));
 
         GameFaultFactory.ThrowIfRejected(
             resendStatus,
             ResendVerificationCodeStatus.Success,
-            VerificationFaultCodes.FromResendStatus);
+            VerificationFaultCodeMapper.ToResendFaultCode);
     }
 
     private static LoginResponse CreateRejectedLoginResponse()

@@ -31,28 +31,30 @@ public sealed class PasswordRecoveryService : IPasswordRecoveryService
         _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator), _logger);
     }
 
-    public void SendRecoveryCode(PasswordRecoveryCodeRequest request)
+    public void SendRecoveryCode(PasswordRecoveryCodeRequest recoveryCodeRequest)
     {
         RecoveryCall<PasswordRecoveryCodeRequest, ResendVerificationCodeStatus> recoveryCall =
-            new RecoveryCall<PasswordRecoveryCodeRequest, ResendVerificationCodeStatus>(request, RequestRecoveryCode);
+            new RecoveryCall<PasswordRecoveryCodeRequest, ResendVerificationCodeStatus>(
+                recoveryCodeRequest,
+                RequestRecoveryCode);
         ResendVerificationCodeStatus sendStatus = _faultTranslator.Execute(recoveryCall.Run);
 
         GameFaultFactory.ThrowIfRejected(
             sendStatus,
             ResendVerificationCodeStatus.Success,
-            VerificationFaultCodes.FromResendStatus);
+            VerificationFaultCodeMapper.ToResendFaultCode);
     }
 
-    public void ResetPassword(PasswordResetRequest request)
+    public void ResetPassword(PasswordResetRequest resetPasswordRequest)
     {
         RecoveryCall<PasswordResetRequest, VerifyEmailStatus> recoveryCall =
-            new RecoveryCall<PasswordResetRequest, VerifyEmailStatus>(request, RequestReset);
+            new RecoveryCall<PasswordResetRequest, VerifyEmailStatus>(resetPasswordRequest, RequestReset);
         VerifyEmailStatus resetStatus = _faultTranslator.Execute(recoveryCall.Run);
 
         GameFaultFactory.ThrowIfRejected(
             resetStatus,
             VerifyEmailStatus.Success,
-            VerificationFaultCodes.FromVerifyEmailStatus);
+            VerificationFaultCodeMapper.ToVerifyEmailFaultCode);
     }
 
     private ResendVerificationCodeStatus RequestRecoveryCode(PasswordRecoveryCodeRequest passwordRecoveryCodeRequest)
