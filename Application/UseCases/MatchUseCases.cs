@@ -57,6 +57,7 @@ public sealed class MatchUseCases : IMatchUseCases
         if (wasStarted)
         {
             _logger.InfoFormat("A match started. MatchCode: {0}. HighestDouble: {1}.", code, dominoSet.HighestDouble);
+            _gameNotifier.NotifyMatchStarting(new MatchStartingNotice(matchState.PlayerIds, code));
             NotifyUpdates(matchState, matchState.PlayerIds, matchState.PlayerIds);
         }
         else

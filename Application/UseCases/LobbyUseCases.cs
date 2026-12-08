@@ -196,11 +196,6 @@ public sealed class LobbyUseCases : ILobbyUseCases
             bool wasStarted = _matchUseCases.StartMatch(lobby.Code, lobby.Roster.GetPlayerIds(), lobby.DominoSet);
             startMatchStatus = wasStarted ? StartMatchStatus.Success : StartMatchStatus.MatchAlreadyStarted;
         }
-
-        if (startMatchStatus == StartMatchStatus.Success)
-        {
-            NotifyMatchStarting(lobby);
-        }
         else
         {
             _logger.InfoFormat("A match start was rejected. PlayerId: {0}. Status: {1}.", playerId, startMatchStatus);
@@ -330,14 +325,6 @@ public sealed class LobbyUseCases : ILobbyUseCases
             _logger.DebugFormat("A player sent a lobby message. PlayerId: {0}.", playerId);
             _gameNotifier.NotifyLobbyMessage(notice);
         }
-    }
-
-    private void NotifyMatchStarting(LobbyState lobby)
-    {
-        MatchStartingNotice notice = new MatchStartingNotice(lobby.Roster.GetPlayerIds(), lobby.Code);
-
-        _logger.InfoFormat("A match is starting. LobbyCode: {0}.", lobby.Code);
-        _gameNotifier.NotifyMatchStarting(notice);
     }
 
     private SendMessageStatus SendPermittedMessage(int playerId, string text, LobbyState lobby)

@@ -809,17 +809,6 @@ public sealed class LobbyUseCasesTests
     }
 
     [Test]
-    public void Test_StartMatch_AllPlayersReady_NotifiesMatchStarting()
-    {
-        CreateReadyLobby();
-
-        _lobbyUseCases.StartMatch(HostPlayerId);
-
-        _gameNotifier.Received(ExpectedCallCount).NotifyMatchStarting(Arg.Is<MatchStartingNotice>(
-            notice => string.Equals(notice.Code, LobbyCode, StringComparison.Ordinal)));
-    }
-
-    [Test]
     public void Test_StartMatch_MatchAlreadyStarted_ReturnsMatchAlreadyStarted()
     {
         CreateReadyLobby();
@@ -830,19 +819,6 @@ public sealed class LobbyUseCasesTests
         StartMatchStatus startStatus = _lobbyUseCases.StartMatch(HostPlayerId);
 
         Assert.That(startStatus, Is.EqualTo(StartMatchStatus.MatchAlreadyStarted));
-    }
-
-    [Test]
-    public void Test_StartMatch_MatchAlreadyStarted_DoesNotNotifyMatchStarting()
-    {
-        CreateReadyLobby();
-        _matchUseCases
-            .StartMatch(Arg.Any<string>(), Arg.Any<IReadOnlyList<int>>(), Arg.Any<DominoSet>())
-            .Returns(false);
-
-        _lobbyUseCases.StartMatch(HostPlayerId);
-
-        _gameNotifier.DidNotReceive().NotifyMatchStarting(Arg.Any<MatchStartingNotice>());
     }
 
     private void CreateLobbyUseCases()
