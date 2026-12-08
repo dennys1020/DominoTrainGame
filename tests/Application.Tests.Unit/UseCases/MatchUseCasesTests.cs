@@ -399,6 +399,45 @@ public sealed class MatchUseCasesTests
     }
 
     [Test]
+    public void Test_StartMatch_NewMatch_NotifiesMatchStartingWithMatchCode()
+    {
+        StartNewMatch();
+
+        MatchStartingNotice startingNotice = FindNotices<MatchStartingNotice>().Single();
+
+        Assert.That(startingNotice.Code, Is.EqualTo(MatchCode));
+    }
+
+    [Test]
+    public void Test_StartMatch_NewMatch_SendsMatchStartingToAllPlayers()
+    {
+        StartNewMatch();
+
+        MatchStartingNotice startingNotice = FindNotices<MatchStartingNotice>().Single();
+
+        Assert.That(startingNotice.RecipientPlayerIds, Is.EqualTo(CreateBlockablePlayerIds()));
+    }
+
+    [Test]
+    public void Test_StartMatch_NewMatch_NotifiesMatchStartingBeforeBoard()
+    {
+        StartNewMatch();
+
+        Received.InOrder(ExpectMatchStartingBeforeBoard);
+    }
+
+    [Test]
+    public void Test_StartMatch_MatchAlreadyStarted_DoesNotNotifyMatchStarting()
+    {
+        _matchUseCases.StartMatch(
+            MatchCode,
+            new List<int> { FirstPlayerId, SecondPlayerId, ThirdPlayerId },
+            DominoSet.DoubleSix);
+
+        _gameNotifier.DidNotReceive().NotifyMatchStarting(Arg.Any<MatchStartingNotice>());
+    }
+
+    [Test]
     public void Test_StartMatch_MatchAlreadyStarted_DoesNotNotifyBoard()
     {
         _matchUseCases.StartMatch(
@@ -1202,6 +1241,19 @@ public sealed class MatchUseCasesTests
         }
 
         return isInTiles;
+    }
+
+    private void StartNewMatch()
+    {
+        _matchRegistry = new MatchRegistry();
+        CreateMatchUseCases();
+        _matchUseCases.StartMatch(MatchCode, CreateBlockablePlayerIds(), DominoSet.DoubleSix);
+    }
+
+    private void ExpectMatchStartingBeforeBoard()
+    {
+        _gameNotifier.NotifyMatchStarting(Arg.Any<MatchStartingNotice>());
+        _gameNotifier.NotifyMatchUpdated(Arg.Any<MatchUpdatedNotice>());
     }
 
     private void StartBlockableMatch()
