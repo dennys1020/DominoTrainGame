@@ -274,17 +274,6 @@ public sealed class FriendUseCasesTests
     }
 
     [Test]
-    public void Test_SendFriendRequest_AddresseeBlocked_ReturnsPlayerBlocked()
-    {
-        _friendshipRepository.GetFriendshipState(PlayerId, FriendPlayerId)
-            .Returns(FriendshipState.Blocked);
-
-        SendFriendRequestStatus sendFriendRequestStatus = _friendUseCases.SendFriendRequest(PlayerId, FriendUsername);
-
-        Assert.That(sendFriendRequestStatus, Is.EqualTo(SendFriendRequestStatus.PlayerBlocked));
-    }
-
-    [Test]
     public void Test_SendFriendRequest_PreviouslyRejected_ReturnsSuccess()
     {
         _friendshipRepository.GetFriendshipState(PlayerId, FriendPlayerId)

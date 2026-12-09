@@ -6,7 +6,7 @@ namespace DominoTrainGame.Server.Application.Ports;
 public interface IPresenceTracker
 {
     /// <summary>
-    /// Checks whether a player has an open social channel.
+    /// Checks whether a player has an open channel with the server.
     /// </summary>
     /// <param name="playerId">The player to check.</param>
     /// <returns><c>true</c> when the player is connected; otherwise, <c>false</c>.</returns>

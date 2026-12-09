@@ -565,9 +565,6 @@ on the train</value>
   <data name="FriendRequestAlreadyExistsMessage" xml:space="preserve">
     <value>There is already a pending friend request with that player.</value>
   </data>
-  <data name="FriendPlayerBlockedMessage" xml:space="preserve">
-    <value>You cannot send a friend request to that player.</value>
-  </data>
   <data name="FriendRequestNotFoundMessage" xml:space="preserve">
     <value>That friend request is no longer available.</value>
   </data>

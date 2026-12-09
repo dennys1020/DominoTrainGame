@@ -39,7 +39,6 @@
       <xs:enumeration value="CannotTargetSelf" />
       <xs:enumeration value="AlreadyFriends" />
       <xs:enumeration value="FriendRequestAlreadyExists" />
-      <xs:enumeration value="PlayerBlocked" />
       <xs:enumeration value="FriendRequestNotFound" />
       <xs:enumeration value="NotFriends" />
       <xs:enumeration value="PlayerOffline" />

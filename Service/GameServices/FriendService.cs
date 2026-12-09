@@ -174,9 +174,6 @@ public sealed class FriendService : IFriendService
             case SendFriendRequestStatus.RequestAlreadyExists:
                 faultCode = GameServiceFaultCode.FriendRequestAlreadyExists;
                 break;
-            case SendFriendRequestStatus.PlayerBlocked:
-                faultCode = GameServiceFaultCode.PlayerBlocked;
-                break;
             default:
                 faultCode = GameServiceFaultCode.InvalidInput;
                 break;

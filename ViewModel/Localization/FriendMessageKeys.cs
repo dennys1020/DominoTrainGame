@@ -9,7 +9,6 @@ public static class FriendMessageKeys
     private const string CannotTargetSelfMessageKey = nameof(UiStrings.FriendCannotTargetSelfMessage);
     private const string AlreadyFriendsMessageKey = nameof(UiStrings.AlreadyFriendsMessage);
     private const string RequestAlreadyExistsMessageKey = nameof(UiStrings.FriendRequestAlreadyExistsMessage);
-    private const string PlayerBlockedMessageKey = nameof(UiStrings.FriendPlayerBlockedMessage);
     private const string RequestNotFoundMessageKey = nameof(UiStrings.FriendRequestNotFoundMessage);
     private const string ServerErrorMessageKey = nameof(UiStrings.FriendServerErrorMessage);
 
@@ -59,9 +58,6 @@ public static class FriendMessageKeys
                 break;
             case FriendActionResult.RequestAlreadyExists:
                 messageKey = RequestAlreadyExistsMessageKey;
-                break;
-            case FriendActionResult.PlayerBlocked:
-                messageKey = PlayerBlockedMessageKey;
                 break;
             case FriendActionResult.RequestNotFound:
                 messageKey = RequestNotFoundMessageKey;

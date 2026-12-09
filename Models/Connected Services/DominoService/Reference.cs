@@ -108,82 +108,79 @@ namespace DominoTrainGame.Client.Models.DominoService {
         FriendRequestAlreadyExists = 14,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        PlayerBlocked = 15,
+        FriendRequestNotFound = 15,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        FriendRequestNotFound = 16,
+        NotFriends = 16,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        NotFriends = 17,
+        PlayerOffline = 17,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        PlayerOffline = 18,
+        ChatBlocked = 18,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        ChatBlocked = 19,
+        PlayerBanned = 19,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        PlayerBanned = 20,
+        MatchNotFound = 20,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        MatchNotFound = 21,
+        NotYourTurn = 21,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        NotYourTurn = 22,
+        TileNotInHand = 22,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        TileNotInHand = 23,
+        TileDoesNotMatch = 23,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        TileDoesNotMatch = 24,
+        TrainNotAvailable = 24,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        TrainNotAvailable = 25,
+        BoneyardEmpty = 25,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        BoneyardEmpty = 26,
+        AlreadyDrawn = 26,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        AlreadyDrawn = 27,
+        MustDrawFirst = 27,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        MustDrawFirst = 28,
+        MatchAlreadyStarted = 28,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        MatchAlreadyStarted = 29,
+        MustSatisfyDouble = 29,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        MustSatisfyDouble = 30,
+        GuestNotAllowed = 30,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        GuestNotAllowed = 31,
+        EmailUnavailable = 31,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        EmailUnavailable = 32,
+        VerificationNotFound = 32,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        VerificationNotFound = 33,
+        InvalidVerificationCode = 33,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        InvalidVerificationCode = 34,
+        VerificationCodeExpired = 34,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        VerificationCodeExpired = 35,
+        TooManyVerificationAttempts = 35,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        TooManyVerificationAttempts = 36,
+        AccountAlreadyExists = 36,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        AccountAlreadyExists = 37,
+        ResendTooSoon = 37,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        ResendTooSoon = 38,
+        UsernameAlreadyTaken = 38,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        UsernameAlreadyTaken = 39,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        AvatarStorageUnavailable = 40,
+        AvatarStorageUnavailable = 39,
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]

@@ -5,6 +5,5 @@ public enum FriendshipState
     None,
     Pending,
     Accepted,
-    Rejected,
-    Blocked
+    Rejected
 }

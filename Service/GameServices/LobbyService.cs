@@ -53,7 +53,7 @@ public sealed class LobbyService : ILobbyService
     public LobbyResponse CreateLobby()
     {
         PlayerIdentity caller = _lobbySessionManager.ResolveCaller();
-        LobbyOutcome<CreateLobbyStatus> lobbyCreation = _faultTranslator.Execute(
+        LobbyOutcome<CreateLobbyStatus> lobbyCreation = _faultTranslator.ExecuteRejectingInvalidInputAs(
             () => _lobbyUseCases.CreateLobby(caller),
             GameServiceFaultCode.InvalidLobbyRequest);
 
@@ -65,7 +65,7 @@ public sealed class LobbyService : ILobbyService
     public LobbyResponse JoinLobby(JoinLobbyRequest joinLobbyRequest)
     {
         PlayerIdentity caller = _lobbySessionManager.ResolveCaller();
-        LobbyOutcome<JoinLobbyStatus> lobbyJoin = _faultTranslator.Execute(
+        LobbyOutcome<JoinLobbyStatus> lobbyJoin = _faultTranslator.ExecuteRejectingInvalidInputAs(
             () => _lobbyUseCases.JoinLobby(caller, joinLobbyRequest?.Code),
             GameServiceFaultCode.InvalidLobbyRequest);
 
@@ -122,7 +122,7 @@ public sealed class LobbyService : ILobbyService
     public void StartMatch()
     {
         PlayerIdentity caller = _lobbySessionManager.ResolveCaller();
-        StartMatchStatus startMatchStatus = _faultTranslator.Execute(
+        StartMatchStatus startMatchStatus = _faultTranslator.ExecuteRejectingInvalidInputAs(
             () => _lobbyUseCases.StartMatch(caller.PlayerId),
             GameServiceFaultCode.InvalidLobbyRequest);
 

@@ -565,9 +565,6 @@ en el tren</value>
   <data name="FriendRequestAlreadyExistsMessage" xml:space="preserve">
     <value>Ya hay una solicitud de amistad pendiente con ese jugador.</value>
   </data>
-  <data name="FriendPlayerBlockedMessage" xml:space="preserve">
-    <value>No puedes enviar una solicitud de amistad a ese jugador.</value>
-  </data>
   <data name="FriendRequestNotFoundMessage" xml:space="preserve">
     <value>Esa solicitud de amistad ya no está disponible.</value>
   </data>

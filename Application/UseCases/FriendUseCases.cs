@@ -134,9 +134,6 @@ public sealed class FriendUseCases : IFriendUseCases
             case FriendshipState.Pending:
                 sendFriendRequestStatus = SendFriendRequestStatus.RequestAlreadyExists;
                 break;
-            case FriendshipState.Blocked:
-                sendFriendRequestStatus = SendFriendRequestStatus.PlayerBlocked;
-                break;
             default:
                 sendFriendRequestStatus = SendFriendRequestStatus.Success;
                 break;
