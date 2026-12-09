@@ -6,6 +6,5 @@ public enum SendFriendRequestStatus
     PlayerNotFound,
     CannotTargetSelf,
     AlreadyFriends,
-    RequestAlreadyExists,
-    PlayerBlocked
+    RequestAlreadyExists
 }

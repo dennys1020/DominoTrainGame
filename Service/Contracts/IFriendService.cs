@@ -81,7 +81,6 @@ public interface IFriendService
     /// <see cref="GameServiceFaultCode.CannotTargetSelf"/> when the username belongs to the sender,
     /// <see cref="GameServiceFaultCode.AlreadyFriends"/> when the players are already friends,
     /// <see cref="GameServiceFaultCode.FriendRequestAlreadyExists"/> when a request between them is pending,
-    /// <see cref="GameServiceFaultCode.PlayerBlocked"/> when one player blocked the other,
     /// <see cref="GameServiceFaultCode.SessionNotFound"/> when the channel has no connected player,
     /// <see cref="GameServiceFaultCode.GuestNotAllowed"/> when the player is a guest, or
     /// <see cref="GameServiceFaultCode.DatabaseUnavailable"/> when the database cannot be reached.

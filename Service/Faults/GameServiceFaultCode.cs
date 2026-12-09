@@ -51,9 +51,6 @@ public enum GameServiceFaultCode
     FriendRequestAlreadyExists,
 
     [EnumMember]
-    PlayerBlocked,
-
-    [EnumMember]
     FriendRequestNotFound,
 
     [EnumMember]

@@ -17,7 +17,6 @@ public sealed class FriendMessageKeysTests
     [TestCase(FriendActionResult.CannotTargetSelf, nameof(UiStrings.FriendCannotTargetSelfMessage))]
     [TestCase(FriendActionResult.AlreadyFriends, nameof(UiStrings.AlreadyFriendsMessage))]
     [TestCase(FriendActionResult.RequestAlreadyExists, nameof(UiStrings.FriendRequestAlreadyExistsMessage))]
-    [TestCase(FriendActionResult.PlayerBlocked, nameof(UiStrings.FriendPlayerBlockedMessage))]
     [TestCase(FriendActionResult.RequestNotFound, nameof(UiStrings.FriendRequestNotFoundMessage))]
     [TestCase(FriendActionResult.NotFriends, nameof(UiStrings.NotFriendsMessage))]
     [TestCase(FriendActionResult.ServerError, nameof(UiStrings.FriendServerErrorMessage))]

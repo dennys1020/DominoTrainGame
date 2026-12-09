@@ -16,7 +16,6 @@ public sealed class FriendshipRepository : IFriendshipRepository
     private const int PendingStatusId = 1;
     private const int AcceptedStatusId = 2;
     private const int RejectedStatusId = 3;
-    private const int BlockedStatusId = 4;
     private const int MaximumSearchResults = 10;
 
     private static readonly ILog _logger;
@@ -338,9 +337,6 @@ public sealed class FriendshipRepository : IFriendshipRepository
                 break;
             case RejectedStatusId:
                 state = FriendshipState.Rejected;
-                break;
-            case BlockedStatusId:
-                state = FriendshipState.Blocked;
                 break;
             default:
                 state = FriendshipState.None;

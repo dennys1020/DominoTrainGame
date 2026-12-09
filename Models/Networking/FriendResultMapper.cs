@@ -87,9 +87,6 @@ internal static class FriendResultMapper
             case GameServiceFaultCode.FriendRequestAlreadyExists:
                 friendActionResult = FriendActionResult.RequestAlreadyExists;
                 break;
-            case GameServiceFaultCode.PlayerBlocked:
-                friendActionResult = FriendActionResult.PlayerBlocked;
-                break;
             case GameServiceFaultCode.FriendRequestNotFound:
                 friendActionResult = FriendActionResult.RequestNotFound;
                 break;

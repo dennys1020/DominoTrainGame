@@ -105,7 +105,7 @@ internal static class GameServiceFactory
             friendshipRepository,
             gameNotifier);
 
-        SessionTokenRegistry sessionTokens = new SessionTokenRegistry(clock);
+        SessionTokenRegistry sessionTokens = new SessionTokenRegistry(clock, lobbySessions);
         PlayerSessionManager<IGameClientCallback> lobbySessionManager =
             new PlayerSessionManager<IGameClientCallback>(lobbySessions, sessionTokens);
         PlayerSessionManager<ISocialClientCallback> socialSessionManager =

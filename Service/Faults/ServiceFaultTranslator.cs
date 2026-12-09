@@ -40,11 +40,13 @@ public sealed class ServiceFaultTranslator
 
     public TResult Execute<TResult>(Func<TResult> operation)
     {
-        TResult result = Execute(operation, GameServiceFaultCode.InvalidInput);
+        TResult result = ExecuteRejectingInvalidInputAs(operation, GameServiceFaultCode.InvalidInput);
         return result;
     }
 
-    public TResult Execute<TResult>(Func<TResult> operation, GameServiceFaultCode invalidInputFaultCode)
+    public TResult ExecuteRejectingInvalidInputAs<TResult>(
+        Func<TResult> operation,
+        GameServiceFaultCode invalidInputFaultCode)
     {
         ArgumentGuard.ThrowIfNull(operation, nameof(operation), _logger);
 

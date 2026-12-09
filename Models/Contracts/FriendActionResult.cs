@@ -8,7 +8,6 @@ public enum FriendActionResult
     CannotTargetSelf,
     AlreadyFriends,
     RequestAlreadyExists,
-    PlayerBlocked,
     RequestNotFound,
     NotFriends,
     SessionNotFound,

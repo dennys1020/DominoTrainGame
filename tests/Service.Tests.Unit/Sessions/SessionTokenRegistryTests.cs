@@ -2,6 +2,7 @@ using System;
 using NSubstitute;
 using NUnit.Framework;
 using DominoTrainGame.Server.Application.Domain;
+using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Service.Sessions;
 using DominoTrainGame.Shared.Time;
 
@@ -31,6 +32,7 @@ public sealed class SessionTokenRegistryTests
     private static readonly DateTime _issuedAt;
 
     private IClock _clock;
+    private IPresenceTracker _connectedPlayers;
     private SessionTokenRegistry _sessionTokens;
     private PlayerIdentity _player;
     private string _sessionToken;
@@ -45,6 +47,7 @@ public sealed class SessionTokenRegistryTests
     {
         _clock = Substitute.For<IClock>();
         _clock.UtcNow.Returns(_issuedAt);
+        _connectedPlayers = Substitute.For<IPresenceTracker>();
         _player = new PlayerIdentity(PlayerId, PlayerUsername);
 
         CreateSessionTokenRegistry();
@@ -55,6 +58,14 @@ public sealed class SessionTokenRegistryTests
     public void Test_Constructor_NullClock_ThrowsArgumentNullException()
     {
         _clock = null;
+
+        Assert.Throws<ArgumentNullException>(CreateSessionTokenRegistry);
+    }
+
+    [Test]
+    public void Test_Constructor_NullConnectedPlayers_ThrowsArgumentNullException()
+    {
+        _connectedPlayers = null;
 
         Assert.Throws<ArgumentNullException>(CreateSessionTokenRegistry);
     }
@@ -199,6 +210,42 @@ public sealed class SessionTokenRegistryTests
     }
 
     [Test]
+    public void Test_Issue_ExpiredTokenOfDisconnectedPlayer_ForgetsToken()
+    {
+        MoveClockTo(TokenLifetimeMinutes);
+        IssueOtherPlayerToken();
+        _sessionTokens.Renew(_sessionToken);
+
+        PlayerIdentity player = _sessionTokens.Resolve(_sessionToken);
+
+        Assert.That(player.IsEmpty, Is.True);
+    }
+
+    [Test]
+    public void Test_Issue_ExpiredTokenOfConnectedPlayer_KeepsToken()
+    {
+        _connectedPlayers.IsOnline(PlayerId).Returns(true);
+        MoveClockTo(TokenLifetimeMinutes);
+        IssueOtherPlayerToken();
+        _sessionTokens.Renew(_sessionToken);
+
+        PlayerIdentity player = _sessionTokens.Resolve(_sessionToken);
+
+        Assert.That(player.PlayerId, Is.EqualTo(PlayerId));
+    }
+
+    [Test]
+    public void Test_Issue_ActiveTokenOfDisconnectedPlayer_KeepsToken()
+    {
+        MoveClockTo(MinutesBeforeExpiration);
+        IssueOtherPlayerToken();
+
+        PlayerIdentity player = _sessionTokens.Resolve(_sessionToken);
+
+        Assert.That(player.PlayerId, Is.EqualTo(PlayerId));
+    }
+
+    [Test]
     public void Test_Renew_UnknownToken_DoesNotIssueToken()
     {
         _sessionTokens.Renew(UnknownToken);
@@ -269,7 +316,12 @@ public sealed class SessionTokenRegistryTests
 
     private void CreateSessionTokenRegistry()
     {
-        _sessionTokens = new SessionTokenRegistry(_clock);
+        _sessionTokens = new SessionTokenRegistry(_clock, _connectedPlayers);
+    }
+
+    private void IssueOtherPlayerToken()
+    {
+        _sessionTokens.Issue(new PlayerIdentity(OtherPlayerId, OtherPlayerUsername));
     }
 
     private void IssueArrangedToken()

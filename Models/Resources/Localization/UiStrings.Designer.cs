@@ -457,15 +457,6 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No puedes enviar una solicitud de amistad a ese jugador..
-        /// </summary>
-        public static string FriendPlayerBlockedMessage {
-            get {
-                return ResourceManager.GetString("FriendPlayerBlockedMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to No existe un jugador registrado con ese nombre de usuario..
         /// </summary>
         public static string FriendPlayerNotFoundMessage {

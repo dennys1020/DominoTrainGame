@@ -4,6 +4,7 @@ using NSubstitute;
 using NUnit.Framework;
 using NUnit.Framework.Constraints;
 using DominoTrainGame.Server.Application.Domain;
+using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Service.Faults;
 using DominoTrainGame.Server.Service.Sessions;
 using DominoTrainGame.Shared.Time;
@@ -42,7 +43,7 @@ public sealed class TokenCallerResolverTests
     {
         _clock = Substitute.For<IClock>();
         _clock.UtcNow.Returns(_issuedAt);
-        _sessionTokens = new SessionTokenRegistry(_clock);
+        _sessionTokens = new SessionTokenRegistry(_clock, Substitute.For<IPresenceTracker>());
         _sessionToken = _sessionTokens.Issue(new PlayerIdentity(PlayerId, PlayerUsername));
     }
 

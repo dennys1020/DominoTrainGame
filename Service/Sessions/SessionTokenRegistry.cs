@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
+using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Time;
 
@@ -16,6 +17,7 @@ public sealed class SessionTokenRegistry
     private static readonly ITraceLog _logger;
 
     private readonly IClock _clock;
+    private readonly IPresenceTracker _connectedPlayers;
     private readonly Dictionary<string, IssuedSession> _sessionsByToken;
     private readonly Dictionary<int, string> _tokensByPlayerId;
     private readonly object _sessionsLock;
@@ -25,9 +27,10 @@ public sealed class SessionTokenRegistry
         _logger = TraceLogManager.GetLogger(typeof(SessionTokenRegistry));
     }
 
-    public SessionTokenRegistry(IClock clock)
+    public SessionTokenRegistry(IClock clock, IPresenceTracker connectedPlayers)
     {
         _clock = ArgumentGuard.NotNull(clock, nameof(clock), _logger);
+        _connectedPlayers = ArgumentGuard.NotNull(connectedPlayers, nameof(connectedPlayers), _logger);
         _sessionsByToken = new Dictionary<string, IssuedSession>(StringComparer.Ordinal);
         _tokensByPlayerId = new Dictionary<int, string>();
         _sessionsLock = new object();
@@ -41,6 +44,7 @@ public sealed class SessionTokenRegistry
 
         lock (_sessionsLock)
         {
+            ForgetAbandonedSessions();
             ForgetPlayerToken(player.PlayerId);
             StoreRenewedSession(token, player);
             _tokensByPlayerId[player.PlayerId] = token;
@@ -128,6 +132,30 @@ public sealed class SessionTokenRegistry
         bool isActive = _sessionsByToken.ContainsKey(token)
             && _sessionsByToken[token].ExpiresAtUtc > _clock.UtcNow;
         return isActive;
+    }
+
+    private bool IsAbandoned(int playerId, string token)
+    {
+        bool isAbandoned = !IsActive(token) && !_connectedPlayers.IsOnline(playerId);
+        return isAbandoned;
+    }
+
+    private void ForgetAbandonedSessions()
+    {
+        List<int> abandonedPlayerIds = new List<int>();
+
+        foreach (KeyValuePair<int, string> playerToken in _tokensByPlayerId)
+        {
+            if (IsAbandoned(playerToken.Key, playerToken.Value))
+            {
+                abandonedPlayerIds.Add(playerToken.Key);
+            }
+        }
+
+        foreach (int abandonedPlayerId in abandonedPlayerIds)
+        {
+            ForgetPlayerToken(abandonedPlayerId);
+        }
     }
 
     private void ForgetPlayerToken(int playerId)

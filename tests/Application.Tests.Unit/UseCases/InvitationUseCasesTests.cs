@@ -316,16 +316,6 @@ public sealed class InvitationUseCasesTests
     }
 
     [Test]
-    public void Test_InviteFriend_BlockedFriendship_ReturnsNotFriends()
-    {
-        _friendshipRepository.GetFriendshipState(InviterPlayerId, FriendPlayerId).Returns(FriendshipState.Blocked);
-
-        InviteFriendStatus inviteFriendStatus = _invitationUseCases.InviteFriend(_inviter, FriendUsername);
-
-        Assert.That(inviteFriendStatus, Is.EqualTo(InviteFriendStatus.NotFriends));
-    }
-
-    [Test]
     public void Test_InviteFriend_PendingFriendship_DoesNotNotify()
     {
         _friendshipRepository.GetFriendshipState(InviterPlayerId, FriendPlayerId).Returns(FriendshipState.Pending);

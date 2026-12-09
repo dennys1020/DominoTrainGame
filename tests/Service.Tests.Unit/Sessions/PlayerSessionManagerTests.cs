@@ -48,7 +48,7 @@ public sealed class PlayerSessionManagerTests
         _clock = Substitute.For<IClock>();
         _clock.UtcNow.Returns(_issuedAt);
         _sessions = new PlayerSessionRegistry<ISocialClientCallback>();
-        _sessionTokens = new SessionTokenRegistry(_clock);
+        _sessionTokens = new SessionTokenRegistry(_clock, _sessions);
         _player = new PlayerIdentity(PlayerId, PlayerUsername);
 
         CreateSessionManager();
