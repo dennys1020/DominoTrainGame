@@ -188,11 +188,12 @@ public sealed class ClientSession
     {
         get
         {
-            IReadOnlyDictionary<int, string> matchUsernames;
+            Dictionary<int, string> matchUsernames;
 
             lock (_sessionLock)
             {
                 matchUsernames = new Dictionary<int, string>(_matchUsernamesById);
+                AddLobbyUsernames(matchUsernames);
             }
 
             return matchUsernames;
@@ -303,11 +304,7 @@ public sealed class ClientSession
         {
             _currentMatchCode = matchCode ?? string.Empty;
             ResetMatchHistory();
-
-            foreach (LobbyPlayerResult player in _currentLobby.Players)
-            {
-                _matchUsernamesById[player.PlayerId] = player.Username;
-            }
+            AddLobbyUsernames(_matchUsernamesById);
         }
     }
 
@@ -415,6 +412,14 @@ public sealed class ClientSession
         }
 
         return reconnectionPlan;
+    }
+
+    private void AddLobbyUsernames(Dictionary<int, string> usernamesById)
+    {
+        foreach (LobbyPlayerResult player in _currentLobby.Players)
+        {
+            usernamesById[player.PlayerId] = player.Username;
+        }
     }
 
     private void ResetMatchHistory()
