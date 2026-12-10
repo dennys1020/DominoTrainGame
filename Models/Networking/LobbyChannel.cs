@@ -1,5 +1,4 @@
 using System;
-using System.ServiceModel;
 using System.Threading;
 using System.Threading.Tasks;
 using log4net.Ext.Trace;
@@ -22,6 +21,7 @@ public sealed class LobbyChannel
     private static readonly TimeSpan _reconnectDelay;
     private static readonly TimeSpan _reconnectWindow;
     private static readonly ServiceFailureMapping<LobbyActionResult> _lobbyFailures;
+    private static readonly ServiceFailureMapping<ReconnectResult> _reconnectFailures;
 
     private readonly IGameConnectionFactory _connectionFactory;
     private readonly ClientSession _session;
@@ -41,6 +41,11 @@ public sealed class LobbyChannel
             FaultCodeMapper.MapLobbyFault,
             LobbyActionResult.ServerError,
             LobbyActionResult.ServerUnavailable);
+        _reconnectFailures = new ServiceFailureMapping<ReconnectResult>(
+            RemoteOperation.Lobby,
+            MapReconnectFault,
+            ReconnectResult.Rejected,
+            ReconnectResult.Unavailable);
     }
 
     public LobbyChannel(
@@ -117,22 +122,7 @@ public sealed class LobbyChannel
 
     private static void SendLogOut(LobbyServiceClient lobbyClient)
     {
-        try
-        {
-            lobbyClient.LogOut();
-        }
-        catch (TimeoutException exception)
-        {
-            _logger.Warn("The logout notice did not reach the server before the timeout.", exception);
-        }
-        catch (CommunicationException exception)
-        {
-            _logger.Warn("The logout notice could not reach the server because of a communication error.", exception);
-        }
-        catch (ObjectDisposedException exception)
-        {
-            _logger.Warn("The logout notice was not sent because the lobby channel was already closed.", exception);
-        }
+        RemoteCallGuard.Execute(lobbyClient.LogOut, RemoteOperation.Lobby);
     }
 
     private async Task<TResult> InvokeAsync<TResult>(
@@ -328,49 +318,29 @@ public sealed class LobbyChannel
         }
     }
 
-    private async Task<ReconnectResult> TryReconnectOnceAsync()
+    private Task<ReconnectResult> TryReconnectOnceAsync()
     {
-        ReconnectResult reconnectResult = ReconnectResult.Unavailable;
         string sessionToken = _session.SessionToken;
+        Task<ReconnectResult> reconnectTask = RemoteCallGuard.ExecuteAsync(
+            () => RemoteCallGuard.CompleteCommandAsync(OpenAsync(sessionToken), ReconnectResult.Connected),
+            _reconnectFailures,
+            RemoteCallGuard.KeepStatus<ReconnectResult>);
 
-        try
-        {
-            await OpenAsync(sessionToken).ConfigureAwait(false);
-            reconnectResult = ReconnectResult.Connected;
-        }
-        catch (FaultException<GameServiceFault> exception)
-        {
-            _logger.WarnFormat("The server rejected the reconnection. FaultCode: {0}.", exception.Detail.Code);
+        return reconnectTask;
+    }
 
-            bool isTokenRejected = exception.Detail.Code == GameServiceFaultCode.InvalidSessionToken;
-            reconnectResult = isTokenRejected ? ReconnectResult.Rejected : ReconnectResult.Unavailable;
-        }
-        catch (FaultException exception)
-        {
-            _logger.Error("The server reported an undeclared fault while reconnecting.", exception);
-        }
-        catch (TimeoutException exception)
-        {
-            _logger.Warn("A reconnection attempt did not finish before the configured timeout.", exception);
-        }
-        catch (CommunicationException exception)
-        {
-            _logger.Warn("A reconnection attempt could not reach the server.", exception);
-        }
-        catch (InvalidOperationException exception)
-        {
-            _logger.Error("The lobby endpoint is missing or invalid in App.config.", exception);
-            reconnectResult = ReconnectResult.Failed;
-        }
-
-        return reconnectResult;
+    private static ReconnectResult MapReconnectFault(GameServiceFaultCode faultCode)
+    {
+        ReconnectResult result = faultCode == GameServiceFaultCode.InvalidSessionToken
+            ? ReconnectResult.Rejected
+            : ReconnectResult.Unavailable;
+        return result;
     }
 
     private enum ReconnectResult
     {
         Connected,
         Rejected,
-        Unavailable,
-        Failed
+        Unavailable
     }
 }

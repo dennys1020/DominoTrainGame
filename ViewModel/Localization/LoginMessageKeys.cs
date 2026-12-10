@@ -10,6 +10,7 @@ public static class LoginMessageKeys
     private const string InvalidCredentialsMessageKey = nameof(UiStrings.InvalidCredentialsMessage);
     private const string LoginFailedMessageKey = nameof(UiStrings.LoginFailedMessage);
     private const string LoginSystemErrorMessageKey = nameof(UiStrings.LoginSystemErrorMessage);
+    private const string ConnectionCheckFailedMessageKey = nameof(UiStrings.ConnectionCheckFailedMessage);
     private const string AlreadyConnectedMessageKey = nameof(UiStrings.AlreadyConnectedMessage);
     private const string GuestLoginUnavailableMessageKey = nameof(UiStrings.GuestLoginUnavailableMessage);
 
@@ -81,7 +82,7 @@ public static class LoginMessageKeys
                 messageKey = LocalizationViewModel.DatabaseErrorMessageKey;
                 break;
             default:
-                messageKey = LoginSystemErrorMessageKey;
+                messageKey = ConnectionCheckFailedMessageKey;
                 break;
         }
 

@@ -895,4 +895,7 @@ en el tren</value>
   <data name="PasswordChangedMessage" xml:space="preserve">
     <value>Tu contraseña se cambió. Ya puedes iniciar sesión.</value>
   </data>
+  <data name="ConnectionCheckFailedMessage" xml:space="preserve">
+    <value>No se pudo comprobar la conexión con el servidor. Verifica tu conexión e inténtalo de nuevo.</value>
+  </data>
 </root>

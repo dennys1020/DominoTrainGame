@@ -54,6 +54,41 @@ internal static class RemoteCallGuard
         return execution;
     }
 
+    public static void Execute(Action call, RemoteOperation operation)
+    {
+        ArgumentGuard.ThrowIfNull(call, nameof(call), _logger);
+
+        try
+        {
+            call();
+        }
+        catch (FaultException exception)
+        {
+            _logger.Error(CreateLogMessage(UndeclaredFaultMessageFormat, operation), exception);
+        }
+        catch (TimeoutException exception)
+        {
+            _logger.Error(CreateLogMessage(TimeoutMessageFormat, operation), exception);
+        }
+        catch (SecurityNegotiationException exception)
+        {
+            _logger.Error(CreateLogMessage(SecureChannelMessageFormat, operation), exception);
+        }
+        catch (CommunicationException exception)
+        {
+            string messageFormat = SelectCommunicationMessageFormat(exception);
+            _logger.Error(CreateLogMessage(messageFormat, operation), exception);
+        }
+        catch (ObjectDisposedException exception)
+        {
+            _logger.Error(CreateLogMessage(DisposedChannelMessageFormat, operation), exception);
+        }
+        catch (InvalidOperationException exception)
+        {
+            _logger.Error(CreateLogMessage(InvalidEndpointMessageFormat, operation), exception);
+        }
+    }
+
     public static Task<TResult> ExecuteAsync<TStatus, TResult>(
         Func<Task<TResult>> call,
         ServiceFailureMapping<TStatus> failures,
