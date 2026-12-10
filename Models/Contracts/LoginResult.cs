@@ -9,5 +9,6 @@ public enum LoginResult
     AlreadyConnected,
     ServerError,
     ServerUnavailable,
-    GuestUnavailable
+    GuestUnavailable,
+    SessionExpired
 }

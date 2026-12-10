@@ -37,6 +37,10 @@ internal static class FaultCodeMapper
             case GameServiceFaultCode.AlreadyConnected:
                 loginResult = LoginResult.AlreadyConnected;
                 break;
+            case GameServiceFaultCode.SessionNotFound:
+            case GameServiceFaultCode.InvalidSessionToken:
+                loginResult = LoginResult.SessionExpired;
+                break;
             default:
                 loginResult = LoginResult.ServerError;
                 break;

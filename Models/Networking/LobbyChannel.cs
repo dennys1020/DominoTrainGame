@@ -360,7 +360,7 @@ public sealed class LobbyChannel
         catch (InvalidOperationException exception)
         {
             _logger.Error("The lobby endpoint is missing or invalid in App.config.", exception);
-            reconnectResult = ReconnectResult.Rejected;
+            reconnectResult = ReconnectResult.Failed;
         }
 
         return reconnectResult;
@@ -370,6 +370,7 @@ public sealed class LobbyChannel
     {
         Connected,
         Rejected,
-        Unavailable
+        Unavailable,
+        Failed
     }
 }

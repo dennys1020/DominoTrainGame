@@ -28,6 +28,7 @@ public sealed class LoginMessageKeysTests
     [TestCase(LoginResult.ServerUnavailable, nameof(UiStrings.ServerUnavailableMessage))]
     [TestCase(LoginResult.DatabaseUnavailable, nameof(UiStrings.DatabaseErrorMessage))]
     [TestCase(LoginResult.ServerError, nameof(UiStrings.LoginSystemErrorMessage))]
+    [TestCase(LoginResult.SessionExpired, nameof(UiStrings.LobbySessionExpiredMessage))]
     public void Test_GetResultMessageKey_LoginResult_ReturnsMatchingKey(LoginResult result, string expectedMessageKey)
     {
         string messageKey = LoginMessageKeys.GetResultMessageKey(result);

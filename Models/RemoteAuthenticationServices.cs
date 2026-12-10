@@ -299,6 +299,9 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
         {
             _session.Store(loginResponse.PlayerId, loginResponse.SessionToken, callerContext);
             _session.StoreUsername(loginResponse.Username);
+            _logger.InfoFormat(
+                "The credentials were accepted. Opening the lobby channel. PlayerId: {0}.",
+                loginResponse.PlayerId);
             await _lobbyChannel.OpenAsync(loginResponse.SessionToken).ConfigureAwait(false);
         }
 
