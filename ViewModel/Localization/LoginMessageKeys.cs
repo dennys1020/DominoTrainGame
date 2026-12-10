@@ -57,6 +57,9 @@ public static class LoginMessageKeys
             case LoginResult.DatabaseUnavailable:
                 messageKey = LocalizationViewModel.DatabaseErrorMessageKey;
                 break;
+            case LoginResult.SessionExpired:
+                messageKey = LocalizationViewModel.SessionExpiredMessageKey;
+                break;
             default:
                 messageKey = LoginSystemErrorMessageKey;
                 break;

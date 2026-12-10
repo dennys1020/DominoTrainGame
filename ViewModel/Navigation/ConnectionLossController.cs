@@ -55,11 +55,34 @@ public sealed class ConnectionLossController
         }
     }
 
+    private static void LogConnectionState(ConnectionState state, bool hasWindowService)
+    {
+        bool hasConnectionEnded = state != ConnectionState.Reconnecting && state != ConnectionState.Reconnected;
+
+        if (!hasWindowService)
+        {
+            _logger.WarnFormat(
+                "The connection state changed but no window is attached to show it. State: {0}.",
+                state);
+        }
+        else if (hasConnectionEnded)
+        {
+            _logger.WarnFormat("The session with the server ended and the player returns to login. State: {0}.", state);
+        }
+        else
+        {
+            _logger.InfoFormat("The connection state changed. State: {0}.", state);
+        }
+    }
+
     private void HandleConnectionStateChanged(object sender, ConnectionStateChangedEventArgs eventArgs)
     {
         IWindowService windowService = _windowService;
+        bool hasWindowService = windowService != null;
 
-        if (windowService != null)
+        LogConnectionState(eventArgs.State, hasWindowService);
+
+        if (hasWindowService)
         {
             ShowConnectionState(windowService, eventArgs.State);
         }
