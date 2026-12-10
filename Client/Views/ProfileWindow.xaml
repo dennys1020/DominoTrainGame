@@ -3,6 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:strings="clr-namespace:DominoTrainGame.Client.Models.Resources.Localization;assembly=Models"
     xmlns:controls="clr-namespace:DominoTrainGame.Client.View.Views.Controls"
+    xmlns:behaviors="clr-namespace:DominoTrainGame.Client.View.Behaviors"
     x:Class="DominoTrainGame.Client.View.Views.ProfileWindow"
     Title="{Binding [ProfileLabel], Source={StaticResource Localization}}"
     WindowStartupLocation="CenterOwner"
@@ -20,17 +21,15 @@
             <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
             <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         </Style>
-        <Style x:Key="ProfileTextBoxStyle" TargetType="TextBox">
+        <Style x:Key="ProfileInputStyle" TargetType="Control">
             <Setter Property="FontFamily" Value="Consolas" />
             <Setter Property="FontSize" Value="16" />
             <Setter Property="Padding" Value="12,0" />
             <Setter Property="Background" Value="{StaticResource FrostBrush}" />
             <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
-            <Setter Property="CaretBrush" Value="{StaticResource InkBrush}" />
-            <Setter Property="SelectionBrush" Value="{StaticResource MintBrush}" />
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="TextBox">
+                    <ControlTemplate TargetType="Control">
                         <Border
                             x:Name="FrameBorder"
                             Background="{TemplateBinding Background}"
@@ -47,11 +46,19 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+        <Style x:Key="ProfileTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource ProfileInputStyle}">
+            <Setter Property="CaretBrush" Value="{StaticResource InkBrush}" />
+            <Setter Property="SelectionBrush" Value="{StaticResource MintBrush}" />
             <Style.Triggers>
                 <Trigger Property="IsReadOnly" Value="True">
                     <Setter Property="Background" Value="{StaticResource MistBrush}" />
                 </Trigger>
             </Style.Triggers>
+        </Style>
+        <Style x:Key="ProfilePasswordBoxStyle" TargetType="PasswordBox" BasedOn="{StaticResource ProfileInputStyle}">
+            <Setter Property="CaretBrush" Value="{StaticResource InkBrush}" />
+            <Setter Property="SelectionBrush" Value="{StaticResource MintBrush}" />
         </Style>
         <Style x:Key="ProfileBiographyTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource ProfileTextBoxStyle}">
             <Setter Property="FontSize" Value="15" />
@@ -134,6 +141,10 @@
         </Style>
         <Style x:Key="ProfilePrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource ProfileButtonStyle}">
             <Setter Property="Background" Value="{StaticResource InkBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource GlacierBrush}" />
+        </Style>
+        <Style x:Key="ProfileDangerButtonStyle" TargetType="Button" BasedOn="{StaticResource ProfileButtonStyle}">
+            <Setter Property="Background" Value="{StaticResource DangerBrush}" />
             <Setter Property="Foreground" Value="{StaticResource GlacierBrush}" />
         </Style>
         <Style x:Key="ProfileIconButtonStyle" TargetType="Button">
@@ -383,6 +394,8 @@
                                                 <RowDefinition Height="44" />
                                                 <RowDefinition Height="16" />
                                                 <RowDefinition Height="44" />
+                                                <RowDefinition Height="16" />
+                                                <RowDefinition Height="44" />
                                             </Grid.RowDefinitions>
                                             <TextBlock
                                                 Text="{Binding [InstagramLabel],
@@ -423,6 +436,39 @@
                                                 Text="{Binding XUsername}"
                                                 Visibility="{Binding IsViewing,
                                                     Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            <Grid
+                                                Grid.Row="4"
+                                                Grid.ColumnSpan="2"
+                                                Visibility="{Binding IsEditing,
+                                                    Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="150" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="12" />
+                                                    <ColumnDefinition Width="220" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock
+                                                    Text="{Binding [PasswordLabel],
+                                                        Source={StaticResource Localization}}"
+                                                    Style="{StaticResource ProfileLabelStyle}"
+                                                    FontSize="9"
+                                                    VerticalAlignment="Center"
+                                                    Visibility="{Binding IsDeletionPasswordVisible,
+                                                        Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                                <PasswordBox
+                                                    Grid.Column="1"
+                                                    behaviors:PasswordBoxBinding.BoundPassword="{Binding
+                                                        DeletionPassword}"
+                                                    Style="{StaticResource ProfilePasswordBoxStyle}"
+                                                    Visibility="{Binding IsDeletionPasswordVisible,
+                                                        Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                                <Button
+                                                    Grid.Column="3"
+                                                    Content="{Binding [DeleteAccountButtonLabel],
+                                                        Source={StaticResource Localization}}"
+                                                    Style="{StaticResource ProfileDangerButtonStyle}"
+                                                    Command="{Binding DeleteAccountCommand}" />
+                                            </Grid>
                                         </Grid>
                                     </Grid>
                                     <Rectangle Grid.Column="1" Fill="{StaticResource InkBrush}" />

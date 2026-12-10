@@ -27,6 +27,7 @@ public sealed class ProfileViewModelTests
     private const string XUsername = "denisse_x";
     private const string InstagramAddress = "https://www.instagram.com/denisse.uv";
     private const string XAddress = "https://x.com/denisse_x";
+    private const string DeletionPassword = "Secret123";
 
     private IWindowService _windowService;
     private IRemoteProfileServices _profileServices;
@@ -47,8 +48,11 @@ public sealed class ProfileViewModelTests
         _profileServices.UpdateSocialLinksAsync(Arg.Any<ProfileSocialLinks>())
             .Returns(Task.FromResult(ProfileActionResult.Success));
         _profileServices.UpdateAvatarAsync(Arg.Any<byte[]>()).Returns(Task.FromResult(ProfileActionResult.Success));
+        _profileServices.DeleteAccountAsync(Arg.Any<string>()).Returns(Task.FromResult(ProfileActionResult.Success));
+        _windowService.ConfirmMessage(nameof(UiStrings.DeleteAccountConfirmationMessage)).Returns(true);
         _windowService.SelectAvatarImageFile().Returns(new byte[ImageLength]);
         CreateProfile();
+        ShowDeletionPassword();
     }
 
     [Test]
@@ -270,6 +274,126 @@ public sealed class ProfileViewModelTests
     }
 
     [Test]
+    public void Test_DeleteAccountCommand_FirstClick_ShowsPasswordField()
+    {
+        CreateProfile();
+
+        _profile.DeleteAccountCommand.Execute(null);
+
+        Assert.That(_profile.IsDeletionPasswordVisible, Is.True);
+    }
+
+    [Test]
+    public void Test_DeleteAccountCommand_FirstClick_DoesNotDeleteAccount()
+    {
+        CreateProfile();
+
+        _profile.DeleteAccountCommand.Execute(null);
+
+        _profileServices.DidNotReceive().DeleteAccountAsync(Arg.Any<string>());
+    }
+
+    [Test]
+    public void Test_DeleteAccountCommand_Confirmed_SendsPassword()
+    {
+        _profile.DeleteAccountCommand.Execute(null);
+
+        _profileServices.Received().DeleteAccountAsync(DeletionPassword);
+    }
+
+    [Test]
+    public void Test_DeleteAccountCommand_Confirmed_ClearsPassword()
+    {
+        _profile.DeleteAccountCommand.Execute(null);
+
+        Assert.That(_profile.DeletionPassword, Is.Empty);
+    }
+
+    [Test]
+    public void Test_DeleteAccountCommand_MissingPassword_ShowsRequiredFields()
+    {
+        _profile.DeletionPassword = null;
+
+        _profile.DeleteAccountCommand.Execute(null);
+
+        _windowService.Received().ShowMessageError(nameof(UiStrings.RequiredFieldsMessage));
+    }
+
+    [Test]
+    public void Test_DeleteAccountCommand_MissingPassword_DoesNotDeleteAccount()
+    {
+        _profile.DeletionPassword = string.Empty;
+
+        _profile.DeleteAccountCommand.Execute(null);
+
+        _profileServices.DidNotReceive().DeleteAccountAsync(Arg.Any<string>());
+    }
+
+    [Test]
+    public void Test_DeleteAccountCommand_IncorrectPassword_ShowsIncorrectPassword()
+    {
+        _profileServices.DeleteAccountAsync(Arg.Any<string>())
+            .Returns(Task.FromResult(ProfileActionResult.IncorrectPassword));
+
+        _profile.DeleteAccountCommand.Execute(null);
+
+        _windowService.Received().ShowMessageError(nameof(UiStrings.IncorrectPasswordMessage));
+    }
+
+    [Test]
+    public void Test_DeleteAccountCommand_AccountDeleted_ShowsDeletedMessage()
+    {
+        _profile.DeleteAccountCommand.Execute(null);
+
+        _windowService.Received().ShowMessage(nameof(UiStrings.AccountDeletedMessage));
+    }
+
+    [Test]
+    public void Test_DeleteAccountCommand_AccountDeleted_ClosesProfile()
+    {
+        _profile.DeleteAccountCommand.Execute(null);
+
+        _windowService.Received().Close();
+    }
+
+    [Test]
+    public void Test_DeleteAccountCommand_NotConfirmed_DoesNotDeleteAccount()
+    {
+        _windowService.ConfirmMessage(nameof(UiStrings.DeleteAccountConfirmationMessage)).Returns(false);
+
+        _profile.DeleteAccountCommand.Execute(null);
+
+        _profileServices.DidNotReceive().DeleteAccountAsync(Arg.Any<string>());
+    }
+
+    [Test]
+    public void Test_DeleteAccountCommand_DatabaseUnavailable_KeepsProfileOpen()
+    {
+        _profileServices.DeleteAccountAsync(Arg.Any<string>())
+            .Returns(Task.FromResult(ProfileActionResult.DatabaseUnavailable));
+
+        _profile.DeleteAccountCommand.Execute(null);
+
+        _windowService.DidNotReceive().Close();
+    }
+
+    [Test]
+    public void Test_EditCommand_PasswordFieldShown_HidesPasswordField()
+    {
+        _profile.EditCommand.Execute(null);
+
+        Assert.That(_profile.IsDeletionPasswordVisible, Is.False);
+    }
+
+    [Test]
+    public void Test_EditCommand_TypedPassword_ClearsPassword()
+    {
+        _profile.EditCommand.Execute(null);
+
+        Assert.That(_profile.DeletionPassword, Is.Empty);
+    }
+
+    [Test]
     public void Test_InstagramUsername_NullValue_UsesEmptyText()
     {
         _profile.InstagramUsername = null;
@@ -293,5 +417,11 @@ public sealed class ProfileViewModelTests
     private void CreateProfile()
     {
         _profile = new ProfileViewModel(_windowService, _profileServices, _profileOwner);
+    }
+
+    private void ShowDeletionPassword()
+    {
+        _profile.DeleteAccountCommand.Execute(null);
+        _profile.DeletionPassword = DeletionPassword;
     }
 }

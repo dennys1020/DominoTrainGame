@@ -43,7 +43,7 @@ internal sealed class GuestPlayerCreation
 
     private bool IsUsernameTaken(DominoGameDBEntities context)
     {
-        bool isTaken = context.Players.Any(player => player.Username == _username);
+        bool isTaken = PlayerTypeFlags.OnlyActive(context.Players).Any(player => player.Username == _username);
         return isTaken;
     }
 

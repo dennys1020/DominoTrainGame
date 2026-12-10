@@ -59,6 +59,7 @@
     <Compile Include="GameServices\MatchService.cs" />
     <Compile Include="Contracts\IPasswordRecoveryService.cs" />
     <Compile Include="Contracts\IProfileService.cs" />
+    <Compile Include="DataContracts\AccountDeletionRequest.cs" />
     <Compile Include="DataContracts\AvatarUpdateRequest.cs" />
     <Compile Include="DataContracts\BiographyUpdateRequest.cs" />
     <Compile Include="DataContracts\ProfileRequest.cs" />

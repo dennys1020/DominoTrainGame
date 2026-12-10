@@ -59,6 +59,7 @@
           <Property Name="Email" Type="varchar" MaxLength="255" />
           <Property Name="PasswordHash" Type="varchar" MaxLength="255" />
           <Property Name="IsGuest" Type="tinyint" Nullable="false" />
+          <Property Name="IsDeleted" Type="bit" Nullable="false" />
         </EntityType>
         <EntityType Name="PlayerProfiles">
           <Key>
@@ -253,6 +254,7 @@
                     <Property Name="Email" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
                     <Property Name="PasswordHash" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
                     <Property Name="IsGuest" Type="Byte" Nullable="false" />
+                    <Property Name="IsDeleted" Type="Boolean" Nullable="false" />
 
                     <NavigationProperty Name="MatchResults" Relationship="Self.FK_MatchResults_Players" FromRole="Players" ToRole="MatchResults" />
           <NavigationProperty Name="Bans" Relationship="DominoGameDBModel.FK_Bans_Players" FromRole="Player" ToRole="Ban" />
@@ -489,6 +491,7 @@
                                 <ScalarProperty Name="Email" ColumnName="Email" />
                                 <ScalarProperty Name="PasswordHash" ColumnName="PasswordHash" />
                                 <ScalarProperty Name="IsGuest" ColumnName="IsGuest" />
+                                <ScalarProperty Name="IsDeleted" ColumnName="IsDeleted" />
                                 </MappingFragment>
                         </EntityTypeMapping>
                     </EntitySetMapping>

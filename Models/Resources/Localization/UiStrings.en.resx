@@ -820,6 +820,18 @@ on the train</value>
   <data name="ProfileSavedMessage" xml:space="preserve">
     <value>Your profile was saved.</value>
   </data>
+  <data name="AccountDeletedMessage" xml:space="preserve">
+    <value>Your account was deleted. You can sign up again whenever you want.</value>
+  </data>
+  <data name="DeleteAccountButtonLabel" xml:space="preserve">
+    <value>Delete account</value>
+  </data>
+  <data name="DeleteAccountConfirmationMessage" xml:space="preserve">
+    <value>Are you sure you want to delete your account? You will no longer be able to log in with it, and you will be removed from the friend lists of the other players.</value>
+  </data>
+  <data name="IncorrectPasswordMessage" xml:space="preserve">
+    <value>The password is incorrect.</value>
+  </data>
   <data name="ProfileAvatarUpdateMessage" xml:space="preserve">
     <value>Your avatar was updated.</value>
   </data>

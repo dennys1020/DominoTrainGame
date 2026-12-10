@@ -110,7 +110,7 @@ public sealed class FriendshipRepository : IFriendshipRepository
 
     private static List<int> FindRegisteredPlayerIds(DominoGameDBEntities context, string username)
     {
-        List<int> playerIds = PlayerTypeFlags.OnlyRegistered(context.Players.AsNoTracking())
+        List<int> playerIds = PlayerTypeFlags.OnlyActiveRegistered(context.Players.AsNoTracking())
             .Where(player => player.Username == username)
             .Select(player => player.PlayerId)
             .ToList();
@@ -122,7 +122,7 @@ public sealed class FriendshipRepository : IFriendshipRepository
         int playerId,
         string usernameFragment)
     {
-        List<PlayerIdentity> players = PlayerTypeFlags.OnlyRegistered(context.Players.AsNoTracking())
+        List<PlayerIdentity> players = PlayerTypeFlags.OnlyActiveRegistered(context.Players.AsNoTracking())
             .Where(player => player.PlayerId != playerId)
             .Where(player => player.Username.Contains(usernameFragment))
             .OrderBy(player => player.Username)

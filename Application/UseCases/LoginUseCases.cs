@@ -40,6 +40,17 @@ public sealed class LoginUseCases : ILoginUseCases
         return player;
     }
 
+    public bool VerifyPassword(PlayerIdentity player, string password)
+    {
+        ArgumentGuard.ThrowIfNull(player, nameof(player), _logger);
+        PlayerInputValidator.ValidatePassword(password, MinimumLoginPasswordLength);
+
+        PlayerCredentials credentials = _playerRepository.FindCredentials(player.Username);
+        bool isPasswordCorrect = credentials.PlayerId == player.PlayerId && IsPasswordCorrect(credentials, password);
+
+        return isPasswordCorrect;
+    }
+
     private static void ValidateIdentifier(string identifier)
     {
         bool isIdentifierValid = !string.IsNullOrWhiteSpace(identifier)
@@ -57,7 +68,7 @@ public sealed class LoginUseCases : ILoginUseCases
     private PlayerIdentity VerifyCredentials(string identifier, string password)
     {
         PlayerCredentials credentials = _playerRepository.FindCredentials(identifier);
-        bool isAuthenticated = !credentials.IsEmpty && _passwordHasher.Verify(credentials.PasswordHash, password);
+        bool isAuthenticated = IsPasswordCorrect(credentials, password);
 
         LogLoginAttempt(isAuthenticated, credentials);
 
@@ -65,6 +76,12 @@ public sealed class LoginUseCases : ILoginUseCases
             ? new PlayerIdentity(credentials.PlayerId, credentials.Username)
             : PlayerIdentity.Empty;
         return player;
+    }
+
+    private bool IsPasswordCorrect(PlayerCredentials credentials, string password)
+    {
+        bool isPasswordCorrect = !credentials.IsEmpty && _passwordHasher.Verify(credentials.PasswordHash, password);
+        return isPasswordCorrect;
     }
 
     private static void LogLoginAttempt(bool isAuthenticated, PlayerCredentials credentials)

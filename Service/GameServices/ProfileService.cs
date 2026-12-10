@@ -18,6 +18,7 @@ public sealed class ProfileService : IProfileService
     private static readonly ITraceLog _logger;
 
     private readonly IProfileUseCases _profileUseCases;
+    private readonly IAccountDeletionUseCases _accountDeletionUseCases;
     private readonly SessionTokenRegistry _sessionTokens;
     private readonly ServiceFaultTranslator _faultTranslator;
 
@@ -28,10 +29,15 @@ public sealed class ProfileService : IProfileService
 
     public ProfileService(
         IProfileUseCases profileUseCases,
+        IAccountDeletionUseCases accountDeletionUseCases,
         SessionTokenRegistry sessionTokenRegistry,
         ServiceFaultTranslator faultTranslator)
     {
         _profileUseCases = ArgumentGuard.NotNull(profileUseCases, nameof(profileUseCases), _logger);
+        _accountDeletionUseCases = ArgumentGuard.NotNull(
+            accountDeletionUseCases,
+            nameof(accountDeletionUseCases),
+            _logger);
         _sessionTokens = ArgumentGuard.NotNull(sessionTokenRegistry, nameof(sessionTokenRegistry), _logger);
         _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator), _logger);
     }
@@ -107,6 +113,22 @@ public sealed class ProfileService : IProfileService
             () => _profileUseCases.UpdateProfileAvatar(caller.PlayerId, imageBytes));
 
         GameFaultFactory.ThrowIfRejected(isUpdated, GameServiceFaultCode.PlayerNotFound);
+    }
+
+    public bool DeleteAccount(AccountDeletionRequest deleteAccountRequest)
+    {
+        string password = deleteAccountRequest?.Password;
+        PlayerIdentity caller = TokenCallerResolver.ResolveRegisteredCaller(
+            _sessionTokens,
+            deleteAccountRequest?.SessionToken);
+        bool isDeleted = _faultTranslator.Execute(() => _accountDeletionUseCases.DeleteAccount(caller, password));
+
+        if (isDeleted)
+        {
+            _sessionTokens.RevokePlayer(caller.PlayerId);
+        }
+
+        return isDeleted;
     }
 
     private ProfileResponse FindProfileResponseByUsername(string username)

@@ -31,6 +31,7 @@ public sealed class MainMenuViewModelTests
         _profileServices = Substitute.For<IRemoteProfileServices>();
 
         _authenticationServices.IsGuest.Returns(false);
+        _authenticationServices.IsSignedIn.Returns(true);
         _socialServices.ConnectAsync().Returns(Task.FromResult(FriendActionResult.Success));
         _profileServices.CurrentUsername.Returns(Username);
         _profileServices.GetProfileAsync(Username).Returns(Task.FromResult(CreateProfileResult()));
@@ -97,6 +98,34 @@ public sealed class MainMenuViewModelTests
         _mainMenu.ProfileCommand.Execute(null);
 
         _windowService.Received().ShowDialog(Screen.Profile);
+    }
+
+    [Test]
+    public void Test_ProfileCommand_SessionKept_DoesNotOpenLogin()
+    {
+        _mainMenu.ProfileCommand.Execute(null);
+
+        _windowService.DidNotReceive().Navigate(Screen.Login);
+    }
+
+    [Test]
+    public void Test_ProfileCommand_AccountDeleted_LogsOut()
+    {
+        _authenticationServices.IsSignedIn.Returns(false);
+
+        _mainMenu.ProfileCommand.Execute(null);
+
+        _authenticationServices.Received().LogOut();
+    }
+
+    [Test]
+    public void Test_ProfileCommand_AccountDeleted_OpensLogin()
+    {
+        _authenticationServices.IsSignedIn.Returns(false);
+
+        _mainMenu.ProfileCommand.Execute(null);
+
+        _windowService.Received().Navigate(Screen.Login);
     }
 
     [Test]

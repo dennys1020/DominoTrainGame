@@ -73,7 +73,7 @@ public sealed class ProfileRepository : IProfileRepository
     private static PlayerProfileSummary QueryProfileByUsername(DominoGameDBEntities context, string username)
     {
         IQueryable<PlayerProfile> profileQuery = context.PlayerProfiles
-            .Where(profile => profile.Player.Username == username);
+            .Where(profile => profile.Player.Username == username && !profile.Player.IsDeleted);
         PlayerProfileSummary profile = ReadFirstProfile(profileQuery);
 
         return profile;
@@ -193,7 +193,7 @@ public sealed class ProfileRepository : IProfileRepository
         Player player,
         string newUsername)
     {
-        bool isTaken = context.Players
+        bool isTaken = PlayerTypeFlags.OnlyActive(context.Players)
             .Where(otherPlayer => otherPlayer.PlayerId != player.PlayerId)
             .Any(otherPlayer => otherPlayer.Username == newUsername);
 

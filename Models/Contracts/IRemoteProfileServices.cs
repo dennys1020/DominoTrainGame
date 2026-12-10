@@ -57,4 +57,18 @@ public interface IRemoteProfileServices
     /// not accepted, or another reason of failure.
     /// </returns>
     Task<ProfileActionResult> UpdateAvatarAsync(byte[] imageBytes);
+
+    /// <summary>
+    /// Deletes the account of the signed in player after checking the password, and forgets the session, which the
+    /// server already revoked.
+    /// </summary>
+    /// <remarks>
+    /// The caller still has to close the channels with a logout.
+    /// </remarks>
+    /// <param name="password">The password of the signed in player.</param>
+    /// <returns>
+    /// <see cref="ProfileActionResult.Success"/>, <see cref="ProfileActionResult.IncorrectPassword"/>, or another
+    /// reason of failure.
+    /// </returns>
+    Task<ProfileActionResult> DeleteAccountAsync(string password);
 }
