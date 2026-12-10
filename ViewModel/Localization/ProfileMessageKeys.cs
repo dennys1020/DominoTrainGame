@@ -12,6 +12,7 @@ public static class ProfileMessageKeys
     private const string ProfileAvatarStorageMessageKey = nameof(UiStrings.ProfileAvatarStorageUnavailableMessage);
     private const string ProfileAvatarInvalidMessageKey = nameof(UiStrings.ProfileAvatarInvalidMessage);
     private const string ProfileServerErrorMessageKey = nameof(UiStrings.ProfileServerErrorMessage);
+    private const string IncorrectPasswordMessageKey = nameof(UiStrings.IncorrectPasswordMessage);
 
     public static string GetMessageKey(ProfileActionResult profileActionResult)
     {
@@ -30,6 +31,9 @@ public static class ProfileMessageKeys
                 break;
             case ProfileActionResult.GuestNotAllowed:
                 messageKey = ProfileGuestNotAllowedMessageKey;
+                break;
+            case ProfileActionResult.IncorrectPassword:
+                messageKey = IncorrectPasswordMessageKey;
                 break;
             default:
                 messageKey = GetConnectionMessageKey(profileActionResult);

@@ -140,7 +140,7 @@ public sealed class MatchResultRepository : IMatchResultRepository
         IQueryable<Player> playersWithResults = context.Players
             .AsNoTracking()
             .Include(player => player.MatchResults);
-        List<PlayerStatistics> statisticsByMostWins = PlayerTypeFlags.OnlyRegistered(playersWithResults)
+        List<PlayerStatistics> statisticsByMostWins = PlayerTypeFlags.OnlyActiveRegistered(playersWithResults)
             .Where(player => player.MatchResults.Any())
             .AsEnumerable()
             .Select(ToPlayerStatistics)

@@ -58,7 +58,7 @@ public interface IPlayerRepository
     PlayerIdentity CreateGuest(string username);
 
     /// <summary>
-    /// Checks whether a player, registered or guest, already uses a username or an email.
+    /// Checks whether an active player, registered or guest, already uses a username or an email.
     /// </summary>
     /// <param name="username">The normalized username.</param>
     /// <param name="email">The normalized email.</param>
@@ -80,4 +80,22 @@ public interface IPlayerRepository
     /// Thrown when the database cannot be reached.
     /// </exception>
     bool UpdatePasswordHash(PlayerCredentials credentials);
+
+    /// <summary>
+    /// Marks the account of a registered player as deleted and removes all of its friendships and friend requests
+    /// in the same transaction.
+    /// </summary>
+    /// <remarks>
+    /// The row of the player is kept, but the player can no longer log in or be found, and the username and the email
+    /// become free for a new registration.
+    /// </remarks>
+    /// <param name="playerId">The identifier of the player that deletes the account.</param>
+    /// <returns>
+    /// The players that were friends of the deleted player or had a request with it, or
+    /// <see cref="AccountDeactivation.Empty"/> when no active registered player matches.
+    /// </returns>
+    /// <exception cref="Errors.DatabaseUnavailableException">
+    /// Thrown when the database cannot be reached.
+    /// </exception>
+    AccountDeactivation DeactivatePlayer(int playerId);
 }

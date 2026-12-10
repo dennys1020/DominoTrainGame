@@ -79,6 +79,15 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Tu cuenta se eliminó. Puedes volver a registrarte cuando quieras..
+        /// </summary>
+        public static string AccountDeletedMessage {
+            get {
+                return ResourceManager.GetString("AccountDeletedMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Tu cuenta fue verificada. Ya puedes iniciar sesión..
         /// </summary>
         public static string AccountVerifiedMessage {
@@ -291,6 +300,24 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         public static string DatabaseErrorMessage {
             get {
                 return ResourceManager.GetString("DatabaseErrorMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Eliminar cuenta.
+        /// </summary>
+        public static string DeleteAccountButtonLabel {
+            get {
+                return ResourceManager.GetString("DeleteAccountButtonLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ¿Seguro que quieres eliminar tu cuenta? Ya no podrás iniciar sesión con ella y saldrás de la lista de amigos de los demás jugadores..
+        /// </summary>
+        public static string DeleteAccountConfirmationMessage {
+            get {
+                return ResourceManager.GetString("DeleteAccountConfirmationMessage", resourceCulture);
             }
         }
         
@@ -669,6 +696,15 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         public static string IdentifierTooLongMessage {
             get {
                 return ResourceManager.GetString("IdentifierTooLongMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to La contraseña es incorrecta..
+        /// </summary>
+        public static string IncorrectPasswordMessage {
+            get {
+                return ResourceManager.GetString("IncorrectPasswordMessage", resourceCulture);
             }
         }
         

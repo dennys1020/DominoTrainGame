@@ -7,9 +7,18 @@ internal static class PlayerTypeFlags
     public const byte Registered = 0;
     public const byte Guest = 1;
 
-    public static IQueryable<Player> OnlyRegistered(IQueryable<Player> players)
+    public static IQueryable<Player> OnlyActive(IQueryable<Player> players)
     {
-        IQueryable<Player> registeredPlayers = players.Where(player => player.IsGuest == Registered);
+        IQueryable<Player> activePlayers =
+            from player in players
+            where !player.IsDeleted
+            select player;
+        return activePlayers;
+    }
+
+    public static IQueryable<Player> OnlyActiveRegistered(IQueryable<Player> players)
+    {
+        IQueryable<Player> registeredPlayers = OnlyActive(players).Where(player => player.IsGuest == Registered);
         return registeredPlayers;
     }
 

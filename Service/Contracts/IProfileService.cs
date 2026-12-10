@@ -83,4 +83,22 @@ public interface IProfileService
     [OperationContract]
     [FaultContract(typeof(GameServiceFault))]
     void UpdateAvatar(AvatarUpdateRequest updateAvatarRequest);
+
+    /// <summary>
+    /// Checks the password of the caller, deletes the account, removes it from the friend lists and revokes the
+    /// session token.
+    /// </summary>
+    /// <remarks>
+    /// The deletion is logical: the account can no longer log in, and its username and email can be registered
+    /// again. The client closes its channels afterwards, as in a logout.
+    /// </remarks>
+    /// <param name="deleteAccountRequest">The session token and the password of the caller.</param>
+    /// <returns><c>true</c> when the account was deleted; <c>false</c> when the password is incorrect.</returns>
+    /// <exception cref="FaultException{GameServiceFault}">
+    /// Thrown with <c>SessionNotFound</c>, <c>GuestNotAllowed</c>, <c>InvalidInput</c>
+    /// or <c>DatabaseUnavailable</c>.
+    /// </exception>
+    [OperationContract]
+    [FaultContract(typeof(GameServiceFault))]
+    bool DeleteAccount(AccountDeletionRequest deleteAccountRequest);
 }

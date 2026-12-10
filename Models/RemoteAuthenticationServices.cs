@@ -80,6 +80,8 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
 
     public bool IsGuest => _session.IsGuest;
 
+    public bool IsSignedIn => !string.IsNullOrEmpty(_session.SessionToken);
+
     public Task<ConnectionCheckResult> CheckConnectionAsync()
     {
         Task<ConnectionCheckResult> connectionCheck = RemoteCallGuard.ExecuteAsync(

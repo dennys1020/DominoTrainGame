@@ -7,6 +7,7 @@ public enum ProfileActionResult
     GuestNotAllowed,
     PlayerNotFound,
     UsernameAlreadyTaken,
+    IncorrectPassword,
     InvalidInput,
     DatabaseUnavailable,
     AvatarStorageUnavailable,

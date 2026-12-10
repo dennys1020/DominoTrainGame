@@ -19,6 +19,8 @@ public sealed class ProfileViewModel : ScreenViewModel
     private const string ProfileSavedMessageKey = nameof(UiStrings.ProfileSavedMessage);
     private const string AvatarUpdateMessageKey = nameof(UiStrings.ProfileAvatarUpdateMessage);
     private const string SocialLinkMissingMessageKey = nameof(UiStrings.ProfileSocialLinkMissingMessage);
+    private const string DeleteAccountConfirmationMessageKey = nameof(UiStrings.DeleteAccountConfirmationMessage);
+    private const string AccountDeletedMessageKey = nameof(UiStrings.AccountDeletedMessage);
     private const string InstagramAddressFormat = "https://www.instagram.com/{0}";
     private const string XAddressFormat = "https://x.com/{0}";
     private const string MemberSinceDateFormat = "d";
@@ -36,7 +38,9 @@ public sealed class ProfileViewModel : ScreenViewModel
     private int _gamesPlayed;
     private int _wins;
     private int _totalPoints;
+    private string _deletionPassword;
     private bool _isEditing;
+    private bool _isDeletionPasswordVisible;
 
     static ProfileViewModel()
     {
@@ -56,6 +60,7 @@ public sealed class ProfileViewModel : ScreenViewModel
         _instagramUsername = string.Empty;
         _xUsername = string.Empty;
         _memberSince = string.Empty;
+        _deletionPassword = string.Empty;
         Avatar = new AvatarViewModel();
 
         EditCommand = new RelayCommand(StartEditingProfile);
@@ -64,6 +69,7 @@ public sealed class ProfileViewModel : ScreenViewModel
         ChangeAvatarCommand = new AsyncRelayCommand(ChangeAvatarImageAsync);
         InstagramCommand = new RelayCommand(OpenInstagramProfile);
         XCommand = new RelayCommand(OpenXProfile);
+        DeleteAccountCommand = new AsyncRelayCommand(DeleteAccountAsync);
         RefreshCommand = new AsyncRelayCommand(LoadProfileAsync);
         RefreshCommand.Execute(null);
     }
@@ -91,6 +97,24 @@ public sealed class ProfileViewModel : ScreenViewModel
     }
 
     public bool IsViewing => !IsEditing;
+
+    public bool IsDeletionPasswordVisible
+    {
+        get
+        {
+            return _isDeletionPasswordVisible;
+        }
+        private set
+        {
+            bool hasChanged = HasChanged(_isDeletionPasswordVisible, value);
+            _isDeletionPasswordVisible = value;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
+        }
+    }
 
     public bool IsEditButtonVisible => CanEditProfile && !IsEditing;
 
@@ -162,6 +186,25 @@ public sealed class ProfileViewModel : ScreenViewModel
             string newXUsername = value ?? string.Empty;
             bool hasChanged = HasChanged(_xUsername, newXUsername);
             _xUsername = newXUsername;
+
+            if (hasChanged)
+            {
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public string DeletionPassword
+    {
+        get
+        {
+            return _deletionPassword;
+        }
+        set
+        {
+            string newDeletionPassword = value ?? string.Empty;
+            bool hasChanged = HasChanged(_deletionPassword, newDeletionPassword);
+            _deletionPassword = newDeletionPassword;
 
             if (hasChanged)
             {
@@ -256,6 +299,8 @@ public sealed class ProfileViewModel : ScreenViewModel
 
     public RelayCommand XCommand { get; }
 
+    public AsyncRelayCommand DeleteAccountCommand { get; }
+
     public AsyncRelayCommand RefreshCommand { get; }
 
     private async Task LoadProfileAsync()
@@ -298,6 +343,8 @@ public sealed class ProfileViewModel : ScreenViewModel
 
     private void StartEditingProfile()
     {
+        DeletionPassword = string.Empty;
+        IsDeletionPasswordVisible = false;
         IsEditing = CanEditProfile;
     }
 
@@ -376,6 +423,41 @@ public sealed class ProfileViewModel : ScreenViewModel
         else
         {
             WindowService.ShowMessageError(ProfileMessageKeys.GetAvatarMessageKey(avatarResult));
+        }
+    }
+
+    private async Task DeleteAccountAsync()
+    {
+        bool isPasswordMissing = string.IsNullOrEmpty(DeletionPassword);
+
+        if (!IsDeletionPasswordVisible)
+        {
+            IsDeletionPasswordVisible = true;
+        }
+        else if (isPasswordMissing)
+        {
+            WindowService.ShowMessageError(LocalizationViewModel.RequiredFieldsMessageKey);
+        }
+        else if (WindowService.ConfirmMessage(DeleteAccountConfirmationMessageKey))
+        {
+            ProfileActionResult deletionResult = await RunWhileBusyAsync(
+                _profileServices.DeleteAccountAsync,
+                DeletionPassword);
+            DeletionPassword = string.Empty;
+            ShowAccountDeletionResult(deletionResult);
+        }
+    }
+
+    private void ShowAccountDeletionResult(ProfileActionResult deletionResult)
+    {
+        if (deletionResult == ProfileActionResult.Success)
+        {
+            WindowService.ShowMessage(AccountDeletedMessageKey);
+            WindowService.Close();
+        }
+        else
+        {
+            WindowService.ShowMessageError(ProfileMessageKeys.GetMessageKey(deletionResult));
         }
     }
 

@@ -121,6 +121,22 @@ public sealed class RemoteProfileServices : IRemoteProfileServices
         return updating;
     }
 
+    public Task<ProfileActionResult> DeleteAccountAsync(string password)
+    {
+        AccountDeletionRequest accountDeletionRequest = new AccountDeletionRequest
+        {
+            SessionToken = _session.SessionToken,
+            Password = password
+        };
+        ProfileCall<AccountDeletionRequest, ProfileActionResult> deletionCall =
+            new ProfileCall<AccountDeletionRequest, ProfileActionResult>(
+                this,
+                accountDeletionRequest,
+                SendAccountDeletionAsync);
+        Task<ProfileActionResult> deleting = RemoteCallGuard.ExecuteAsync(deletionCall.SendAsync, _profileFailures);
+        return deleting;
+    }
+
     private static async Task<PlayerProfileResult> RequestProfileAsync(
         ProfileServiceClient profileClient,
         ProfileRequest request)
@@ -169,6 +185,23 @@ public sealed class RemoteProfileServices : IRemoteProfileServices
         _session.StoreUsername(request.NewUsername);
 
         return ProfileActionResult.Success;
+    }
+
+    private async Task<ProfileActionResult> SendAccountDeletionAsync(
+        ProfileServiceClient profileClient,
+        AccountDeletionRequest request)
+    {
+        bool isDeleted = await profileClient.DeleteAccountAsync(request).ConfigureAwait(false);
+
+        if (isDeleted)
+        {
+            _session.Forget();
+        }
+
+        ProfileActionResult deletionResult = isDeleted
+            ? ProfileActionResult.Success
+            : ProfileActionResult.IncorrectPassword;
+        return deletionResult;
     }
 
     private Task<TResult> CallProfileServiceAsync<TRequest, TResult>(

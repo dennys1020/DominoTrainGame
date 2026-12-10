@@ -112,9 +112,11 @@
     <Compile Include="State\ChatInfractionRegistry.cs" />
     <Compile Include="UseCases\ChatSanctionUseCases.cs" />
     <Compile Include="UseCases\IChatSanctionUseCases.cs" />
+    <Compile Include="UseCases\IAccountDeletionUseCases.cs" />
     <Compile Include="UseCases\IGuestLoginUseCases.cs" />
     <Compile Include="UseCases\ILoginUseCases.cs" />
     <Compile Include="UseCases\ISignUpUseCases.cs" />
+    <Compile Include="UseCases\AccountDeletionUseCases.cs" />
     <Compile Include="UseCases\GuestLoginUseCases.cs" />
     <Compile Include="UseCases\LoginUseCases.cs" />
     <Compile Include="UseCases\Validation\ProfileInputValidator.cs" />
@@ -169,6 +171,7 @@
     <Compile Include="Ports\IConnectionRepository.cs" />
     <Compile Include="Ports\IPasswordHasher.cs" />
     <Compile Include="Ports\IPlayerRepository.cs" />
+    <Compile Include="Ports\AccountDeactivation.cs" />
     <Compile Include="Ports\PlayerCredentials.cs" />
     <Compile Include="Ports\PlayerRegistration.cs" />
     <Compile Include="Ports\IGuestUsernameGenerator.cs" />

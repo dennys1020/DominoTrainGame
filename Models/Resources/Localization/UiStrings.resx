@@ -820,6 +820,18 @@ en el tren</value>
   <data name="ProfileSavedMessage" xml:space="preserve">
     <value>Tu perfil se guardó.</value>
   </data>
+  <data name="AccountDeletedMessage" xml:space="preserve">
+    <value>Tu cuenta se eliminó. Puedes volver a registrarte cuando quieras.</value>
+  </data>
+  <data name="DeleteAccountButtonLabel" xml:space="preserve">
+    <value>Eliminar cuenta</value>
+  </data>
+  <data name="DeleteAccountConfirmationMessage" xml:space="preserve">
+    <value>¿Seguro que quieres eliminar tu cuenta? Ya no podrás iniciar sesión con ella y saldrás de la lista de amigos de los demás jugadores.</value>
+  </data>
+  <data name="IncorrectPasswordMessage" xml:space="preserve">
+    <value>La contraseña es incorrecta.</value>
+  </data>
   <data name="ProfileAvatarUpdateMessage" xml:space="preserve">
     <value>Tu avatar se actualizó.</value>
   </data>

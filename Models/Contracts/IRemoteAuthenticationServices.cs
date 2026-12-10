@@ -18,6 +18,12 @@ public interface IRemoteAuthenticationServices
     bool IsGuest { get; }
 
     /// <summary>
+    /// Gets a value that tells whether a session is open, which stops being true after a logout or after the account
+    /// is deleted.
+    /// </summary>
+    bool IsSignedIn { get; }
+
+    /// <summary>
     /// Checks that the server and its database can be reached.
     /// </summary>
     /// <returns>The state of the connection.</returns>

@@ -82,7 +82,15 @@ public sealed class MainMenuViewModel : ScreenViewModel
     private void OpenOwnProfile()
     {
         WindowService.ShowDialog(Screen.Profile);
-        _loadAvatarCommand.Execute(null);
+
+        if (_authenticationServices.IsSignedIn)
+        {
+            _loadAvatarCommand.Execute(null);
+        }
+        else
+        {
+            LogOut();
+        }
     }
 
     private void LogOut()

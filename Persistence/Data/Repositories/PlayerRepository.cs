@@ -76,10 +76,81 @@ public sealed class PlayerRepository : IPlayerRepository
         return isUpdated;
     }
 
+    public AccountDeactivation DeactivatePlayer(int playerId)
+    {
+        AccountDeactivation deactivation = _databaseExecutor.Execute<int, AccountDeactivation>(
+            MarkPlayerAsDeleted,
+            playerId);
+        return deactivation;
+    }
+
+    private static AccountDeactivation MarkPlayerAsDeleted(DominoGameDBEntities context, int playerId)
+    {
+        AccountDeactivation deactivation = AccountDeactivation.Empty;
+
+        using (TransactionScope transaction = SerializableTransaction.Begin())
+        {
+            List<Player> activePlayers = QueryActiveRegisteredPlayer(context, playerId);
+
+            if (activePlayers.Any())
+            {
+                deactivation = DeletePlayerAndFriendships(context, activePlayers[CollectionIndex.First]);
+            }
+
+            transaction.Complete();
+        }
+
+        return deactivation;
+    }
+
+    private static List<Player> QueryActiveRegisteredPlayer(DominoGameDBEntities context, int playerId)
+    {
+        IQueryable<Player> matchingPlayers =
+            from player in PlayerTypeFlags.OnlyActiveRegistered(context.Players)
+            where player.PlayerId == playerId
+            select player;
+        List<Player> activePlayers = matchingPlayers.ToList();
+        return activePlayers;
+    }
+
+    private static AccountDeactivation DeletePlayerAndFriendships(DominoGameDBEntities context, Player player)
+    {
+        List<FriendshipRequest> friendships = QueryFriendshipsOf(context, player.PlayerId);
+        List<int> relatedPlayerIds = FindOtherPlayerIds(friendships, player.PlayerId);
+
+        context.FriendshipRequests.RemoveRange(friendships);
+        player.IsDeleted = true;
+        context.SaveChanges();
+
+        AccountDeactivation deactivation = new AccountDeactivation(relatedPlayerIds);
+        return deactivation;
+    }
+
+    private static List<FriendshipRequest> QueryFriendshipsOf(DominoGameDBEntities context, int playerId)
+    {
+        IQueryable<FriendshipRequest> friendshipQuery =
+            from request in context.FriendshipRequests
+            where request.RequesterPlayerId == playerId || request.AddresseePlayerId == playerId
+            select request;
+        List<FriendshipRequest> friendships = friendshipQuery.ToList();
+        return friendships;
+    }
+
+    private static List<int> FindOtherPlayerIds(List<FriendshipRequest> friendships, int playerId)
+    {
+        IEnumerable<int> otherPlayerIds =
+            from request in friendships
+            select request.RequesterPlayerId == playerId ? request.AddresseePlayerId : request.RequesterPlayerId;
+        List<int> distinctPlayerIds = otherPlayerIds.Distinct().ToList();
+        return distinctPlayerIds;
+    }
+
     private static bool SavePasswordHash(DominoGameDBEntities context, PlayerCredentials credentials)
     {
         Player player = context.Players.Find(credentials.PlayerId);
-        bool isRegisteredPlayer = player != null && player.IsGuest == PlayerTypeFlags.Registered;
+        bool isRegisteredPlayer = player != null
+            && player.IsGuest == PlayerTypeFlags.Registered
+            && !player.IsDeleted;
 
         if (isRegisteredPlayer)
         {
@@ -92,7 +163,7 @@ public sealed class PlayerRepository : IPlayerRepository
 
     private static List<PlayerCredentials> QueryCredentials(DominoGameDBEntities context, string identifier)
     {
-        List<PlayerCredentials> matches = PlayerTypeFlags.OnlyRegistered(context.Players.AsNoTracking())
+        List<PlayerCredentials> matches = PlayerTypeFlags.OnlyActiveRegistered(context.Players.AsNoTracking())
             .Where(player => player.Username == identifier || player.Email == identifier)
             .Select(player => new { player.PlayerId, player.Username, player.Email, player.PasswordHash })
             .Take(MaximumMatches)
@@ -123,8 +194,7 @@ public sealed class PlayerRepository : IPlayerRepository
 
     private static bool IsUsernameOrEmailInUse(DominoGameDBEntities context, string username, string email)
     {
-        bool isInUse = context.Players
-            .AsNoTracking()
+        bool isInUse = PlayerTypeFlags.OnlyActive(context.Players.AsNoTracking())
             .Any(player => player.Username == username || player.Email == email);
         return isInUse;
     }

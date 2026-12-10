@@ -14,6 +14,7 @@ namespace DominoTrainGame.Server.Application.Tests.Unit.UseCases;
 public sealed class LoginUseCasesTests
 {
     private const int ExistingPlayerId = 7;
+    private const int OtherPlayerId = 8;
     private const int ExpectedCallCount = 1;
     private const int MaximumIdentifierLength = 255;
     private const int TooLongIdentifierLength = MaximumIdentifierLength + 1;
@@ -38,6 +39,7 @@ public sealed class LoginUseCasesTests
     private LoginUseCases _loginUseCases;
     private string _identifier;
     private string _password;
+    private PlayerIdentity _player;
 
     [SetUp]
     public void SetUp()
@@ -57,6 +59,7 @@ public sealed class LoginUseCasesTests
 
         _identifier = ExistingUsername;
         _password = ValidPassword;
+        _player = new PlayerIdentity(ExistingPlayerId, ExistingUsername);
         CreateLoginUseCases();
     }
 
@@ -244,6 +247,60 @@ public sealed class LoginUseCasesTests
         Assert.Throws<DatabaseUnavailableException>(LogInWithArrangedCredentials);
     }
 
+    [Test]
+    public void Test_VerifyPassword_CorrectPassword_ReturnsTrue()
+    {
+        bool isPasswordCorrect = _loginUseCases.VerifyPassword(_player, _password);
+
+        Assert.That(isPasswordCorrect, Is.True);
+    }
+
+    [Test]
+    public void Test_VerifyPassword_WrongPassword_ReturnsFalse()
+    {
+        _password = WrongPassword;
+
+        bool isPasswordCorrect = _loginUseCases.VerifyPassword(_player, _password);
+
+        Assert.That(isPasswordCorrect, Is.False);
+    }
+
+    [Test]
+    public void Test_VerifyPassword_UsernameOfOtherPlayer_ReturnsFalse()
+    {
+        _player = new PlayerIdentity(OtherPlayerId, ExistingUsername);
+
+        bool isPasswordCorrect = _loginUseCases.VerifyPassword(_player, _password);
+
+        Assert.That(isPasswordCorrect, Is.False);
+    }
+
+    [Test]
+    public void Test_VerifyPassword_UnknownPlayer_ReturnsFalse()
+    {
+        _player = new PlayerIdentity(ExistingPlayerId, UnknownUsername);
+
+        bool isPasswordCorrect = _loginUseCases.VerifyPassword(_player, _password);
+
+        Assert.That(isPasswordCorrect, Is.False);
+    }
+
+    [Test]
+    public void Test_VerifyPassword_NullPlayer_ThrowsArgumentNullException()
+    {
+        _player = null;
+
+        Assert.Throws<ArgumentNullException>(VerifyArrangedPassword);
+    }
+
+    [Test]
+    public void Test_VerifyPassword_EmptyPassword_ThrowsArgumentException()
+    {
+        _password = EmptyText;
+
+        Assert.Throws<ArgumentException>(VerifyArrangedPassword);
+    }
+
     private static string CreateText(int length)
     {
         string text = new string(FillerCharacter, length);
@@ -258,5 +315,10 @@ public sealed class LoginUseCasesTests
     private void LogInWithArrangedCredentials()
     {
         _loginUseCases.LogIn(_identifier, _password);
+    }
+
+    private void VerifyArrangedPassword()
+    {
+        _loginUseCases.VerifyPassword(_player, _password);
     }
 }

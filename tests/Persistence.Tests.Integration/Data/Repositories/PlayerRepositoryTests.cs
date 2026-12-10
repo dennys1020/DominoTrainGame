@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Transactions;
 using NUnit.Framework;
@@ -6,6 +7,7 @@ using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Persistence.Data;
 using DominoTrainGame.Server.Persistence.Data.Repositories;
+using DominoTrainGame.Shared.Common;
 using DominoTrainGame.Shared.Time;
 
 namespace DominoTrainGame.Server.Persistence.Tests.Integration.Data.Repositories;
@@ -31,6 +33,7 @@ public sealed class PlayerRepositoryTests
     private DatabaseExecutor _databaseExecutor;
     private IClock _clock;
     private PlayerRepository _playerRepository;
+    private FriendshipRepository _friendshipRepository;
     private PlayerRegistration _registration;
     private string _guestUsername;
 
@@ -41,6 +44,7 @@ public sealed class PlayerRepositoryTests
         _databaseExecutor = new DatabaseExecutor();
         _clock = new SystemClock();
         _playerRepository = new PlayerRepository(_databaseExecutor, _clock);
+        _friendshipRepository = new FriendshipRepository(_databaseExecutor, _clock);
         _registration = new PlayerRegistration(Username, Email, PasswordHash);
         _guestUsername = GuestUsername;
     }
@@ -280,6 +284,100 @@ public sealed class PlayerRepositoryTests
     }
 
     [Test]
+    public void Test_DeactivatePlayer_RegisteredPlayer_ReturnsDeactivated()
+    {
+        _playerRepository.CreatePlayer(_registration);
+
+        AccountDeactivation deactivation = _playerRepository.DeactivatePlayer(FindRegisteredPlayerId());
+
+        Assert.That(deactivation.IsDeactivated, Is.True);
+    }
+
+    [Test]
+    public void Test_DeactivatePlayer_RegisteredPlayer_HidesCredentials()
+    {
+        _playerRepository.CreatePlayer(_registration);
+        _playerRepository.DeactivatePlayer(FindRegisteredPlayerId());
+
+        PlayerCredentials credentials = _playerRepository.FindCredentials(Email);
+
+        Assert.That(credentials.IsEmpty, Is.True);
+    }
+
+    [Test]
+    public void Test_DeactivatePlayer_RegisteredPlayer_FreesUsernameAndEmail()
+    {
+        _playerRepository.CreatePlayer(_registration);
+        _playerRepository.DeactivatePlayer(FindRegisteredPlayerId());
+
+        bool isRegistered = _playerRepository.CreatePlayer(_registration);
+
+        Assert.That(isRegistered, Is.True);
+    }
+
+    [Test]
+    public void Test_DeactivatePlayer_RegisteredPlayer_KeepsPlayerRow()
+    {
+        _playerRepository.CreatePlayer(_registration);
+        _playerRepository.DeactivatePlayer(FindRegisteredPlayerId());
+
+        int profileCount = _databaseExecutor.Execute(CountProfilesByUsername, Username);
+
+        Assert.That(profileCount, Is.EqualTo(ExpectedProfileCount));
+    }
+
+    [Test]
+    public void Test_DeactivatePlayer_WithFriend_ReturnsFriendId()
+    {
+        int friendPlayerId = CreateAcceptedFriendship();
+
+        AccountDeactivation deactivation = _playerRepository.DeactivatePlayer(FindRegisteredPlayerId());
+
+        Assert.That(deactivation.RelatedPlayerIds, Is.EquivalentTo(new[] { friendPlayerId }));
+    }
+
+    [Test]
+    public void Test_DeactivatePlayer_WithFriend_RemovesFriendship()
+    {
+        int friendPlayerId = CreateAcceptedFriendship();
+        _playerRepository.DeactivatePlayer(FindRegisteredPlayerId());
+
+        IReadOnlyList<PlayerIdentity> friends = _friendshipRepository.GetFriends(friendPlayerId);
+
+        Assert.That(friends, Is.Empty);
+    }
+
+    [Test]
+    public void Test_DeactivatePlayer_DeactivatedPlayer_ReturnsEmptyDeactivation()
+    {
+        _playerRepository.CreatePlayer(_registration);
+        int playerId = FindRegisteredPlayerId();
+        _playerRepository.DeactivatePlayer(playerId);
+
+        AccountDeactivation deactivation = _playerRepository.DeactivatePlayer(playerId);
+
+        Assert.That(deactivation.IsDeactivated, Is.False);
+    }
+
+    [Test]
+    public void Test_DeactivatePlayer_GuestPlayer_ReturnsEmptyDeactivation()
+    {
+        PlayerIdentity guest = _playerRepository.CreateGuest(_guestUsername);
+
+        AccountDeactivation deactivation = _playerRepository.DeactivatePlayer(guest.PlayerId);
+
+        Assert.That(deactivation.IsDeactivated, Is.False);
+    }
+
+    [Test]
+    public void Test_DeactivatePlayer_UnknownPlayer_ReturnsEmptyDeactivation()
+    {
+        AccountDeactivation deactivation = _playerRepository.DeactivatePlayer(UnknownPlayerId);
+
+        Assert.That(deactivation.IsDeactivated, Is.False);
+    }
+
+    [Test]
     public void Test_UpdatePasswordHash_NullCredentials_ThrowsArgumentNullException()
     {
         Assert.Throws<ArgumentNullException>(UpdateNullPasswordHash);
@@ -295,6 +393,20 @@ public sealed class PlayerRepositoryTests
     {
         int profileCount = context.PlayerProfiles.Count(profile => profile.Player.Username == username);
         return profileCount;
+    }
+
+    private int CreateAcceptedFriendship()
+    {
+        _playerRepository.CreatePlayer(_registration);
+        _playerRepository.CreatePlayer(new PlayerRegistration(OtherUsername, OtherEmail, PasswordHash));
+        int playerId = FindRegisteredPlayerId();
+        int friendPlayerId = _playerRepository.FindCredentials(OtherUsername).PlayerId;
+
+        _friendshipRepository.CreateRequest(playerId, friendPlayerId);
+        int requestId = _friendshipRepository.GetPendingRequests(friendPlayerId)[CollectionIndex.First].RequestId;
+        _friendshipRepository.AcceptRequest(requestId, friendPlayerId);
+
+        return friendPlayerId;
     }
 
     private int FindRegisteredPlayerId()

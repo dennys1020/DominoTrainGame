@@ -131,7 +131,15 @@ internal static class GameServiceFactory
             leaderboardUseCases,
             sessionTokens,
             faultTranslator);
-        ProfileService profileService = new ProfileService(profileUseCases, sessionTokens, faultTranslator);
+        IAccountDeletionUseCases accountDeletionUseCases = new AccountDeletionUseCases(
+            playerRepository,
+            loginUseCases,
+            socialNotifier);
+        ProfileService profileService = new ProfileService(
+            profileUseCases,
+            accountDeletionUseCases,
+            sessionTokens,
+            faultTranslator);
         PasswordRecoveryService passwordRecoveryService = new PasswordRecoveryService(
             passwordRecoveryUseCases,
             faultTranslator);
