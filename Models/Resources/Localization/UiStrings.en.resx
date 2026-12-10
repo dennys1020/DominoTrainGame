@@ -682,9 +682,9 @@ on the train</value>
   <data name="MatchTutorialButtonLabel" xml:space="preserve">
     <value>Tutorial</value>
   </data>
-    <data name="MatchLeaveConfirmationMessage" xml:space="preserve">
-        <value>Are you sure you want to leave the match?</value>
-    </data>
+  <data name="MatchLeaveConfirmationMessage" xml:space="preserve">
+    <value>Are you sure you want to leave the match?</value>
+  </data>
   <data name="MatchBoneyardEmptyMessage" xml:space="preserve">
     <value>The boneyard is empty. Pass your turn.</value>
   </data>
@@ -894,5 +894,8 @@ on the train</value>
   </data>
   <data name="PasswordChangedMessage" xml:space="preserve">
     <value>Your password was changed. You can log in now.</value>
+  </data>
+  <data name="ConnectionCheckFailedMessage" xml:space="preserve">
+    <value>Could not check the connection to the server. Check your connection and try again</value>
   </data>
 </root>
