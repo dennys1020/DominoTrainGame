@@ -75,9 +75,7 @@ public sealed class LobbyChannel
 
     public Task<LobbyResult> CreateLobbyAsync()
     {
-        Task<LobbyResult> creation = InvokeAsync(
-            lobbyClient => StoreLobbyResponseAsync(lobbyClient.CreateLobbyAsync()),
-            LobbyResult.CreateFailure);
+        Task<LobbyResult> creation = InvokeAsync(RequestCreateLobbyAsync, LobbyResult.CreateFailure);
         return creation;
     }
 
@@ -94,7 +92,7 @@ public sealed class LobbyChannel
         ArgumentGuard.ThrowIfNull(command, nameof(command), _logger);
 
         Task<LobbyActionResult> commandTask = InvokeAsync(
-            lobbyClient => RemoteCallGuard.CompleteCommandAsync(command(lobbyClient), LobbyActionResult.Success),
+            RemoteCallGuard.CreateCommandCall(command, LobbyActionResult.Success),
             RemoteCallGuard.KeepStatus<LobbyActionResult>);
         return commandTask;
     }
@@ -172,6 +170,12 @@ public sealed class LobbyChannel
             call,
             () => Task.FromResult(sessionNotFound));
         return callTask;
+    }
+
+    private Task<LobbyResult> RequestCreateLobbyAsync(LobbyServiceClient lobbyClient)
+    {
+        Task<LobbyResult> creation = StoreLobbyResponseAsync(lobbyClient.CreateLobbyAsync());
+        return creation;
     }
 
     private Task<LobbyResult> RequestJoinLobbyAsync(LobbyServiceClient lobbyClient, string code)

@@ -48,6 +48,18 @@ internal static class RemoteCallGuard
         return successStatus;
     }
 
+    public static Func<TClient, Task<TStatus>> CreateCommandCall<TClient, TStatus>(
+        Func<TClient, Task> command,
+        TStatus successStatus)
+    {
+        ArgumentGuard.ThrowIfNull(command, nameof(command), _logger);
+
+        CommandCompletionAttempt<TClient, TStatus> completionAttempt =
+            new CommandCompletionAttempt<TClient, TStatus>(command, successStatus);
+        Func<TClient, Task<TStatus>> commandCall = completionAttempt.SendAsync;
+        return commandCall;
+    }
+
     public static Task<TStatus> ExecuteAsync<TStatus>(Func<Task<TStatus>> call, ServiceFailureMapping<TStatus> failures)
     {
         Task<TStatus> execution = ExecuteAsync(call, failures, KeepStatus<TStatus>);
@@ -148,5 +160,23 @@ internal static class RemoteCallGuard
     {
         string message = string.Format(CultureInfo.InvariantCulture, messageFormat, operation);
         return message;
+    }
+
+    private sealed class CommandCompletionAttempt<TClient, TStatus>
+    {
+        private readonly Func<TClient, Task> _command;
+        private readonly TStatus _successStatus;
+
+        public CommandCompletionAttempt(Func<TClient, Task> command, TStatus successStatus)
+        {
+            _command = command;
+            _successStatus = successStatus;
+        }
+
+        public Task<TStatus> SendAsync(TClient client)
+        {
+            Task<TStatus> sending = CompleteCommandAsync(_command(client), _successStatus);
+            return sending;
+        }
     }
 }

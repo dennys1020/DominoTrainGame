@@ -33,11 +33,11 @@ public sealed class PasswordRecoveryService : IPasswordRecoveryService
 
     public void SendRecoveryCode(PasswordRecoveryCodeRequest recoveryCodeRequest)
     {
-        RecoveryCall<PasswordRecoveryCodeRequest, ResendVerificationCodeStatus> recoveryCall =
-            new RecoveryCall<PasswordRecoveryCodeRequest, ResendVerificationCodeStatus>(
+        RecoveryAttempt<PasswordRecoveryCodeRequest, ResendVerificationCodeStatus> recoveryAttempt =
+            new RecoveryAttempt<PasswordRecoveryCodeRequest, ResendVerificationCodeStatus>(
                 recoveryCodeRequest,
                 RequestRecoveryCode);
-        ResendVerificationCodeStatus sendStatus = _faultTranslator.Execute(recoveryCall.Run);
+        ResendVerificationCodeStatus sendStatus = _faultTranslator.Execute(recoveryAttempt.Run);
 
         GameFaultFactory.ThrowIfRejected(
             sendStatus,
@@ -47,9 +47,9 @@ public sealed class PasswordRecoveryService : IPasswordRecoveryService
 
     public void ResetPassword(PasswordResetRequest resetPasswordRequest)
     {
-        RecoveryCall<PasswordResetRequest, VerifyEmailStatus> recoveryCall =
-            new RecoveryCall<PasswordResetRequest, VerifyEmailStatus>(resetPasswordRequest, RequestReset);
-        VerifyEmailStatus resetStatus = _faultTranslator.Execute(recoveryCall.Run);
+        RecoveryAttempt<PasswordResetRequest, VerifyEmailStatus> recoveryAttempt =
+            new RecoveryAttempt<PasswordResetRequest, VerifyEmailStatus>(resetPasswordRequest, RequestReset);
+        VerifyEmailStatus resetStatus = _faultTranslator.Execute(recoveryAttempt.Run);
 
         GameFaultFactory.ThrowIfRejected(
             resetStatus,
@@ -74,12 +74,12 @@ public sealed class PasswordRecoveryService : IPasswordRecoveryService
         return resetStatus;
     }
 
-    private sealed class RecoveryCall<TRequest, TStatus>
+    private sealed class RecoveryAttempt<TRequest, TStatus>
     {
         private readonly TRequest _request;
         private readonly Func<TRequest, TStatus> _operation;
 
-        public RecoveryCall(TRequest request, Func<TRequest, TStatus> operation)
+        public RecoveryAttempt(TRequest request, Func<TRequest, TStatus> operation)
         {
             _request = request;
             _operation = operation;

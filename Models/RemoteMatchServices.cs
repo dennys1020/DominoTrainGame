@@ -70,8 +70,8 @@ public sealed class RemoteMatchServices : IRemoteMatchServices
 
         if (matchingTiles.Any())
         {
-            TilePlay tilePlay = new TilePlay(this, matchingTiles.First(), trainId);
-            playing = RemoteCallGuard.ExecuteAsync(tilePlay.SendAsync, _playTileFailures);
+            TilePlayAttempt tilePlayAttempt = new TilePlayAttempt(this, matchingTiles.First(), trainId);
+            playing = RemoteCallGuard.ExecuteAsync(tilePlayAttempt.SendAsync, _playTileFailures);
         }
 
         return playing;
@@ -187,22 +187,37 @@ public sealed class RemoteMatchServices : IRemoteMatchServices
 
     private Task<MatchMoveResult> SendDrawTileAsync()
     {
-        Task<MatchMoveResult> drawing = SendMoveAsync(
-            matchClient => matchClient.DrawTileAsync(CreateSessionTokenRequest()));
+        Task<MatchMoveResult> drawing = SendMoveAsync(RequestDrawTileAsync);
         return drawing;
     }
 
     private Task<MatchMoveResult> SendPassTurnAsync()
     {
-        Task<MatchMoveResult> passing = SendMoveAsync(
-            matchClient => matchClient.PassTurnAsync(CreateSessionTokenRequest()));
+        Task<MatchMoveResult> passing = SendMoveAsync(RequestPassTurnAsync);
         return passing;
     }
 
     private Task<MatchMoveResult> SendLeaveMatchAsync()
     {
-        Task<MatchMoveResult> leaving = SendMoveAsync(
-            matchClient => matchClient.LeaveMatchAsync(CreateSessionTokenRequest()));
+        Task<MatchMoveResult> leaving = SendMoveAsync(RequestLeaveMatchAsync);
+        return leaving;
+    }
+
+    private Task RequestDrawTileAsync(MatchServiceClient matchClient)
+    {
+        Task drawing = matchClient.DrawTileAsync(CreateSessionTokenRequest());
+        return drawing;
+    }
+
+    private Task RequestPassTurnAsync(MatchServiceClient matchClient)
+    {
+        Task passing = matchClient.PassTurnAsync(CreateSessionTokenRequest());
+        return passing;
+    }
+
+    private Task RequestLeaveMatchAsync(MatchServiceClient matchClient)
+    {
+        Task leaving = matchClient.LeaveMatchAsync(CreateSessionTokenRequest());
         return leaving;
     }
 
@@ -235,13 +250,13 @@ public sealed class RemoteMatchServices : IRemoteMatchServices
         return sessionTokenRequest;
     }
 
-    private sealed class TilePlay
+    private sealed class TilePlayAttempt
     {
         private readonly RemoteMatchServices _matchServices;
         private readonly TileSummary _tile;
         private readonly int _trainId;
 
-        public TilePlay(RemoteMatchServices matchServices, TileSummary tile, int trainId)
+        public TilePlayAttempt(RemoteMatchServices matchServices, TileSummary tile, int trainId)
         {
             _matchServices = ArgumentGuard.NotNull(matchServices, nameof(matchServices), _logger);
             _tile = ArgumentGuard.NotNull(tile, nameof(tile), _logger);

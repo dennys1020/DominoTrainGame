@@ -141,13 +141,13 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
             Identifier = identifier,
             Language = CurrentLanguage
         };
-        RecoveryCall<PasswordRecoveryCodeRequest> recoveryCall =
-            new RecoveryCall<PasswordRecoveryCodeRequest>(
+        RecoveryAttempt<PasswordRecoveryCodeRequest> recoveryAttempt =
+            new RecoveryAttempt<PasswordRecoveryCodeRequest>(
                 this,
                 passwordRecoveryCodeRequest,
                 SendRecoveryCodeRequestAsync);
         Task<EmailVerificationResult> sending = RemoteCallGuard.ExecuteAsync(
-            recoveryCall.SendAsync,
+            recoveryAttempt.SendAsync,
             _passwordRecoveryFailures);
         return sending;
     }
@@ -163,10 +163,10 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
             VerificationCode = verificationCode,
             NewPassword = newPassword
         };
-        RecoveryCall<PasswordResetRequest> recoveryCall =
-            new RecoveryCall<PasswordResetRequest>(this, passwordResetRequest, SendPasswordResetRequestAsync);
+        RecoveryAttempt<PasswordResetRequest> recoveryAttempt =
+            new RecoveryAttempt<PasswordResetRequest>(this, passwordResetRequest, SendPasswordResetRequestAsync);
         Task<EmailVerificationResult> resetting = RemoteCallGuard.ExecuteAsync(
-            recoveryCall.SendAsync,
+            recoveryAttempt.SendAsync,
             _passwordRecoveryFailures);
         return resetting;
     }
@@ -482,13 +482,13 @@ public sealed class RemoteAuthenticationServices : IRemoteAuthenticationServices
         }
     }
 
-    private sealed class RecoveryCall<TRequest>
+    private sealed class RecoveryAttempt<TRequest>
     {
         private readonly RemoteAuthenticationServices _authenticationServices;
         private readonly TRequest _request;
         private readonly Func<PasswordRecoveryServiceClient, TRequest, Task<EmailVerificationResult>> _call;
 
-        public RecoveryCall(
+        public RecoveryAttempt(
             RemoteAuthenticationServices authenticationServices,
             TRequest request,
             Func<PasswordRecoveryServiceClient, TRequest, Task<EmailVerificationResult>> call)

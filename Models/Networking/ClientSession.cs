@@ -13,8 +13,7 @@ public sealed class ClientSession
     private static readonly ITraceLog _logger;
 
     private readonly object _sessionLock = new object();
-    private readonly List<Func<LobbyResult, LobbyResult>> _pendingLobbyUpdates =
-        new List<Func<LobbyResult, LobbyResult>>();
+    private readonly List<PendingLobbyUpdateAttempt> _pendingLobbyUpdates = new List<PendingLobbyUpdateAttempt>();
     static ClientSession()
     {
         _logger = TraceLogManager.GetLogger(typeof(ClientSession));
@@ -286,9 +285,9 @@ public sealed class ClientSession
         {
             _currentLobby = lobby;
 
-            foreach (Func<LobbyResult, LobbyResult> pendingUpdate in _pendingLobbyUpdates)
+            foreach (PendingLobbyUpdateAttempt pendingUpdate in _pendingLobbyUpdates)
             {
-                _currentLobby = pendingUpdate(_currentLobby);
+                _currentLobby = pendingUpdate.Apply(_currentLobby);
             }
 
             _pendingLobbyUpdates.Clear();
@@ -382,7 +381,7 @@ public sealed class ClientSession
 
             if (!hasLobby)
             {
-                _pendingLobbyUpdates.Add(lobby => LobbyRosterUpdates.ApplyIfNewer(lobby, version, update));
+                _pendingLobbyUpdates.Add(new PendingLobbyUpdateAttempt(version, update));
             }
             else if (wasApplied)
             {
@@ -427,5 +426,23 @@ public sealed class ClientSession
         _roundHistory = new List<RoundSummary>();
         _finalResults = new List<MatchPlayerResult>();
         _matchUsernamesById = new Dictionary<int, string>();
+    }
+
+    private sealed class PendingLobbyUpdateAttempt
+    {
+        private readonly long _version;
+        private readonly Func<LobbyResult, LobbyResult> _update;
+
+        public PendingLobbyUpdateAttempt(long version, Func<LobbyResult, LobbyResult> update)
+        {
+            _version = version;
+            _update = update;
+        }
+
+        public LobbyResult Apply(LobbyResult lobby)
+        {
+            LobbyResult updatedLobby = LobbyRosterUpdates.ApplyIfNewer(lobby, _version, _update);
+            return updatedLobby;
+        }
     }
 }

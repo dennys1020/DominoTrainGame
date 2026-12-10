@@ -48,10 +48,10 @@ public sealed class RemoteProfileServices : IRemoteProfileServices
             SessionToken = _session.SessionToken,
             Username = username
         };
-        ProfileCall<ProfileRequest, PlayerProfileResult> profileCall =
-            new ProfileCall<ProfileRequest, PlayerProfileResult>(this, profileRequest, RequestProfileAsync);
+        ProfileRequestAttempt<ProfileRequest, PlayerProfileResult> profileAttempt =
+            new ProfileRequestAttempt<ProfileRequest, PlayerProfileResult>(this, profileRequest, RequestProfileAsync);
         Task<PlayerProfileResult> loading = RemoteCallGuard.ExecuteAsync(
-            profileCall.SendAsync,
+            profileAttempt.SendAsync,
             _profileFailures,
             PlayerProfileResult.CreateFailure);
         return loading;
@@ -64,12 +64,12 @@ public sealed class RemoteProfileServices : IRemoteProfileServices
             SessionToken = _session.SessionToken,
             Biography = biography
         };
-        ProfileCall<BiographyUpdateRequest, ProfileActionResult> biographyCall =
-            new ProfileCall<BiographyUpdateRequest, ProfileActionResult>(
+        ProfileRequestAttempt<BiographyUpdateRequest, ProfileActionResult> biographyAttempt =
+            new ProfileRequestAttempt<BiographyUpdateRequest, ProfileActionResult>(
                 this,
                 biographyUpdateRequest,
                 SendBiographyAsync);
-        Task<ProfileActionResult> updating = RemoteCallGuard.ExecuteAsync(biographyCall.SendAsync, _profileFailures);
+        Task<ProfileActionResult> updating = RemoteCallGuard.ExecuteAsync(biographyAttempt.SendAsync, _profileFailures);
         return updating;
     }
 
@@ -80,12 +80,12 @@ public sealed class RemoteProfileServices : IRemoteProfileServices
             SessionToken = _session.SessionToken,
             NewUsername = InputText.Normalize(newUsername)
         };
-        ProfileCall<UsernameChangeRequest, ProfileActionResult> usernameCall =
-            new ProfileCall<UsernameChangeRequest, ProfileActionResult>(
+        ProfileRequestAttempt<UsernameChangeRequest, ProfileActionResult> usernameAttempt =
+            new ProfileRequestAttempt<UsernameChangeRequest, ProfileActionResult>(
                 this,
                 usernameChangeRequest,
                 SendUsernameChangeAsync);
-        Task<ProfileActionResult> changing = RemoteCallGuard.ExecuteAsync(usernameCall.SendAsync, _profileFailures);
+        Task<ProfileActionResult> changing = RemoteCallGuard.ExecuteAsync(usernameAttempt.SendAsync, _profileFailures);
         return changing;
     }
 
@@ -99,12 +99,14 @@ public sealed class RemoteProfileServices : IRemoteProfileServices
             InstagramUsername = socialLinks.InstagramUsername,
             TwitterUsername = socialLinks.TwitterUsername
         };
-        ProfileCall<SocialLinksUpdateRequest, ProfileActionResult> socialLinksCall =
-            new ProfileCall<SocialLinksUpdateRequest, ProfileActionResult>(
+        ProfileRequestAttempt<SocialLinksUpdateRequest, ProfileActionResult> socialLinksAttempt =
+            new ProfileRequestAttempt<SocialLinksUpdateRequest, ProfileActionResult>(
                 this,
                 socialLinksUpdateRequest,
                 SendSocialLinksAsync);
-        Task<ProfileActionResult> updating = RemoteCallGuard.ExecuteAsync(socialLinksCall.SendAsync, _profileFailures);
+        Task<ProfileActionResult> updating = RemoteCallGuard.ExecuteAsync(
+            socialLinksAttempt.SendAsync,
+            _profileFailures);
         return updating;
     }
 
@@ -115,9 +117,12 @@ public sealed class RemoteProfileServices : IRemoteProfileServices
             SessionToken = _session.SessionToken,
             ImageBytes = imageBytes
         };
-        ProfileCall<AvatarUpdateRequest, ProfileActionResult> avatarCall =
-            new ProfileCall<AvatarUpdateRequest, ProfileActionResult>(this, avatarUpdateRequest, SendAvatarAsync);
-        Task<ProfileActionResult> updating = RemoteCallGuard.ExecuteAsync(avatarCall.SendAsync, _profileFailures);
+        ProfileRequestAttempt<AvatarUpdateRequest, ProfileActionResult> avatarAttempt =
+            new ProfileRequestAttempt<AvatarUpdateRequest, ProfileActionResult>(
+                this,
+                avatarUpdateRequest,
+                SendAvatarAsync);
+        Task<ProfileActionResult> updating = RemoteCallGuard.ExecuteAsync(avatarAttempt.SendAsync, _profileFailures);
         return updating;
     }
 
@@ -128,12 +133,12 @@ public sealed class RemoteProfileServices : IRemoteProfileServices
             SessionToken = _session.SessionToken,
             Password = password
         };
-        ProfileCall<AccountDeletionRequest, ProfileActionResult> deletionCall =
-            new ProfileCall<AccountDeletionRequest, ProfileActionResult>(
+        ProfileRequestAttempt<AccountDeletionRequest, ProfileActionResult> deletionAttempt =
+            new ProfileRequestAttempt<AccountDeletionRequest, ProfileActionResult>(
                 this,
                 accountDeletionRequest,
                 SendAccountDeletionAsync);
-        Task<ProfileActionResult> deleting = RemoteCallGuard.ExecuteAsync(deletionCall.SendAsync, _profileFailures);
+        Task<ProfileActionResult> deleting = RemoteCallGuard.ExecuteAsync(deletionAttempt.SendAsync, _profileFailures);
         return deleting;
     }
 
@@ -215,13 +220,13 @@ public sealed class RemoteProfileServices : IRemoteProfileServices
         return calling;
     }
 
-    private sealed class ProfileCall<TRequest, TResult>
+    private sealed class ProfileRequestAttempt<TRequest, TResult>
     {
         private readonly RemoteProfileServices _profileServices;
         private readonly TRequest _request;
         private readonly Func<ProfileServiceClient, TRequest, Task<TResult>> _call;
 
-        public ProfileCall(
+        public ProfileRequestAttempt(
             RemoteProfileServices profileServices,
             TRequest request,
             Func<ProfileServiceClient, TRequest, Task<TResult>> call)

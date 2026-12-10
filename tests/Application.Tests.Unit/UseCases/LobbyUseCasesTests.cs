@@ -7,6 +7,7 @@ using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Server.Application.State;
+using DominoTrainGame.Server.Application.Tests.Unit.Substitutes;
 using DominoTrainGame.Server.Application.UseCases;
 using DominoTrainGame.Shared.Rules;
 
@@ -309,8 +310,9 @@ public sealed class LobbyUseCasesTests
 
         JoinArrangedMember();
 
-        _gameNotifier.Received(ExpectedCallCount).NotifyPlayerJoined(Arg.Is<PlayerJoinedNotice>(
-            notice => notice.Member.PlayerId == MemberPlayerId));
+        PlayerJoinedNotice joinedNotice = ReceivedArguments.FindAll<PlayerJoinedNotice>(_gameNotifier).Single();
+
+        Assert.That(joinedNotice.Member.PlayerId, Is.EqualTo(MemberPlayerId));
     }
 
     [Test]
@@ -320,8 +322,9 @@ public sealed class LobbyUseCasesTests
 
         JoinArrangedMember();
 
-        _gameNotifier.Received(ExpectedCallCount).NotifyPlayerJoined(Arg.Is<PlayerJoinedNotice>(
-            notice => !notice.RecipientPlayerIds.Contains(MemberPlayerId)));
+        PlayerJoinedNotice joinedNotice = ReceivedArguments.FindAll<PlayerJoinedNotice>(_gameNotifier).Single();
+
+        Assert.That(joinedNotice.RecipientPlayerIds, Does.Not.Contain(MemberPlayerId));
     }
 
     [Test]
@@ -414,8 +417,9 @@ public sealed class LobbyUseCasesTests
 
         _lobbyUseCases.LeaveLobby(MemberPlayerId);
 
-        _gameNotifier.Received(ExpectedCallCount).NotifyPlayerLeft(Arg.Is<PlayerLeftNotice>(
-            notice => notice.PlayerId == MemberPlayerId));
+        PlayerLeftNotice leftNotice = ReceivedArguments.FindAll<PlayerLeftNotice>(_gameNotifier).Single();
+
+        Assert.That(leftNotice.PlayerId, Is.EqualTo(MemberPlayerId));
     }
 
     [Test]
@@ -425,8 +429,9 @@ public sealed class LobbyUseCasesTests
 
         _lobbyUseCases.LeaveLobby(HostPlayerId);
 
-        _gameNotifier.Received(ExpectedCallCount).NotifyPlayerLeft(Arg.Is<PlayerLeftNotice>(
-            notice => notice.HostPlayerId == MemberPlayerId));
+        PlayerLeftNotice leftNotice = ReceivedArguments.FindAll<PlayerLeftNotice>(_gameNotifier).Single();
+
+        Assert.That(leftNotice.HostPlayerId, Is.EqualTo(MemberPlayerId));
     }
 
     [Test]
@@ -465,8 +470,10 @@ public sealed class LobbyUseCasesTests
 
         _lobbyUseCases.TrySetReady(MemberPlayerId, Ready);
 
-        _gameNotifier.Received(ExpectedCallCount).NotifyPlayerReadyChanged(Arg.Is<PlayerReadyChangedNotice>(
-            notice => notice.Player.IsReady == Ready));
+        PlayerReadyChangedNotice readyNotice =
+            ReceivedArguments.FindAll<PlayerReadyChangedNotice>(_gameNotifier).Single();
+
+        Assert.That(readyNotice.Player.IsReady, Is.EqualTo(Ready));
     }
 
     [Test]
@@ -512,8 +519,10 @@ public sealed class LobbyUseCasesTests
 
         SelectArrangedDominoSet();
 
-        _gameNotifier.Received(ExpectedCallCount).NotifyDominoSetChanged(Arg.Is<DominoSetChangedNotice>(
-            notice => notice.DominoSet.HighestDouble == MatchRules.DoubleNinePips));
+        DominoSetChangedNotice dominoSetNotice =
+            ReceivedArguments.FindAll<DominoSetChangedNotice>(_gameNotifier).Single();
+
+        Assert.That(dominoSetNotice.DominoSet.HighestDouble, Is.EqualTo(MatchRules.DoubleNinePips));
     }
 
     [Test]
@@ -610,8 +619,9 @@ public sealed class LobbyUseCasesTests
 
         SendArrangedMessage();
 
-        _gameNotifier.Received(ExpectedCallCount).NotifyLobbyMessage(Arg.Is<LobbyMessageNotice>(
-            notice => string.Equals(notice.Text, CleanMessage, StringComparison.Ordinal)));
+        LobbyMessageNotice messageNotice = ReceivedArguments.FindAll<LobbyMessageNotice>(_gameNotifier).Single();
+
+        Assert.That(messageNotice.Text, Is.EqualTo(CleanMessage));
     }
 
     [Test]
@@ -622,8 +632,9 @@ public sealed class LobbyUseCasesTests
 
         SendArrangedMessage();
 
-        _gameNotifier.Received(ExpectedCallCount).NotifyLobbyMessage(Arg.Is<LobbyMessageNotice>(
-            notice => string.Equals(notice.Text, CleanMessage, StringComparison.Ordinal)));
+        LobbyMessageNotice messageNotice = ReceivedArguments.FindAll<LobbyMessageNotice>(_gameNotifier).Single();
+
+        Assert.That(messageNotice.Text, Is.EqualTo(CleanMessage));
     }
 
     [Test]
@@ -666,8 +677,9 @@ public sealed class LobbyUseCasesTests
 
         SendArrangedMessage();
 
-        _gameNotifier.Received(ExpectedCallCount).NotifyLobbyMessage(Arg.Is<LobbyMessageNotice>(
-            notice => string.Equals(notice.Text, CensoredMessage, StringComparison.Ordinal)));
+        LobbyMessageNotice messageNotice = ReceivedArguments.FindAll<LobbyMessageNotice>(_gameNotifier).Single();
+
+        Assert.That(messageNotice.Text, Is.EqualTo(CensoredMessage));
     }
 
     [Test]

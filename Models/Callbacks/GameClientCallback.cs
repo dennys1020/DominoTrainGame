@@ -56,7 +56,8 @@ public sealed class GameClientCallback : ILobbyServiceCallback, ILobbyEvents, IM
         }
         else
         {
-            ApplyLobbyUpdate(message.Version, lobby => LobbyRosterUpdates.CreateLobbyWithPlayer(lobby, message));
+            PlayerJoinedUpdate playerJoinedUpdate = new PlayerJoinedUpdate(message);
+            ApplyLobbyUpdate(message.Version, playerJoinedUpdate.Apply);
         }
     }
 
@@ -68,7 +69,8 @@ public sealed class GameClientCallback : ILobbyServiceCallback, ILobbyEvents, IM
         }
         else
         {
-            ApplyLobbyUpdate(message.Version, lobby => LobbyRosterUpdates.CreateLobbyWithoutPlayer(lobby, message));
+            PlayerLeftUpdate playerLeftUpdate = new PlayerLeftUpdate(message);
+            ApplyLobbyUpdate(message.Version, playerLeftUpdate.Apply);
         }
     }
 
@@ -80,7 +82,8 @@ public sealed class GameClientCallback : ILobbyServiceCallback, ILobbyEvents, IM
         }
         else
         {
-            ApplyLobbyUpdate(message.Version, lobby => LobbyRosterUpdates.CreateLobbyWithReadyState(lobby, message));
+            PlayerReadyChangedUpdate readyChangedUpdate = new PlayerReadyChangedUpdate(message);
+            ApplyLobbyUpdate(message.Version, readyChangedUpdate.Apply);
         }
     }
 
@@ -136,7 +139,7 @@ public sealed class GameClientCallback : ILobbyServiceCallback, ILobbyEvents, IM
                 message.Code);
             SynchronizationContext callerContext = _session.CallerContext;
 
-            callerContext.Post(state => OnLobbyInvitationReceived(eventArgs), eventArgs);
+            callerContext.Post(ReportPostedLobbyInvitation, eventArgs);
         }
     }
 
@@ -230,6 +233,11 @@ public sealed class GameClientCallback : ILobbyServiceCallback, ILobbyEvents, IM
         {
             OnLobbyChanged(EventArgs.Empty);
         }
+    }
+
+    private void ReportPostedLobbyInvitation(object state)
+    {
+        OnLobbyInvitationReceived((LobbyInvitationReceivedEventArgs)state);
     }
 
     private void OnLobbyChanged(EventArgs eventArgs)

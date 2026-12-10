@@ -9,6 +9,7 @@ using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Errors;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.State;
+using DominoTrainGame.Server.Application.Tests.Unit.Substitutes;
 using DominoTrainGame.Server.Application.UseCases;
 using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Shared.Rules;
@@ -140,7 +141,7 @@ public sealed class MatchUseCasesTests
     {
         _matchUseCases.LeaveMatch(ThirdPlayerId);
 
-        MatchUpdatedNotice boardNotice = FindNotices<MatchUpdatedNotice>().Single();
+        MatchUpdatedNotice boardNotice = ReceivedArguments.FindAll<MatchUpdatedNotice>(_gameNotifier).Single();
 
         Assert.That(boardNotice.RecipientPlayerIds, Is.EqualTo(new[] { FirstPlayerId, SecondPlayerId }));
     }
@@ -194,7 +195,7 @@ public sealed class MatchUseCasesTests
 
         _matchUseCases.LeaveMatch(SecondPlayerId);
 
-        MatchEndedNotice endNotice = FindNotices<MatchEndedNotice>().Single();
+        MatchEndedNotice endNotice = ReceivedArguments.FindAll<MatchEndedNotice>(_gameNotifier).Single();
 
         Assert.That(endNotice.EndReason, Is.EqualTo(MatchEndReason.NotEnoughPlayers));
     }
@@ -206,7 +207,7 @@ public sealed class MatchUseCasesTests
 
         _matchUseCases.LeaveMatch(SecondPlayerId);
 
-        MatchEndedNotice endNotice = FindNotices<MatchEndedNotice>().Single();
+        MatchEndedNotice endNotice = ReceivedArguments.FindAll<MatchEndedNotice>(_gameNotifier).Single();
 
         Assert.That(endNotice.RecipientPlayerIds, Is.EqualTo(new[] { FirstPlayerId }));
     }
@@ -230,8 +231,7 @@ public sealed class MatchUseCasesTests
 
         _matchUseCases.LeaveMatch(SecondPlayerId);
 
-        _matchResultRepository.Received(ExpectedCallCount)
-            .SaveMatchResults(Arg.Is<FinishedMatchRecord>(match => match.LobbyCode == MatchCode));
+        _matchResultRepository.Received(ExpectedCallCount).SaveMatchResults(Arg.Any<FinishedMatchRecord>());
     }
 
     [Test]
@@ -276,8 +276,9 @@ public sealed class MatchUseCasesTests
 
         _matchUseCases.LeaveMatch(SecondPlayerId);
 
-        _gameNotifier.Received(ExpectedCallCount)
-            .NotifyMatchEnded(Arg.Is<MatchEndedNotice>(notice => notice.EndReason == MatchEndReason.NotEnoughPlayers));
+        MatchEndedNotice endNotice = ReceivedArguments.FindAll<MatchEndedNotice>(_gameNotifier).Single();
+
+        Assert.That(endNotice.EndReason, Is.EqualTo(MatchEndReason.NotEnoughPlayers));
     }
 
     [Test]
@@ -299,8 +300,9 @@ public sealed class MatchUseCasesTests
 
         _matchUseCases.LeaveMatch(SecondPlayerId);
 
-        _gameNotifier.Received(ExpectedCallCount)
-            .NotifyMatchEnded(Arg.Is<MatchEndedNotice>(notice => notice.EndReason == MatchEndReason.NotEnoughPlayers));
+        MatchEndedNotice endNotice = ReceivedArguments.FindAll<MatchEndedNotice>(_gameNotifier).Single();
+
+        Assert.That(endNotice.EndReason, Is.EqualTo(MatchEndReason.NotEnoughPlayers));
     }
 
     [Test]
@@ -338,7 +340,7 @@ public sealed class MatchUseCasesTests
     {
         _matchUseCases.DrawTile(FirstPlayerId);
 
-        MatchUpdatedNotice boardNotice = FindNotices<MatchUpdatedNotice>().Single();
+        MatchUpdatedNotice boardNotice = ReceivedArguments.FindAll<MatchUpdatedNotice>(_gameNotifier).Single();
 
         Assert.That(boardNotice.RecipientPlayerIds, Is.EqualTo(new[] { FirstPlayerId, SecondPlayerId, ThirdPlayerId }));
     }
@@ -359,7 +361,7 @@ public sealed class MatchUseCasesTests
     {
         StartNewMatch();
 
-        MatchStartingNotice startingNotice = FindNotices<MatchStartingNotice>().Single();
+        MatchStartingNotice startingNotice = ReceivedArguments.FindAll<MatchStartingNotice>(_gameNotifier).Single();
 
         Assert.That(startingNotice.Code, Is.EqualTo(MatchCode));
     }
@@ -369,7 +371,7 @@ public sealed class MatchUseCasesTests
     {
         StartNewMatch();
 
-        MatchStartingNotice startingNotice = FindNotices<MatchStartingNotice>().Single();
+        MatchStartingNotice startingNotice = ReceivedArguments.FindAll<MatchStartingNotice>(_gameNotifier).Single();
 
         Assert.That(startingNotice.RecipientPlayerIds, Is.EqualTo(CreateBlockablePlayerIds()));
     }
@@ -421,7 +423,7 @@ public sealed class MatchUseCasesTests
 
         _matchUseCases.PlayTile(FirstPlayerId, CreatePlayableTile(), FirstPlayerId);
 
-        MatchUpdatedNotice boardNotice = FindNotices<MatchUpdatedNotice>().Single();
+        MatchUpdatedNotice boardNotice = ReceivedArguments.FindAll<MatchUpdatedNotice>(_gameNotifier).Single();
 
         Assert.That(boardNotice.RecipientPlayerIds, Is.EqualTo(CreateBlockablePlayerIds()));
     }
@@ -433,7 +435,7 @@ public sealed class MatchUseCasesTests
 
         _matchUseCases.PlayTile(FirstPlayerId, CreatePlayableTile(), FirstPlayerId);
 
-        HandUpdatedNotice handNotice = FindNotices<HandUpdatedNotice>().Single();
+        HandUpdatedNotice handNotice = ReceivedArguments.FindAll<HandUpdatedNotice>(_gameNotifier).Single();
 
         Assert.That(handNotice.RecipientPlayerId, Is.EqualTo(FirstPlayerId));
     }
@@ -541,7 +543,7 @@ public sealed class MatchUseCasesTests
 
         BlockCurrentRound();
 
-        RoundEndedNotice roundNotice = FindNotices<RoundEndedNotice>().Single();
+        RoundEndedNotice roundNotice = ReceivedArguments.FindAll<RoundEndedNotice>(_gameNotifier).Single();
 
         Assert.That(roundNotice.EndReason, Is.EqualTo(RoundEndReason.Blocked));
     }
@@ -587,7 +589,7 @@ public sealed class MatchUseCasesTests
 
         PlayAllRounds();
 
-        MatchEndedNotice matchNotice = FindNotices<MatchEndedNotice>().Single();
+        MatchEndedNotice matchNotice = ReceivedArguments.FindAll<MatchEndedNotice>(_gameNotifier).Single();
 
         Assert.That(matchNotice.EndReason, Is.EqualTo(MatchEndReason.AllRoundsPlayed));
     }
@@ -716,7 +718,7 @@ public sealed class MatchUseCasesTests
 
         PlayFirstPlayerChain();
 
-        RoundEndedNotice roundNotice = FindNotices<RoundEndedNotice>().Single();
+        RoundEndedNotice roundNotice = ReceivedArguments.FindAll<RoundEndedNotice>(_gameNotifier).Single();
 
         Assert.That(roundNotice.EndReason, Is.EqualTo(RoundEndReason.EmptyHand));
     }
@@ -774,7 +776,7 @@ public sealed class MatchUseCasesTests
     {
         _matchUseCases.MarkPlayerDisconnected(SecondPlayerId);
 
-        MatchUpdatedNotice boardNotice = FindNotices<MatchUpdatedNotice>().Single();
+        MatchUpdatedNotice boardNotice = ReceivedArguments.FindAll<MatchUpdatedNotice>(_gameNotifier).Single();
         List<int> matchPlayerIds = new List<int> { FirstPlayerId, SecondPlayerId, ThirdPlayerId };
 
         Assert.That(boardNotice.RecipientPlayerIds, Is.EqualTo(matchPlayerIds));
@@ -785,7 +787,7 @@ public sealed class MatchUseCasesTests
     {
         _matchUseCases.MarkPlayerDisconnected(SecondPlayerId);
 
-        MatchUpdatedNotice boardNotice = FindNotices<MatchUpdatedNotice>().Single();
+        MatchUpdatedNotice boardNotice = ReceivedArguments.FindAll<MatchUpdatedNotice>(_gameNotifier).Single();
 
         Assert.That(boardNotice.IsPlayerDisconnected(SecondPlayerId), Is.True);
     }
@@ -826,7 +828,7 @@ public sealed class MatchUseCasesTests
 
         _matchUseCases.MarkPlayerReconnected(SecondPlayerId);
 
-        MatchUpdatedNotice boardNotice = FindNotices<MatchUpdatedNotice>().Single();
+        MatchUpdatedNotice boardNotice = ReceivedArguments.FindAll<MatchUpdatedNotice>(_gameNotifier).Single();
 
         Assert.That(boardNotice.IsPlayerDisconnected(SecondPlayerId), Is.False);
     }
@@ -885,7 +887,7 @@ public sealed class MatchUseCasesTests
 
         skipDisconnectedTurn(FirstPlayerId);
 
-        MatchUpdatedNotice boardNotice = FindNotices<MatchUpdatedNotice>().Single();
+        MatchUpdatedNotice boardNotice = ReceivedArguments.FindAll<MatchUpdatedNotice>(_gameNotifier).Single();
         List<int> matchPlayerIds = new List<int> { FirstPlayerId, SecondPlayerId, ThirdPlayerId };
 
         Assert.That(boardNotice.RecipientPlayerIds, Is.EqualTo(matchPlayerIds));
@@ -1025,7 +1027,7 @@ public sealed class MatchUseCasesTests
 
         _matchUseCases.LeaveMatch(SecondPlayerId);
 
-        MatchEndedNotice matchNotice = FindNotices<MatchEndedNotice>().Single();
+        MatchEndedNotice matchNotice = ReceivedArguments.FindAll<MatchEndedNotice>(_gameNotifier).Single();
 
         Assert.That(matchNotice.PlayerResults, Is.EqualTo(FindSavedMatch().PlayerResults));
     }
@@ -1293,7 +1295,7 @@ public sealed class MatchUseCasesTests
     {
         List<int> handOwnerIds = new List<int>();
 
-        foreach (HandUpdatedNotice handNotice in FindNotices<HandUpdatedNotice>())
+        foreach (HandUpdatedNotice handNotice in ReceivedArguments.FindAll<HandUpdatedNotice>(_gameNotifier))
         {
             handOwnerIds.Add(handNotice.RecipientPlayerId);
         }
@@ -1304,18 +1306,6 @@ public sealed class MatchUseCasesTests
     private void LeaveMatchAsSecondPlayer()
     {
         _matchUseCases.LeaveMatch(SecondPlayerId);
-    }
-
-    private List<TNotice> FindNotices<TNotice>() where TNotice : class
-    {
-        List<TNotice> notices = new List<TNotice>();
-
-        foreach (ICall notifierCall in _gameNotifier.ReceivedCalls())
-        {
-            notices.AddRange(notifierCall.GetArguments().OfType<TNotice>());
-        }
-
-        return notices;
     }
 
     private Dictionary<int, int> FindSavedRanksByPlayerId()

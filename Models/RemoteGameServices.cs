@@ -64,10 +64,10 @@ public sealed class RemoteGameServices : IRemoteGameServices
         {
             IsReady = isReady
         };
-        LobbyCommand<SetReadyRequest> readyCommand = new LobbyCommand<SetReadyRequest>(
+        LobbyRequestAttempt<SetReadyRequest> readyAttempt = new LobbyRequestAttempt<SetReadyRequest>(
             setReadyRequest,
             SendReadyStateAsync);
-        Task<LobbyActionResult> command = _lobbyChannel.SendCommandAsync(readyCommand.SendAsync);
+        Task<LobbyActionResult> command = _lobbyChannel.SendCommandAsync(readyAttempt.SendAsync);
         return command;
     }
 
@@ -77,10 +77,10 @@ public sealed class RemoteGameServices : IRemoteGameServices
         {
             HighestDouble = highestDouble
         };
-        LobbyCommand<SelectDominoSetRequest> selectionCommand = new LobbyCommand<SelectDominoSetRequest>(
+        LobbyRequestAttempt<SelectDominoSetRequest> selectionAttempt = new LobbyRequestAttempt<SelectDominoSetRequest>(
             selectDominoSetRequest,
             SendDominoSetSelectionAsync);
-        Task<LobbyActionResult> command = _lobbyChannel.SendCommandAsync(selectionCommand.SendAsync);
+        Task<LobbyActionResult> command = _lobbyChannel.SendCommandAsync(selectionAttempt.SendAsync);
         return command;
     }
 
@@ -108,10 +108,10 @@ public sealed class RemoteGameServices : IRemoteGameServices
         {
             Username = username
         };
-        LobbyCommand<FriendUsernameRequest> invitationCommand = new LobbyCommand<FriendUsernameRequest>(
+        LobbyRequestAttempt<FriendUsernameRequest> invitationAttempt = new LobbyRequestAttempt<FriendUsernameRequest>(
             friendUsernameRequest,
             SendInvitationAsync);
-        Task<LobbyActionResult> command = _lobbyChannel.SendCommandAsync(invitationCommand.SendAsync);
+        Task<LobbyActionResult> command = _lobbyChannel.SendCommandAsync(invitationAttempt.SendAsync);
         return command;
     }
 
@@ -196,12 +196,12 @@ public sealed class RemoteGameServices : IRemoteGameServices
         return sending;
     }
 
-    private sealed class LobbyCommand<TRequest>
+    private sealed class LobbyRequestAttempt<TRequest>
     {
         private readonly TRequest _request;
         private readonly Func<LobbyServiceClient, TRequest, Task> _send;
 
-        public LobbyCommand(TRequest request, Func<LobbyServiceClient, TRequest, Task> send)
+        public LobbyRequestAttempt(TRequest request, Func<LobbyServiceClient, TRequest, Task> send)
         {
             _request = request;
             _send = ArgumentGuard.NotNull(send, nameof(send), _logger);
