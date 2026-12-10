@@ -380,7 +380,7 @@ public sealed class SignUpUseCasesTests
     public void Test_SignUp_EmailUnavailable_ThrowsEmailUnavailableException()
     {
         _emailSender
-            .When(sender => sender.SendVerificationCode(NewEmail, VerificationCode, Language))
+            .When(SendArrangedVerificationCode)
             .Throw(new EmailUnavailableException(EmailErrorMessage));
 
         Assert.Throws<EmailUnavailableException>(SignUpWithArrangedData);
@@ -627,7 +627,7 @@ public sealed class SignUpUseCasesTests
         WaitForResendCooldown();
         _codeGenerator.Generate().Returns(WrongVerificationCode);
         _emailSender
-            .When(sender => sender.SendVerificationCode(NewEmail, WrongVerificationCode, Language))
+            .When(SendResentVerificationCode)
             .Throw(new EmailUnavailableException(EmailErrorMessage));
 
         Assert.Throws<EmailUnavailableException>(ResendArrangedCode);
@@ -705,5 +705,15 @@ public sealed class SignUpUseCasesTests
         PendingEmailCode pendingSignUp = _pendingSignUps.FindPendingCodeByEmail(NewEmail);
         PlayerRegistration registration = pendingSignUp.Registration;
         return registration;
+    }
+
+    private static void SendArrangedVerificationCode(IEmailSender emailSender)
+    {
+        emailSender.SendVerificationCode(NewEmail, VerificationCode, Language);
+    }
+
+    private static void SendResentVerificationCode(IEmailSender emailSender)
+    {
+        emailSender.SendVerificationCode(NewEmail, WrongVerificationCode, Language);
     }
 }

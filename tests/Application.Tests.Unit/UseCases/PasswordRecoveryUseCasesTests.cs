@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using NUnit.Framework;
@@ -6,6 +7,7 @@ using DominoTrainGame.Server.Application.Errors;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Server.Application.State;
+using DominoTrainGame.Server.Application.Tests.Unit.Substitutes;
 using DominoTrainGame.Server.Application.UseCases;
 using DominoTrainGame.Shared.Rules;
 using DominoTrainGame.Shared.Time;
@@ -202,7 +204,7 @@ public sealed class PasswordRecoveryUseCasesTests
     public void Test_SendRecoveryCode_EmailUnavailable_ThrowsEmailUnavailableException()
     {
         _emailSender
-            .When(sender => sender.SendVerificationCode(Email, VerificationCode, Language))
+            .When(SendArrangedRecoveryCode)
             .Throw(new EmailUnavailableException(EmailErrorMessage));
 
         Assert.Throws<EmailUnavailableException>(SendRecoveryCodeToAccount);
@@ -290,8 +292,9 @@ public sealed class PasswordRecoveryUseCasesTests
 
         ResetPasswordWithCode(VerificationCode);
 
-        _playerRepository.Received(ExpectedCallCount).UpdatePasswordHash(Arg.Is<PlayerCredentials>(
-            credentials => string.Equals(credentials.PasswordHash, NewPasswordHash, StringComparison.Ordinal)));
+        PlayerCredentials savedCredentials = ReceivedArguments.FindAll<PlayerCredentials>(_playerRepository).Single();
+
+        Assert.That(savedCredentials.PasswordHash, Is.EqualTo(NewPasswordHash));
     }
 
     [Test]
@@ -301,8 +304,9 @@ public sealed class PasswordRecoveryUseCasesTests
 
         ResetPasswordWithCode(VerificationCode);
 
-        _playerRepository.Received(ExpectedCallCount).UpdatePasswordHash(Arg.Is<PlayerCredentials>(
-            credentials => credentials.PlayerId == PlayerId));
+        PlayerCredentials savedCredentials = ReceivedArguments.FindAll<PlayerCredentials>(_playerRepository).Single();
+
+        Assert.That(savedCredentials.PlayerId, Is.EqualTo(PlayerId));
     }
 
     [Test]
@@ -457,5 +461,10 @@ public sealed class PasswordRecoveryUseCasesTests
     private void WaitForResendCooldown()
     {
         _clock.UtcNow.Returns(_currentTime.AddSeconds(GameRules.ResendCooldownSeconds));
+    }
+
+    private static void SendArrangedRecoveryCode(IEmailSender emailSender)
+    {
+        emailSender.SendVerificationCode(Email, VerificationCode, Language);
     }
 }

@@ -19,7 +19,7 @@ public sealed class ChatInfractionRegistry
         int infractionCount = _infractionsByPlayerId.AddOrUpdate(
             playerId,
             SingleInfraction,
-            (existingPlayerId, currentCount) => currentCount + SingleInfraction);
+            AddInfraction);
         return infractionCount;
     }
 
@@ -27,5 +27,11 @@ public sealed class ChatInfractionRegistry
     {
         IDictionary<int, int> infractionsByPlayerId = _infractionsByPlayerId;
         infractionsByPlayerId.Remove(playerId);
+    }
+
+    private static int AddInfraction(int playerId, int currentCount)
+    {
+        int infractionCount = currentCount + SingleInfraction;
+        return infractionCount;
     }
 }

@@ -177,7 +177,7 @@ public sealed class RemoteSocialServices : IRemoteSocialServices
     private Task<FriendActionResult> SendCommandAsync(Func<FriendServiceClient, Task> command)
     {
         Task<FriendActionResult> commandTask = InvokeFriendServiceAsync(
-            friendClient => RemoteCallGuard.CompleteCommandAsync(command(friendClient), FriendActionResult.Success),
+            RemoteCallGuard.CreateCommandCall(command, FriendActionResult.Success),
             RemoteCallGuard.KeepStatus<FriendActionResult>);
         return commandTask;
     }

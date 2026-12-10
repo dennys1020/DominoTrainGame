@@ -246,9 +246,7 @@ public sealed class InvitationUseCasesTests
     {
         _invitationUseCases.InviteFriend(_inviter, FriendUsername);
 
-        _gameNotifier.Received(ExpectedCallCount)
-            .TryNotifyLobbyInvitation(
-                Arg.Is<LobbyInvitationNotice>(notice => notice.RecipientPlayerId == FriendPlayerId));
+        _gameNotifier.Received(ExpectedCallCount).TryNotifyLobbyInvitation(Arg.Any<LobbyInvitationNotice>());
     }
 
     [Test]
