@@ -62,14 +62,6 @@ public interface IMatchUseCases
     PassTurnStatus PassTurn(int playerId);
 
     /// <summary>
-    /// Sends the current board and hand to a player, for example when the match window opens or after a
-    /// reconnection.
-    /// </summary>
-    /// <param name="playerId">The player that receives the state.</param>
-    /// <returns><c>true</c> when the state was sent; <c>false</c> when the player is not in a match.</returns>
-    bool SendMatchState(int playerId);
-
-    /// <summary>
     /// Marks a player of a match as disconnected and sends the new board to the players. While the player
     /// stays disconnected, each turn of that player is skipped after a short wait, as if the player passed
     /// without drawing.

@@ -157,26 +157,6 @@ public sealed class MatchUseCases : IMatchUseCases
         return passTurnStatus;
     }
 
-    public bool SendMatchState(int playerId)
-    {
-        MatchState matchState = _matchRegistry.FindByPlayer(playerId);
-        bool isInMatch = !matchState.IsEmpty;
-
-        if (isInMatch)
-        {
-            List<int> requesterIds = new List<int> { playerId };
-            NotifyUpdates(matchState, requesterIds, requesterIds);
-        }
-        else
-        {
-            _logger.InfoFormat(
-                "A match state request was rejected because the player is not in a match. PlayerId: {0}.",
-                playerId);
-        }
-
-        return isInMatch;
-    }
-
     public bool MarkPlayerDisconnected(int playerId)
     {
         MatchState matchState = _matchRegistry.FindByPlayer(playerId);
@@ -253,23 +233,10 @@ public sealed class MatchUseCases : IMatchUseCases
             round.CurrentPlayerId,
             round.Boneyard.Count,
             round.EngineTile,
-            CountTilesByPlayer(matchState),
             CollectScoresByPlayer(matchState.PlayerIds, matchState.ScoresByPlayerId),
             CreateTrainSnapshots(round),
             matchState.DisconnectedPlayerIds);
         return notice;
-    }
-
-    private static Dictionary<int, int> CountTilesByPlayer(MatchState matchState)
-    {
-        Dictionary<int, int> tileCountsByPlayerId = new Dictionary<int, int>();
-
-        foreach (int playerId in matchState.PlayerIds)
-        {
-            tileCountsByPlayerId.Add(playerId, matchState.CurrentRound.GetHand(playerId).Count);
-        }
-
-        return tileCountsByPlayerId;
     }
 
     private static Dictionary<int, int> CollectScoresByPlayer(

@@ -21,7 +21,6 @@ public sealed class MatchUpdatedNotice
         int currentPlayerId,
         int boneyardCount,
         Tile engineTile,
-        IReadOnlyDictionary<int, int> tileCountsByPlayerId,
         IReadOnlyDictionary<int, int> scoresByPlayerId,
         IReadOnlyList<TrainSnapshot> trains,
         IReadOnlyCollection<int> disconnectedPlayerIds)
@@ -31,7 +30,6 @@ public sealed class MatchUpdatedNotice
         CurrentPlayerId = currentPlayerId;
         BoneyardCount = boneyardCount;
         EngineTile = ArgumentGuard.NotNull(engineTile, nameof(engineTile), _logger);
-        TileCountsByPlayerId = ArgumentGuard.NotNull(tileCountsByPlayerId, nameof(tileCountsByPlayerId), _logger);
         ScoresByPlayerId = ArgumentGuard.NotNull(scoresByPlayerId, nameof(scoresByPlayerId), _logger);
         Trains = ArgumentGuard.NotNull(trains, nameof(trains), _logger);
         _disconnectedPlayerIds = new HashSet<int>(
@@ -45,8 +43,6 @@ public sealed class MatchUpdatedNotice
     public int BoneyardCount { get; }
 
     public Tile EngineTile { get; }
-
-    public IReadOnlyDictionary<int, int> TileCountsByPlayerId { get; }
 
     public IReadOnlyDictionary<int, int> ScoresByPlayerId { get; }
 

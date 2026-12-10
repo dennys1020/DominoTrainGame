@@ -108,50 +108,6 @@ public sealed class MatchUseCasesTests
     }
 
     [Test]
-    public void Test_SendMatchState_PlayerInMatch_ReturnsTrue()
-    {
-        bool isInMatch = _matchUseCases.SendMatchState(FirstPlayerId);
-
-        Assert.That(isInMatch, Is.True);
-    }
-
-    [Test]
-    public void Test_SendMatchState_PlayerInMatch_SendsBoardOnlyToRequester()
-    {
-        _matchUseCases.SendMatchState(FirstPlayerId);
-
-        MatchUpdatedNotice boardNotice = FindNotices<MatchUpdatedNotice>().Single();
-
-        Assert.That(boardNotice.RecipientPlayerIds, Is.EqualTo(new[] { FirstPlayerId }));
-    }
-
-    [Test]
-    public void Test_SendMatchState_PlayerInMatch_SendsOnlyRequesterHand()
-    {
-        _matchUseCases.SendMatchState(FirstPlayerId);
-
-        HandUpdatedNotice handNotice = FindNotices<HandUpdatedNotice>().Single();
-
-        Assert.That(handNotice.RecipientPlayerId, Is.EqualTo(FirstPlayerId));
-    }
-
-    [Test]
-    public void Test_SendMatchState_PlayerWithoutMatch_ReturnsFalse()
-    {
-        bool isInMatch = _matchUseCases.SendMatchState(PlayerWithoutMatchId);
-
-        Assert.That(isInMatch, Is.False);
-    }
-
-    [Test]
-    public void Test_SendMatchState_PlayerWithoutMatch_DoesNotNotifyBoard()
-    {
-        _matchUseCases.SendMatchState(PlayerWithoutMatchId);
-
-        _gameNotifier.DidNotReceive().NotifyMatchUpdated(Arg.Any<MatchUpdatedNotice>());
-    }
-
-    [Test]
     public void Test_LeaveMatch_PlayerInMatch_ReturnsTrue()
     {
         bool wasRemoved = _matchUseCases.LeaveMatch(ThirdPlayerId);

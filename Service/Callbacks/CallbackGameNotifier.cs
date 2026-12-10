@@ -280,14 +280,13 @@ public sealed class CallbackGameNotifier : IGameNotifier
     {
         List<MatchPlayerData> players = new List<MatchPlayerData>();
 
-        foreach (KeyValuePair<int, int> tileCount in notice.TileCountsByPlayerId)
+        foreach (KeyValuePair<int, int> playerScore in notice.ScoresByPlayerId)
         {
             MatchPlayerData player = new MatchPlayerData
             {
-                PlayerId = tileCount.Key,
-                TileCount = tileCount.Value,
-                Score = notice.ScoresByPlayerId[tileCount.Key],
-                IsDisconnected = notice.IsPlayerDisconnected(tileCount.Key)
+                PlayerId = playerScore.Key,
+                Score = playerScore.Value,
+                IsDisconnected = notice.IsPlayerDisconnected(playerScore.Key)
             };
 
             players.Add(player);
