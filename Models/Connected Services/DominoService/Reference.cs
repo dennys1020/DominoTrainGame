@@ -989,7 +989,7 @@ namespace DominoTrainGame.Client.Models.DominoService {
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private DominoTrainGame.Client.Models.DominoService.ChatNotice NoticeField;
+        private DominoTrainGame.Client.Models.DominoService.ChatSanctionCode SanctionField;
         
         [global::System.ComponentModel.BrowsableAttribute(false)]
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
@@ -1002,14 +1002,14 @@ namespace DominoTrainGame.Client.Models.DominoService {
         }
         
         [System.Runtime.Serialization.DataMemberAttribute()]
-        public DominoTrainGame.Client.Models.DominoService.ChatNotice Notice {
+        public DominoTrainGame.Client.Models.DominoService.ChatSanctionCode Sanction {
             get {
-                return this.NoticeField;
+                return this.SanctionField;
             }
             set {
-                if ((this.NoticeField.Equals(value) != true)) {
-                    this.NoticeField = value;
-                    this.RaisePropertyChanged("Notice");
+                if ((this.SanctionField.Equals(value) != true)) {
+                    this.SanctionField = value;
+                    this.RaisePropertyChanged("Sanction");
                 }
             }
         }
@@ -1025,8 +1025,8 @@ namespace DominoTrainGame.Client.Models.DominoService {
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="ChatNotice", Namespace="http://dominotraingame/services")]
-    public enum ChatNotice : int {
+    [System.Runtime.Serialization.DataContractAttribute(Name="ChatSanctionCode", Namespace="http://dominotraingame/services")]
+    public enum ChatSanctionCode : int {
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
         None = 0,
@@ -1794,9 +1794,6 @@ namespace DominoTrainGame.Client.Models.DominoService {
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private int ScoreField;
         
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private int TileCountField;
-        
         [global::System.ComponentModel.BrowsableAttribute(false)]
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
             get {
@@ -1842,19 +1839,6 @@ namespace DominoTrainGame.Client.Models.DominoService {
                 if ((this.ScoreField.Equals(value) != true)) {
                     this.ScoreField = value;
                     this.RaisePropertyChanged("Score");
-                }
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public int TileCount {
-            get {
-                return this.TileCountField;
-            }
-            set {
-                if ((this.TileCountField.Equals(value) != true)) {
-                    this.TileCountField = value;
-                    this.RaisePropertyChanged("TileCount");
                 }
             }
         }
@@ -4226,13 +4210,6 @@ namespace DominoTrainGame.Client.Models.DominoService {
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/GetProfile", ReplyAction="http://tempuri.org/IProfileService/GetProfileResponse")]
         System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.ProfileResponse> GetProfileAsync(DominoTrainGame.Client.Models.DominoService.ProfileRequest profileRequest);
         
-        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/GetOwnProfile", ReplyAction="http://tempuri.org/IProfileService/GetOwnProfileResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IProfileService/GetOwnProfileGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
-        DominoTrainGame.Client.Models.DominoService.ProfileResponse GetOwnProfile(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest ownProfileRequest);
-        
-        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/GetOwnProfile", ReplyAction="http://tempuri.org/IProfileService/GetOwnProfileResponse")]
-        System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.ProfileResponse> GetOwnProfileAsync(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest ownProfileRequest);
-        
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/UpdateBiography", ReplyAction="http://tempuri.org/IProfileService/UpdateBiographyResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IProfileService/UpdateBiographyGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
         void UpdateBiography(DominoTrainGame.Client.Models.DominoService.BiographyUpdateRequest updateBiographyRequest);
@@ -4302,14 +4279,6 @@ namespace DominoTrainGame.Client.Models.DominoService {
         
         public System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.ProfileResponse> GetProfileAsync(DominoTrainGame.Client.Models.DominoService.ProfileRequest profileRequest) {
             return base.Channel.GetProfileAsync(profileRequest);
-        }
-        
-        public DominoTrainGame.Client.Models.DominoService.ProfileResponse GetOwnProfile(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest ownProfileRequest) {
-            return base.Channel.GetOwnProfile(ownProfileRequest);
-        }
-        
-        public System.Threading.Tasks.Task<DominoTrainGame.Client.Models.DominoService.ProfileResponse> GetOwnProfileAsync(DominoTrainGame.Client.Models.DominoService.SessionTokenRequest ownProfileRequest) {
-            return base.Channel.GetOwnProfileAsync(ownProfileRequest);
         }
         
         public void UpdateBiography(DominoTrainGame.Client.Models.DominoService.BiographyUpdateRequest updateBiographyRequest) {

@@ -113,7 +113,7 @@ public sealed class LobbyService : ILobbyService
 
         SendLobbyMessageResponse sendLobbyMessageResponse = new SendLobbyMessageResponse
         {
-            Notice = ToChatNotice(sendMessageStatus)
+            Sanction = ToChatSanctionCode(sendMessageStatus)
         };
 
         return sendLobbyMessageResponse;
@@ -183,27 +183,27 @@ public sealed class LobbyService : ILobbyService
         return wasDelivered;
     }
 
-    private static ChatNotice ToChatNotice(SendMessageStatus sendMessageStatus)
+    private static ChatSanctionCode ToChatSanctionCode(SendMessageStatus sendMessageStatus)
     {
-        ChatNotice chatNotice;
+        ChatSanctionCode sanctionCode;
 
         switch (sendMessageStatus)
         {
             case SendMessageStatus.Warned:
-                chatNotice = ChatNotice.Warned;
+                sanctionCode = ChatSanctionCode.Warned;
                 break;
             case SendMessageStatus.ChatMuted:
-                chatNotice = ChatNotice.ChatMuted;
+                sanctionCode = ChatSanctionCode.ChatMuted;
                 break;
             case SendMessageStatus.GameBanned:
-                chatNotice = ChatNotice.GameBanned;
+                sanctionCode = ChatSanctionCode.GameBanned;
                 break;
             default:
-                chatNotice = ChatNotice.None;
+                sanctionCode = ChatSanctionCode.None;
                 break;
         }
 
-        return chatNotice;
+        return sanctionCode;
     }
 
     private static LobbyResponse ToLobbyResponse(LobbyState lobby)

@@ -68,9 +68,12 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
-    <Compile Include="Navigation\RemoteServices.cs" />
+    <Compile Include="Composition\RemoteServices.cs" />
     <Compile Include="..\Shared\Logging\LogConfigurator.cs">
       <Link>Shared\LogConfigurator.cs</Link>
+    </Compile>
+    <Compile Include="..\Shared\Logging\SafeExceptionPatternConverter.cs">
+      <Link>Shared\SafeExceptionPatternConverter.cs</Link>
     </Compile>
     <Compile Include="Views\ChangePasswordWindow.xaml.cs">
       <DependentUpon>ChangePasswordWindow.xaml</DependentUpon>
@@ -133,10 +136,10 @@
     <Compile Include="Behaviors\PasswordBoxBinding.cs" />
     <Compile Include="Behaviors\TileDragAdorner.cs" />
     <Compile Include="Behaviors\TileDragDropBehavior.cs" />
-    <Compile Include="Navigation\UserPreferencesStore.cs" />
-    <Compile Include="Audio\AudioPlayer.cs" />
-    <Compile Include="Navigation\WindowFactory.cs" />
-    <Compile Include="Navigation\WindowService.cs" />
+    <Compile Include="Adapters\UserPreferencesStore.cs" />
+    <Compile Include="Adapters\AudioPlayer.cs" />
+    <Compile Include="Composition\WindowFactory.cs" />
+    <Compile Include="Adapters\WindowService.cs" />
     <Compile Include="Views\MessageWindow.xaml.cs">
       <DependentUpon>MessageWindow.xaml</DependentUpon>
     </Compile>

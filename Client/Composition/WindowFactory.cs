@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Windows;
 using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
+using DominoTrainGame.Client.View.Adapters;
 using DominoTrainGame.Client.View.Behaviors;
 using DominoTrainGame.Client.View.Views;
 using DominoTrainGame.Client.ViewModel;
@@ -13,7 +14,7 @@ using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Navigation;
 using DominoTrainGame.Shared.Guards;
 
-namespace DominoTrainGame.Client.View.Navigation;
+namespace DominoTrainGame.Client.View.Composition;
 
 internal sealed class WindowFactory
 {

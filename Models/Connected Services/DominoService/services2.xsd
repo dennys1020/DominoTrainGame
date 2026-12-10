@@ -108,11 +108,11 @@
   <xs:element name="SendLobbyMessageRequest" nillable="true" type="tns:SendLobbyMessageRequest" />
   <xs:complexType name="SendLobbyMessageResponse">
     <xs:sequence>
-      <xs:element minOccurs="0" name="Notice" type="tns:ChatNotice" />
+      <xs:element minOccurs="0" name="Sanction" type="tns:ChatSanctionCode" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="SendLobbyMessageResponse" nillable="true" type="tns:SendLobbyMessageResponse" />
-  <xs:simpleType name="ChatNotice">
+  <xs:simpleType name="ChatSanctionCode">
     <xs:restriction base="xs:string">
       <xs:enumeration value="None" />
       <xs:enumeration value="Warned" />
@@ -120,7 +120,7 @@
       <xs:enumeration value="GameBanned" />
     </xs:restriction>
   </xs:simpleType>
-  <xs:element name="ChatNotice" nillable="true" type="tns:ChatNotice" />
+  <xs:element name="ChatSanctionCode" nillable="true" type="tns:ChatSanctionCode" />
   <xs:complexType name="FriendUsernameRequest">
     <xs:sequence>
       <xs:element minOccurs="0" name="Username" nillable="true" type="xs:string" />
@@ -213,7 +213,6 @@
       <xs:element minOccurs="0" name="IsDisconnected" type="xs:boolean" />
       <xs:element minOccurs="0" name="PlayerId" type="xs:int" />
       <xs:element minOccurs="0" name="Score" type="xs:int" />
-      <xs:element minOccurs="0" name="TileCount" type="xs:int" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="MatchPlayerData" nillable="true" type="tns:MatchPlayerData" />

@@ -3,8 +3,8 @@ using DominoTrainGame.Server.Service.Faults;
 
 namespace DominoTrainGame.Server.Service.DataContracts;
 
-[DataContract(Name = "ChatNotice", Namespace = GameFaultFactory.ContractNamespace)]
-public enum ChatNotice
+[DataContract(Name = "ChatSanctionCode", Namespace = GameFaultFactory.ContractNamespace)]
+public enum ChatSanctionCode
 {
     [EnumMember]
     None,

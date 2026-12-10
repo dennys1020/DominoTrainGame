@@ -6,7 +6,7 @@ using log4net.Ext.Trace;
 using DominoTrainGame.Client.ViewModel.Audio;
 using DominoTrainGame.Client.ViewModel.Contracts;
 
-namespace DominoTrainGame.Client.View.Audio;
+namespace DominoTrainGame.Client.View.Adapters;
 
 internal sealed class AudioPlayer : IAudioPlayer
 {
