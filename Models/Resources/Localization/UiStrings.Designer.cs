@@ -1871,15 +1871,6 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Ronda del doble.
-        /// </summary>
-        public static string RoundEndedLabel {
-            get {
-                return ResourceManager.GetString("RoundEndedLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Siguiente ronda: doble.
         /// </summary>
         public static string RoundNoticeNextRoundLabel {
@@ -1903,15 +1894,6 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         public static string RoundNoticeWinnerLabel {
             get {
                 return ResourceManager.GetString("RoundNoticeWinnerLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to · la ganó.
-        /// </summary>
-        public static string RoundWinnerLabel {
-            get {
-                return ResourceManager.GetString("RoundWinnerLabel", resourceCulture);
             }
         }
         

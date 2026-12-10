@@ -221,16 +221,6 @@ public sealed class MatchViewModelTests
     }
 
     [Test]
-    public void Test_RoundEnded_EmptyHistory_HasNoRoundSummary()
-    {
-        _matchServices.RoundHistory.Returns(new List<RoundSummary>());
-
-        RaiseMatchEvent(EventKind.RoundEnded);
-
-        Assert.That(_match.HasRoundSummary, Is.False);
-    }
-
-    [Test]
     public void Test_MatchFinished_AnyMatch_OpensResults()
     {
         RaiseMatchEvent(EventKind.MatchFinished);
