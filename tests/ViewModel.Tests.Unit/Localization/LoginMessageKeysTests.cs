@@ -38,7 +38,7 @@ public sealed class LoginMessageKeysTests
 
     [TestCase(ConnectionCheckResult.ServerUnavailable, nameof(UiStrings.ServerUnavailableMessage))]
     [TestCase(ConnectionCheckResult.DatabaseUnavailable, nameof(UiStrings.DatabaseErrorMessage))]
-    [TestCase(ConnectionCheckResult.ServerError, nameof(UiStrings.LoginSystemErrorMessage))]
+    [TestCase(ConnectionCheckResult.ServerError, nameof(UiStrings.ConnectionCheckFailedMessage))]
     public void Test_GetConnectionMessageKey_ConnectionResult_ReturnsMatchingKey(
         ConnectionCheckResult result,
         string expectedMessageKey)
