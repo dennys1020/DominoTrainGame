@@ -95,12 +95,6 @@ public sealed class DatabaseExecutor
         return isIntegrityViolation;
     }
 
-    private static bool IsBrokenConnection(Exception exception)
-    {
-        bool isBrokenConnection = SqlErrorMapper.IsBrokenConnection(exception);
-        return isBrokenConnection;
-    }
-
     private static DatabaseUnavailableException CreateUnavailableException(string message, Exception exception)
     {
         int sqlErrorNumber = SqlErrorMapper.FindSqlErrorNumber(exception);
@@ -122,15 +116,15 @@ public sealed class DatabaseExecutor
         {
             result = RunInNewContext(operation, operationInput);
         }
-        catch (DbUpdateException exception) when (IsBrokenConnection(exception))
+        catch (DbUpdateException exception) when (SqlErrorMapper.IsBrokenConnection(exception))
         {
             result = RetryAfterClearingPools(operation, operationInput, exception);
         }
-        catch (EntityException exception) when (IsBrokenConnection(exception))
+        catch (EntityException exception) when (SqlErrorMapper.IsBrokenConnection(exception))
         {
             result = RetryAfterClearingPools(operation, operationInput, exception);
         }
-        catch (SqlException exception) when (IsBrokenConnection(exception))
+        catch (SqlException exception) when (SqlErrorMapper.IsBrokenConnection(exception))
         {
             result = RetryAfterClearingPools(operation, operationInput, exception);
         }

@@ -24,19 +24,6 @@ public interface IProfileService
     ProfileResponse GetProfile(ProfileRequest profileRequest);
 
     /// <summary>
-    /// Gets the profile, the avatar image and the statistics of the caller.
-    /// </summary>
-    /// <param name="ownProfileRequest">The session token of the caller.</param>
-    /// <returns>The profile of the caller.</returns>
-    /// <exception cref="FaultException{GameServiceFault}">
-    /// Thrown with <c>SessionNotFound</c>, <c>GuestNotAllowed</c>, <c>PlayerNotFound</c>
-    /// or <c>DatabaseUnavailable</c>.
-    /// </exception>
-    [OperationContract]
-    [FaultContract(typeof(GameServiceFault))]
-    ProfileResponse GetOwnProfile(SessionTokenRequest ownProfileRequest);
-
-    /// <summary>
     /// Replaces the biography of the caller.
     /// </summary>
     /// <param name="updateBiographyRequest">The session token of the caller and the new biography.</param>

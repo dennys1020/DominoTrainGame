@@ -110,7 +110,7 @@ public sealed class ServiceFaultTranslator
         return fault;
     }
 
-    public FaultException<GameServiceFault> TranslateEmailUnavailable(EmailUnavailableException exception)
+    private static FaultException<GameServiceFault> TranslateEmailUnavailable(EmailUnavailableException exception)
     {
         ArgumentGuard.ThrowIfNull(exception, nameof(exception), _logger);
 

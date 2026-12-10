@@ -51,16 +51,6 @@ public sealed class ProfileService : IProfileService
         return profileResponse;
     }
 
-    public ProfileResponse GetOwnProfile(SessionTokenRequest ownProfileRequest)
-    {
-        PlayerIdentity caller = TokenCallerResolver.ResolveRegisteredCaller(
-            _sessionTokens,
-            ownProfileRequest?.SessionToken);
-        ProfileResponse profileResponse = FindProfileResponseByUsername(caller.Username);
-
-        return profileResponse;
-    }
-
     public void UpdateBiography(BiographyUpdateRequest updateBiographyRequest)
     {
         string biography = updateBiographyRequest?.Biography;
