@@ -37,7 +37,6 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
     private int _lastRoundEnginePips;
     private bool _isLocalPlayerTurn;
     private bool _isSendingMove;
-    private bool _hasRoundSummary;
     private bool _isRoundNoticeVisible;
     private string _turnPlayerUsername = string.Empty;
     private string _lastRoundWinnerUsername = string.Empty;
@@ -217,24 +216,6 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
         }
     }
 
-    public bool HasRoundSummary
-    {
-        get
-        {
-            return _hasRoundSummary;
-        }
-        private set
-        {
-            bool hasChanged = HasChanged(_hasRoundSummary, value);
-            _hasRoundSummary = value;
-
-            if (hasChanged)
-            {
-                OnPropertyChanged();
-            }
-        }
-    }
-
     public bool IsRoundNoticeVisible
     {
         get
@@ -347,7 +328,6 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
     {
         LastRoundEnginePips = roundSummary.EnginePips;
         LastRoundWinnerUsername = UsernameList.Join(FindRoundWinnerUsernames(roundSummary));
-        HasRoundSummary = true;
 
         if (_showRoundNoticeCommand.CanExecute(null))
         {

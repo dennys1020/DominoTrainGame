@@ -76,18 +76,18 @@
                         Visibility="{Binding IsConfirmation,
                             Converter={StaticResource BooleanToVisibilityConverter}}">
                         <Button
-                            Content="{Binding [NoButtonLabel], Source={StaticResource Localization}}"
-                            Style="{StaticResource PixelButtonStyle}"
-                            MinWidth="130"
-                            Margin="0,0,16,0"
-                            IsCancel="{Binding IsConfirmation}" />
-                        <Button
                             Content="{Binding [YesButtonLabel], Source={StaticResource Localization}}"
                             Style="{StaticResource PixelButtonStyle}"
                             Background="{StaticResource AquaBrush}"
                             MinWidth="130"
+                            Margin="0,0,16,0"
                             IsDefault="{Binding IsConfirmation}"
                             Click="OnYesButtonClick" />
+                        <Button
+                            Content="{Binding [NoButtonLabel], Source={StaticResource Localization}}"
+                            Style="{StaticResource PixelButtonStyle}"
+                            MinWidth="130"
+                            IsCancel="{Binding IsConfirmation}" />
                     </StackPanel>
                 </StackPanel>
             </StackPanel>
