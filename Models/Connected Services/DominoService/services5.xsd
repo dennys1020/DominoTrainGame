@@ -107,4 +107,11 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="AvatarUpdateRequest" nillable="true" type="tns:AvatarUpdateRequest" />
+  <xs:complexType name="AccountDeletionRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Password" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="SessionToken" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="AccountDeletionRequest" nillable="true" type="tns:AccountDeletionRequest" />
 </xs:schema>
