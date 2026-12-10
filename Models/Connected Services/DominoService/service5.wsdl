@@ -88,6 +88,15 @@
   <wsdl:message name="IProfileService_UpdateAvatar_GameServiceFaultFault_FaultMessage">
     <wsdl:part xmlns:q6="http://dominotraingame/services" name="detail" element="q6:GameServiceFault" />
   </wsdl:message>
+  <wsdl:message name="IProfileService_DeleteAccount_InputMessage">
+    <wsdl:part name="parameters" element="tns:DeleteAccount" />
+  </wsdl:message>
+  <wsdl:message name="IProfileService_DeleteAccount_OutputMessage">
+    <wsdl:part name="parameters" element="tns:DeleteAccountResponse" />
+  </wsdl:message>
+  <wsdl:message name="IProfileService_DeleteAccount_GameServiceFaultFault_FaultMessage">
+    <wsdl:part xmlns:q7="http://dominotraingame/services" name="detail" element="q7:GameServiceFault" />
+  </wsdl:message>
   <wsdl:portType name="IProfileService">
     <wsdl:operation name="GetProfile">
       <wsdl:input wsaw:Action="http://tempuri.org/IProfileService/GetProfile" message="tns:IProfileService_GetProfile_InputMessage" />
@@ -118,6 +127,11 @@
       <wsdl:input wsaw:Action="http://tempuri.org/IProfileService/UpdateAvatar" message="tns:IProfileService_UpdateAvatar_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/IProfileService/UpdateAvatarResponse" message="tns:IProfileService_UpdateAvatar_OutputMessage" />
       <wsdl:fault wsaw:Action="http://tempuri.org/IProfileService/UpdateAvatarGameServiceFaultFault" name="GameServiceFaultFault" message="tns:IProfileService_UpdateAvatar_GameServiceFaultFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation name="DeleteAccount">
+      <wsdl:input wsaw:Action="http://tempuri.org/IProfileService/DeleteAccount" message="tns:IProfileService_DeleteAccount_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IProfileService/DeleteAccountResponse" message="tns:IProfileService_DeleteAccount_OutputMessage" />
+      <wsdl:fault wsaw:Action="http://tempuri.org/IProfileService/DeleteAccountGameServiceFaultFault" name="GameServiceFaultFault" message="tns:IProfileService_DeleteAccount_GameServiceFaultFault_FaultMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="ProfileService" type="tns:IProfileService">
@@ -185,6 +199,18 @@
     </wsdl:operation>
     <wsdl:operation name="UpdateAvatar">
       <soap12:operation soapAction="http://tempuri.org/IProfileService/UpdateAvatar" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="GameServiceFaultFault">
+        <soap12:fault use="literal" name="GameServiceFaultFault" namespace="" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="DeleteAccount">
+      <soap12:operation soapAction="http://tempuri.org/IProfileService/DeleteAccount" style="document" />
       <wsdl:input>
         <soap12:body use="literal" />
       </wsdl:input>

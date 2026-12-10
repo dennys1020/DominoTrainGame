@@ -3338,6 +3338,67 @@ namespace DominoTrainGame.Client.Models.DominoService {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="AccountDeletionRequest", Namespace="http://dominotraingame/services")]
+    [System.SerializableAttribute()]
+    public partial class AccountDeletionRequest : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+        
+        [System.NonSerializedAttribute()]
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string PasswordField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string SessionTokenField;
+        
+        [global::System.ComponentModel.BrowsableAttribute(false)]
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
+            get {
+                return this.extensionDataField;
+            }
+            set {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string Password {
+            get {
+                return this.PasswordField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.PasswordField, value) != true)) {
+                    this.PasswordField = value;
+                    this.RaisePropertyChanged("Password");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string SessionToken {
+            get {
+                return this.SessionTokenField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.SessionTokenField, value) != true)) {
+                    this.SessionTokenField = value;
+                    this.RaisePropertyChanged("SessionToken");
+                }
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName) {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null)) {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
+            }
+        }
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="PasswordRecoveryCodeRequest", Namespace="http://dominotraingame/services")]
     [System.SerializableAttribute()]
     public partial class PasswordRecoveryCodeRequest : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
@@ -4199,6 +4260,13 @@ namespace DominoTrainGame.Client.Models.DominoService {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/UpdateAvatar", ReplyAction="http://tempuri.org/IProfileService/UpdateAvatarResponse")]
         System.Threading.Tasks.Task UpdateAvatarAsync(DominoTrainGame.Client.Models.DominoService.AvatarUpdateRequest updateAvatarRequest);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/DeleteAccount", ReplyAction="http://tempuri.org/IProfileService/DeleteAccountResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(DominoTrainGame.Client.Models.DominoService.GameServiceFault), Action="http://tempuri.org/IProfileService/DeleteAccountGameServiceFaultFault", Name="GameServiceFault", Namespace="http://dominotraingame/services")]
+        bool DeleteAccount(DominoTrainGame.Client.Models.DominoService.AccountDeletionRequest deleteAccountRequest);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IProfileService/DeleteAccount", ReplyAction="http://tempuri.org/IProfileService/DeleteAccountResponse")]
+        System.Threading.Tasks.Task<bool> DeleteAccountAsync(DominoTrainGame.Client.Models.DominoService.AccountDeletionRequest deleteAccountRequest);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -4274,6 +4342,14 @@ namespace DominoTrainGame.Client.Models.DominoService {
         
         public System.Threading.Tasks.Task UpdateAvatarAsync(DominoTrainGame.Client.Models.DominoService.AvatarUpdateRequest updateAvatarRequest) {
             return base.Channel.UpdateAvatarAsync(updateAvatarRequest);
+        }
+        
+        public bool DeleteAccount(DominoTrainGame.Client.Models.DominoService.AccountDeletionRequest deleteAccountRequest) {
+            return base.Channel.DeleteAccount(deleteAccountRequest);
+        }
+        
+        public System.Threading.Tasks.Task<bool> DeleteAccountAsync(DominoTrainGame.Client.Models.DominoService.AccountDeletionRequest deleteAccountRequest) {
+            return base.Channel.DeleteAccountAsync(deleteAccountRequest);
         }
     }
     
