@@ -43,15 +43,6 @@
   <wsdl:message name="IProfileService_GetProfile_GameServiceFaultFault_FaultMessage">
     <wsdl:part xmlns:q1="http://dominotraingame/services" name="detail" element="q1:GameServiceFault" />
   </wsdl:message>
-  <wsdl:message name="IProfileService_GetOwnProfile_InputMessage">
-    <wsdl:part name="parameters" element="tns:GetOwnProfile" />
-  </wsdl:message>
-  <wsdl:message name="IProfileService_GetOwnProfile_OutputMessage">
-    <wsdl:part name="parameters" element="tns:GetOwnProfileResponse" />
-  </wsdl:message>
-  <wsdl:message name="IProfileService_GetOwnProfile_GameServiceFaultFault_FaultMessage">
-    <wsdl:part xmlns:q2="http://dominotraingame/services" name="detail" element="q2:GameServiceFault" />
-  </wsdl:message>
   <wsdl:message name="IProfileService_UpdateBiography_InputMessage">
     <wsdl:part name="parameters" element="tns:UpdateBiography" />
   </wsdl:message>
@@ -59,7 +50,7 @@
     <wsdl:part name="parameters" element="tns:UpdateBiographyResponse" />
   </wsdl:message>
   <wsdl:message name="IProfileService_UpdateBiography_GameServiceFaultFault_FaultMessage">
-    <wsdl:part xmlns:q3="http://dominotraingame/services" name="detail" element="q3:GameServiceFault" />
+    <wsdl:part xmlns:q2="http://dominotraingame/services" name="detail" element="q2:GameServiceFault" />
   </wsdl:message>
   <wsdl:message name="IProfileService_ChangeUsername_InputMessage">
     <wsdl:part name="parameters" element="tns:ChangeUsername" />
@@ -68,7 +59,7 @@
     <wsdl:part name="parameters" element="tns:ChangeUsernameResponse" />
   </wsdl:message>
   <wsdl:message name="IProfileService_ChangeUsername_GameServiceFaultFault_FaultMessage">
-    <wsdl:part xmlns:q4="http://dominotraingame/services" name="detail" element="q4:GameServiceFault" />
+    <wsdl:part xmlns:q3="http://dominotraingame/services" name="detail" element="q3:GameServiceFault" />
   </wsdl:message>
   <wsdl:message name="IProfileService_UpdateSocialLinks_InputMessage">
     <wsdl:part name="parameters" element="tns:UpdateSocialLinks" />
@@ -77,7 +68,7 @@
     <wsdl:part name="parameters" element="tns:UpdateSocialLinksResponse" />
   </wsdl:message>
   <wsdl:message name="IProfileService_UpdateSocialLinks_GameServiceFaultFault_FaultMessage">
-    <wsdl:part xmlns:q5="http://dominotraingame/services" name="detail" element="q5:GameServiceFault" />
+    <wsdl:part xmlns:q4="http://dominotraingame/services" name="detail" element="q4:GameServiceFault" />
   </wsdl:message>
   <wsdl:message name="IProfileService_UpdateAvatar_InputMessage">
     <wsdl:part name="parameters" element="tns:UpdateAvatar" />
@@ -86,7 +77,7 @@
     <wsdl:part name="parameters" element="tns:UpdateAvatarResponse" />
   </wsdl:message>
   <wsdl:message name="IProfileService_UpdateAvatar_GameServiceFaultFault_FaultMessage">
-    <wsdl:part xmlns:q6="http://dominotraingame/services" name="detail" element="q6:GameServiceFault" />
+    <wsdl:part xmlns:q5="http://dominotraingame/services" name="detail" element="q5:GameServiceFault" />
   </wsdl:message>
   <wsdl:message name="IProfileService_DeleteAccount_InputMessage">
     <wsdl:part name="parameters" element="tns:DeleteAccount" />
@@ -95,18 +86,13 @@
     <wsdl:part name="parameters" element="tns:DeleteAccountResponse" />
   </wsdl:message>
   <wsdl:message name="IProfileService_DeleteAccount_GameServiceFaultFault_FaultMessage">
-    <wsdl:part xmlns:q7="http://dominotraingame/services" name="detail" element="q7:GameServiceFault" />
+    <wsdl:part xmlns:q6="http://dominotraingame/services" name="detail" element="q6:GameServiceFault" />
   </wsdl:message>
   <wsdl:portType name="IProfileService">
     <wsdl:operation name="GetProfile">
       <wsdl:input wsaw:Action="http://tempuri.org/IProfileService/GetProfile" message="tns:IProfileService_GetProfile_InputMessage" />
       <wsdl:output wsaw:Action="http://tempuri.org/IProfileService/GetProfileResponse" message="tns:IProfileService_GetProfile_OutputMessage" />
       <wsdl:fault wsaw:Action="http://tempuri.org/IProfileService/GetProfileGameServiceFaultFault" name="GameServiceFaultFault" message="tns:IProfileService_GetProfile_GameServiceFaultFault_FaultMessage" />
-    </wsdl:operation>
-    <wsdl:operation name="GetOwnProfile">
-      <wsdl:input wsaw:Action="http://tempuri.org/IProfileService/GetOwnProfile" message="tns:IProfileService_GetOwnProfile_InputMessage" />
-      <wsdl:output wsaw:Action="http://tempuri.org/IProfileService/GetOwnProfileResponse" message="tns:IProfileService_GetOwnProfile_OutputMessage" />
-      <wsdl:fault wsaw:Action="http://tempuri.org/IProfileService/GetOwnProfileGameServiceFaultFault" name="GameServiceFaultFault" message="tns:IProfileService_GetOwnProfile_GameServiceFaultFault_FaultMessage" />
     </wsdl:operation>
     <wsdl:operation name="UpdateBiography">
       <wsdl:input wsaw:Action="http://tempuri.org/IProfileService/UpdateBiography" message="tns:IProfileService_UpdateBiography_InputMessage" />
@@ -139,18 +125,6 @@
     <soap12:binding transport="http://schemas.microsoft.com/soap/tcp" />
     <wsdl:operation name="GetProfile">
       <soap12:operation soapAction="http://tempuri.org/IProfileService/GetProfile" style="document" />
-      <wsdl:input>
-        <soap12:body use="literal" />
-      </wsdl:input>
-      <wsdl:output>
-        <soap12:body use="literal" />
-      </wsdl:output>
-      <wsdl:fault name="GameServiceFaultFault">
-        <soap12:fault use="literal" name="GameServiceFaultFault" namespace="" />
-      </wsdl:fault>
-    </wsdl:operation>
-    <wsdl:operation name="GetOwnProfile">
-      <soap12:operation soapAction="http://tempuri.org/IProfileService/GetOwnProfile" style="document" />
       <wsdl:input>
         <soap12:body use="literal" />
       </wsdl:input>

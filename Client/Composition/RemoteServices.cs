@@ -2,7 +2,7 @@ using log4net.Ext.Trace;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Shared.Guards;
 
-namespace DominoTrainGame.Client.View.Navigation;
+namespace DominoTrainGame.Client.View.Composition;
 
 internal sealed class RemoteServices
 {

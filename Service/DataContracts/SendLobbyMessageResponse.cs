@@ -7,5 +7,5 @@ namespace DominoTrainGame.Server.Service.DataContracts;
 public sealed class SendLobbyMessageResponse
 {
     [DataMember]
-    public ChatNotice Notice { get; set; }
+    public ChatSanctionCode Sanction { get; set; }
 }

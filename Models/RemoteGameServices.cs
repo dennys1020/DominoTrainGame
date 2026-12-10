@@ -156,23 +156,23 @@ public sealed class RemoteGameServices : IRemoteGameServices
         SendLobbyMessageResponse sendLobbyMessageResponse = await lobbyClient
             .SendLobbyMessageAsync(sendLobbyMessageRequest)
             .ConfigureAwait(false);
-        LobbyActionResult sendResult = ToLobbyActionResult(sendLobbyMessageResponse?.Notice ?? ChatNotice.None);
+        LobbyActionResult sendResult = ToLobbyActionResult(sendLobbyMessageResponse?.Sanction ?? ChatSanctionCode.None);
         return sendResult;
     }
 
-    private static LobbyActionResult ToLobbyActionResult(ChatNotice chatNotice)
+    private static LobbyActionResult ToLobbyActionResult(ChatSanctionCode sanctionCode)
     {
         LobbyActionResult sendResult;
 
-        switch (chatNotice)
+        switch (sanctionCode)
         {
-            case ChatNotice.Warned:
+            case ChatSanctionCode.Warned:
                 sendResult = LobbyActionResult.ChatWarning;
                 break;
-            case ChatNotice.ChatMuted:
+            case ChatSanctionCode.ChatMuted:
                 sendResult = LobbyActionResult.ChatMuted;
                 break;
-            case ChatNotice.GameBanned:
+            case ChatSanctionCode.GameBanned:
                 sendResult = LobbyActionResult.PlayerBanned;
                 break;
             default:

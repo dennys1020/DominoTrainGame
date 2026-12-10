@@ -9,12 +9,13 @@ using System.Windows;
 using log4net.Ext.Trace;
 using Microsoft.Win32;
 using DominoTrainGame.Client.View.Behaviors;
+using DominoTrainGame.Client.View.Composition;
 using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Navigation;
 using DominoTrainGame.Shared.Guards;
 
-namespace DominoTrainGame.Client.View.Navigation;
+namespace DominoTrainGame.Client.View.Adapters;
 
 internal sealed class WindowService : IWindowService
 {

@@ -3,7 +3,7 @@ using log4net.Ext.Trace;
 using Client.Properties;
 using DominoTrainGame.Client.ViewModel.Contracts;
 
-namespace DominoTrainGame.Client.View.Navigation;
+namespace DominoTrainGame.Client.View.Adapters;
 
 internal sealed class UserPreferencesStore : IUserPreferencesStore
 {
