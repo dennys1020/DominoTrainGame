@@ -13,7 +13,7 @@ public sealed class ConnectionService : IConnectionService
 {
     private static readonly ITraceLog _logger;
 
-    private readonly IConnectionUseCases _connectionUseCases;
+    private readonly IConnection _connection;
     private readonly ServiceFaultTranslator _faultTranslator;
 
     static ConnectionService()
@@ -21,9 +21,9 @@ public sealed class ConnectionService : IConnectionService
         _logger = TraceLogManager.GetLogger(typeof(ConnectionService));
     }
 
-    public ConnectionService(IConnectionUseCases connectionUseCases, ServiceFaultTranslator faultTranslator)
+    public ConnectionService(IConnection connection, ServiceFaultTranslator faultTranslator)
     {
-        _connectionUseCases = ArgumentGuard.NotNull(connectionUseCases, nameof(connectionUseCases), _logger);
+        _connection = ArgumentGuard.NotNull(connection, nameof(connection), _logger);
         _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator), _logger);
     }
 
@@ -31,7 +31,7 @@ public sealed class ConnectionService : IConnectionService
     {
         try
         {
-            _connectionUseCases.VerifyDatabaseConnection();
+            _connection.VerifyDatabaseConnection();
         }
         catch (DatabaseUnavailableException exception)
         {

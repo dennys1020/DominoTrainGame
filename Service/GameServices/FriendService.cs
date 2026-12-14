@@ -21,7 +21,7 @@ public sealed class FriendService : IFriendService
 {
     private static readonly ITraceLog _logger;
 
-    private readonly IFriendUseCases _friendUseCases;
+    private readonly IFriend _friend;
     private readonly PlayerSessionManager<ISocialClientCallback> _socialSessionManager;
     private readonly ServiceFaultTranslator _faultTranslator;
 
@@ -31,11 +31,11 @@ public sealed class FriendService : IFriendService
     }
 
     public FriendService(
-        IFriendUseCases friendUseCases,
+        IFriend friend,
         PlayerSessionManager<ISocialClientCallback> socialSessionManager,
         ServiceFaultTranslator faultTranslator)
     {
-        _friendUseCases = ArgumentGuard.NotNull(friendUseCases, nameof(friendUseCases), _logger);
+        _friend = ArgumentGuard.NotNull(friend, nameof(friend), _logger);
         _socialSessionManager = ArgumentGuard.NotNull(socialSessionManager, nameof(socialSessionManager), _logger);
         _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator), _logger);
         _socialSessionManager.PlayerConnected += HandlePlayerConnected;
@@ -51,7 +51,7 @@ public sealed class FriendService : IFriendService
     public List<FriendResponse> GetFriends()
     {
         int playerId = _socialSessionManager.ResolveRegisteredCaller().PlayerId;
-        IReadOnlyList<FriendPresence> friends = _faultTranslator.Execute(() => _friendUseCases.GetFriends(playerId));
+        IReadOnlyList<FriendPresence> friends = _faultTranslator.Execute(() => _friend.GetFriends(playerId));
 
         List<FriendResponse> friendResponses = friends.Select(ToFriendResponse).ToList();
 
@@ -62,7 +62,7 @@ public sealed class FriendService : IFriendService
     {
         int playerId = _socialSessionManager.ResolveRegisteredCaller().PlayerId;
         IReadOnlyList<PendingFriendshipSummary> pendingRequests = _faultTranslator.Execute(
-            () => _friendUseCases.GetPendingRequests(playerId));
+            () => _friend.GetPendingRequests(playerId));
 
         List<PendingFriendshipResponse> pendingFriendshipResponses = pendingRequests
             .Select(ToPendingFriendshipResponse)
@@ -76,7 +76,7 @@ public sealed class FriendService : IFriendService
         string usernameFragment = searchPlayersRequest?.UsernameFragment ?? string.Empty;
         int playerId = _socialSessionManager.ResolveRegisteredCaller().PlayerId;
         IReadOnlyList<PlayerIdentity> players = _faultTranslator.Execute(
-            () => _friendUseCases.SearchPlayers(playerId, usernameFragment));
+            () => _friend.SearchPlayers(playerId, usernameFragment));
 
         List<PlayerSearchResponse> playerSearchResponses = players.Select(ToPlayerSearchResponse).ToList();
 
@@ -88,7 +88,7 @@ public sealed class FriendService : IFriendService
         string addresseeUsername = newFriendRequest?.Username ?? string.Empty;
         int playerId = _socialSessionManager.ResolveRegisteredCaller().PlayerId;
         SendFriendRequestStatus sendFriendRequestStatus = _faultTranslator.Execute(
-            () => _friendUseCases.SendFriendRequest(playerId, addresseeUsername));
+            () => _friend.SendFriendRequest(playerId, addresseeUsername));
 
         GameFaultFactory.ThrowIfRejected(sendFriendRequestStatus, SendFriendRequestStatus.Success, MapSendFaultCode);
     }
@@ -97,7 +97,7 @@ public sealed class FriendService : IFriendService
     {
         int requestId = acceptanceRequest?.RequestId ?? default;
         int playerId = _socialSessionManager.ResolveRegisteredCaller().PlayerId;
-        bool isAccepted = _faultTranslator.Execute(() => _friendUseCases.AcceptFriendRequest(playerId, requestId));
+        bool isAccepted = _faultTranslator.Execute(() => _friend.AcceptFriendRequest(playerId, requestId));
 
         GameFaultFactory.ThrowIfRejected(isAccepted, GameServiceFaultCode.FriendRequestNotFound);
     }
@@ -106,7 +106,7 @@ public sealed class FriendService : IFriendService
     {
         int requestId = rejectionRequest?.RequestId ?? default;
         int playerId = _socialSessionManager.ResolveRegisteredCaller().PlayerId;
-        bool isRejected = _faultTranslator.Execute(() => _friendUseCases.RejectFriendRequest(playerId, requestId));
+        bool isRejected = _faultTranslator.Execute(() => _friend.RejectFriendRequest(playerId, requestId));
 
         GameFaultFactory.ThrowIfRejected(isRejected, GameServiceFaultCode.FriendRequestNotFound);
     }
@@ -116,7 +116,7 @@ public sealed class FriendService : IFriendService
         string friendUsername = friendRemovalRequest?.Username ?? string.Empty;
         int playerId = _socialSessionManager.ResolveRegisteredCaller().PlayerId;
         RemoveFriendStatus removeFriendStatus = _faultTranslator.Execute(
-            () => _friendUseCases.RemoveFriend(playerId, friendUsername));
+            () => _friend.RemoveFriend(playerId, friendUsername));
 
         GameFaultFactory.ThrowIfRejected(removeFriendStatus, RemoveFriendStatus.Success, MapRemoveFaultCode);
     }
@@ -204,11 +204,11 @@ public sealed class FriendService : IFriendService
 
     private void HandlePlayerConnected(object sender, PlayerSessionEventArgs eventArgs)
     {
-        _friendUseCases.PublishStatus(eventArgs.PlayerId);
+        _friend.PublishStatus(eventArgs.PlayerId);
     }
 
     private void HandlePlayerDisconnected(object sender, PlayerSessionEventArgs eventArgs)
     {
-        _friendUseCases.PublishStatus(eventArgs.PlayerId);
+        _friend.PublishStatus(eventArgs.PlayerId);
     }
 }

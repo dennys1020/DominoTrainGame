@@ -17,8 +17,8 @@ public sealed class ProfileService : IProfileService
 {
     private static readonly ITraceLog _logger;
 
-    private readonly IProfileUseCases _profileUseCases;
-    private readonly IAccountDeletionUseCases _accountDeletionUseCases;
+    private readonly IProfile _profile;
+    private readonly IAccountDeletion _accountDeletion;
     private readonly SessionTokenRegistry _sessionTokens;
     private readonly ServiceFaultTranslator _faultTranslator;
 
@@ -28,15 +28,15 @@ public sealed class ProfileService : IProfileService
     }
 
     public ProfileService(
-        IProfileUseCases profileUseCases,
-        IAccountDeletionUseCases accountDeletionUseCases,
+        IProfile profile,
+        IAccountDeletion accountDeletion,
         SessionTokenRegistry sessionTokenRegistry,
         ServiceFaultTranslator faultTranslator)
     {
-        _profileUseCases = ArgumentGuard.NotNull(profileUseCases, nameof(profileUseCases), _logger);
-        _accountDeletionUseCases = ArgumentGuard.NotNull(
-            accountDeletionUseCases,
-            nameof(accountDeletionUseCases),
+        _profile = ArgumentGuard.NotNull(profile, nameof(profile), _logger);
+        _accountDeletion = ArgumentGuard.NotNull(
+            accountDeletion,
+            nameof(accountDeletion),
             _logger);
         _sessionTokens = ArgumentGuard.NotNull(sessionTokenRegistry, nameof(sessionTokenRegistry), _logger);
         _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator), _logger);
@@ -58,7 +58,7 @@ public sealed class ProfileService : IProfileService
             _sessionTokens,
             updateBiographyRequest?.SessionToken);
         bool isUpdated = _faultTranslator.Execute(
-            () => _profileUseCases.UpdateProfileBiography(caller.PlayerId, biography));
+            () => _profile.UpdateProfileBiography(caller.PlayerId, biography));
 
         GameFaultFactory.ThrowIfRejected(isUpdated, GameServiceFaultCode.PlayerNotFound);
     }
@@ -70,7 +70,7 @@ public sealed class ProfileService : IProfileService
             _sessionTokens,
             changeUsernameRequest?.SessionToken);
         ChangeUsernameStatus changeUsernameStatus = _faultTranslator.Execute(
-            () => _profileUseCases.ChangeProfileUsername(caller.PlayerId, newUsername));
+            () => _profile.ChangeProfileUsername(caller.PlayerId, newUsername));
 
         GameFaultFactory.ThrowIfRejected(
             changeUsernameStatus,
@@ -88,7 +88,7 @@ public sealed class ProfileService : IProfileService
             socialLinksRequest?.InstagramUsername,
             socialLinksRequest?.TwitterUsername);
         bool isUpdated = _faultTranslator.Execute(
-            () => _profileUseCases.UpdateProfileSocialLinks(caller.PlayerId, socialLinks));
+            () => _profile.UpdateProfileSocialLinks(caller.PlayerId, socialLinks));
 
         GameFaultFactory.ThrowIfRejected(isUpdated, GameServiceFaultCode.PlayerNotFound);
     }
@@ -100,7 +100,7 @@ public sealed class ProfileService : IProfileService
             _sessionTokens,
             updateAvatarRequest?.SessionToken);
         bool isUpdated = _faultTranslator.Execute(
-            () => _profileUseCases.UpdateProfileAvatar(caller.PlayerId, imageBytes));
+            () => _profile.UpdateProfileAvatar(caller.PlayerId, imageBytes));
 
         GameFaultFactory.ThrowIfRejected(isUpdated, GameServiceFaultCode.PlayerNotFound);
     }
@@ -111,7 +111,7 @@ public sealed class ProfileService : IProfileService
         PlayerIdentity caller = TokenCallerResolver.ResolveRegisteredCaller(
             _sessionTokens,
             deleteAccountRequest?.SessionToken);
-        bool isDeleted = _faultTranslator.Execute(() => _accountDeletionUseCases.DeleteAccount(caller, password));
+        bool isDeleted = _faultTranslator.Execute(() => _accountDeletion.DeleteAccount(caller, password));
 
         if (isDeleted)
         {
@@ -123,13 +123,13 @@ public sealed class ProfileService : IProfileService
 
     private ProfileResponse FindProfileResponseByUsername(string username)
     {
-        PlayerProfileSummary profile = _faultTranslator.Execute(() => _profileUseCases.FindProfileByUsername(username));
+        PlayerProfileSummary profile = _faultTranslator.Execute(() => _profile.FindProfileByUsername(username));
 
         GameFaultFactory.ThrowIfRejected(!profile.IsEmpty, GameServiceFaultCode.PlayerNotFound);
 
         PlayerProfileStatistics statistics = _faultTranslator.Execute(
-            () => _profileUseCases.GetProfileStatistics(profile.Player.PlayerId));
-        byte[] avatarImage = _faultTranslator.Execute(() => _profileUseCases.LoadProfileAvatarImage(profile));
+            () => _profile.GetProfileStatistics(profile.Player.PlayerId));
+        byte[] avatarImage = _faultTranslator.Execute(() => _profile.LoadProfileAvatarImage(profile));
         ProfileResponse profileResponse = ToProfileResponse(profile, statistics, avatarImage);
 
         return profileResponse;

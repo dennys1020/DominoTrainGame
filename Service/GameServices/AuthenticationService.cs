@@ -17,9 +17,9 @@ public sealed class AuthenticationService : IAuthenticationService
 {
     private static readonly ITraceLog _logger;
 
-    private readonly ILoginUseCases _loginUseCases;
-    private readonly IGuestLoginUseCases _guestLoginUseCases;
-    private readonly ISignUpUseCases _signUpUseCases;
+    private readonly ILogin _login;
+    private readonly IGuestLogin _guestLogin;
+    private readonly ISignUp _signUp;
     private readonly PlayerSessionManager<IGameClientCallback> _lobbySessionManager;
     private readonly ServiceFaultTranslator _faultTranslator;
 
@@ -29,15 +29,15 @@ public sealed class AuthenticationService : IAuthenticationService
     }
 
     public AuthenticationService(
-        ILoginUseCases loginUseCases,
-        IGuestLoginUseCases guestLoginUseCases,
-        ISignUpUseCases signUpUseCases,
+        ILogin login,
+        IGuestLogin guestLogin,
+        ISignUp signUp,
         PlayerSessionManager<IGameClientCallback> lobbySessionManager,
         ServiceFaultTranslator faultTranslator)
     {
-        _loginUseCases = ArgumentGuard.NotNull(loginUseCases, nameof(loginUseCases), _logger);
-        _guestLoginUseCases = ArgumentGuard.NotNull(guestLoginUseCases, nameof(guestLoginUseCases), _logger);
-        _signUpUseCases = ArgumentGuard.NotNull(signUpUseCases, nameof(signUpUseCases), _logger);
+        _login = ArgumentGuard.NotNull(login, nameof(login), _logger);
+        _guestLogin = ArgumentGuard.NotNull(guestLogin, nameof(guestLogin), _logger);
+        _signUp = ArgumentGuard.NotNull(signUp, nameof(signUp), _logger);
         _lobbySessionManager = ArgumentGuard.NotNull(lobbySessionManager, nameof(lobbySessionManager), _logger);
         _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator), _logger);
     }
@@ -45,7 +45,7 @@ public sealed class AuthenticationService : IAuthenticationService
     public LoginResponse LogIn(LoginRequest logInRequest)
     {
         PlayerIdentity player = _faultTranslator.Execute(
-            () => _loginUseCases.LogIn(logInRequest?.Identifier, logInRequest?.Password));
+            () => _login.LogIn(logInRequest?.Identifier, logInRequest?.Password));
 
         LoginResponse loginResponse = CreateLoginResponse(player);
         return loginResponse;
@@ -53,7 +53,7 @@ public sealed class AuthenticationService : IAuthenticationService
 
     public LoginResponse LogInAsGuest()
     {
-        PlayerIdentity guest = _faultTranslator.Execute(_guestLoginUseCases.LogInAsGuest);
+        PlayerIdentity guest = _faultTranslator.Execute(_guestLogin.LogInAsGuest);
         LoginResponse loginResponse = CreateLoginResponse(guest);
         return loginResponse;
     }
@@ -64,7 +64,8 @@ public sealed class AuthenticationService : IAuthenticationService
             signUpRequest?.Username,
             signUpRequest?.Email,
             signUpRequest?.Password);
-        bool isRegistered = _faultTranslator.Execute(() => _signUpUseCases.SignUp(details, signUpRequest?.Language));
+        bool isRegistered = _faultTranslator.Execute(
+            () => _signUp.StartSignUp(details, signUpRequest?.Language));
 
         return isRegistered;
     }
@@ -72,7 +73,7 @@ public sealed class AuthenticationService : IAuthenticationService
     public void VerifyEmail(VerifyEmailRequest verifyEmailRequest)
     {
         VerifyEmailStatus verifyEmailStatus = _faultTranslator.Execute(
-            () => _signUpUseCases.VerifyEmail(verifyEmailRequest?.Email, verifyEmailRequest?.VerificationCode));
+            () => _signUp.VerifyEmail(verifyEmailRequest?.Email, verifyEmailRequest?.VerificationCode));
 
         GameFaultFactory.ThrowIfRejected(
             verifyEmailStatus,
@@ -83,7 +84,7 @@ public sealed class AuthenticationService : IAuthenticationService
     public void ResendVerificationCode(ResendVerificationCodeRequest resendCodeRequest)
     {
         ResendVerificationCodeStatus resendStatus = _faultTranslator.Execute(
-            () => _signUpUseCases.ResendVerificationCode(resendCodeRequest?.Email, resendCodeRequest?.Language));
+            () => _signUp.ResendVerificationCode(resendCodeRequest?.Email, resendCodeRequest?.Language));
 
         GameFaultFactory.ThrowIfRejected(
             resendStatus,

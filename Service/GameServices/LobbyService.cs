@@ -18,9 +18,9 @@ public sealed class LobbyService : ILobbyService
 {
     private static readonly ITraceLog _logger;
 
-    private readonly ILobbyUseCases _lobbyUseCases;
-    private readonly IInvitationUseCases _invitationUseCases;
-    private readonly IReconnectionUseCases _reconnectionUseCases;
+    private readonly ILobby _lobby;
+    private readonly IInvitation _invitation;
+    private readonly IReconnection _reconnection;
     private readonly PlayerSessionManager<IGameClientCallback> _lobbySessionManager;
     private readonly ServiceFaultTranslator _faultTranslator;
 
@@ -30,15 +30,15 @@ public sealed class LobbyService : ILobbyService
     }
 
     public LobbyService(
-        ILobbyUseCases lobbyUseCases,
-        IInvitationUseCases invitationUseCases,
-        IReconnectionUseCases reconnectionUseCases,
+        ILobby lobby,
+        IInvitation invitation,
+        IReconnection reconnection,
         PlayerSessionManager<IGameClientCallback> lobbySessionManager,
         ServiceFaultTranslator faultTranslator)
     {
-        _lobbyUseCases = ArgumentGuard.NotNull(lobbyUseCases, nameof(lobbyUseCases), _logger);
-        _invitationUseCases = ArgumentGuard.NotNull(invitationUseCases, nameof(invitationUseCases), _logger);
-        _reconnectionUseCases = ArgumentGuard.NotNull(reconnectionUseCases, nameof(reconnectionUseCases), _logger);
+        _lobby = ArgumentGuard.NotNull(lobby, nameof(lobby), _logger);
+        _invitation = ArgumentGuard.NotNull(invitation, nameof(invitation), _logger);
+        _reconnection = ArgumentGuard.NotNull(reconnection, nameof(reconnection), _logger);
         _lobbySessionManager = ArgumentGuard.NotNull(lobbySessionManager, nameof(lobbySessionManager), _logger);
         _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator), _logger);
         _lobbySessionManager.PlayerDisconnected += HandlePlayerDisconnected;
@@ -54,7 +54,7 @@ public sealed class LobbyService : ILobbyService
     {
         PlayerIdentity caller = _lobbySessionManager.ResolveCaller();
         LobbyOutcome<CreateLobbyStatus> lobbyCreation = _faultTranslator.ExecuteRejectingInvalidInputAs(
-            () => _lobbyUseCases.CreateLobby(caller),
+            () => _lobby.CreateLobby(caller),
             GameServiceFaultCode.InvalidLobbyRequest);
 
         GameFaultFactory.ThrowIfRejected(lobbyCreation.Status, CreateLobbyStatus.Success, MapCreateFaultCode);
@@ -66,7 +66,7 @@ public sealed class LobbyService : ILobbyService
     {
         PlayerIdentity caller = _lobbySessionManager.ResolveCaller();
         LobbyOutcome<JoinLobbyStatus> lobbyJoin = _faultTranslator.ExecuteRejectingInvalidInputAs(
-            () => _lobbyUseCases.JoinLobby(caller, joinLobbyRequest?.Code),
+            () => _lobby.JoinLobby(caller, joinLobbyRequest?.Code),
             GameServiceFaultCode.InvalidLobbyRequest);
 
         GameFaultFactory.ThrowIfRejected(lobbyJoin.Status, JoinLobbyStatus.Success, MapJoinFaultCode);
@@ -77,14 +77,14 @@ public sealed class LobbyService : ILobbyService
     public void LeaveLobby()
     {
         PlayerIdentity caller = _lobbySessionManager.ResolveCaller();
-        _lobbyUseCases.LeaveLobby(caller.PlayerId);
+        _lobby.LeaveLobby(caller.PlayerId);
     }
 
     public void SetReady(SetReadyRequest setReadyRequest)
     {
         bool isReady = setReadyRequest?.IsReady ?? false;
         PlayerIdentity caller = _lobbySessionManager.ResolveCaller();
-        bool wasUpdated = _faultTranslator.Execute(() => _lobbyUseCases.TrySetReady(caller.PlayerId, isReady));
+        bool wasUpdated = _faultTranslator.Execute(() => _lobby.TrySetReady(caller.PlayerId, isReady));
 
         GameFaultFactory.ThrowIfRejected(wasUpdated, GameServiceFaultCode.LobbyNotFound);
     }
@@ -94,7 +94,7 @@ public sealed class LobbyService : ILobbyService
         int highestDouble = selectDominoSetRequest?.HighestDouble ?? default;
         PlayerIdentity caller = _lobbySessionManager.ResolveCaller();
         SelectDominoSetStatus selectDominoSetStatus = _faultTranslator.Execute(
-            () => _lobbyUseCases.SelectDominoSet(caller.PlayerId, highestDouble));
+            () => _lobby.SelectDominoSet(caller.PlayerId, highestDouble));
 
         GameFaultFactory.ThrowIfRejected(
             selectDominoSetStatus,
@@ -106,7 +106,7 @@ public sealed class LobbyService : ILobbyService
     {
         PlayerIdentity caller = _lobbySessionManager.ResolveCaller();
         SendMessageStatus sendMessageStatus = _faultTranslator.Execute(
-            () => _lobbyUseCases.SendMessage(caller.PlayerId, sendLobbyMessageRequest?.Text));
+            () => _lobby.SendMessage(caller.PlayerId, sendLobbyMessageRequest?.Text));
         bool wasDelivered = IsDeliveredMessage(sendMessageStatus);
 
         GameFaultFactory.ThrowIfRejected(wasDelivered, MapSendMessageFaultCode(sendMessageStatus));
@@ -123,7 +123,7 @@ public sealed class LobbyService : ILobbyService
     {
         PlayerIdentity caller = _lobbySessionManager.ResolveCaller();
         StartMatchStatus startMatchStatus = _faultTranslator.ExecuteRejectingInvalidInputAs(
-            () => _lobbyUseCases.StartMatch(caller.PlayerId),
+            () => _lobby.StartMatch(caller.PlayerId),
             GameServiceFaultCode.InvalidLobbyRequest);
 
         GameFaultFactory.ThrowIfRejected(startMatchStatus, StartMatchStatus.Success, MapStartFaultCode);
@@ -133,7 +133,7 @@ public sealed class LobbyService : ILobbyService
     {
         PlayerIdentity caller = _lobbySessionManager.ResolveCaller();
         InviteFriendStatus inviteFriendStatus = _faultTranslator.Execute(
-            () => _invitationUseCases.InviteFriend(caller, inviteFriendRequest?.Username));
+            () => _invitation.InviteFriend(caller, inviteFriendRequest?.Username));
 
         GameFaultFactory.ThrowIfRejected(inviteFriendStatus, InviteFriendStatus.Success, MapInviteFaultCode);
     }
@@ -145,7 +145,7 @@ public sealed class LobbyService : ILobbyService
 
         try
         {
-            wasReconnected = _reconnectionUseCases.Reconnect(caller.PlayerId, reconnectRequest?.MatchCode);
+            wasReconnected = _reconnection.Reconnect(caller.PlayerId, reconnectRequest?.MatchCode);
         }
         catch (ArgumentException exception)
         {
@@ -159,7 +159,7 @@ public sealed class LobbyService : ILobbyService
     {
         PlayerIdentity caller = _lobbySessionManager.ResolveCaller();
         int remainingSeconds = _faultTranslator.Execute(
-            () => _lobbyUseCases.FindRemainingSanctionSeconds(caller.PlayerId));
+            () => _lobby.FindRemainingSanctionSeconds(caller.PlayerId));
 
         return remainingSeconds;
     }
@@ -171,7 +171,7 @@ public sealed class LobbyService : ILobbyService
 
         if (hasPlayer)
         {
-            _reconnectionUseCases.AbandonMatch(player.PlayerId);
+            _reconnection.AbandonMatch(player.PlayerId);
         }
     }
 
@@ -378,7 +378,7 @@ public sealed class LobbyService : ILobbyService
 
     private void HandlePlayerDisconnected(object sender, PlayerSessionEventArgs eventArgs)
     {
-        _reconnectionUseCases.HoldSeat(eventArgs.PlayerId);
-        _lobbyUseCases.LeaveLobby(eventArgs.PlayerId);
+        _reconnection.HoldSeat(eventArgs.PlayerId);
+        _lobby.LeaveLobby(eventArgs.PlayerId);
     }
 }

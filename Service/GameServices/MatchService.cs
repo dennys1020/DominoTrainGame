@@ -17,8 +17,8 @@ public sealed class MatchService : IMatchService
 {
     private static readonly ITraceLog _logger;
 
-    private readonly IMatchUseCases _matchUseCases;
-    private readonly ILeaderboardUseCases _leaderboardUseCases;
+    private readonly IMatch _match;
+    private readonly ILeaderboard _leaderboard;
     private readonly SessionTokenRegistry _sessionToken;
     private readonly ServiceFaultTranslator _faultTranslator;
 
@@ -28,13 +28,13 @@ public sealed class MatchService : IMatchService
     }
 
     public MatchService(
-        IMatchUseCases matchUseCases,
-        ILeaderboardUseCases leaderboardUseCases,
+        IMatch match,
+        ILeaderboard leaderboard,
         SessionTokenRegistry sessionTokenRegistry,
         ServiceFaultTranslator faultTranslator)
     {
-        _matchUseCases = ArgumentGuard.NotNull(matchUseCases, nameof(matchUseCases), _logger);
-        _leaderboardUseCases = ArgumentGuard.NotNull(leaderboardUseCases, nameof(leaderboardUseCases), _logger);
+        _match = ArgumentGuard.NotNull(match, nameof(match), _logger);
+        _leaderboard = ArgumentGuard.NotNull(leaderboard, nameof(leaderboard), _logger);
         _sessionToken = ArgumentGuard.NotNull(sessionTokenRegistry, nameof(sessionTokenRegistry), _logger);
         _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator), _logger);
     }
@@ -45,7 +45,7 @@ public sealed class MatchService : IMatchService
 
         PlayerIdentity caller = ResolveCaller(playTileRequest.SessionToken);
         PlayTileStatus playTileStatus = _faultTranslator.Execute(
-            () => _matchUseCases.PlayTile(caller.PlayerId, ToTile(playTileRequest.Tile), playTileRequest.TrainOwnerId));
+            () => _match.PlayTile(caller.PlayerId, ToTile(playTileRequest.Tile), playTileRequest.TrainOwnerId));
 
         GameFaultFactory.ThrowIfRejected(playTileStatus, PlayTileStatus.Success, MapPlayTileFaultCode);
     }
@@ -53,7 +53,7 @@ public sealed class MatchService : IMatchService
     public void DrawTile(SessionTokenRequest drawTileRequest)
     {
         PlayerIdentity caller = ResolveCaller(drawTileRequest?.SessionToken);
-        DrawTileStatus drawTileStatus = _faultTranslator.Execute(() => _matchUseCases.DrawTile(caller.PlayerId));
+        DrawTileStatus drawTileStatus = _faultTranslator.Execute(() => _match.DrawTile(caller.PlayerId));
 
         GameFaultFactory.ThrowIfRejected(drawTileStatus, DrawTileStatus.Success, MapDrawTileFaultCode);
     }
@@ -61,7 +61,7 @@ public sealed class MatchService : IMatchService
     public void PassTurn(SessionTokenRequest passTurnRequest)
     {
         PlayerIdentity caller = ResolveCaller(passTurnRequest?.SessionToken);
-        PassTurnStatus passTurnStatus = _faultTranslator.Execute(() => _matchUseCases.PassTurn(caller.PlayerId));
+        PassTurnStatus passTurnStatus = _faultTranslator.Execute(() => _match.PassTurn(caller.PlayerId));
 
         GameFaultFactory.ThrowIfRejected(passTurnStatus, PassTurnStatus.Success, MapPassTurnFaultCode);
     }
@@ -69,7 +69,7 @@ public sealed class MatchService : IMatchService
     public void LeaveMatch(SessionTokenRequest leaveMatchRequest)
     {
         PlayerIdentity caller = ResolveCaller(leaveMatchRequest?.SessionToken);
-        bool wasRemoved = _faultTranslator.Execute(() => _matchUseCases.LeaveMatch(caller.PlayerId));
+        bool wasRemoved = _faultTranslator.Execute(() => _match.LeaveMatch(caller.PlayerId));
 
         GameFaultFactory.ThrowIfRejected(wasRemoved, GameServiceFaultCode.MatchNotFound);
     }
@@ -77,7 +77,7 @@ public sealed class MatchService : IMatchService
     public List<LeaderboardEntryData> GetLeaderboard(SessionTokenRequest leaderboardRequest)
     {
         ResolveCaller(leaderboardRequest?.SessionToken);
-        IReadOnlyList<LeaderboardEntry> leaderboard = _faultTranslator.Execute(_leaderboardUseCases.GetLeaderboard);
+        IReadOnlyList<LeaderboardEntry> leaderboard = _faultTranslator.Execute(_leaderboard.GetLeaderboard);
         List<LeaderboardEntryData> leaderboardData = ToLeaderboardData(leaderboard);
 
         return leaderboardData;
