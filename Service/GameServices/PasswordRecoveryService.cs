@@ -15,7 +15,7 @@ public sealed class PasswordRecoveryService : IPasswordRecoveryService
 {
     private static readonly ITraceLog _logger;
 
-    private readonly IPasswordRecoveryUseCases _recoveryUseCases;
+    private readonly IPasswordRecovery _recovery;
     private readonly ServiceFaultTranslator _faultTranslator;
 
     static PasswordRecoveryService()
@@ -24,10 +24,10 @@ public sealed class PasswordRecoveryService : IPasswordRecoveryService
     }
 
     public PasswordRecoveryService(
-        IPasswordRecoveryUseCases recoveryUseCases,
+        IPasswordRecovery recovery,
         ServiceFaultTranslator faultTranslator)
     {
-        _recoveryUseCases = ArgumentGuard.NotNull(recoveryUseCases, nameof(recoveryUseCases), _logger);
+        _recovery = ArgumentGuard.NotNull(recovery, nameof(recovery), _logger);
         _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator), _logger);
     }
 
@@ -59,7 +59,7 @@ public sealed class PasswordRecoveryService : IPasswordRecoveryService
 
     private ResendVerificationCodeStatus RequestRecoveryCode(PasswordRecoveryCodeRequest passwordRecoveryCodeRequest)
     {
-        ResendVerificationCodeStatus sendStatus = _recoveryUseCases.SendRecoveryCode(
+        ResendVerificationCodeStatus sendStatus = _recovery.SendRecoveryCode(
             passwordRecoveryCodeRequest?.Identifier,
             passwordRecoveryCodeRequest?.Language);
         return sendStatus;
@@ -67,7 +67,7 @@ public sealed class PasswordRecoveryService : IPasswordRecoveryService
 
     private VerifyEmailStatus RequestReset(PasswordResetRequest passwordResetRequest)
     {
-        VerifyEmailStatus resetStatus = _recoveryUseCases.ResetPassword(
+        VerifyEmailStatus resetStatus = _recovery.ResetPassword(
             passwordResetRequest?.Identifier,
             passwordResetRequest?.VerificationCode,
             passwordResetRequest?.NewPassword);

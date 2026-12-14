@@ -18,6 +18,8 @@ using DominoTrainGame.Server.Service.Faults;
 using DominoTrainGame.Server.Service.GameServices;
 using DominoTrainGame.Server.Service.Sessions;
 using DominoTrainGame.Shared.Time;
+using Lobby = DominoTrainGame.Server.Application.UseCases.Lobby;
+using Match = DominoTrainGame.Server.Application.UseCases.Match;
 
 namespace DominoTrainGame.Server.Host;
 
@@ -31,21 +33,21 @@ internal static class GameServiceFactory
         IPlayerRepository playerRepository = new PlayerRepository(databaseExecutor, clock);
         IPasswordHasher passwordHasher = new PasswordHasher();
 
-        IConnectionUseCases connectionUseCases = new ConnectionUseCases(connectionRepository);
-        ILoginUseCases loginUseCases = new LoginUseCases(playerRepository, passwordHasher);
+        IConnection connection = new Connection(connectionRepository);
+        ILogin login = new Login(playerRepository, passwordHasher);
         IGuestUsernameGenerator guestUsernameGenerator = new GuestUsernameGenerator();
-        IGuestLoginUseCases guestLoginUseCases = new GuestLoginUseCases(playerRepository, guestUsernameGenerator);
+        IGuestLogin guestLogin = new GuestLogin(playerRepository, guestUsernameGenerator);
         IVerificationCodeGenerator codeGenerator = new VerificationCodeGenerator();
         IEmailSender emailSender = new SmtpEmailSender();
         PendingEmailCodeRegistry pendingSignUps = new PendingEmailCodeRegistry(clock);
-        ISignUpUseCases signUpUseCases = new SignUpUseCases(
+        ISignUp signUp = new SignUp(
             playerRepository,
             passwordHasher,
             pendingSignUps,
             codeGenerator,
             emailSender);
         PendingEmailCodeRegistry pendingRecoveries = new PendingEmailCodeRegistry(clock);
-        IPasswordRecoveryUseCases passwordRecoveryUseCases = new PasswordRecoveryUseCases(
+        IPasswordRecovery passwordRecovery = new PasswordRecovery(
             playerRepository,
             passwordHasher,
             pendingRecoveries,
@@ -60,7 +62,7 @@ internal static class GameServiceFactory
         IChatMessageFilter chatMessageFilter = new ChatMessageFilter(forbiddenWordSource);
         ISanctionRepository sanctionRepository = new SanctionRepository(databaseExecutor);
         ChatInfractionRegistry chatInfractions = new ChatInfractionRegistry();
-        IChatSanctionUseCases chatSanctionUseCases = new ChatSanctionUseCases(
+        IChatSanction chatSanction = new ChatSanction(
             sanctionRepository,
             chatInfractions,
             clock);
@@ -69,38 +71,38 @@ internal static class GameServiceFactory
         PlayerSessionRegistry<ISocialClientCallback> socialSessions =
             new PlayerSessionRegistry<ISocialClientCallback>();
         ISocialNotifier socialNotifier = new CallbackSocialNotifier(socialSessions);
-        IPresenceUseCases presenceUseCases = new PresenceUseCases(socialSessions, lobbyRegistry);
-        IFriendUseCases friendUseCases = new FriendUseCases(friendshipRepository, presenceUseCases, socialNotifier);
+        IPresence presence = new Presence(socialSessions, lobbyRegistry);
+        IFriend friend = new Friend(friendshipRepository, presence, socialNotifier);
         MatchRegistry matchRegistry = new MatchRegistry();
         ITileShuffler tileShuffler = new TileShuffler();
         IMatchResultRepository matchResultRepository = new MatchResultRepository(databaseExecutor);
         IGracePeriodScheduler turnWaitScheduler = new GracePeriodScheduler();
-        IMatchUseCases matchUseCases = new MatchUseCases(
+        IMatch match = new Match(
             matchRegistry,
             tileShuffler,
             gameNotifier,
             matchResultRepository,
             turnWaitScheduler);
-        ILeaderboardUseCases leaderboardUseCases = new LeaderboardUseCases(matchResultRepository);
+        ILeaderboard leaderboard = new Leaderboard(matchResultRepository);
         IGracePeriodScheduler gracePeriodScheduler = new GracePeriodScheduler();
-        IReconnectionUseCases reconnectionUseCases = new ReconnectionUseCases(
+        IReconnection reconnection = new Reconnection(
             matchRegistry,
-            matchUseCases,
+            match,
             gracePeriodScheduler);
         IProfileRepository profileRepository = new ProfileRepository(databaseExecutor);
         IAvatarStorage avatarStorage = new FileSystemAvatarStorage(ReadAvatarFolderPath());
-        IProfileUseCases profileUseCases = new ProfileUseCases(
+        IProfile profile = new Profile(
             profileRepository,
             matchResultRepository,
             avatarStorage);
-        ILobbyUseCases lobbyUseCases = new LobbyUseCases(
+        ILobby lobby = new Lobby(
             lobbyRegistry,
             gameNotifier,
             chatMessageFilter,
-            chatSanctionUseCases,
-            friendUseCases,
-            matchUseCases);
-        IInvitationUseCases invitationUseCases = new InvitationUseCases(
+            chatSanction,
+            friend,
+            match);
+        IInvitation invitation = new Invitation(
             lobbyRegistry,
             friendshipRepository,
             gameNotifier);
@@ -112,36 +114,36 @@ internal static class GameServiceFactory
             new PlayerSessionManager<ISocialClientCallback>(socialSessions, sessionTokens);
 
         ServiceFaultTranslator faultTranslator = new ServiceFaultTranslator();
-        ConnectionService connectionService = new ConnectionService(connectionUseCases, faultTranslator);
+        ConnectionService connectionService = new ConnectionService(connection, faultTranslator);
         AuthenticationService authenticationService = new AuthenticationService(
-            loginUseCases,
-            guestLoginUseCases,
-            signUpUseCases,
+            login,
+            guestLogin,
+            signUp,
             lobbySessionManager,
             faultTranslator);
         LobbyService lobbyService = new LobbyService(
-            lobbyUseCases,
-            invitationUseCases,
-            reconnectionUseCases,
+            lobby,
+            invitation,
+            reconnection,
             lobbySessionManager,
             faultTranslator);
-        FriendService friendService = new FriendService(friendUseCases, socialSessionManager, faultTranslator);
+        FriendService friendService = new FriendService(friend, socialSessionManager, faultTranslator);
         MatchService matchService = new MatchService(
-            matchUseCases,
-            leaderboardUseCases,
+            match,
+            leaderboard,
             sessionTokens,
             faultTranslator);
-        IAccountDeletionUseCases accountDeletionUseCases = new AccountDeletionUseCases(
+        IAccountDeletion accountDeletion = new AccountDeletion(
             playerRepository,
-            loginUseCases,
+            login,
             socialNotifier);
         ProfileService profileService = new ProfileService(
-            profileUseCases,
-            accountDeletionUseCases,
+            profile,
+            accountDeletion,
             sessionTokens,
             faultTranslator);
         PasswordRecoveryService passwordRecoveryService = new PasswordRecoveryService(
-            passwordRecoveryUseCases,
+            passwordRecovery,
             faultTranslator);
 
         IErrorHandler errorHandler = new GameErrorHandler();
