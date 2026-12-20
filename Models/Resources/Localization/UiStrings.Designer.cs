@@ -1088,15 +1088,6 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Es probable que no se guarden sus datos correctamente por problemas de red..
-        /// </summary>
-        public static string MatchEndedMessage {
-            get {
-                return ResourceManager.GetString("MatchEndedMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Busca una cadena traducida similar a Doble inicial.
         /// </summary>
         public static string MatchEngineLabel {
@@ -1210,6 +1201,15 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         public static string MatchResultsDescription {
             get {
                 return ResourceManager.GetString("MatchResultsDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Es probable que no se guarden sus datos correctamente por problemas de red..
+        /// </summary>
+        public static string MatchResultsNotSavedMessage {
+            get {
+                return ResourceManager.GetString("MatchResultsNotSavedMessage", resourceCulture);
             }
         }
         
@@ -2218,15 +2218,6 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         public static string StatisticsLabel {
             get {
                 return ResourceManager.GetString("StatisticsLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a .
-        /// </summary>
-        public static string String1 {
-            get {
-                return ResourceManager.GetString("String1", resourceCulture);
             }
         }
         
