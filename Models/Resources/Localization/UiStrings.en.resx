@@ -898,4 +898,7 @@ on the train</value>
   <data name="ConnectionCheckFailedMessage" xml:space="preserve">
     <value>Could not check the connection to the server. Check your connection and try again</value>
   </data>
+  <data name="MatchEndedMessage" xml:space="preserve">
+    <value>Your data may not have been saved correctly due to network problems.</value>
+  </data>
 </root>
