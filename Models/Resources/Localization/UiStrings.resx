@@ -898,4 +898,10 @@ en el tren</value>
   <data name="ConnectionCheckFailedMessage" xml:space="preserve">
     <value>No se pudo comprobar la conexión con el servidor. Verifica tu conexión e inténtalo de nuevo.</value>
   </data>
+  <data name="MatchEndedMessage" xml:space="preserve">
+    <value>Es probable que no se guarden sus datos correctamente por problemas de red.</value>
+  </data>
+  <data name="String1" xml:space="preserve">
+    <value />
+  </data>
 </root>
