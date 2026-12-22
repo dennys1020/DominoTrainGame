@@ -218,6 +218,13 @@
     <Compile Include="Ports\ISocialNotifier.cs" />
     <Compile Include="UseCases\IPresence.cs" />
     <Compile Include="UseCases\Presence.cs" />
+    <Compile Include="Results\MatchResultSaveStatus.cs" />
+    <Compile Include="Errors\PendingResultStorageUnavailableException.cs" />
+    <Compile Include="Ports\PendingMatchResult.cs" />
+    <Compile Include="Ports\IPendingMatchResultStore.cs" />
+    <Compile Include="Ports\IRetryScheduler.cs" />
+    <Compile Include="UseCases\IMatchResultSaver.cs" />
+    <Compile Include="UseCases\MatchResultSaver.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Security\ForbiddenWords\English.txt" />
