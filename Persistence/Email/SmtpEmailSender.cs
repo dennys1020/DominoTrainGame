@@ -1,5 +1,9 @@
+using System;
+using System.Diagnostics;
 using System.Globalization;
+using System.Net;
 using System.Net.Mail;
+using System.Net.Sockets;
 using System.Resources;
 using DominoTrainGame.Server.Application.Errors;
 using DominoTrainGame.Server.Application.Ports;
@@ -13,6 +17,9 @@ public sealed class SmtpEmailSender : IEmailSender
     private const string TemplatesBaseName = "DominoTrainGame.Server.Persistence.Email.EmailTemplates";
     private const string VerificationSubjectKey = "VerificationEmailSubject";
     private const string VerificationBodyFormatKey = "VerificationEmailBodyFormat";
+    private const string FailureReasonFormat = "SmtpStatus={0}, Network={1}, ElapsedMilliseconds={2}";
+    private const string NoNetworkDetail = "None";
+    private const int SmtpTimeoutMilliseconds = 20000;
 
     private static readonly ResourceManager _emailTemplates;
     private static readonly CultureInfo _englishCulture;
@@ -77,7 +84,9 @@ public sealed class SmtpEmailSender : IEmailSender
 
     private static void Send(MailMessage message)
     {
-        using (SmtpClient smtpClient = new SmtpClient { EnableSsl = true })
+        Stopwatch sendTime = Stopwatch.StartNew();
+
+        using (SmtpClient smtpClient = new SmtpClient { EnableSsl = true, Timeout = SmtpTimeoutMilliseconds })
         {
             try
             {
@@ -85,8 +94,42 @@ public sealed class SmtpEmailSender : IEmailSender
             }
             catch (SmtpException exception)
             {
-                throw new EmailUnavailableException("The verification email could not be sent.", exception);
+                throw new EmailUnavailableException(
+                    "The email could not be sent.",
+                    DescribeFailure(exception, sendTime.ElapsedMilliseconds),
+                    exception);
             }
         }
+    }
+
+    private static string DescribeFailure(SmtpException exception, long elapsedMilliseconds)
+    {
+        string failureReason = string.Format(
+            CultureInfo.InvariantCulture,
+            FailureReasonFormat,
+            exception.StatusCode,
+            DescribeNetworkFailure(exception.InnerException),
+            elapsedMilliseconds);
+        return failureReason;
+    }
+
+    private static string DescribeNetworkFailure(Exception innerException)
+    {
+        string networkFailure = NoNetworkDetail;
+
+        if (innerException is WebException webException)
+        {
+            networkFailure = webException.Status.ToString();
+        }
+        else if (innerException is SocketException socketException)
+        {
+            networkFailure = socketException.SocketErrorCode.ToString();
+        }
+        else if (innerException != null)
+        {
+            networkFailure = innerException.GetType().Name;
+        }
+
+        return networkFailure;
     }
 }

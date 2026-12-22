@@ -165,6 +165,11 @@ public sealed class Profile : IProfile
             _logger.Warn("A profile was returned without avatar because the image could not be loaded.", exception);
             avatarImage = Array.Empty<byte>();
         }
+        catch (ArgumentException exception)
+        {
+            _logger.Warn("A profile was returned without avatar because the stored file name is not valid.", exception);
+            avatarImage = Array.Empty<byte>();
+        }
 
         return avatarImage;
     }
@@ -214,6 +219,12 @@ public sealed class Profile : IProfile
             catch (AvatarStorageUnavailableException exception)
             {
                 _logger.Warn("A discarded avatar image could not be deleted from the avatar folder.", exception);
+            }
+            catch (ArgumentException exception)
+            {
+                _logger.Warn(
+                    "A discarded avatar image was not deleted because its stored file name is not valid.",
+                    exception);
             }
         }
     }

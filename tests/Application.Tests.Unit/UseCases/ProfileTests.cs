@@ -51,6 +51,7 @@ public sealed class ProfileTests
     private const string JpgFileExtension = ".jpg";
     private const string DatabaseErrorMessage = "The database is unavailable.";
     private const string StorageErrorMessage = "The avatar folder is unavailable.";
+    private const string InvalidFileNameMessage = "The avatar file name does not have the expected format.";
     private const string DataIntegrityErrorMessage = "The changes violate a database constraint.";
 
     private static readonly byte[] _pngImageBytes;
@@ -259,6 +260,17 @@ public sealed class ProfileTests
     {
         _avatarStorage.LoadAvatarImage(CurrentAvatarFileName)
             .Throws(new AvatarStorageUnavailableException(StorageErrorMessage));
+
+        byte[] avatarImage = _profile.LoadProfileAvatarImage(_existingProfile);
+
+        Assert.That(avatarImage, Is.Empty);
+    }
+
+    [Test]
+    public void Test_LoadProfileAvatarImage_StoredFileNameNotValid_ReturnsEmptyImage()
+    {
+        _avatarStorage.LoadAvatarImage(CurrentAvatarFileName)
+            .Throws(new ArgumentException(InvalidFileNameMessage));
 
         byte[] avatarImage = _profile.LoadProfileAvatarImage(_existingProfile);
 
@@ -541,6 +553,17 @@ public sealed class ProfileTests
     {
         _avatarStorage.When(DeleteCurrentAvatarImage)
             .Throw(new AvatarStorageUnavailableException(StorageErrorMessage));
+
+        bool isUpdated = _profile.UpdateProfileAvatar(PlayerId, _pngImageBytes);
+
+        Assert.That(isUpdated, Is.True);
+    }
+
+    [Test]
+    public void Test_UpdateProfileAvatar_PreviousFileNameNotValid_ReturnsTrue()
+    {
+        _avatarStorage.When(DeleteCurrentAvatarImage)
+            .Throw(new ArgumentException(InvalidFileNameMessage));
 
         bool isUpdated = _profile.UpdateProfileAvatar(PlayerId, _pngImageBytes);
 

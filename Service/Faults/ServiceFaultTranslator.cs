@@ -17,15 +17,15 @@ public sealed class ServiceFaultTranslator
         "A request failed because the database rejected the login or a permission. Operation: {0}. " +
         "SqlErrorNumber: {1}.";
     private const string DatabaseNotFoundMessageFormat =
-        "A request failed because the database does not exist or the login cannot open it. Operation: {0}. " +
-        "SqlErrorNumber: {1}.";
+        "A request failed because the database could not be opened: it does not exist, is offline or still starting, " +
+        "or the login cannot open it. Operation: {0}. SqlErrorNumber: {1}.";
     private const string DatabaseSchemaMissingMessageFormat =
         "A request failed because the database has no tables or misses part of the model. Operation: {0}. " +
         "SqlErrorNumber: {1}.";
     private const string DatabaseConfigurationMessageFormat =
         "A request failed because the database configuration is missing or invalid. Operation: {0}.";
     private const string EmailUnavailableMessageFormat =
-        "A request failed because the verification email could not be sent. Operation: {0}.";
+        "A request failed because an email could not be sent. Operation: {0}. Reason: {1}.";
     private const string DataIntegrityMessageFormat =
         "A request was rejected because its data violates the database rules. Operation: {0}.";
     private const string AvatarStorageUnavailableMessageFormat =
@@ -114,10 +114,13 @@ public sealed class ServiceFaultTranslator
     {
         ArgumentGuard.ThrowIfNull(exception, nameof(exception), _logger);
 
-        FaultException<GameServiceFault> fault = CreateLoggedFault(
+        string logMessage = string.Format(
+            CultureInfo.InvariantCulture,
             EmailUnavailableMessageFormat,
-            exception,
-            GameServiceFaultCode.EmailUnavailable);
+            FindOperationName(),
+            exception.FailureReason);
+        _logger.Error(logMessage, exception);
+        FaultException<GameServiceFault> fault = GameFaultFactory.Create(GameServiceFaultCode.EmailUnavailable);
 
         return fault;
     }
