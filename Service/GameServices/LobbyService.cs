@@ -57,6 +57,7 @@ public sealed class LobbyService : ILobbyService
             () => _lobby.CreateLobby(caller),
             GameServiceFaultCode.InvalidLobbyRequest);
 
+        EndSessionIfAccountNotFound(lobbyCreation.Status == CreateLobbyStatus.AccountNotFound);
         GameFaultFactory.ThrowIfRejected(lobbyCreation.Status, CreateLobbyStatus.Success, MapCreateFaultCode);
         LobbyResponse lobbyResponse = ToLobbyResponse(lobbyCreation.Lobby);
         return lobbyResponse;
@@ -69,6 +70,7 @@ public sealed class LobbyService : ILobbyService
             () => _lobby.JoinLobby(caller, joinLobbyRequest?.Code),
             GameServiceFaultCode.InvalidLobbyRequest);
 
+        EndSessionIfAccountNotFound(lobbyJoin.Status == JoinLobbyStatus.AccountNotFound);
         GameFaultFactory.ThrowIfRejected(lobbyJoin.Status, JoinLobbyStatus.Success, MapJoinFaultCode);
         LobbyResponse lobbyResponse = ToLobbyResponse(lobbyJoin.Lobby);
         return lobbyResponse;
@@ -126,6 +128,7 @@ public sealed class LobbyService : ILobbyService
             () => _lobby.StartMatch(caller.PlayerId),
             GameServiceFaultCode.InvalidLobbyRequest);
 
+        EndSessionIfAccountNotFound(startMatchStatus == StartMatchStatus.AccountNotFound);
         GameFaultFactory.ThrowIfRejected(startMatchStatus, StartMatchStatus.Success, MapStartFaultCode);
     }
 
@@ -247,6 +250,9 @@ public sealed class LobbyService : ILobbyService
             case CreateLobbyStatus.PlayerBanned:
                 faultCode = GameServiceFaultCode.PlayerBanned;
                 break;
+            case CreateLobbyStatus.AccountNotFound:
+                faultCode = GameServiceFaultCode.AccountNotFound;
+                break;
             default:
                 faultCode = GameServiceFaultCode.InvalidLobbyRequest;
                 break;
@@ -272,6 +278,9 @@ public sealed class LobbyService : ILobbyService
                 break;
             case JoinLobbyStatus.PlayerBanned:
                 faultCode = GameServiceFaultCode.PlayerBanned;
+                break;
+            case JoinLobbyStatus.AccountNotFound:
+                faultCode = GameServiceFaultCode.AccountNotFound;
                 break;
             default:
                 faultCode = GameServiceFaultCode.InvalidLobbyRequest;
@@ -368,12 +377,23 @@ public sealed class LobbyService : ILobbyService
             case StartMatchStatus.MatchAlreadyStarted:
                 faultCode = GameServiceFaultCode.MatchAlreadyStarted;
                 break;
+            case StartMatchStatus.AccountNotFound:
+                faultCode = GameServiceFaultCode.AccountNotFound;
+                break;
             default:
                 faultCode = GameServiceFaultCode.InvalidLobbyRequest;
                 break;
         }
 
         return faultCode;
+    }
+
+    private void EndSessionIfAccountNotFound(bool isAccountNotFound)
+    {
+        if (isAccountNotFound)
+        {
+            _lobbySessionManager.EndSession();
+        }
     }
 
     private void HandlePlayerDisconnected(object sender, PlayerSessionEventArgs eventArgs)

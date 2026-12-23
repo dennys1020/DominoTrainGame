@@ -98,4 +98,21 @@ public interface IPlayerRepository
     /// Thrown when the database cannot be reached.
     /// </exception>
     AccountDeactivation DeactivatePlayer(int playerId);
+
+    /// <summary>
+    /// Reads the current identity of a player whose account still exists.
+    /// </summary>
+    /// <remarks>
+    /// The identity comes from the database, so it shows the current username even when it changed after the
+    /// player logged in.
+    /// </remarks>
+    /// <param name="playerId">The identifier of the player.</param>
+    /// <returns>
+    /// The identity of the player, or <see cref="PlayerIdentity.Empty"/> when the account was deleted or does not
+    /// exist.
+    /// </returns>
+    /// <exception cref="Errors.DatabaseUnavailableException">
+    /// Thrown when the database cannot be reached.
+    /// </exception>
+    PlayerIdentity FindActivePlayer(int playerId);
 }

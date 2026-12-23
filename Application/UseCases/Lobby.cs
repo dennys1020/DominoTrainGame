@@ -21,6 +21,7 @@ public sealed class Lobby : ILobby
     private readonly IChatSanction _chatSanction;
     private readonly IFriend _friend;
     private readonly IMatch _match;
+    private readonly IPlayerRepository _playerRepository;
 
     static Lobby()
     {
@@ -33,7 +34,8 @@ public sealed class Lobby : ILobby
         IChatMessageFilter chatMessageFilter,
         IChatSanction chatSanction,
         IFriend friend,
-        IMatch match)
+        IMatch match,
+        IPlayerRepository playerRepository)
     {
         _lobbyRegistry = ArgumentGuard.NotNull(lobbyRegistry, nameof(lobbyRegistry), _logger);
         _gameNotifier = ArgumentGuard.NotNull(gameNotifier, nameof(gameNotifier), _logger);
@@ -41,6 +43,7 @@ public sealed class Lobby : ILobby
         _chatSanction = ArgumentGuard.NotNull(chatSanction, nameof(chatSanction), _logger);
         _friend = ArgumentGuard.NotNull(friend, nameof(friend), _logger);
         _match = ArgumentGuard.NotNull(match, nameof(match), _logger);
+        _playerRepository = ArgumentGuard.NotNull(playerRepository, nameof(playerRepository), _logger);
     }
 
     public LobbyOutcome<CreateLobbyStatus> CreateLobby(PlayerIdentity host)
@@ -48,12 +51,19 @@ public sealed class Lobby : ILobby
         ArgumentGuard.ThrowIfNull(host, nameof(host), _logger);
 
         LobbyState lobby = LobbyState.Empty;
-        CreateLobbyStatus createLobbyStatus = CreateLobbyStatus.PlayerBanned;
-        bool isBanned = _chatSanction.IsBannedFromPlaying(host.PlayerId);
+        PlayerIdentity activeHost = _playerRepository.FindActivePlayer(host.PlayerId);
+        CreateLobbyStatus createLobbyStatus = CreateLobbyStatus.AccountNotFound;
 
-        if (!isBanned)
+        if (!activeHost.IsEmpty)
         {
-            lobby = _lobbyRegistry.Create(host);
+            createLobbyStatus = _chatSanction.IsBannedFromPlaying(activeHost.PlayerId)
+                ? CreateLobbyStatus.PlayerBanned
+                : CreateLobbyStatus.Success;
+        }
+
+        if (createLobbyStatus == CreateLobbyStatus.Success)
+        {
+            lobby = _lobbyRegistry.Create(activeHost);
             createLobbyStatus = lobby.IsEmpty ? CreateLobbyStatus.AlreadyInLobby : CreateLobbyStatus.Success;
         }
 
@@ -79,19 +89,23 @@ public sealed class Lobby : ILobby
         ArgumentGuard.ThrowIfNull(member, nameof(member), _logger);
 
         string normalizedCode = _lobbyRegistry.NormalizeCode(code);
-        LobbyOutcome<JoinLobbyStatus> lobbyJoin = new LobbyOutcome<JoinLobbyStatus>(
-            JoinLobbyStatus.PlayerBanned,
-            LobbyState.Empty);
-        bool isBanned = _chatSanction.IsBannedFromPlaying(member.PlayerId);
+        PlayerIdentity activeMember = _playerRepository.FindActivePlayer(member.PlayerId);
+        JoinLobbyStatus joinLobbyStatus = JoinLobbyStatus.AccountNotFound;
 
-        if (!isBanned)
+        if (!activeMember.IsEmpty)
         {
-            lobbyJoin = _lobbyRegistry.Join(member, normalizedCode);
+            joinLobbyStatus = _chatSanction.IsBannedFromPlaying(activeMember.PlayerId)
+                ? JoinLobbyStatus.PlayerBanned
+                : JoinLobbyStatus.Success;
         }
+
+        LobbyOutcome<JoinLobbyStatus> lobbyJoin = joinLobbyStatus == JoinLobbyStatus.Success
+            ? _lobbyRegistry.Join(activeMember, normalizedCode)
+            : new LobbyOutcome<JoinLobbyStatus>(joinLobbyStatus, LobbyState.Empty);
 
         if (lobbyJoin.Status == JoinLobbyStatus.Success)
         {
-            NotifyPlayerJoined(member, lobbyJoin.Lobby);
+            NotifyPlayerJoined(activeMember, lobbyJoin.Lobby);
             _friend.PublishStatus(member.PlayerId);
         }
         else
@@ -190,6 +204,11 @@ public sealed class Lobby : ILobby
         StartMatchStatus startMatchStatus = lobby.IsEmpty
             ? StartMatchStatus.LobbyNotFound
             : GetStartStatus(playerId, lobby);
+
+        if (startMatchStatus == StartMatchStatus.Success && _playerRepository.FindActivePlayer(playerId).IsEmpty)
+        {
+            startMatchStatus = StartMatchStatus.AccountNotFound;
+        }
 
         if (startMatchStatus == StartMatchStatus.Success)
         {
