@@ -5,6 +5,7 @@ using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Service.Contracts;
 using DominoTrainGame.Server.Service.DataContracts;
+using DominoTrainGame.Server.Service.Mapping;
 using DominoTrainGame.Server.Service.Sessions;
 using DominoTrainGame.Shared.Guards;
 
@@ -182,7 +183,8 @@ public sealed class CallbackGameNotifier : IGameNotifier
         MatchEndedMessage message = new MatchEndedMessage
         {
             EndReason = ToMatchEndReasonCode(notice.EndReason),
-            Results = ToResultData(notice.PlayerResults)
+            Results = ToResultData(notice.PlayerResults),
+            SaveCode = MatchResultSaveCodeMapper.ToSaveCode(notice.SaveStatus)
         };
 
         Broadcast(notice.RecipientPlayerIds, callback => callback.ReceiveMatchEnded(message));
