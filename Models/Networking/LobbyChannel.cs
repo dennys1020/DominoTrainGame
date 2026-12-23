@@ -16,10 +16,12 @@ public sealed class LobbyChannel
 {
     private const int ReconnectDelaySeconds = 2;
     private const int NoReconnectAttempts = 0;
+    private const int LogOutTimeoutSeconds = 5;
 
     private static readonly ITraceLog _logger;
     private static readonly TimeSpan _reconnectDelay;
     private static readonly TimeSpan _reconnectWindow;
+    private static readonly TimeSpan _logOutTimeout;
     private static readonly ServiceFailureMapping<LobbyActionResult> _lobbyFailures;
     private static readonly ServiceFailureMapping<ReconnectResult> _reconnectFailures;
 
@@ -36,6 +38,7 @@ public sealed class LobbyChannel
         _logger = TraceLogManager.GetLogger(typeof(LobbyChannel));
         _reconnectDelay = TimeSpan.FromSeconds(ReconnectDelaySeconds);
         _reconnectWindow = TimeSpan.FromSeconds(MatchRules.ReconnectionGracePeriodSeconds);
+        _logOutTimeout = TimeSpan.FromSeconds(LogOutTimeoutSeconds);
         _lobbyFailures = new ServiceFailureMapping<LobbyActionResult>(
             RemoteOperation.Lobby,
             FaultCodeMapper.MapLobbyFault,
@@ -120,6 +123,7 @@ public sealed class LobbyChannel
 
     private static void SendLogOut(LobbyServiceClient lobbyClient)
     {
+        lobbyClient.InnerChannel.OperationTimeout = _logOutTimeout;
         RemoteCallGuard.Execute(lobbyClient.LogOut, RemoteOperation.Lobby);
     }
 
