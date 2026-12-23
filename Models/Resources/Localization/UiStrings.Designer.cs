@@ -88,6 +88,15 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a No encontramos tu cuenta. Es posible que haya sido eliminada..
+        /// </summary>
+        public static string AccountNotFoundMessage {
+            get {
+                return ResourceManager.GetString("AccountNotFoundMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Tu cuenta fue verificada. Ya puedes iniciar sesión..
         /// </summary>
         public static string AccountVerifiedMessage {
@@ -304,7 +313,7 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Ocurrió un error al conectarse.
+        ///   Busca una cadena traducida similar a No hay conexión con la base de datos. Lo que hiciste podría no haberse guardado. Inténtalo más tarde..
         /// </summary>
         public static string DatabaseErrorMessage {
             get {
@@ -1088,15 +1097,6 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Es probable que no se guarden sus datos correctamente por problemas de red..
-        /// </summary>
-        public static string MatchEndedMessage {
-            get {
-                return ResourceManager.GetString("MatchEndedMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Busca una cadena traducida similar a Doble inicial.
         /// </summary>
         public static string MatchEngineLabel {
@@ -1210,6 +1210,24 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         public static string MatchResultsDescription {
             get {
                 return ResourceManager.GetString("MatchResultsDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a No se pudieron guardar los resultados de esta partida, así que no contarán en tus estadísticas..
+        /// </summary>
+        public static string MatchResultsNotSavedMessage {
+            get {
+                return ResourceManager.GetString("MatchResultsNotSavedMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Los resultados de esta partida todavía no se guardaron. Se guardarán cuando el servidor recupere la conexión con la base de datos..
+        /// </summary>
+        public static string MatchResultsPendingMessage {
+            get {
+                return ResourceManager.GetString("MatchResultsPendingMessage", resourceCulture);
             }
         }
         
@@ -2218,15 +2236,6 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         public static string StatisticsLabel {
             get {
                 return ResourceManager.GetString("StatisticsLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a .
-        /// </summary>
-        public static string String1 {
-            get {
-                return ResourceManager.GetString("String1", resourceCulture);
             }
         }
         

@@ -48,6 +48,7 @@
       <xs:enumeration value="ResendTooSoon" />
       <xs:enumeration value="UsernameAlreadyTaken" />
       <xs:enumeration value="AvatarStorageUnavailable" />
+      <xs:enumeration value="AccountNotFound" />
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="GameServiceFaultCode" nillable="true" type="tns:GameServiceFaultCode" />

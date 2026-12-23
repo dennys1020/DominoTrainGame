@@ -140,38 +140,8 @@
   <wsdl:message name="ILobbyService_LogOut_InputMessage">
     <wsdl:part name="parameters" element="tns:LogOut" />
   </wsdl:message>
-  <wsdl:message name="ILobbyService_ReceivePlayerJoined_OutputCallbackMessage">
-    <wsdl:part name="parameters" element="tns:ReceivePlayerJoined" />
-  </wsdl:message>
-  <wsdl:message name="ILobbyService_ReceivePlayerLeft_OutputCallbackMessage">
-    <wsdl:part name="parameters" element="tns:ReceivePlayerLeft" />
-  </wsdl:message>
-  <wsdl:message name="ILobbyService_ReceivePlayerReadyChanged_OutputCallbackMessage">
-    <wsdl:part name="parameters" element="tns:ReceivePlayerReadyChanged" />
-  </wsdl:message>
-  <wsdl:message name="ILobbyService_ReceiveDominoSetChanged_OutputCallbackMessage">
-    <wsdl:part name="parameters" element="tns:ReceiveDominoSetChanged" />
-  </wsdl:message>
-  <wsdl:message name="ILobbyService_ReceiveLobbyMessage_OutputCallbackMessage">
-    <wsdl:part name="parameters" element="tns:ReceiveLobbyMessage" />
-  </wsdl:message>
-  <wsdl:message name="ILobbyService_ReceiveMatchStarting_OutputCallbackMessage">
-    <wsdl:part name="parameters" element="tns:ReceiveMatchStarting" />
-  </wsdl:message>
-  <wsdl:message name="ILobbyService_ReceiveLobbyInvitation_OutputCallbackMessage">
-    <wsdl:part name="parameters" element="tns:ReceiveLobbyInvitation" />
-  </wsdl:message>
-  <wsdl:message name="ILobbyService_ReceiveMatchUpdate_OutputCallbackMessage">
-    <wsdl:part name="parameters" element="tns:ReceiveMatchUpdate" />
-  </wsdl:message>
-  <wsdl:message name="ILobbyService_ReceiveHand_OutputCallbackMessage">
-    <wsdl:part name="parameters" element="tns:ReceiveHand" />
-  </wsdl:message>
-  <wsdl:message name="ILobbyService_ReceiveRoundEnded_OutputCallbackMessage">
-    <wsdl:part name="parameters" element="tns:ReceiveRoundEnded" />
-  </wsdl:message>
-  <wsdl:message name="ILobbyService_ReceiveMatchEnded_OutputCallbackMessage">
-    <wsdl:part name="parameters" element="tns:ReceiveMatchEnded" />
+  <wsdl:message name="ILobbyService_LogOut_OutputMessage">
+    <wsdl:part name="parameters" element="tns:LogOutResponse" />
   </wsdl:message>
   <wsdl:portType msc:usingSession="true" name="ILobbyService">
     <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="Connect">
@@ -231,39 +201,7 @@
     </wsdl:operation>
     <wsdl:operation msc:isInitiating="false" msc:isTerminating="false" name="LogOut">
       <wsdl:input wsaw:Action="http://tempuri.org/ILobbyService/LogOut" message="tns:ILobbyService_LogOut_InputMessage" />
-    </wsdl:operation>
-    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="ReceivePlayerJoined">
-      <wsdl:output wsaw:Action="http://tempuri.org/ILobbyService/ReceivePlayerJoined" message="tns:ILobbyService_ReceivePlayerJoined_OutputCallbackMessage" />
-    </wsdl:operation>
-    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="ReceivePlayerLeft">
-      <wsdl:output wsaw:Action="http://tempuri.org/ILobbyService/ReceivePlayerLeft" message="tns:ILobbyService_ReceivePlayerLeft_OutputCallbackMessage" />
-    </wsdl:operation>
-    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="ReceivePlayerReadyChanged">
-      <wsdl:output wsaw:Action="http://tempuri.org/ILobbyService/ReceivePlayerReadyChanged" message="tns:ILobbyService_ReceivePlayerReadyChanged_OutputCallbackMessage" />
-    </wsdl:operation>
-    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="ReceiveDominoSetChanged">
-      <wsdl:output wsaw:Action="http://tempuri.org/ILobbyService/ReceiveDominoSetChanged" message="tns:ILobbyService_ReceiveDominoSetChanged_OutputCallbackMessage" />
-    </wsdl:operation>
-    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="ReceiveLobbyMessage">
-      <wsdl:output wsaw:Action="http://tempuri.org/ILobbyService/ReceiveLobbyMessage" message="tns:ILobbyService_ReceiveLobbyMessage_OutputCallbackMessage" />
-    </wsdl:operation>
-    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="ReceiveMatchStarting">
-      <wsdl:output wsaw:Action="http://tempuri.org/ILobbyService/ReceiveMatchStarting" message="tns:ILobbyService_ReceiveMatchStarting_OutputCallbackMessage" />
-    </wsdl:operation>
-    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="ReceiveLobbyInvitation">
-      <wsdl:output wsaw:Action="http://tempuri.org/ILobbyService/ReceiveLobbyInvitation" message="tns:ILobbyService_ReceiveLobbyInvitation_OutputCallbackMessage" />
-    </wsdl:operation>
-    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="ReceiveMatchUpdate">
-      <wsdl:output wsaw:Action="http://tempuri.org/ILobbyService/ReceiveMatchUpdate" message="tns:ILobbyService_ReceiveMatchUpdate_OutputCallbackMessage" />
-    </wsdl:operation>
-    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="ReceiveHand">
-      <wsdl:output wsaw:Action="http://tempuri.org/ILobbyService/ReceiveHand" message="tns:ILobbyService_ReceiveHand_OutputCallbackMessage" />
-    </wsdl:operation>
-    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="ReceiveRoundEnded">
-      <wsdl:output wsaw:Action="http://tempuri.org/ILobbyService/ReceiveRoundEnded" message="tns:ILobbyService_ReceiveRoundEnded_OutputCallbackMessage" />
-    </wsdl:operation>
-    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="ReceiveMatchEnded">
-      <wsdl:output wsaw:Action="http://tempuri.org/ILobbyService/ReceiveMatchEnded" message="tns:ILobbyService_ReceiveMatchEnded_OutputCallbackMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/ILobbyService/LogOutResponse" message="tns:ILobbyService_LogOut_OutputMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="LobbyService" type="tns:ILobbyService">
@@ -406,69 +344,6 @@
       <wsdl:input>
         <soap12:body use="literal" />
       </wsdl:input>
-    </wsdl:operation>
-    <wsdl:operation name="ReceivePlayerJoined">
-      <soap12:operation soapAction="http://tempuri.org/ILobbyService/ReceivePlayerJoined" style="document" />
-      <wsdl:output>
-        <soap12:body use="literal" />
-      </wsdl:output>
-    </wsdl:operation>
-    <wsdl:operation name="ReceivePlayerLeft">
-      <soap12:operation soapAction="http://tempuri.org/ILobbyService/ReceivePlayerLeft" style="document" />
-      <wsdl:output>
-        <soap12:body use="literal" />
-      </wsdl:output>
-    </wsdl:operation>
-    <wsdl:operation name="ReceivePlayerReadyChanged">
-      <soap12:operation soapAction="http://tempuri.org/ILobbyService/ReceivePlayerReadyChanged" style="document" />
-      <wsdl:output>
-        <soap12:body use="literal" />
-      </wsdl:output>
-    </wsdl:operation>
-    <wsdl:operation name="ReceiveDominoSetChanged">
-      <soap12:operation soapAction="http://tempuri.org/ILobbyService/ReceiveDominoSetChanged" style="document" />
-      <wsdl:output>
-        <soap12:body use="literal" />
-      </wsdl:output>
-    </wsdl:operation>
-    <wsdl:operation name="ReceiveLobbyMessage">
-      <soap12:operation soapAction="http://tempuri.org/ILobbyService/ReceiveLobbyMessage" style="document" />
-      <wsdl:output>
-        <soap12:body use="literal" />
-      </wsdl:output>
-    </wsdl:operation>
-    <wsdl:operation name="ReceiveMatchStarting">
-      <soap12:operation soapAction="http://tempuri.org/ILobbyService/ReceiveMatchStarting" style="document" />
-      <wsdl:output>
-        <soap12:body use="literal" />
-      </wsdl:output>
-    </wsdl:operation>
-    <wsdl:operation name="ReceiveLobbyInvitation">
-      <soap12:operation soapAction="http://tempuri.org/ILobbyService/ReceiveLobbyInvitation" style="document" />
-      <wsdl:output>
-        <soap12:body use="literal" />
-      </wsdl:output>
-    </wsdl:operation>
-    <wsdl:operation name="ReceiveMatchUpdate">
-      <soap12:operation soapAction="http://tempuri.org/ILobbyService/ReceiveMatchUpdate" style="document" />
-      <wsdl:output>
-        <soap12:body use="literal" />
-      </wsdl:output>
-    </wsdl:operation>
-    <wsdl:operation name="ReceiveHand">
-      <soap12:operation soapAction="http://tempuri.org/ILobbyService/ReceiveHand" style="document" />
-      <wsdl:output>
-        <soap12:body use="literal" />
-      </wsdl:output>
-    </wsdl:operation>
-    <wsdl:operation name="ReceiveRoundEnded">
-      <soap12:operation soapAction="http://tempuri.org/ILobbyService/ReceiveRoundEnded" style="document" />
-      <wsdl:output>
-        <soap12:body use="literal" />
-      </wsdl:output>
-    </wsdl:operation>
-    <wsdl:operation name="ReceiveMatchEnded">
-      <soap12:operation soapAction="http://tempuri.org/ILobbyService/ReceiveMatchEnded" style="document" />
       <wsdl:output>
         <soap12:body use="literal" />
       </wsdl:output>

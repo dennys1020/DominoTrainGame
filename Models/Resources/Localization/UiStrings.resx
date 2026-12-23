@@ -422,7 +422,7 @@ en el tren</value>
     <value>Biografía</value>
   </data>
   <data name="DatabaseErrorMessage" xml:space="preserve">
-    <value>Ocurrió un error al conectarse</value>
+    <value>No hay conexión con la base de datos. Lo que hiciste podría no haberse guardado. Inténtalo más tarde.</value>
   </data>
   <data name="GamesPlayedLabel" xml:space="preserve">
     <value>Partidas jugadas</value>
@@ -898,10 +898,13 @@ en el tren</value>
   <data name="ConnectionCheckFailedMessage" xml:space="preserve">
     <value>No se pudo comprobar la conexión con el servidor. Verifica tu conexión e inténtalo de nuevo.</value>
   </data>
-  <data name="MatchEndedMessage" xml:space="preserve">
-    <value>Es probable que no se guarden sus datos correctamente por problemas de red.</value>
+  <data name="MatchResultsNotSavedMessage" xml:space="preserve">
+    <value>No se pudieron guardar los resultados de esta partida, así que no contarán en tus estadísticas.</value>
   </data>
-  <data name="String1" xml:space="preserve">
-    <value />
+  <data name="MatchResultsPendingMessage" xml:space="preserve">
+    <value>Los resultados de esta partida todavía no se guardaron. Se guardarán cuando el servidor recupere la conexión con la base de datos.</value>
+  </data>
+  <data name="AccountNotFoundMessage" xml:space="preserve">
+    <value>No encontramos tu cuenta. Es posible que haya sido eliminada.</value>
   </data>
 </root>
