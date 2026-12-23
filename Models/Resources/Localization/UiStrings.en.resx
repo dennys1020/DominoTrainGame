@@ -422,7 +422,7 @@ on the train</value>
     <value>Biography</value>
   </data>
   <data name="DatabaseErrorMessage" xml:space="preserve">
-    <value>The server could not access the database. Please try again in a few minutes.</value>
+    <value>The server could not access the database, so what you did may not have been saved. Please try again in a few minutes.</value>
   </data>
   <data name="GamesPlayedLabel" xml:space="preserve">
     <value>Games played</value>
@@ -898,8 +898,14 @@ on the train</value>
   <data name="ConnectionCheckFailedMessage" xml:space="preserve">
     <value>Could not check the connection to the server. Check your connection and try again</value>
   </data>
-  <data name="MatchResultsNotSavedMessage" xml:space="preserve">
-    <value>Your data may not have been saved correctly due to network problems.</value>
+   <data name="MatchResultsNotSavedMessage" xml:space="preserve">
+    <value>The results of this match could not be saved, so they will not count in your statistics.</value>
+  </data>
+  <data name="MatchResultsPendingMessage" xml:space="preserve">
+    <value>The results of this match were not saved yet. They will be saved when the server gets the database connection back.</value>
+  </data>
+  <data name="AccountNotFoundMessage" xml:space="preserve">
+    <value>We could not find your account. It may have been deleted.</value>
   </data>
   <data name="ServerTimeoutMessage" xml:space="preserve">
     <value>The server took too long to respond. Please try again.</value>

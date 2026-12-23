@@ -422,7 +422,7 @@ en el tren</value>
     <value>Biografía</value>
   </data>
   <data name="DatabaseErrorMessage" xml:space="preserve">
-    <value>El servidor no pudo consultar la base de datos. Inténtalo de nuevo en unos minutos</value>
+    <value>El servidor no pudo consultar la base de datos, así que lo que hiciste podría no haberse guardado. Inténtalo de nuevo en unos minutos.</value>
   </data>
   <data name="GamesPlayedLabel" xml:space="preserve">
     <value>Partidas jugadas</value>
@@ -899,9 +899,15 @@ en el tren</value>
     <value>No se pudo comprobar la conexión con el servidor. Verifica tu conexión e inténtalo de nuevo.</value>
   </data>
   <data name="MatchResultsNotSavedMessage" xml:space="preserve">
-    <value>Es probable que no se guarden sus datos correctamente por problemas de red.</value>
+    <value>No se pudieron guardar los resultados de esta partida, así que no contarán en tus estadísticas.</value>
+  </data>
+  <data name="MatchResultsPendingMessage" xml:space="preserve">
+    <value>Los resultados de esta partida todavía no se guardaron. Se guardarán cuando el servidor recupere la conexión con la base de datos.</value>
+  </data>
+  <data name="AccountNotFoundMessage" xml:space="preserve">
+    <value>No encontramos tu cuenta. Es posible que haya sido eliminada.</value>
   </data>
   <data name="ServerTimeoutMessage" xml:space="preserve">
-    <value>El servidor tardó demasiado en responder. Inténtalo de nuevo</value>
+    <value>El servidor tardó demasiado en responder. Inténtalo de nuevo.</value>
   </data>
 </root>
