@@ -304,7 +304,7 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Ocurrió un error al conectarse.
+        ///   Busca una cadena traducida similar a El servidor no pudo consultar la base de datos. Inténtalo de nuevo en unos minutos.
         /// </summary>
         public static string DatabaseErrorMessage {
             get {
@@ -2110,6 +2110,15 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         public static string SendMessageButtonLabel {
             get {
                 return ResourceManager.GetString("SendMessageButtonLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a El servidor tardó demasiado en responder. Inténtalo de nuevo.
+        /// </summary>
+        public static string ServerTimeoutMessage {
+            get {
+                return ResourceManager.GetString("ServerTimeoutMessage", resourceCulture);
             }
         }
         

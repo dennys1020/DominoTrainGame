@@ -422,7 +422,7 @@ on the train</value>
     <value>Biography</value>
   </data>
   <data name="DatabaseErrorMessage" xml:space="preserve">
-    <value>An error occurred while connecting</value>
+    <value>The server could not access the database. Please try again in a few minutes.</value>
   </data>
   <data name="GamesPlayedLabel" xml:space="preserve">
     <value>Games played</value>
@@ -900,5 +900,8 @@ on the train</value>
   </data>
   <data name="MatchResultsNotSavedMessage" xml:space="preserve">
     <value>Your data may not have been saved correctly due to network problems.</value>
+  </data>
+  <data name="ServerTimeoutMessage" xml:space="preserve">
+    <value>The server took too long to respond. Please try again.</value>
   </data>
 </root>
