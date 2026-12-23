@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
-using DominoTrainGame.Server.Application.Errors;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Server.Application.State;
@@ -19,7 +18,7 @@ public sealed class Match : IMatch
     private readonly MatchRegistry _matchRegistry;
     private readonly ITileShuffler _tileShuffler;
     private readonly IGameNotifier _gameNotifier;
-    private readonly IMatchResultRepository _matchResultRepository;
+    private readonly IMatchResultSaver _matchResultSaver;
     private readonly IGracePeriodScheduler _turnWaitScheduler;
 
     static Match()
@@ -32,13 +31,13 @@ public sealed class Match : IMatch
         MatchRegistry matchRegistry,
         ITileShuffler tileShuffler,
         IGameNotifier gameNotifier,
-        IMatchResultRepository matchResultRepository,
+        IMatchResultSaver matchResultSaver,
         IGracePeriodScheduler turnWaitScheduler)
     {
         _matchRegistry = ArgumentGuard.NotNull(matchRegistry, nameof(matchRegistry), _logger);
         _tileShuffler = ArgumentGuard.NotNull(tileShuffler, nameof(tileShuffler), _logger);
         _gameNotifier = ArgumentGuard.NotNull(gameNotifier, nameof(gameNotifier), _logger);
-        _matchResultRepository = ArgumentGuard.NotNull(matchResultRepository, nameof(matchResultRepository), _logger);
+        _matchResultSaver = ArgumentGuard.NotNull(matchResultSaver, nameof(matchResultSaver), _logger);
         _turnWaitScheduler = ArgumentGuard.NotNull(turnWaitScheduler, nameof(turnWaitScheduler), _logger);
     }
 
@@ -429,40 +428,21 @@ public sealed class Match : IMatch
 
     private void FinishMatch(MatchState matchState, MatchEndReason endReason)
     {
-        MatchEndedNotice notice;
         FinishedMatchRecord finishedMatch;
+        List<int> recipientPlayerIds;
 
         lock (matchState.SyncRoot)
         {
             finishedMatch = CreateFinishedMatchRecord(matchState);
-            notice = new MatchEndedNotice(
-                new List<int>(matchState.PlayerIds),
-                endReason,
-                finishedMatch.PlayerResults);
+            recipientPlayerIds = new List<int>(matchState.PlayerIds);
         }
 
-        _gameNotifier.NotifyMatchEnded(notice);
-        SaveMatchResults(finishedMatch);
-    }
-
-    private void SaveMatchResults(FinishedMatchRecord finishedMatch)
-    {
-        try
-        {
-            bool wasSaved = _matchResultRepository.SaveMatchResults(finishedMatch);
-            _logger.InfoFormat(
-                "The match results were processed. MatchCode: {0}. WasSaved: {1}.",
-                finishedMatch.LobbyCode,
-                wasSaved);
-        }
-        catch (DatabaseUnavailableException exception)
-        {
-            _logger.Error("The match results were not saved because the database is unavailable.", exception);
-        }
-        catch (DataIntegrityException exception)
-        {
-            _logger.Error("The match results were not saved because they violate the database rules.", exception);
-        }
+        MatchResultSaveStatus saveStatus = _matchResultSaver.Save(finishedMatch);
+        _gameNotifier.NotifyMatchEnded(new MatchEndedNotice(
+            recipientPlayerIds,
+            endReason,
+            finishedMatch.PlayerResults,
+            saveStatus));
     }
 
     private void NotifyUpdates(
