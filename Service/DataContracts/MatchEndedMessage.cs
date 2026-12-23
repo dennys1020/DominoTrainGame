@@ -11,4 +11,6 @@ public sealed class MatchEndedMessage
     public MatchEndReasonCode EndReason { get; set; }
     [DataMember]
     public List<MatchResultData> Results { get; set; }
+    [DataMember]
+    public MatchResultSaveCode SaveCode { get; set; }
 }
