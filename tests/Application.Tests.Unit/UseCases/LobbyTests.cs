@@ -32,6 +32,7 @@ public sealed class LobbyTests
     private const string SecondMemberUsername = "ramon";
     private const string ThirdMemberUsername = "valeria";
     private const string LateUsername = "jorge";
+    private const string RenamedHostUsername = "samuel_nuevo";
     private const string LobbyCode = "LBY123";
     private const string OtherLobbyCode = "LBY456";
     private const string LowercaseLobbyCode = "lby123";
@@ -50,6 +51,7 @@ public sealed class LobbyTests
     private IChatSanction _chatSanction;
     private IFriend _friend;
     private IMatch _match;
+    private IPlayerRepository _playerRepository;
     private Lobby _lobby;
     private PlayerIdentity _host;
     private PlayerIdentity _member;
@@ -71,6 +73,7 @@ public sealed class LobbyTests
         _chatSanction = Substitute.For<IChatSanction>();
         _friend = Substitute.For<IFriend>();
         _match = Substitute.For<IMatch>();
+        _playerRepository = Substitute.For<IPlayerRepository>();
 
         _chatMessageFilter.Filter(CleanMessage).Returns(CleanMessage);
         _chatMessageFilter.Filter(OffensiveMessage).Returns(CensoredMessage);
@@ -83,6 +86,11 @@ public sealed class LobbyTests
 
         _host = new PlayerIdentity(HostPlayerId, HostUsername);
         _member = new PlayerIdentity(MemberPlayerId, MemberUsername);
+        ArrangeActivePlayer(_host);
+        ArrangeActivePlayer(_member);
+        ArrangeActivePlayer(new PlayerIdentity(SecondMemberPlayerId, SecondMemberUsername));
+        ArrangeActivePlayer(new PlayerIdentity(ThirdMemberPlayerId, ThirdMemberUsername));
+        ArrangeActivePlayer(new PlayerIdentity(LatePlayerId, LateUsername));
         _lobbyCode = LobbyCode;
         _highestDouble = MatchRules.DoubleNinePips;
         _messageText = CleanMessage;
@@ -133,6 +141,14 @@ public sealed class LobbyTests
     public void Test_Constructor_NullMatch_ThrowsArgumentNullException()
     {
         _match = null;
+
+        Assert.Throws<ArgumentNullException>(CreateLobby);
+    }
+
+    [Test]
+    public void Test_Constructor_NullPlayerRepository_ThrowsArgumentNullException()
+    {
+        _playerRepository = null;
 
         Assert.Throws<ArgumentNullException>(CreateLobby);
     }
@@ -255,6 +271,38 @@ public sealed class LobbyTests
         CreateHostLobby();
 
         _friend.DidNotReceive().PublishStatus(Arg.Any<int>());
+    }
+
+    [Test]
+    public void Test_CreateLobby_DeletedHost_ReturnsAccountNotFound()
+    {
+        _playerRepository.FindActivePlayer(HostPlayerId).Returns(PlayerIdentity.Empty);
+
+        LobbyOutcome<CreateLobbyStatus> lobbyCreation = _lobby.CreateLobby(_host);
+
+        Assert.That(lobbyCreation.Status, Is.EqualTo(CreateLobbyStatus.AccountNotFound));
+    }
+
+    [Test]
+    public void Test_CreateLobby_DeletedHost_DoesNotRegisterLobby()
+    {
+        _playerRepository.FindActivePlayer(HostPlayerId).Returns(PlayerIdentity.Empty);
+
+        CreateHostLobby();
+
+        Assert.That(_lobbyRegistry.FindLobbyOfPlayer(HostPlayerId).IsEmpty, Is.True);
+    }
+
+    [Test]
+    public void Test_CreateLobby_RenamedHost_AddsCurrentUsernameToRoster()
+    {
+        _playerRepository
+            .FindActivePlayer(HostPlayerId)
+            .Returns(new PlayerIdentity(HostPlayerId, RenamedHostUsername));
+
+        LobbyOutcome<CreateLobbyStatus> lobbyCreation = _lobby.CreateLobby(_host);
+
+        Assert.That(lobbyCreation.Lobby.Roster.Players.Single().Username, Is.EqualTo(RenamedHostUsername));
     }
 
     [Test]
@@ -394,6 +442,28 @@ public sealed class LobbyTests
     {
         CreateHostLobby();
         _chatSanction.IsBannedFromPlaying(MemberPlayerId).Returns(true);
+
+        JoinArrangedMember();
+
+        Assert.That(_lobbyRegistry.FindLobbyOfPlayer(MemberPlayerId).IsEmpty, Is.True);
+    }
+
+    [Test]
+    public void Test_JoinLobby_DeletedMember_ReturnsAccountNotFound()
+    {
+        CreateHostLobby();
+        _playerRepository.FindActivePlayer(MemberPlayerId).Returns(PlayerIdentity.Empty);
+
+        LobbyOutcome<JoinLobbyStatus> lobbyJoin = _lobby.JoinLobby(_member, LobbyCode);
+
+        Assert.That(lobbyJoin.Status, Is.EqualTo(JoinLobbyStatus.AccountNotFound));
+    }
+
+    [Test]
+    public void Test_JoinLobby_DeletedMember_DoesNotAddMember()
+    {
+        CreateHostLobby();
+        _playerRepository.FindActivePlayer(MemberPlayerId).Returns(PlayerIdentity.Empty);
 
         JoinArrangedMember();
 
@@ -821,6 +891,30 @@ public sealed class LobbyTests
     }
 
     [Test]
+    public void Test_StartMatch_DeletedHost_ReturnsAccountNotFound()
+    {
+        CreateReadyLobby();
+        _playerRepository.FindActivePlayer(HostPlayerId).Returns(PlayerIdentity.Empty);
+
+        StartMatchStatus startStatus = _lobby.StartMatch(HostPlayerId);
+
+        Assert.That(startStatus, Is.EqualTo(StartMatchStatus.AccountNotFound));
+    }
+
+    [Test]
+    public void Test_StartMatch_DeletedHost_DoesNotStartMatch()
+    {
+        CreateReadyLobby();
+        _playerRepository.FindActivePlayer(HostPlayerId).Returns(PlayerIdentity.Empty);
+
+        _lobby.StartMatch(HostPlayerId);
+
+        _match
+            .DidNotReceive()
+            .StartMatch(Arg.Any<string>(), Arg.Any<IReadOnlyList<int>>(), Arg.Any<DominoSet>());
+    }
+
+    [Test]
     public void Test_StartMatch_MatchAlreadyStarted_ReturnsMatchAlreadyStarted()
     {
         CreateReadyLobby();
@@ -841,7 +935,13 @@ public sealed class LobbyTests
             _chatMessageFilter,
             _chatSanction,
             _friend,
-            _match);
+            _match,
+            _playerRepository);
+    }
+
+    private void ArrangeActivePlayer(PlayerIdentity player)
+    {
+        _playerRepository.FindActivePlayer(player.PlayerId).Returns(player);
     }
 
     private void CreateHostLobby()

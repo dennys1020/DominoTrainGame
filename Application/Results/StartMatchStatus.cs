@@ -6,5 +6,6 @@ public enum StartMatchStatus
     LobbyNotFound,
     NotLobbyHost,
     PlayersNotReady,
-    MatchAlreadyStarted
+    MatchAlreadyStarted,
+    AccountNotFound
 }

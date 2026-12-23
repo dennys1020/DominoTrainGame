@@ -284,6 +284,46 @@ public sealed class PlayerRepositoryTests
     }
 
     [Test]
+    public void Test_FindActivePlayer_RegisteredPlayer_ReturnsUsername()
+    {
+        _playerRepository.CreatePlayer(_registration);
+
+        PlayerIdentity player = _playerRepository.FindActivePlayer(FindRegisteredPlayerId());
+
+        Assert.That(player.Username, Is.EqualTo(Username));
+    }
+
+    [Test]
+    public void Test_FindActivePlayer_DeletedPlayer_ReturnsEmptyIdentity()
+    {
+        _playerRepository.CreatePlayer(_registration);
+        int playerId = FindRegisteredPlayerId();
+        _playerRepository.DeactivatePlayer(playerId);
+
+        PlayerIdentity player = _playerRepository.FindActivePlayer(playerId);
+
+        Assert.That(player.IsEmpty, Is.True);
+    }
+
+    [Test]
+    public void Test_FindActivePlayer_UnknownPlayer_ReturnsEmptyIdentity()
+    {
+        PlayerIdentity player = _playerRepository.FindActivePlayer(UnknownPlayerId);
+
+        Assert.That(player.IsEmpty, Is.True);
+    }
+
+    [Test]
+    public void Test_FindActivePlayer_Guest_ReturnsGuestIdentity()
+    {
+        PlayerIdentity guest = _playerRepository.CreateGuest(_guestUsername);
+
+        PlayerIdentity player = _playerRepository.FindActivePlayer(guest.PlayerId);
+
+        Assert.That(player.IsGuest, Is.True);
+    }
+
+    [Test]
     public void Test_DeactivatePlayer_RegisteredPlayer_ReturnsDeactivated()
     {
         _playerRepository.CreatePlayer(_registration);

@@ -84,6 +84,35 @@ public sealed class PlayerRepository : IPlayerRepository
         return deactivation;
     }
 
+    public PlayerIdentity FindActivePlayer(int playerId)
+    {
+        PlayerIdentity player = _databaseExecutor.Execute<int, PlayerIdentity>(QueryActivePlayer, playerId);
+        return player;
+    }
+
+    private static PlayerIdentity QueryActivePlayer(DominoGameDBEntities context, int playerId)
+    {
+        IQueryable<Player> matchingPlayers =
+            from player in PlayerTypeFlags.OnlyActive(context.Players.AsNoTracking())
+            where player.PlayerId == playerId
+            select player;
+        List<Player> activePlayers = matchingPlayers.ToList();
+        PlayerIdentity identity = activePlayers.Any()
+            ? ToIdentity(activePlayers[CollectionIndex.First])
+            : PlayerIdentity.Empty;
+
+        return identity;
+    }
+
+    private static PlayerIdentity ToIdentity(Player player)
+    {
+        PlayerIdentity identity = player.IsGuest == PlayerTypeFlags.Guest
+            ? PlayerIdentity.CreateGuest(player.PlayerId, player.Username)
+            : new PlayerIdentity(player.PlayerId, player.Username);
+
+        return identity;
+    }
+
     private static AccountDeactivation MarkPlayerAsDeleted(DominoGameDBEntities context, int playerId)
     {
         AccountDeactivation deactivation = AccountDeactivation.Empty;

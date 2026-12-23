@@ -6,5 +6,6 @@ public enum JoinLobbyStatus
     LobbyNotFound,
     LobbyFull,
     AlreadyInLobby,
-    PlayerBanned
+    PlayerBanned,
+    AccountNotFound
 }

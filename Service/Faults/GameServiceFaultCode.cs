@@ -123,5 +123,8 @@ public enum GameServiceFaultCode
     UsernameAlreadyTaken,
 
     [EnumMember]
-    AvatarStorageUnavailable
+    AvatarStorageUnavailable,
+
+    [EnumMember]
+    AccountNotFound
 }

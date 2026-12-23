@@ -4,5 +4,6 @@ public enum CreateLobbyStatus
 {
     Success,
     AlreadyInLobby,
-    PlayerBanned
+    PlayerBanned,
+    AccountNotFound
 }
