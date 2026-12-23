@@ -422,7 +422,7 @@ en el tren</value>
     <value>Biografía</value>
   </data>
   <data name="DatabaseErrorMessage" xml:space="preserve">
-    <value>No hay conexión con la base de datos. Lo que hiciste podría no haberse guardado. Inténtalo más tarde.</value>
+    <value>El servidor no pudo consultar la base de datos, así que lo que hiciste podría no haberse guardado. Inténtalo de nuevo en unos minutos.</value>
   </data>
   <data name="GamesPlayedLabel" xml:space="preserve">
     <value>Partidas jugadas</value>
@@ -906,5 +906,8 @@ en el tren</value>
   </data>
   <data name="AccountNotFoundMessage" xml:space="preserve">
     <value>No encontramos tu cuenta. Es posible que haya sido eliminada.</value>
+  </data>
+  <data name="ServerTimeoutMessage" xml:space="preserve">
+    <value>El servidor tardó demasiado en responder. Inténtalo de nuevo.</value>
   </data>
 </root>
