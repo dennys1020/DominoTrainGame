@@ -139,6 +139,10 @@
     <Compile Include="Sessions\SessionTokenRegistry.cs" />
     <Compile Include="Sessions\TokenCallerResolver.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="DataContracts\MatchResultSaveCode.cs" />
+    <Compile Include="Mapping\MatchResultSaveCodeMapper.cs" />
+    <Compile Include="Contracts\ILobbyClientCallback.cs" />
+    <Compile Include="Contracts\IMatchClientCallback.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Application\Application.csproj">
