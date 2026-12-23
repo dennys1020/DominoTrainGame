@@ -3,10 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using NSubstitute;
 using NSubstitute.Core;
-using NSubstitute.ExceptionExtensions;
 using NUnit.Framework;
 using DominoTrainGame.Server.Application.Domain;
-using DominoTrainGame.Server.Application.Errors;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.State;
 using DominoTrainGame.Server.Application.Tests.Unit.Substitutes;
@@ -31,15 +29,13 @@ public sealed class MatchTests
     private const int UnplayableDoublePips = 3;
     private const int SecondRank = 2;
     private const string MatchCode = "ABC123";
-    private const string DatabaseErrorMessage = "The database is unavailable.";
-    private const string DataIntegrityErrorMessage = "The match results violate the database rules.";
 
     private static readonly TimeSpan _disconnectedTurnWait;
 
     private MatchRegistry _matchRegistry;
     private ITileShuffler _tileShuffler;
     private IGameNotifier _gameNotifier;
-    private IMatchResultRepository _matchResultRepository;
+    private IMatchResultSaver _matchResultSaver;
     private IGracePeriodScheduler _turnWaitScheduler;
     private Match _match;
 
@@ -54,11 +50,11 @@ public sealed class MatchTests
         _matchRegistry = new MatchRegistry();
         _tileShuffler = Substitute.For<ITileShuffler>();
         _gameNotifier = Substitute.For<IGameNotifier>();
-        _matchResultRepository = Substitute.For<IMatchResultRepository>();
+        _matchResultSaver = Substitute.For<IMatchResultSaver>();
         _turnWaitScheduler = Substitute.For<IGracePeriodScheduler>();
 
         _tileShuffler.Shuffle(Arg.Any<IReadOnlyList<Tile>>()).Returns(DominoSet.DoubleSix.CreateTiles());
-        _matchResultRepository.SaveMatchResults(Arg.Any<FinishedMatchRecord>()).Returns(true);
+        _matchResultSaver.Save(Arg.Any<FinishedMatchRecord>()).Returns(MatchResultSaveStatus.Saved);
 
         CreateMatch();
         _match.StartMatch(
@@ -93,9 +89,9 @@ public sealed class MatchTests
     }
 
     [Test]
-    public void Test_Constructor_NullMatchResultRepository_ThrowsArgumentNullException()
+    public void Test_Constructor_NullMatchResultSaver_ThrowsArgumentNullException()
     {
-        _matchResultRepository = null;
+        _matchResultSaver = null;
 
         Assert.Throws<ArgumentNullException>(CreateMatch);
     }
@@ -159,7 +155,7 @@ public sealed class MatchTests
     {
         _match.LeaveMatch(ThirdPlayerId);
 
-        _matchResultRepository.DidNotReceive().SaveMatchResults(Arg.Any<FinishedMatchRecord>());
+        _matchResultSaver.DidNotReceive().Save(Arg.Any<FinishedMatchRecord>());
     }
 
     [Test]
@@ -231,7 +227,7 @@ public sealed class MatchTests
 
         _match.LeaveMatch(SecondPlayerId);
 
-        _matchResultRepository.Received(ExpectedCallCount).SaveMatchResults(Arg.Any<FinishedMatchRecord>());
+        _matchResultSaver.Received(ExpectedCallCount).Save(Arg.Any<FinishedMatchRecord>());
     }
 
     [Test]
@@ -249,7 +245,7 @@ public sealed class MatchTests
     [Test]
     public void Test_LeaveMatch_ResultsNotSaved_ReturnsTrue()
     {
-        _matchResultRepository.SaveMatchResults(Arg.Any<FinishedMatchRecord>()).Returns(false);
+        _matchResultSaver.Save(Arg.Any<FinishedMatchRecord>()).Returns(MatchResultSaveStatus.NotSaved);
         _match.LeaveMatch(ThirdPlayerId);
 
         bool wasRemoved = _match.LeaveMatch(SecondPlayerId);
@@ -258,51 +254,51 @@ public sealed class MatchTests
     }
 
     [Test]
-    public void Test_LeaveMatch_DatabaseUnavailableWhileSavingResults_DoesNotThrow()
+    public void Test_LeaveMatch_ResultsSaved_NotifiesSavedStatus()
     {
-        _matchResultRepository.SaveMatchResults(Arg.Any<FinishedMatchRecord>())
-            .Throws(new DatabaseUnavailableException(DatabaseErrorMessage));
-        _match.LeaveMatch(ThirdPlayerId);
-
-        Assert.DoesNotThrow(LeaveMatchAsSecondPlayer);
-    }
-
-    [Test]
-    public void Test_LeaveMatch_DatabaseUnavailableWhileSavingResults_StillEndsMatch()
-    {
-        _matchResultRepository.SaveMatchResults(Arg.Any<FinishedMatchRecord>())
-            .Throws(new DatabaseUnavailableException(DatabaseErrorMessage));
         _match.LeaveMatch(ThirdPlayerId);
 
         _match.LeaveMatch(SecondPlayerId);
 
         MatchEndedNotice endNotice = ReceivedArguments.FindAll<MatchEndedNotice>(_gameNotifier).Single();
 
-        Assert.That(endNotice.EndReason, Is.EqualTo(MatchEndReason.NotEnoughPlayers));
+        Assert.That(endNotice.SaveStatus, Is.EqualTo(MatchResultSaveStatus.Saved));
     }
 
     [Test]
-    public void Test_LeaveMatch_ResultsViolateDatabaseRules_DoesNotThrow()
+    public void Test_LeaveMatch_ResultsPending_NotifiesPendingStatus()
     {
-        _matchResultRepository.SaveMatchResults(Arg.Any<FinishedMatchRecord>())
-            .Throws(new DataIntegrityException(DataIntegrityErrorMessage));
-        _match.LeaveMatch(ThirdPlayerId);
-
-        Assert.DoesNotThrow(LeaveMatchAsSecondPlayer);
-    }
-
-    [Test]
-    public void Test_LeaveMatch_ResultsViolateDatabaseRules_StillEndsMatch()
-    {
-        _matchResultRepository.SaveMatchResults(Arg.Any<FinishedMatchRecord>())
-            .Throws(new DataIntegrityException(DataIntegrityErrorMessage));
+        _matchResultSaver.Save(Arg.Any<FinishedMatchRecord>()).Returns(MatchResultSaveStatus.Pending);
         _match.LeaveMatch(ThirdPlayerId);
 
         _match.LeaveMatch(SecondPlayerId);
 
         MatchEndedNotice endNotice = ReceivedArguments.FindAll<MatchEndedNotice>(_gameNotifier).Single();
 
-        Assert.That(endNotice.EndReason, Is.EqualTo(MatchEndReason.NotEnoughPlayers));
+        Assert.That(endNotice.SaveStatus, Is.EqualTo(MatchResultSaveStatus.Pending));
+    }
+
+    [Test]
+    public void Test_LeaveMatch_ResultsNotSaved_NotifiesNotSavedStatus()
+    {
+        _matchResultSaver.Save(Arg.Any<FinishedMatchRecord>()).Returns(MatchResultSaveStatus.NotSaved);
+        _match.LeaveMatch(ThirdPlayerId);
+
+        _match.LeaveMatch(SecondPlayerId);
+
+        MatchEndedNotice endNotice = ReceivedArguments.FindAll<MatchEndedNotice>(_gameNotifier).Single();
+
+        Assert.That(endNotice.SaveStatus, Is.EqualTo(MatchResultSaveStatus.NotSaved));
+    }
+
+    [Test]
+    public void Test_LeaveMatch_TooFewPlayersRemain_SavesResultsBeforeNotifying()
+    {
+        _match.LeaveMatch(ThirdPlayerId);
+
+        _match.LeaveMatch(SecondPlayerId);
+
+        Received.InOrder(SaveThenNotifyMatchEnded);
     }
 
     [Test]
@@ -611,7 +607,7 @@ public sealed class MatchTests
 
         PlayAllRounds();
 
-        _matchResultRepository.Received(ExpectedCallCount).SaveMatchResults(Arg.Any<FinishedMatchRecord>());
+        _matchResultSaver.Received(ExpectedCallCount).Save(Arg.Any<FinishedMatchRecord>());
     }
 
     [Test]
@@ -1070,7 +1066,7 @@ public sealed class MatchTests
             _matchRegistry,
             _tileShuffler,
             _gameNotifier,
-            _matchResultRepository,
+            _matchResultSaver,
             _turnWaitScheduler);
     }
 
@@ -1303,9 +1299,10 @@ public sealed class MatchTests
         return handOwnerIds;
     }
 
-    private void LeaveMatchAsSecondPlayer()
+    private void SaveThenNotifyMatchEnded()
     {
-        _match.LeaveMatch(SecondPlayerId);
+        _matchResultSaver.Save(Arg.Any<FinishedMatchRecord>());
+        _gameNotifier.NotifyMatchEnded(Arg.Any<MatchEndedNotice>());
     }
 
     private Dictionary<int, int> FindSavedRanksByPlayerId()
@@ -1322,7 +1319,7 @@ public sealed class MatchTests
 
     private FinishedMatchRecord FindSavedMatch()
     {
-        ICall saveCall = _matchResultRepository.ReceivedCalls().Single();
+        ICall saveCall = _matchResultSaver.ReceivedCalls().Single();
         FinishedMatchRecord finishedMatch = saveCall.GetArguments().OfType<FinishedMatchRecord>().Single();
         return finishedMatch;
     }

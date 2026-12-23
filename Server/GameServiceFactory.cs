@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Configuration;
+using System.Globalization;
 using System.ServiceModel;
 using System.ServiceModel.Dispatcher;
 using DominoTrainGame.Server.Application.Ports;
@@ -25,6 +26,8 @@ namespace DominoTrainGame.Server.Host;
 
 internal static class GameServiceFactory
 {
+    private const string MissingFolderSettingFormat = "The {0} setting is missing.";
+
     public static List<ServiceHost> CreateHosts()
     {
         DatabaseExecutor databaseExecutor = new DatabaseExecutor();
@@ -76,12 +79,20 @@ internal static class GameServiceFactory
         MatchRegistry matchRegistry = new MatchRegistry();
         ITileShuffler tileShuffler = new TileShuffler();
         IMatchResultRepository matchResultRepository = new MatchResultRepository(databaseExecutor);
+        IPendingMatchResultStore pendingResultStore = new FilePendingMatchResultStore(
+            ReadFolderSetting(Settings.Default.PendingResultsFolder, nameof(Settings.Default.PendingResultsFolder)));
+        IRetryScheduler pendingResultRetryScheduler = new RetryScheduler();
+        IMatchResultSaver matchResultSaver = new MatchResultSaver(
+            matchResultRepository,
+            pendingResultStore,
+            pendingResultRetryScheduler);
+        matchResultSaver.StartRetrying();
         IGracePeriodScheduler turnWaitScheduler = new GracePeriodScheduler();
         IMatch match = new Match(
             matchRegistry,
             tileShuffler,
             gameNotifier,
-            matchResultRepository,
+            matchResultSaver,
             turnWaitScheduler);
         ILeaderboard leaderboard = new Leaderboard(matchResultRepository);
         IGracePeriodScheduler gracePeriodScheduler = new GracePeriodScheduler();
@@ -90,7 +101,8 @@ internal static class GameServiceFactory
             match,
             gracePeriodScheduler);
         IProfileRepository profileRepository = new ProfileRepository(databaseExecutor);
-        IAvatarStorage avatarStorage = new FileSystemAvatarStorage(ReadAvatarFolderPath());
+        IAvatarStorage avatarStorage = new FileSystemAvatarStorage(
+            ReadFolderSetting(Settings.Default.AvatarFolder, nameof(Settings.Default.AvatarFolder)));
         IProfile profile = new Profile(
             profileRepository,
             matchResultRepository,
@@ -101,7 +113,8 @@ internal static class GameServiceFactory
             chatMessageFilter,
             chatSanction,
             friend,
-            match);
+            match,
+            playerRepository);
         IInvitation invitation = new Invitation(
             lobbyRegistry,
             friendshipRepository,
@@ -161,15 +174,14 @@ internal static class GameServiceFactory
         return serviceHosts;
     }
 
-    private static string ReadAvatarFolderPath()
+    private static string ReadFolderSetting(string folderPath, string settingName)
     {
-        string avatarFolderPath = Settings.Default.AvatarFolder;
-
-        if (string.IsNullOrWhiteSpace(avatarFolderPath))
+        if (string.IsNullOrWhiteSpace(folderPath))
         {
-            throw new ConfigurationErrorsException("The avatar folder setting is missing.");
+            throw new ConfigurationErrorsException(
+                string.Format(CultureInfo.InvariantCulture, MissingFolderSettingFormat, settingName));
         }
 
-        return avatarFolderPath;
+        return folderPath;
     }
 }
