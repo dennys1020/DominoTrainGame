@@ -422,7 +422,7 @@ en el tren</value>
     <value>Biografía</value>
   </data>
   <data name="DatabaseErrorMessage" xml:space="preserve">
-    <value>Ocurrió un error al conectarse</value>
+    <value>El servidor no pudo consultar la base de datos. Inténtalo de nuevo en unos minutos</value>
   </data>
   <data name="GamesPlayedLabel" xml:space="preserve">
     <value>Partidas jugadas</value>
@@ -900,5 +900,8 @@ en el tren</value>
   </data>
   <data name="MatchResultsNotSavedMessage" xml:space="preserve">
     <value>Es probable que no se guarden sus datos correctamente por problemas de red.</value>
+  </data>
+  <data name="ServerTimeoutMessage" xml:space="preserve">
+    <value>El servidor tardó demasiado en responder. Inténtalo de nuevo</value>
   </data>
 </root>
