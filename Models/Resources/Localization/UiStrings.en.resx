@@ -898,7 +898,7 @@ on the train</value>
   <data name="ConnectionCheckFailedMessage" xml:space="preserve">
     <value>Could not check the connection to the server. Check your connection and try again</value>
   </data>
-   <data name="MatchResultsNotSavedMessage" xml:space="preserve">
+  <data name="MatchResultsNotSavedMessage" xml:space="preserve">
     <value>The results of this match could not be saved, so they will not count in your statistics.</value>
   </data>
   <data name="MatchResultsPendingMessage" xml:space="preserve">
@@ -906,8 +906,5 @@ on the train</value>
   </data>
   <data name="AccountNotFoundMessage" xml:space="preserve">
     <value>We could not find your account. It may have been deleted.</value>
-  </data>
-  <data name="ServerTimeoutMessage" xml:space="preserve">
-    <value>The server took too long to respond. Please try again.</value>
   </data>
 </root>
