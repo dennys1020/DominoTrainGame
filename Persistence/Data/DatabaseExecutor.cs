@@ -51,7 +51,7 @@ public sealed class DatabaseExecutor
 
         try
         {
-            result = RunRecoveringBrokenConnection(operation, operationInput);
+            result = RunRetryingOnce(operation, operationInput);
         }
         catch (DbEntityValidationException exception)
         {
@@ -106,7 +106,7 @@ public sealed class DatabaseExecutor
         return unavailableException;
     }
 
-    private static TResult RunRecoveringBrokenConnection<TData, TResult>(
+    private static TResult RunRetryingOnce<TData, TResult>(
         Func<DominoGameDBEntities, TData, TResult> operation,
         TData operationInput)
     {
@@ -116,15 +116,15 @@ public sealed class DatabaseExecutor
         {
             result = RunInNewContext(operation, operationInput);
         }
-        catch (DbUpdateException exception) when (SqlErrorMapper.IsBrokenConnection(exception))
+        catch (DbUpdateException exception) when (SqlErrorMapper.IsRetryableFailure(exception))
         {
             result = RetryAfterClearingPools(operation, operationInput, exception);
         }
-        catch (EntityException exception) when (SqlErrorMapper.IsBrokenConnection(exception))
+        catch (EntityException exception) when (SqlErrorMapper.IsRetryableFailure(exception))
         {
             result = RetryAfterClearingPools(operation, operationInput, exception);
         }
-        catch (SqlException exception) when (SqlErrorMapper.IsBrokenConnection(exception))
+        catch (SqlException exception) when (SqlErrorMapper.IsRetryableFailure(exception))
         {
             result = RetryAfterClearingPools(operation, operationInput, exception);
         }
@@ -135,11 +135,11 @@ public sealed class DatabaseExecutor
     private static TResult RetryAfterClearingPools<TData, TResult>(
         Func<DominoGameDBEntities, TData, TResult> operation,
         TData operationInput,
-        Exception brokenConnectionException)
+        Exception retryableException)
     {
         _logger.Warn(
-            "A pooled database connection was broken. The pools were cleared to retry once.",
-            brokenConnectionException);
+            "A database operation failed with a retryable error. The pools were cleared to retry once.",
+            retryableException);
         SqlConnection.ClearAllPools();
 
         TResult result = RunInNewContext(operation, operationInput);
