@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
@@ -13,11 +14,9 @@ public sealed class FilePendingMatchResultStoreTests
 {
     private const int SinglePendingResult = 1;
     private const int FirstPendingIndex = 0;
-    private const int LoserResultIndex = 1;
     private const int WinnerPlayerId = 7;
-    private const int WinnerRank = 1;
     private const int WinnerScore = 12;
-    private const int LoserPlayerId = 12;
+    private const int LoserPlayerId = 9;
     private const int LoserRank = 2;
     private const int LoserScore = 31;
     private const string GuidFolderFormat = "N";
@@ -43,7 +42,7 @@ public sealed class FilePendingMatchResultStoreTests
             MatchCode,
             new List<PlayerMatchResult>
             {
-                new PlayerMatchResult(WinnerPlayerId, WinnerRank, WinnerScore),
+                new PlayerMatchResult(WinnerPlayerId, MatchRanking.FirstRank, WinnerScore),
                 new PlayerMatchResult(LoserPlayerId, LoserRank, LoserScore)
             });
         CreatePendingResultStore();
@@ -123,7 +122,7 @@ public sealed class FilePendingMatchResultStoreTests
 
         PendingMatchResult pendingResult = ReadSinglePendingResult();
 
-        PlayerMatchResult loserResult = pendingResult.FinishedMatch.PlayerResults[LoserResultIndex];
+        PlayerMatchResult loserResult = pendingResult.FinishedMatch.PlayerResults.Last();
 
         Assert.That(loserResult.TotalScore, Is.EqualTo(LoserScore));
     }

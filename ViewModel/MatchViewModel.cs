@@ -21,6 +21,8 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
 {
     private const string LeaveConfirmationMessageKey = nameof(UiStrings.MatchLeaveConfirmationMessage);
     private const string MatchAbandonedMessageKey = nameof(UiStrings.MatchAbandonedMessage);
+    private const string ResultsPendingMessageKey = nameof(UiStrings.MatchResultsPendingMessage);
+    private const string ResultsNotSavedMessageKey = nameof(UiStrings.MatchResultsNotSavedMessage);
     private const int RoundNoticeSeconds = 3;
 
     private static readonly ITraceLog _logger;
@@ -302,13 +304,29 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
 
     private void HandleMatchFinished(object sender, EventArgs eventArgs)
     {
+        ShowResultsSaveNotice();
         WindowService.Navigate(Screen.MatchResults);
     }
 
     private void HandleMatchAbandoned(object sender, EventArgs eventArgs)
     {
         WindowService.ShowMessage(MatchAbandonedMessageKey);
+        ShowResultsSaveNotice();
         WindowService.Navigate(Screen.MatchResults);
+    }
+
+    private void ShowResultsSaveNotice()
+    {
+        MatchResultsSaveState saveState = _matchServices.FinalResultsSaveState;
+
+        if (saveState == MatchResultsSaveState.Pending)
+        {
+            WindowService.ShowMessage(ResultsPendingMessageKey);
+        }
+        else if (saveState == MatchResultsSaveState.NotSaved)
+        {
+            WindowService.ShowMessageError(ResultsNotSavedMessageKey);
+        }
     }
 
     private void HandleMatchLost(object sender, EventArgs eventArgs)

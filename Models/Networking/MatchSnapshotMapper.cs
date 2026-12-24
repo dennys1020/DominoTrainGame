@@ -56,6 +56,26 @@ internal static class MatchSnapshotMapper
         return playerResults;
     }
 
+    public static MatchResultsSaveState ToSaveState(MatchResultSaveCode saveCode)
+    {
+        MatchResultsSaveState saveState;
+
+        switch (saveCode)
+        {
+            case MatchResultSaveCode.Saved:
+                saveState = MatchResultsSaveState.Saved;
+                break;
+            case MatchResultSaveCode.Pending:
+                saveState = MatchResultsSaveState.Pending;
+                break;
+            default:
+                saveState = MatchResultsSaveState.NotSaved;
+                break;
+        }
+
+        return saveState;
+    }
+
     public static PlayerHand ToPlayerHand(HandMessage message)
     {
         ArgumentGuard.ThrowIfNull(message, nameof(message), _logger);

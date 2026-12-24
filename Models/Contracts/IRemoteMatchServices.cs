@@ -65,4 +65,10 @@ public interface IRemoteMatchServices
     /// them, or an empty list when no match has finished yet.
     /// </summary>
     IReadOnlyList<MatchPlayerResult> FinalResults { get; }
+
+    /// <summary>
+    /// Gets whether the server saved the results of the last finished match, kept them to save when the database
+    /// comes back, or could not save them.
+    /// </summary>
+    MatchResultsSaveState FinalResultsSaveState { get; }
 }
