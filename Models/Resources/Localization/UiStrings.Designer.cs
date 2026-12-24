@@ -313,7 +313,7 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a El servidor no pudo consultar la base de datos. Inténtalo de nuevo en unos minutos.
+        ///   Busca una cadena traducida similar a El servidor no pudo consultar la base de datos, así que lo que hiciste podría no haberse guardado. Inténtalo de nuevo en unos minutos..
         /// </summary>
         public static string DatabaseErrorMessage {
             get {
@@ -1214,7 +1214,7 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Es probable que no se guarden sus datos correctamente por problemas de red..
+        ///   Busca una cadena traducida similar a No se pudieron guardar los resultados de esta partida, así que no contarán en tus estadísticas..
         /// </summary>
         public static string MatchResultsNotSavedMessage {
             get {
@@ -2128,15 +2128,6 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         public static string SendMessageButtonLabel {
             get {
                 return ResourceManager.GetString("SendMessageButtonLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a El servidor tardó demasiado en responder. Inténtalo de nuevo.
-        /// </summary>
-        public static string ServerTimeoutMessage {
-            get {
-                return ResourceManager.GetString("ServerTimeoutMessage", resourceCulture);
             }
         }
         

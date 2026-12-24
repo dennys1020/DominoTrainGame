@@ -907,7 +907,4 @@ en el tren</value>
   <data name="AccountNotFoundMessage" xml:space="preserve">
     <value>No encontramos tu cuenta. Es posible que haya sido eliminada.</value>
   </data>
-  <data name="ServerTimeoutMessage" xml:space="preserve">
-    <value>El servidor tardó demasiado en responder. Inténtalo de nuevo.</value>
-  </data>
 </root>
