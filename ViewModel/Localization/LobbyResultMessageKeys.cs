@@ -19,6 +19,7 @@ public static class LobbyResultMessageKeys
     private const string ChatMutedMessageKey = nameof(UiStrings.ChatMutedMessage);
     private const string ChatBlockedMessageKey = nameof(UiStrings.ChatBlockedMessage);
     private const string PlayerBannedMessageKey = nameof(UiStrings.PlayerBannedMessage);
+    private const string AccountNotFoundMessageKey = nameof(UiStrings.AccountNotFoundMessage);
 
     public static string GetMessageKey(LobbyActionResult lobbyActionResult)
     {
@@ -72,6 +73,9 @@ public static class LobbyResultMessageKeys
                 break;
             case LobbyActionResult.MatchAlreadyStarted:
                 messageKey = MatchAlreadyStartedMessageKey;
+                break;
+            case LobbyActionResult.AccountNotFound:
+                messageKey = AccountNotFoundMessageKey;
                 break;
             default:
                 messageKey = GetInvitationMessageKey(lobbyActionResult);

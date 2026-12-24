@@ -19,6 +19,7 @@ public sealed class LobbyResultMessageKeysTests
     [TestCase(LobbyActionResult.NotLobbyHost, nameof(UiStrings.NotLobbyHostMessage))]
     [TestCase(LobbyActionResult.PlayersNotReady, nameof(UiStrings.PlayersNotReadyMessage))]
     [TestCase(LobbyActionResult.MatchAlreadyStarted, nameof(UiStrings.MatchAlreadyStartedMessage))]
+    [TestCase(LobbyActionResult.AccountNotFound, nameof(UiStrings.AccountNotFoundMessage))]
     [TestCase(LobbyActionResult.PlayerNotFound, nameof(UiStrings.FriendPlayerNotFoundMessage))]
     [TestCase(LobbyActionResult.NotFriends, nameof(UiStrings.NotFriendsMessage))]
     [TestCase(LobbyActionResult.PlayerOffline, nameof(UiStrings.PlayerOfflineMessage))]
