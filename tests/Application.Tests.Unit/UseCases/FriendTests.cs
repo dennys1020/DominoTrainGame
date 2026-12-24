@@ -22,7 +22,7 @@ public sealed class FriendTests
     private const int RequestId = 30;
     private const int UnknownRequestId = 99;
     private const int ExpectedCallCount = 1;
-    private const int NoticeArgumentIndex = 0;
+    private const int FirstArgumentIndex = 0;
     private const int TooLongUsernameLength = GameRules.MaximumUsernameLength + 1;
     private const char FillerCharacter = 'a';
     private const string PlayerUsername = "samuel";
@@ -37,6 +37,7 @@ public sealed class FriendTests
     private IFriendshipRepository _friendshipRepository;
     private IPresence _presence;
     private ISocialNotifier _socialNotifier;
+    private IBackgroundTaskRunner _backgroundTaskRunner;
     private Friend _friend;
     private List<PlayerIdentity> _friends;
     private List<PendingFriendshipSummary> _pendingRequests;
@@ -49,6 +50,7 @@ public sealed class FriendTests
         _friendshipRepository = Substitute.For<IFriendshipRepository>();
         _presence = Substitute.For<IPresence>();
         _socialNotifier = Substitute.For<ISocialNotifier>();
+        _backgroundTaskRunner = Substitute.For<IBackgroundTaskRunner>();
         _friends = new List<PlayerIdentity> { new PlayerIdentity(FriendPlayerId, FriendUsername) };
         _pendingRequests = new List<PendingFriendshipSummary>
         {
@@ -89,6 +91,14 @@ public sealed class FriendTests
     public void Test_Constructor_NullPresence_ThrowsArgumentNullException()
     {
         _presence = null;
+
+        Assert.Throws<ArgumentNullException>(CreateFriend);
+    }
+
+    [Test]
+    public void Test_Constructor_NullBackgroundTaskRunner_ThrowsArgumentNullException()
+    {
+        _backgroundTaskRunner = null;
 
         Assert.Throws<ArgumentNullException>(CreateFriend);
     }
@@ -471,9 +481,17 @@ public sealed class FriendTests
     }
 
     [Test]
-    public void Test_PublishStatus_PlayerHasFriend_NotifiesFriendPlayerIds()
+    public void Test_PublishStatus_QueuedWorkNotRunYet_DoesNotNotify()
     {
         _friend.PublishStatus(PlayerId);
+
+        _socialNotifier.DidNotReceive().NotifyFriendStatusChanged(Arg.Any<FriendStatusNotice>());
+    }
+
+    [Test]
+    public void Test_PublishStatus_PlayerHasFriend_NotifiesFriendPlayerIds()
+    {
+        PublishPlayerStatus();
 
         Assert.That(FindPublishedNotice().RecipientPlayerIds, Is.EqualTo(new List<int> { FriendPlayerId }));
     }
@@ -481,7 +499,7 @@ public sealed class FriendTests
     [Test]
     public void Test_PublishStatus_PlayerHasFriend_NotifiesPlayerStatus()
     {
-        _friend.PublishStatus(PlayerId);
+        PublishPlayerStatus();
 
         Assert.That(FindPublishedNotice().Status, Is.EqualTo(PlayerStatus.Online));
     }
@@ -499,7 +517,7 @@ public sealed class FriendTests
     {
         _friendshipRepository.GetFriends(PlayerId).Throws(new DatabaseUnavailableException(DatabaseErrorMessage));
 
-        _friend.PublishStatus(PlayerId);
+        PublishPlayerStatus();
 
         _socialNotifier.DidNotReceive().NotifyFriendStatusChanged(Arg.Any<FriendStatusNotice>());
     }
@@ -512,7 +530,7 @@ public sealed class FriendTests
 
     private void CreateFriend()
     {
-        _friend = new Friend(_friendshipRepository, _presence, _socialNotifier);
+        _friend = new Friend(_friendshipRepository, _presence, _socialNotifier, _backgroundTaskRunner);
     }
 
     private void GetPlayerFriends()
@@ -553,12 +571,20 @@ public sealed class FriendTests
     private void PublishPlayerStatus()
     {
         _friend.PublishStatus(PlayerId);
+        RunQueuedWork();
+    }
+
+    private void RunQueuedWork()
+    {
+        ICall runCall = _backgroundTaskRunner.ReceivedCalls().Single();
+        Action<int> queuedWork = (Action<int>)runCall.GetArguments()[FirstArgumentIndex];
+        queuedWork(PlayerId);
     }
 
     private FriendStatusNotice FindPublishedNotice()
     {
         ICall notifyCall = _socialNotifier.ReceivedCalls().Single();
-        FriendStatusNotice notice = (FriendStatusNotice)notifyCall.GetArguments()[NoticeArgumentIndex];
+        FriendStatusNotice notice = (FriendStatusNotice)notifyCall.GetArguments()[FirstArgumentIndex];
         return notice;
     }
 }

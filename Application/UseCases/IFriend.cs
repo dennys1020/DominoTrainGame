@@ -83,8 +83,9 @@ public interface IFriend
     /// Sends the current status of a player to the friends of that player.
     /// </summary>
     /// <remarks>
-    /// When the database is unavailable the error is logged and the status is not sent, so the operation
-    /// that changed the status is not undone.
+    /// The status is sent on a background thread, so the operation that changed it does not wait for the
+    /// database. When the database is unavailable the error is logged and the status is not sent, so the
+    /// operation that changed the status is not undone.
     /// </remarks>
     /// <param name="playerId">The player whose status changed.</param>
     void PublishStatus(int playerId);

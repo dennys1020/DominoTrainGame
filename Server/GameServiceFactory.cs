@@ -12,6 +12,7 @@ using DominoTrainGame.Server.Persistence.Data;
 using DominoTrainGame.Server.Persistence.Data.Repositories;
 using DominoTrainGame.Server.Persistence.Email;
 using DominoTrainGame.Server.Persistence.Storage;
+using DominoTrainGame.Server.Persistence.Threading;
 using DominoTrainGame.Server.Persistence.Time;
 using DominoTrainGame.Server.Service.Callbacks;
 using DominoTrainGame.Server.Service.Contracts;
@@ -75,7 +76,8 @@ internal static class GameServiceFactory
             new PlayerSessionRegistry<ISocialClientCallback>();
         ISocialNotifier socialNotifier = new CallbackSocialNotifier(socialSessions);
         IPresence presence = new Presence(socialSessions, lobbyRegistry);
-        IFriend friend = new Friend(friendshipRepository, presence, socialNotifier);
+        IBackgroundTaskRunner backgroundTaskRunner = new BackgroundTaskRunner();
+        IFriend friend = new Friend(friendshipRepository, presence, socialNotifier, backgroundTaskRunner);
         MatchRegistry matchRegistry = new MatchRegistry();
         ITileShuffler tileShuffler = new TileShuffler();
         IMatchResultRepository matchResultRepository = new MatchResultRepository(databaseExecutor);

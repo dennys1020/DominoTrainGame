@@ -17,6 +17,7 @@ public sealed class Friend : IFriend
     private readonly IFriendshipRepository _friendshipRepository;
     private readonly IPresence _presence;
     private readonly ISocialNotifier _socialNotifier;
+    private readonly IBackgroundTaskRunner _backgroundTaskRunner;
 
     static Friend()
     {
@@ -26,11 +27,13 @@ public sealed class Friend : IFriend
     public Friend(
         IFriendshipRepository friendshipRepository,
         IPresence presence,
-        ISocialNotifier socialNotifier)
+        ISocialNotifier socialNotifier,
+        IBackgroundTaskRunner backgroundTaskRunner)
     {
         _friendshipRepository = ArgumentGuard.NotNull(friendshipRepository, nameof(friendshipRepository), _logger);
         _presence = ArgumentGuard.NotNull(presence, nameof(presence), _logger);
         _socialNotifier = ArgumentGuard.NotNull(socialNotifier, nameof(socialNotifier), _logger);
+        _backgroundTaskRunner = ArgumentGuard.NotNull(backgroundTaskRunner, nameof(backgroundTaskRunner), _logger);
     }
 
     public IReadOnlyList<FriendPresence> GetFriends(int playerId)
@@ -107,6 +110,11 @@ public sealed class Friend : IFriend
     }
 
     public void PublishStatus(int playerId)
+    {
+        _backgroundTaskRunner.Run<int>(PublishStatusNow, playerId);
+    }
+
+    private void PublishStatusNow(int playerId)
     {
         try
         {
