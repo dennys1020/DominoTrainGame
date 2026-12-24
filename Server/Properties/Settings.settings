@@ -5,5 +5,8 @@
     <Setting Name="AvatarFolder" Type="System.String" Scope="Application">
       <Value Profile="(Default)">..\..\Avatars</Value>
     </Setting>
+    <Setting Name="PendingResultsFolder" Type="System.String" Scope="Application">
+      <Value Profile="(Default)">..\..\PendingResults</Value>
+    </Setting>
   </Settings>
 </SettingsFile>
