@@ -134,6 +134,9 @@ internal static class FaultCodeMapper
             case GameServiceFaultCode.DatabaseUnavailable:
                 resultStatus = LobbyActionResult.DatabaseUnavailable;
                 break;
+            case GameServiceFaultCode.AccountNotFound:
+                resultStatus = LobbyActionResult.AccountNotFound;
+                break;
             default:
                 resultStatus = MapMatchSetupFault(faultCode);
                 break;

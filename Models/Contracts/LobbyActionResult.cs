@@ -23,5 +23,6 @@ public enum LobbyActionResult
     PlayerBanned,
     MatchAlreadyStarted,
     GuestNotAllowed,
-    DatabaseUnavailable
+    DatabaseUnavailable,
+    AccountNotFound
 }

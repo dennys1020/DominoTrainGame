@@ -9,7 +9,6 @@ using DominoTrainGame.Client.Models.Resources.Localization;
 using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
-using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Navigation;
 using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Rules;
@@ -318,7 +317,7 @@ public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
     {
         if (requestResult != LobbyActionResult.Success)
         {
-            WindowService.ShowMessageError(LobbyResultMessageKeys.GetMessageKey(requestResult));
+            LobbyRejectionNotices.ShowRejection(WindowService, requestResult);
         }
     }
 

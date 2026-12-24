@@ -61,6 +61,30 @@ public sealed class LobbyEntryViewModelsTests
     }
 
     [Test]
+    public void Test_CreateLobbyCommand_AccountNotFound_ShowsAccountMessage()
+    {
+        _gameServices.CreateLobbyAsync()
+            .Returns(Task.FromResult(LobbyResult.CreateFailure(LobbyActionResult.AccountNotFound)));
+        NewGameViewModel newGame = new NewGameViewModel(_windowService, _gameServices);
+
+        newGame.CreateLobbyCommand.Execute(null);
+
+        _windowService.Received().ShowMessageError(nameof(UiStrings.AccountNotFoundMessage));
+    }
+
+    [Test]
+    public void Test_CreateLobbyCommand_AccountNotFound_OpensLogin()
+    {
+        _gameServices.CreateLobbyAsync()
+            .Returns(Task.FromResult(LobbyResult.CreateFailure(LobbyActionResult.AccountNotFound)));
+        NewGameViewModel newGame = new NewGameViewModel(_windowService, _gameServices);
+
+        newGame.CreateLobbyCommand.Execute(null);
+
+        _windowService.Received().Navigate(Screen.Login);
+    }
+
+    [Test]
     public void Test_BackCommand_Execute_OpensMainMenu()
     {
         NewGameViewModel newGame = new NewGameViewModel(_windowService, _gameServices);
@@ -108,6 +132,18 @@ public sealed class LobbyEntryViewModelsTests
         joinGame.JoinLobbyCommand.Execute(null);
 
         _windowService.Received().ShowMessageError(nameof(UiStrings.LobbyFullMessage));
+    }
+
+    [Test]
+    public void Test_JoinLobbyCommand_AccountNotFound_OpensLogin()
+    {
+        _gameServices.JoinLobbyAsync(LobbyCode)
+            .Returns(Task.FromResult(LobbyResult.CreateFailure(LobbyActionResult.AccountNotFound)));
+        JoinGameViewModel joinGame = new JoinGameViewModel(_windowService, _gameServices) { LobbyCode = LobbyCode };
+
+        joinGame.JoinLobbyCommand.Execute(null);
+
+        _windowService.Received().Navigate(Screen.Login);
     }
 
     [Test]

@@ -4,7 +4,6 @@ using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
-using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Navigation;
 using DominoTrainGame.Shared.Guards;
 
@@ -70,7 +69,7 @@ public sealed class JoinGameViewModel : ScreenViewModel
         }
         else
         {
-            WindowService.ShowMessageError(LobbyResultMessageKeys.GetMessageKey(joinResult.Status));
+            LobbyRejectionNotices.ShowRejection(WindowService, joinResult.Status);
         }
     }
 }
