@@ -32,6 +32,7 @@ public sealed class ClientSession
     private List<RoundSummary> _roundHistory = new List<RoundSummary>();
     private Dictionary<int, string> _matchUsernamesById = new Dictionary<int, string>();
     private List<MatchPlayerResult> _finalResults = new List<MatchPlayerResult>();
+    private MatchResultsSaveState _finalResultsSaveState = MatchResultsSaveState.Saved;
 
     public LobbyResult CurrentLobby
     {
@@ -199,6 +200,21 @@ public sealed class ClientSession
         }
     }
 
+    public MatchResultsSaveState FinalResultsSaveState
+    {
+        get
+        {
+            MatchResultsSaveState saveState;
+
+            lock (_sessionLock)
+            {
+                saveState = _finalResultsSaveState;
+            }
+
+            return saveState;
+        }
+    }
+
     public IReadOnlyList<MatchPlayerResult> FinalResults
     {
         get
@@ -335,13 +351,14 @@ public sealed class ClientSession
         }
     }
 
-    public void StoreFinalResults(IReadOnlyList<MatchPlayerResult> finalResults)
+    public void StoreFinalResults(IReadOnlyList<MatchPlayerResult> finalResults, MatchResultsSaveState saveState)
     {
         ArgumentGuard.ThrowIfNull(finalResults, nameof(finalResults), _logger);
 
         lock (_sessionLock)
         {
             _finalResults = new List<MatchPlayerResult>(finalResults);
+            _finalResultsSaveState = saveState;
         }
     }
 
@@ -425,6 +442,7 @@ public sealed class ClientSession
     {
         _roundHistory = new List<RoundSummary>();
         _finalResults = new List<MatchPlayerResult>();
+        _finalResultsSaveState = MatchResultsSaveState.Saved;
         _matchUsernamesById = new Dictionary<int, string>();
     }
 

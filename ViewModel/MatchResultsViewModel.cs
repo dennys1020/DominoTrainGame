@@ -21,6 +21,7 @@ public sealed class MatchResultsViewModel : ScreenViewModel
     private static readonly ITraceLog _logger;
 
     private readonly IRemoteGameServices _gameServices;
+    private readonly Screen _previousScreen;
 
     static MatchResultsViewModel()
     {
@@ -36,14 +37,14 @@ public sealed class MatchResultsViewModel : ScreenViewModel
         ArgumentGuard.ThrowIfNull(matchServices, nameof(matchServices), _logger);
 
         bool isHost = gameServices.CurrentLobby.HostPlayerId == gameServices.CurrentPlayerId;
-        Screen previousScreen = isHost ? Screen.NewGame : Screen.JoinGame;
+        _previousScreen = isHost ? Screen.NewGame : Screen.JoinGame;
         IReadOnlyList<RoundSummary> roundHistory = matchServices.RoundHistory;
 
         RoundLabels = roundHistory.Select(round => round.EnginePips).ToList();
         Players = CreatePlayerResults(matchServices.FinalResults, roundHistory);
         WinnerUsernames = UsernameList.Join(Players.Where(row => row.IsWinner).Select(row => row.Username));
 
-        BackCommand = new RelayCommand(() => WindowService.Navigate(previousScreen));
+        BackCommand = new AsyncRelayCommand(ReturnToPreviousScreenAsync);
         MainMenuCommand = new AsyncRelayCommand(ReturnToMainMenuAsync);
         RoomCommand = new RelayCommand(() => WindowService.Navigate(Screen.Room));
     }
@@ -60,7 +61,7 @@ public sealed class MatchResultsViewModel : ScreenViewModel
 
     public bool HasWinner => HasPlayers && RoundLabels.Any();
 
-    public RelayCommand BackCommand { get; }
+    public AsyncRelayCommand BackCommand { get; }
 
     public AsyncRelayCommand MainMenuCommand { get; }
 
@@ -112,7 +113,19 @@ public sealed class MatchResultsViewModel : ScreenViewModel
         return roundScore;
     }
 
-    private async Task ReturnToMainMenuAsync()
+    private Task ReturnToMainMenuAsync()
+    {
+        Task leaveTask = LeaveLobbyAndNavigateAsync(Screen.Main);
+        return leaveTask;
+    }
+
+    private Task ReturnToPreviousScreenAsync()
+    {
+        Task leaveTask = LeaveLobbyAndNavigateAsync(_previousScreen);
+        return leaveTask;
+    }
+
+    private async Task LeaveLobbyAndNavigateAsync(Screen nextScreen)
     {
         bool isInLobby = _gameServices.CurrentLobby.Status == LobbyActionResult.Success;
 
@@ -121,6 +134,6 @@ public sealed class MatchResultsViewModel : ScreenViewModel
             await RunWhileBusyAsync(_gameServices.LeaveLobbyAsync);
         }
 
-        WindowService.Navigate(Screen.Main);
+        WindowService.Navigate(nextScreen);
     }
 }

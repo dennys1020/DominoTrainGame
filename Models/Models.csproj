@@ -304,6 +304,7 @@
     <Compile Include="Contracts\ProfileSocialLinks.cs" />
     <Compile Include="Contracts\ProfileStatistics.cs" />
     <Compile Include="RemoteProfileServices.cs" />
+    <Compile Include="Contracts\MatchResultsSaveState.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

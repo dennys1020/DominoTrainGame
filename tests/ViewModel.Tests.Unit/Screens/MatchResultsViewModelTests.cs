@@ -134,6 +134,25 @@ public sealed class MatchResultsViewModelTests
     }
 
     [Test]
+    public void Test_BackCommand_PlayerInLobby_LeavesLobby()
+    {
+        _results.BackCommand.Execute(null);
+
+        _gameServices.Received().LeaveLobbyAsync();
+    }
+
+    [Test]
+    public void Test_BackCommand_PlayerOutsideLobby_DoesNotLeaveLobby()
+    {
+        _gameServices.CurrentLobby.Returns(LobbyResult.Empty);
+        CreateResults();
+
+        _results.BackCommand.Execute(null);
+
+        _gameServices.DidNotReceive().LeaveLobbyAsync();
+    }
+
+    [Test]
     public void Test_RoomCommand_Execute_OpensRoom()
     {
         _results.RoomCommand.Execute(null);

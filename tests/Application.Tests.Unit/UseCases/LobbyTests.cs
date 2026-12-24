@@ -17,7 +17,7 @@ namespace DominoTrainGame.Server.Application.Tests.Unit.UseCases;
 public sealed class LobbyTests
 {
     private const int ExpectedCallCount = 1;
-    private const int HostPlayerId = 1;
+    private const int HostPlayerId = 6;
     private const int RemainingSanctionSeconds = 120;
     private const int MemberPlayerId = 2;
     private const int SecondMemberPlayerId = 3;

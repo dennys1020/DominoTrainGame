@@ -239,6 +239,44 @@ public sealed class MatchViewModelTests
     }
 
     [Test]
+    public void Test_MatchFinished_ResultsPending_ShowsPendingMessage()
+    {
+        _matchServices.FinalResultsSaveState.Returns(MatchResultsSaveState.Pending);
+
+        RaiseMatchEvent(EventKind.MatchFinished);
+
+        _windowService.Received().ShowMessage(nameof(UiStrings.MatchResultsPendingMessage));
+    }
+
+    [Test]
+    public void Test_MatchFinished_ResultsNotSaved_ShowsNotSavedMessage()
+    {
+        _matchServices.FinalResultsSaveState.Returns(MatchResultsSaveState.NotSaved);
+
+        RaiseMatchEvent(EventKind.MatchFinished);
+
+        _windowService.Received().ShowMessageError(nameof(UiStrings.MatchResultsNotSavedMessage));
+    }
+
+    [Test]
+    public void Test_MatchFinished_ResultsSaved_ShowsNoSaveNotice()
+    {
+        RaiseMatchEvent(EventKind.MatchFinished);
+
+        _windowService.DidNotReceive().ShowMessage(nameof(UiStrings.MatchResultsPendingMessage));
+    }
+
+    [Test]
+    public void Test_MatchAbandoned_ResultsPending_ShowsPendingMessage()
+    {
+        _matchServices.FinalResultsSaveState.Returns(MatchResultsSaveState.Pending);
+
+        RaiseMatchEvent(EventKind.MatchAbandoned);
+
+        _windowService.Received().ShowMessage(nameof(UiStrings.MatchResultsPendingMessage));
+    }
+
+    [Test]
     public void Test_MatchAbandoned_AnyMatch_ShowsAbandonedMessage()
     {
         RaiseMatchEvent(EventKind.MatchAbandoned);

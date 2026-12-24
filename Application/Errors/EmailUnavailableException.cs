@@ -4,7 +4,7 @@ namespace DominoTrainGame.Server.Application.Errors;
 
 public sealed class EmailUnavailableException : Exception
 {
-    public const string UnknownFailureReason = "Unknown";
+    private const string UnknownFailureReason = "Unknown";
 
     public EmailUnavailableException()
     {

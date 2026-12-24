@@ -17,7 +17,7 @@ namespace DominoTrainGame.Server.Application.Tests.Unit.UseCases;
 [TestFixture]
 public sealed class MatchTests
 {
-    private const int FirstPlayerId = 7;
+    private const int FirstPlayerId = 9;
     private const int SecondPlayerId = 12;
     private const int ThirdPlayerId = 21;
     private const int PlayerWithoutMatchId = 40;
