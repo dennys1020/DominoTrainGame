@@ -44,12 +44,12 @@ public sealed class SqlErrorMapperTests
     }
 
     [Test]
-    public void Test_IsBrokenConnection_WithoutSqlException_ReturnsFalse()
+    public void Test_IsRetryableFailure_WithoutSqlException_ReturnsFalse()
     {
         EntityException exception = new EntityException(ProviderErrorMessage);
 
-        bool isBrokenConnection = SqlErrorMapper.IsBrokenConnection(exception);
+        bool isRetryableFailure = SqlErrorMapper.IsRetryableFailure(exception);
 
-        Assert.That(isBrokenConnection, Is.False);
+        Assert.That(isRetryableFailure, Is.False);
     }
 }
