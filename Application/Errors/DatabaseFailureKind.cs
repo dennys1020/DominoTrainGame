@@ -6,5 +6,6 @@ public enum DatabaseFailureKind
     AccessDenied,
     DatabaseNotFound,
     SchemaMissing,
-    Configuration
+    Configuration,
+    Deadlock
 }

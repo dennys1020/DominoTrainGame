@@ -30,6 +30,9 @@ public sealed class ServiceFaultTranslator
         "A request was rejected because its data violates the database rules. Operation: {0}.";
     private const string AvatarStorageUnavailableMessageFormat =
         "A request failed because the avatar folder is unavailable. Operation: {0}.";
+    private const string DatabaseDeadlockMessageFormat =
+        "A request failed because it kept colliding with other database operations. Operation: {0}." +
+        "SqlErrorNumber: {1}.";
 
     private static readonly ITraceLog _logger;
 
@@ -142,6 +145,9 @@ public sealed class ServiceFaultTranslator
                 break;
             case DatabaseFailureKind.Configuration:
                 messageFormat = DatabaseConfigurationMessageFormat;
+                break;
+            case DatabaseFailureKind.Deadlock:
+                messageFormat = DatabaseDeadlockMessageFormat;
                 break;
             default:
                 messageFormat = DatabaseUnreachableMessageFormat;

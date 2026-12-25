@@ -35,7 +35,8 @@ public static class SqlErrorMapper
             [DatabaseUserMissingErrorNumber] = DatabaseFailureKind.AccessDenied,
             [DatabaseNotOpenedErrorNumber] = DatabaseFailureKind.DatabaseNotFound,
             [MissingObjectErrorNumber] = DatabaseFailureKind.SchemaMissing,
-            [MissingColumnErrorNumber] = DatabaseFailureKind.SchemaMissing
+            [MissingColumnErrorNumber] = DatabaseFailureKind.SchemaMissing,
+            [DeadlockErrorNumber] = DatabaseFailureKind.Deadlock
         };
         _retryableErrorNumbers = new HashSet<int>
         {
