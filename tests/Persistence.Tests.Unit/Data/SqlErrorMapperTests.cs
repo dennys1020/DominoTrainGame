@@ -14,6 +14,7 @@ public sealed class SqlErrorMapperTests
     private const int DatabaseNotOpenedErrorNumber = 4060;
     private const int MissingObjectErrorNumber = 208;
     private const int ServerNotFoundErrorNumber = 53;
+    private const int DeadlockErrorNumber = 1205;
     private const string ProviderErrorMessage = "The underlying provider failed on Open.";
     private const string UnexpectedErrorMessage = "The operation is not valid in this state.";
 
@@ -22,6 +23,7 @@ public sealed class SqlErrorMapperTests
     [TestCase(DatabaseNotOpenedErrorNumber, DatabaseFailureKind.DatabaseNotFound)]
     [TestCase(MissingObjectErrorNumber, DatabaseFailureKind.SchemaMissing)]
     [TestCase(ServerNotFoundErrorNumber, DatabaseFailureKind.Unreachable)]
+    [TestCase(DeadlockErrorNumber, DatabaseFailureKind.Deadlock)]
     public void Test_MapFailureKind_ErrorNumber_ReturnsMatchingFailureKind(
         int errorNumber,
         DatabaseFailureKind expectedFailureKind)
