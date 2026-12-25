@@ -14,6 +14,7 @@ public sealed class LocalizationViewModel : INotifyPropertyChanged
     public const string PasswordTooLongMessageKey = nameof(UiStrings.PasswordTooLongMessage);
     public const string ServerUnavailableMessageKey = nameof(UiStrings.ServerUnavailableMessage);
     public const string DatabaseErrorMessageKey = nameof(UiStrings.DatabaseErrorMessage);
+    public const string DataLoadFailedMessageKey = nameof(UiStrings.DataLoadFailedMessage);
     public const string SessionExpiredMessageKey = nameof(UiStrings.LobbySessionExpiredMessage);
     public const string GuestNotAllowedMessageKey = nameof(UiStrings.GuestNotAllowedMessage);
     public const string FriendPlayerNotFoundMessageKey = nameof(UiStrings.FriendPlayerNotFoundMessage);

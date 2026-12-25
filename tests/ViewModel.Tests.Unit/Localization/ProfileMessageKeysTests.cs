@@ -36,4 +36,15 @@ public sealed class ProfileMessageKeysTests
 
         Assert.That(messageKey, Is.EqualTo(expectedMessageKey));
     }
+
+    [TestCase(ProfileActionResult.DatabaseUnavailable, nameof(UiStrings.DataLoadFailedMessage))]
+    [TestCase(ProfileActionResult.ServerUnavailable, nameof(UiStrings.ServerUnavailableMessage))]
+    public void Test_GetLoadMessageKey_ProfileActionResult_ReturnsMatchingKey(
+        ProfileActionResult result,
+        string expectedMessageKey)
+    {
+        string messageKey = ProfileMessageKeys.GetLoadMessageKey(result);
+
+        Assert.That(messageKey, Is.EqualTo(expectedMessageKey));
+    }
 }

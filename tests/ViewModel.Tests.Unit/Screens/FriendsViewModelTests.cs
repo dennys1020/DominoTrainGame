@@ -100,14 +100,14 @@ public sealed class FriendsViewModelTests
     }
 
     [Test]
-    public void Test_Constructor_RequestsUnavailable_ShowsDatabaseError()
+    public void Test_Constructor_RequestsUnavailable_ShowsDataLoadFailed()
     {
         _socialServices.GetPendingRequestsAsync()
             .Returns(Task.FromResult(CreateRequestList(FriendActionResult.DatabaseUnavailable)));
 
         CreateFriends();
 
-        _windowService.Received().ShowMessageError(LocalizationViewModel.DatabaseErrorMessageKey);
+        _windowService.Received().ShowMessageError(LocalizationViewModel.DataLoadFailedMessageKey);
     }
 
     [Test]

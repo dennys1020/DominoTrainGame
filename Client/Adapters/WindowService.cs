@@ -237,6 +237,7 @@ internal sealed class WindowService : IWindowService
         {
             messageWindow.Owner = _window;
             messageWindow.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            messageWindow.Topmost = !_window.IsActive;
         }
         else
         {

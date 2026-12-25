@@ -73,11 +73,11 @@ public sealed class PlayerAvatarLoaderTests
     }
 
     [Test]
-    public async Task Test_ReloadAvatarAsync_AlreadyLoadedUsername_RequestsProfileAgain()
+    public async Task Test_ReloadOwnAvatarAsync_AlreadyLoadedUsername_RequestsProfileAgain()
     {
         await _avatarLoader.LoadAvatarAsync(Username);
 
-        await _avatarLoader.ReloadAvatarAsync(Username);
+        await _avatarLoader.ReloadOwnAvatarAsync();
 
         _ = _profileServices.Received(ExpectedCallCount + ExpectedCallCount).GetProfileAsync(Username);
     }
@@ -85,8 +85,7 @@ public sealed class PlayerAvatarLoaderTests
     [Test]
     public async Task Test_LoadAvatarAsync_ProfileUnavailable_ReturnsEmptyImage()
     {
-        _profileServices.GetProfileAsync(Username)
-            .Returns(Task.FromResult(PlayerProfileResult.CreateFailure(ProfileActionResult.ServerUnavailable)));
+        ArrangeProfileFailure(ProfileActionResult.ServerUnavailable);
 
         byte[] avatarImage = await _avatarLoader.LoadAvatarAsync(Username);
 
@@ -104,6 +103,45 @@ public sealed class PlayerAvatarLoaderTests
         _ = _profileServices.DidNotReceive().GetProfileAsync(Username);
     }
 
+    [Test]
+    public async Task Test_ReloadOwnAvatarAsync_RegisteredPlayer_ReturnsAvatarImage()
+    {
+        PlayerProfileResult profileResult = await _avatarLoader.ReloadOwnAvatarAsync();
+
+        Assert.That(profileResult.Profile.AvatarImage, Is.SameAs(_avatarImage));
+    }
+
+    [Test]
+    public async Task Test_ReloadOwnAvatarAsync_DatabaseUnavailable_ReturnsDatabaseUnavailable()
+    {
+        ArrangeProfileFailure(ProfileActionResult.DatabaseUnavailable);
+
+        PlayerProfileResult profileResult = await _avatarLoader.ReloadOwnAvatarAsync();
+
+        Assert.That(profileResult.Status, Is.EqualTo(ProfileActionResult.DatabaseUnavailable));
+    }
+
+    [Test]
+    public async Task Test_ReloadOwnAvatarAsync_AvatarReloaded_KeepsItForLoadAvatarAsync()
+    {
+        await _avatarLoader.ReloadOwnAvatarAsync();
+
+        await _avatarLoader.LoadAvatarAsync(Username);
+
+        _ = _profileServices.Received(ExpectedCallCount).GetProfileAsync(Username);
+    }
+
+    [Test]
+    public async Task Test_ReloadOwnAvatarAsync_GuestPlayer_ReturnsGuestNotAllowed()
+    {
+        _authenticationServices.IsGuest.Returns(true);
+        CreateAvatarLoader();
+
+        PlayerProfileResult profileResult = await _avatarLoader.ReloadOwnAvatarAsync();
+
+        Assert.That(profileResult.Status, Is.EqualTo(ProfileActionResult.GuestNotAllowed));
+    }
+
     private static PlayerProfileResult CreateProfileResult(byte[] avatarImage)
     {
         PlayerProfile profile = new PlayerProfile(
@@ -115,6 +153,12 @@ public sealed class PlayerAvatarLoaderTests
             ProfileStatistics.Empty);
         PlayerProfileResult profileResult = new PlayerProfileResult(ProfileActionResult.Success, profile);
         return profileResult;
+    }
+
+    private void ArrangeProfileFailure(ProfileActionResult failure)
+    {
+        _profileServices.GetProfileAsync(Username)
+            .Returns(Task.FromResult(PlayerProfileResult.CreateFailure(failure)));
     }
 
     private void CreateAvatarLoader()

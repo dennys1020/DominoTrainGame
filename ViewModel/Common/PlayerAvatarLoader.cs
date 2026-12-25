@@ -36,33 +36,46 @@ public sealed class PlayerAvatarLoader
     public Task<byte[]> LoadAvatarAsync(string username)
     {
         bool isRequested = _avatarRequestsByUsername.ContainsKey(username);
-        Task<byte[]> avatarRequest = isRequested
-            ? _avatarRequestsByUsername[username]
-            : ReloadAvatarAsync(username);
 
-        return avatarRequest;
+        if (!isRequested)
+        {
+            _ = RequestAndKeepAvatar(username);
+        }
+
+        return _avatarRequestsByUsername[username];
     }
 
-    public Task<byte[]> ReloadAvatarAsync(string username)
+    public Task<PlayerProfileResult> ReloadOwnAvatarAsync()
     {
-        Task<byte[]> avatarRequest = RequestAvatarAsync(username);
-        _avatarRequestsByUsername[username] = avatarRequest;
-
-        return avatarRequest;
+        Task<PlayerProfileResult> profileRequest = RequestAndKeepAvatar(CurrentUsername);
+        return profileRequest;
     }
 
-    private async Task<byte[]> RequestAvatarAsync(string username)
+    private Task<PlayerProfileResult> RequestAndKeepAvatar(string username)
     {
-        byte[] avatarImage = Array.Empty<byte>();
+        Task<PlayerProfileResult> profileRequest = RequestProfileAsync(username);
+        _avatarRequestsByUsername[username] = ReadAvatarImageAsync(profileRequest);
+
+        return profileRequest;
+    }
+
+    private static async Task<byte[]> ReadAvatarImageAsync(Task<PlayerProfileResult> profileRequest)
+    {
+        PlayerProfileResult profileResult = await profileRequest;
+        return profileResult.Profile.AvatarImage;
+    }
+
+    private async Task<PlayerProfileResult> RequestProfileAsync(string username)
+    {
+        PlayerProfileResult profileResult = PlayerProfileResult.CreateFailure(ProfileActionResult.GuestNotAllowed);
 
         if (_canRequestAvatars)
         {
-            PlayerProfileResult profileResult = await _profileServices.GetProfileAsync(username);
-            avatarImage = profileResult.Profile.AvatarImage;
+            profileResult = await _profileServices.GetProfileAsync(username);
             LogUnavailableAvatar(profileResult.Status);
         }
 
-        return avatarImage;
+        return profileResult;
     }
 
     private static void LogUnavailableAvatar(ProfileActionResult requestStatus)

@@ -77,7 +77,7 @@ public sealed class InviteFriendsViewModel : ObservableViewModel
         }
         else
         {
-            _windowService.ShowMessageError(FriendMessageKeys.GetMessageKey(friendsResult.Status));
+            _windowService.ShowMessageError(FriendMessageKeys.GetLoadMessageKey(friendsResult.Status));
         }
     }
 

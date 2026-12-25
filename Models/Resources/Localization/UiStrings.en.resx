@@ -314,7 +314,7 @@ on the train</value>
     <value>This account already has an active session.</value>
   </data>
   <data name="ReconnectingMessage" xml:space="preserve">
-    <value>Connection lost. Reconnecting...</value>
+    <value>Connection lost. Reconnecting... If you were in a match, its data may be lost.</value>
   </data>
   <data name="RoomLostAfterReconnectMessage" xml:space="preserve">
     <value>The connection was restored, but the room is no longer available.</value>
@@ -906,5 +906,8 @@ on the train</value>
   </data>
   <data name="AccountNotFoundMessage" xml:space="preserve">
     <value>We could not find your account. It may have been deleted.</value>
+  </data>
+  <data name="DataLoadFailedMessage" xml:space="preserve">
+    <value>Your data could not be shown. Try again later.</value>
   </data>
 </root>
