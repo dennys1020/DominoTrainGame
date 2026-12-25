@@ -11,7 +11,7 @@ public sealed class CountdownController
     public const int NoRemainingSeconds = 0;
 
     private const int CountdownStepSeconds = 1;
-    private const int OneHour = 1;
+    private const int SecondsPerHour = 3600;
     private const string MinutesTimeFormat = @"m\:ss";
     private const string HoursTimeFormat = @"h\:mm\:ss";
 
@@ -36,7 +36,7 @@ public sealed class CountdownController
     public static string FormatRemainingTime(int remainingSeconds)
     {
         TimeSpan remainingTime = TimeSpan.FromSeconds(remainingSeconds);
-        string timeFormat = remainingTime.TotalHours >= OneHour ? HoursTimeFormat : MinutesTimeFormat;
+        string timeFormat = remainingSeconds >= SecondsPerHour ? HoursTimeFormat : MinutesTimeFormat;
         string formattedTime = remainingTime.ToString(timeFormat, CultureInfo.InvariantCulture);
         return formattedTime;
     }
