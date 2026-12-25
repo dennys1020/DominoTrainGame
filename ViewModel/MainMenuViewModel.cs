@@ -4,6 +4,7 @@ using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.ViewModel.Commands;
 using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
+using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Navigation;
 using DominoTrainGame.Shared.Guards;
 
@@ -18,6 +19,7 @@ public sealed class MainMenuViewModel : ScreenViewModel
     private readonly PlayerAvatarLoader _avatarLoader;
     private readonly AsyncRelayCommand _connectSocialCommand;
     private readonly AsyncRelayCommand _loadAvatarCommand;
+    private readonly AsyncRelayCommand _refreshAvatarCommand;
 
     static MainMenuViewModel()
     {
@@ -47,6 +49,7 @@ public sealed class MainMenuViewModel : ScreenViewModel
         AreAccountFeaturesAvailable = !_authenticationServices.IsGuest;
         _connectSocialCommand = new AsyncRelayCommand(ConnectSocialAsync);
         _loadAvatarCommand = new AsyncRelayCommand(LoadOwnAvatarAsync);
+        _refreshAvatarCommand = new AsyncRelayCommand(RefreshOwnAvatarAsync);
 
         if (AreAccountFeaturesAvailable)
         {
@@ -76,7 +79,24 @@ public sealed class MainMenuViewModel : ScreenViewModel
 
     private async Task LoadOwnAvatarAsync()
     {
-        Avatar.Image = await _avatarLoader.ReloadAvatarAsync(_avatarLoader.CurrentUsername);
+        PlayerProfileResult profileResult = await RefreshOwnAvatarAsync();
+        ShowAvatarLoadFailure(profileResult.Status);
+    }
+
+    private async Task<PlayerProfileResult> RefreshOwnAvatarAsync()
+    {
+        PlayerProfileResult profileResult = await _avatarLoader.ReloadOwnAvatarAsync();
+        Avatar.Image = profileResult.Profile.AvatarImage;
+
+        return profileResult;
+    }
+
+    private void ShowAvatarLoadFailure(ProfileActionResult loadStatus)
+    {
+        if (loadStatus == ProfileActionResult.DatabaseUnavailable)
+        {
+            WindowService.ShowMessageError(LocalizationViewModel.DataLoadFailedMessageKey);
+        }
     }
 
     private void OpenOwnProfile()
@@ -85,7 +105,7 @@ public sealed class MainMenuViewModel : ScreenViewModel
 
         if (_authenticationServices.IsSignedIn)
         {
-            _loadAvatarCommand.Execute(null);
+            _refreshAvatarCommand.Execute(null);
         }
         else
         {

@@ -41,6 +41,16 @@ public static class FriendMessageKeys
         return messageKey;
     }
 
+    public static string GetLoadMessageKey(FriendActionResult friendActionResult)
+    {
+        bool isDatabaseUnavailable = friendActionResult == FriendActionResult.DatabaseUnavailable;
+        string messageKey = isDatabaseUnavailable
+            ? LocalizationViewModel.DataLoadFailedMessageKey
+            : GetMessageKey(friendActionResult);
+
+        return messageKey;
+    }
+
     private static string GetFriendshipMessageKey(FriendActionResult friendActionResult)
     {
         string messageKey;

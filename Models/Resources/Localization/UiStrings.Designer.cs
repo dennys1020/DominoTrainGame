@@ -322,6 +322,15 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a No se pudieron mostrar tus datos. Inténtalo más tarde..
+        /// </summary>
+        public static string DataLoadFailedMessage {
+            get {
+                return ResourceManager.GetString("DataLoadFailedMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Eliminar cuenta.
         /// </summary>
         public static string DeleteAccountButtonLabel {
@@ -1736,7 +1745,7 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Se perdió la conexión. Reconectando....
+        ///   Busca una cadena traducida similar a Se perdió la conexión. Reconectando... Si estabas en una partida, es posible que se pierdan sus datos..
         /// </summary>
         public static string ReconnectingMessage {
             get {

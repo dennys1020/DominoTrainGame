@@ -5,6 +5,7 @@ using NUnit.Framework;
 using DominoTrainGame.Client.Models.Contracts;
 using DominoTrainGame.Client.ViewModel.Common;
 using DominoTrainGame.Client.ViewModel.Contracts;
+using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Navigation;
 
 namespace DominoTrainGame.Client.ViewModel.Tests.Unit.Screens;
@@ -13,6 +14,7 @@ namespace DominoTrainGame.Client.ViewModel.Tests.Unit.Screens;
 public sealed class MainMenuViewModelTests
 {
     private const int ImageLength = 4;
+    private const int ExpectedCallCount = 1;
     private const string Username = "denisse";
 
     private IWindowService _windowService;
@@ -56,6 +58,33 @@ public sealed class MainMenuViewModelTests
     public void Test_Constructor_RegisteredPlayer_LoadsOwnAvatar()
     {
         Assert.That(_mainMenu.Avatar.HasImage, Is.True);
+    }
+
+    [Test]
+    public void Test_Constructor_AvatarLoaded_DoesNotShowDataLoadFailed()
+    {
+        _windowService.DidNotReceive().ShowMessageError(LocalizationViewModel.DataLoadFailedMessageKey);
+    }
+
+    [Test]
+    public void Test_Constructor_AvatarDataUnavailable_ShowsDataLoadFailed()
+    {
+        ArrangeAvatarDataUnavailable();
+
+        CreateMainMenu();
+
+        _windowService.Received().ShowMessageError(LocalizationViewModel.DataLoadFailedMessageKey);
+    }
+
+    [Test]
+    public void Test_ProfileCommand_AvatarDataUnavailable_ShowsDataLoadFailedOnce()
+    {
+        ArrangeAvatarDataUnavailable();
+        CreateMainMenu();
+
+        _mainMenu.ProfileCommand.Execute(null);
+
+        _windowService.Received(ExpectedCallCount).ShowMessageError(LocalizationViewModel.DataLoadFailedMessageKey);
     }
 
     [Test]
@@ -163,6 +192,12 @@ public sealed class MainMenuViewModelTests
             ProfileStatistics.Empty);
         PlayerProfileResult profileResult = new PlayerProfileResult(ProfileActionResult.Success, profile);
         return profileResult;
+    }
+
+    private void ArrangeAvatarDataUnavailable()
+    {
+        _profileServices.GetProfileAsync(Username)
+            .Returns(Task.FromResult(PlayerProfileResult.CreateFailure(ProfileActionResult.DatabaseUnavailable)));
     }
 
     private void CreateMainMenu()

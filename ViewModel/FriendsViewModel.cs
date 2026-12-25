@@ -186,7 +186,7 @@ public sealed class FriendsViewModel : ScreenViewModel, ISubscribingViewModel
         }
         else
         {
-            ShowFailure(friendsResult.Status);
+            ShowLoadFailure(friendsResult.Status);
         }
     }
 
@@ -240,7 +240,7 @@ public sealed class FriendsViewModel : ScreenViewModel, ISubscribingViewModel
         }
         else
         {
-            ShowFailure(requestsResult.Status);
+            ShowLoadFailure(requestsResult.Status);
         }
     }
 
@@ -376,5 +376,10 @@ public sealed class FriendsViewModel : ScreenViewModel, ISubscribingViewModel
     private void ShowFailure(FriendActionResult failedResult)
     {
         WindowService.ShowMessageError(FriendMessageKeys.GetMessageKey(failedResult));
+    }
+
+    private void ShowLoadFailure(FriendActionResult failedResult)
+    {
+        WindowService.ShowMessageError(FriendMessageKeys.GetLoadMessageKey(failedResult));
     }
 }

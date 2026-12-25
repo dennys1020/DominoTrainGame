@@ -28,4 +28,15 @@ public sealed class FriendMessageKeysTests
 
         Assert.That(messageKey, Is.EqualTo(expectedMessageKey));
     }
+
+    [TestCase(FriendActionResult.DatabaseUnavailable, nameof(UiStrings.DataLoadFailedMessage))]
+    [TestCase(FriendActionResult.ServerUnavailable, nameof(UiStrings.ServerUnavailableMessage))]
+    public void Test_GetLoadMessageKey_FriendActionResult_ReturnsMatchingKey(
+        FriendActionResult result,
+        string expectedMessageKey)
+    {
+        string messageKey = FriendMessageKeys.GetLoadMessageKey(result);
+
+        Assert.That(messageKey, Is.EqualTo(expectedMessageKey));
+    }
 }

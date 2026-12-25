@@ -318,7 +318,7 @@ public sealed class ProfileViewModel : ScreenViewModel
         }
         else
         {
-            WindowService.ShowMessageError(ProfileMessageKeys.GetMessageKey(profileResult.Status));
+            WindowService.ShowMessageError(ProfileMessageKeys.GetLoadMessageKey(profileResult.Status));
         }
     }
 

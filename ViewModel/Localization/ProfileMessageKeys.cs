@@ -51,6 +51,16 @@ public static class ProfileMessageKeys
         return messageKey;
     }
 
+    public static string GetLoadMessageKey(ProfileActionResult profileActionResult)
+    {
+        bool isDatabaseUnavailable = profileActionResult == ProfileActionResult.DatabaseUnavailable;
+        string messageKey = isDatabaseUnavailable
+            ? LocalizationViewModel.DataLoadFailedMessageKey
+            : GetMessageKey(profileActionResult);
+
+        return messageKey;
+    }
+
     private static string GetConnectionMessageKey(ProfileActionResult profileActionResult)
     {
         string messageKey;

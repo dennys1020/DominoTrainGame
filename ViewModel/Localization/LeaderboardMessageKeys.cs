@@ -17,7 +17,7 @@ public static class LeaderboardMessageKeys
                 messageKey = LocalizationViewModel.SessionExpiredMessageKey;
                 break;
             case LeaderboardStatus.DatabaseUnavailable:
-                messageKey = LocalizationViewModel.DatabaseErrorMessageKey;
+                messageKey = LocalizationViewModel.DataLoadFailedMessageKey;
                 break;
             case LeaderboardStatus.ServerUnavailable:
                 messageKey = LocalizationViewModel.ServerUnavailableMessageKey;
