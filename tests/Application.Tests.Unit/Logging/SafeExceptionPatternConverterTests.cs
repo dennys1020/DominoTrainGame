@@ -17,6 +17,9 @@ public sealed class SafeExceptionPatternConverterTests
     private const string LogMessage = "A request failed because the database rejected the login or a permission.";
     private const string OuterMessage = "The database server could not complete the request.";
     private const string CredentialMessage = "Login failed for user 'dominoServer'.";
+    private const string SourceFolder = @"C:\Projects\DominoTrainGame\Server\";
+    private const string SourceFileLocation = "Program.cs:line 36";
+    private const string SourceFolderStackTrace = "   at Program.Main() in " + SourceFolder + SourceFileLocation;
 
     private ILoggerRepository _repository;
     private PatternLayout _layout;
@@ -38,6 +41,34 @@ public sealed class SafeExceptionPatternConverterTests
         string trace = FormatWithLayout(_exception);
 
         Assert.That(trace, Does.Not.Contain(CredentialMessage));
+    }
+
+    [Test]
+    public void Test_Convert_ExceptionWithMessage_OmitsOuterMessage()
+    {
+        string trace = FormatWithLayout(_exception);
+
+        Assert.That(trace, Does.Not.Contain(OuterMessage));
+    }
+
+    [Test]
+    public void Test_Convert_StackTraceHasSourceFolder_OmitsSourceFolder()
+    {
+        _exception = new SourceFolderException();
+
+        string trace = FormatWithLayout(_exception);
+
+        Assert.That(trace, Does.Not.Contain(SourceFolder));
+    }
+
+    [Test]
+    public void Test_Convert_StackTraceHasSourceFolder_KeepsFileNameAndLine()
+    {
+        _exception = new SourceFolderException();
+
+        string trace = FormatWithLayout(_exception);
+
+        Assert.That(trace, Does.Contain(SourceFileLocation));
     }
 
     [Test]
@@ -100,5 +131,10 @@ public sealed class SafeExceptionPatternConverterTests
             exception);
         string trace = _layout.Format(loggingEvent);
         return trace;
+    }
+
+    private sealed class SourceFolderException : Exception
+    {
+        public override string StackTrace => SourceFolderStackTrace;
     }
 }

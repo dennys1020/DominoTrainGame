@@ -64,7 +64,7 @@ public sealed class MatchResultSaver : IMatchResultSaver
         }
         catch (DatabaseUnavailableException exception)
         {
-            _logger.Warn(
+            _logger.Error(
                 "The match results were not saved because the database is unavailable. They stay pending.",
                 exception);
             saveStatus = KeepPending(finishedMatch);
