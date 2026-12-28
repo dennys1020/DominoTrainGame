@@ -19,7 +19,7 @@ public sealed class SmtpEmailSender : IEmailSender
     private const string VerificationBodyFormatKey = "VerificationEmailBodyFormat";
     private const string FailureReasonFormat = "SmtpStatus={0}, Network={1}, ElapsedMilliseconds={2}";
     private const string NoNetworkDetail = "None";
-    private const int SmtpTimeoutMilliseconds = 20000;
+    private const int SmtpTimeoutMilliseconds = 15000;
 
     private static readonly ResourceManager _emailTemplates;
     private static readonly CultureInfo _englishCulture;
