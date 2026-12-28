@@ -39,7 +39,7 @@ public sealed class PlayerAvatarLoader
 
         if (!isRequested)
         {
-            _ = RequestAndKeepAvatar(username);
+            CacheAvatar(username, RequestProfileAsync(username));
         }
 
         return _avatarRequestsByUsername[username];
@@ -47,16 +47,15 @@ public sealed class PlayerAvatarLoader
 
     public Task<PlayerProfileResult> ReloadOwnAvatarAsync()
     {
-        Task<PlayerProfileResult> profileRequest = RequestAndKeepAvatar(CurrentUsername);
+        Task<PlayerProfileResult> profileRequest = RequestProfileAsync(CurrentUsername);
+        CacheAvatar(CurrentUsername, profileRequest);
+
         return profileRequest;
     }
 
-    private Task<PlayerProfileResult> RequestAndKeepAvatar(string username)
+    private void CacheAvatar(string username, Task<PlayerProfileResult> profileRequest)
     {
-        Task<PlayerProfileResult> profileRequest = RequestProfileAsync(username);
         _avatarRequestsByUsername[username] = ReadAvatarImageAsync(profileRequest);
-
-        return profileRequest;
     }
 
     private static async Task<byte[]> ReadAvatarImageAsync(Task<PlayerProfileResult> profileRequest)
