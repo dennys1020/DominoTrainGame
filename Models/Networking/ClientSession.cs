@@ -14,11 +14,6 @@ public sealed class ClientSession
 
     private readonly object _sessionLock = new object();
     private readonly List<PendingLobbyUpdateAttempt> _pendingLobbyUpdates = new List<PendingLobbyUpdateAttempt>();
-    static ClientSession()
-    {
-        _logger = TraceLogManager.GetLogger(typeof(ClientSession));
-    }
-
     private LobbyResult _currentLobby = LobbyResult.Empty;
     private int _currentPlayerId;
     private bool _isGuest;
@@ -33,6 +28,11 @@ public sealed class ClientSession
     private Dictionary<int, string> _matchUsernamesById = new Dictionary<int, string>();
     private List<MatchPlayerResult> _finalResults = new List<MatchPlayerResult>();
     private MatchResultsSaveState _finalResultsSaveState = MatchResultsSaveState.Saved;
+
+    static ClientSession()
+    {
+        _logger = TraceLogManager.GetLogger(typeof(ClientSession));
+    }
 
     public LobbyResult CurrentLobby
     {
