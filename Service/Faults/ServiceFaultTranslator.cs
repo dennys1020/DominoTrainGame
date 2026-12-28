@@ -31,7 +31,7 @@ public sealed class ServiceFaultTranslator
     private const string AvatarStorageUnavailableMessageFormat =
         "A request failed because the avatar folder is unavailable. Operation: {0}.";
     private const string DatabaseDeadlockMessageFormat =
-        "A request failed because it kept colliding with other database operations. Operation: {0}." +
+        "A request failed because it kept colliding with other database operations. Operation: {0}. " +
         "SqlErrorNumber: {1}.";
 
     private static readonly ITraceLog _logger;
