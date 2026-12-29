@@ -5,7 +5,6 @@ using DominoTrainGame.Server.Application.State;
 using DominoTrainGame.Server.Application.UseCases.Validation;
 using DominoTrainGame.Shared.Common;
 using DominoTrainGame.Shared.Guards;
-using DominoTrainGame.Shared.Rules;
 
 namespace DominoTrainGame.Server.Application.UseCases;
 
@@ -39,16 +38,10 @@ public sealed class PasswordRecovery : IPasswordRecovery
     public ResendVerificationCodeStatus SendRecoveryCode(string identifier, string language)
     {
         PlayerCredentials account = _playerRepository.FindCredentials(InputText.Normalize(identifier));
-        ResendVerificationCodeStatus sendStatus = GetSendStatus(account);
-
-        if (sendStatus == ResendVerificationCodeStatus.Success)
-        {
-            PlayerRegistration registration = new PlayerRegistration(
-                account.Username,
-                account.Email,
-                string.Empty);
-            _codeIssuer.Issue(registration, language);
-        }
+        PlayerRegistration registration = new PlayerRegistration(account.Username, account.Email, string.Empty);
+        ResendVerificationCodeStatus sendStatus = account.IsEmpty
+            ? ResendVerificationCodeStatus.RegistrationNotFound
+            : _codeIssuer.IssueAfterCooldown(registration, language);
 
         _logger.InfoFormat("A password recovery code request finished. Status: {0}.", sendStatus);
         return sendStatus;
@@ -59,13 +52,9 @@ public sealed class PasswordRecovery : IPasswordRecovery
         PlayerInputValidator.ValidateStrongPassword(newPassword);
 
         PlayerCredentials account = _playerRepository.FindCredentials(InputText.Normalize(identifier));
-        string normalizedCode = InputText.Normalize(verificationCode);
-        VerifyEmailStatus resetStatus = VerifyEmailStatus.RegistrationNotFound;
-
-        if (!account.IsEmpty)
-        {
-            resetStatus = VerifyRecoveryCode(account.Email, normalizedCode);
-        }
+        VerifyEmailStatus resetStatus = account.IsEmpty
+            ? VerifyEmailStatus.RegistrationNotFound
+            : _pendingRecoveries.VerifyPendingCode(account.Email, verificationCode);
 
         if (resetStatus == VerifyEmailStatus.Success)
         {
@@ -74,20 +63,6 @@ public sealed class PasswordRecovery : IPasswordRecovery
 
         _logger.InfoFormat("A password reset finished. Status: {0}.", resetStatus);
         return resetStatus;
-    }
-
-    private ResendVerificationCodeStatus GetSendStatus(PlayerCredentials account)
-    {
-        ResendVerificationCodeStatus sendStatus = ResendVerificationCodeStatus.RegistrationNotFound;
-
-        if (!account.IsEmpty)
-        {
-            PendingEmailCode pendingCode = _pendingRecoveries.FindPendingCodeByEmail(account.Email);
-            bool canSend = pendingCode.IsEmpty || _pendingRecoveries.IsResendAvailable(pendingCode);
-            sendStatus = canSend ? ResendVerificationCodeStatus.Success : ResendVerificationCodeStatus.TooSoon;
-        }
-
-        return sendStatus;
     }
 
     private VerifyEmailStatus SaveNewPassword(PlayerCredentials account, string newPassword)
@@ -104,17 +79,5 @@ public sealed class PasswordRecovery : IPasswordRecovery
 
         VerifyEmailStatus resetStatus = isUpdated ? VerifyEmailStatus.Success : VerifyEmailStatus.RegistrationNotFound;
         return resetStatus;
-    }
-
-    private VerifyEmailStatus VerifyRecoveryCode(string email, string verificationCode)
-    {
-        VerifyEmailStatus emailStatus = VerifyEmailStatus.InvalidCode;
-
-        if (GameRules.IsVerificationCodeValid(verificationCode))
-        {
-            emailStatus = _pendingRecoveries.VerifyPendingCode(email, verificationCode);
-        }
-
-        return emailStatus;
     }
 }

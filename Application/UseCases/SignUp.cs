@@ -64,15 +64,7 @@ public sealed class SignUp : ISignUp
     public VerifyEmailStatus VerifyEmail(string email, string verificationCode)
     {
         string normalizedEmail = InputText.Normalize(email);
-        string normalizedCode = InputText.Normalize(verificationCode);
-
-        VerifyEmailStatus emailStatus = VerifyEmailStatus.InvalidCode;
-
-        if (GameRules.IsVerificationCodeValid(normalizedCode))
-        {
-            emailStatus = _pendingSignUps.VerifyPendingCode(normalizedEmail, normalizedCode);
-        }
-
+        VerifyEmailStatus emailStatus = _pendingSignUps.VerifyPendingCode(normalizedEmail, verificationCode);
         bool isCodeAccepted = emailStatus == VerifyEmailStatus.Success;
 
         if (isCodeAccepted)
@@ -88,13 +80,9 @@ public sealed class SignUp : ISignUp
     {
         string normalizedEmail = InputText.Normalize(email);
         PendingEmailCode pendingSignUp = _pendingSignUps.FindPendingCodeByEmail(normalizedEmail);
-        ResendVerificationCodeStatus resendStatus = GetResendStatus(pendingSignUp);
-        bool canResend = resendStatus == ResendVerificationCodeStatus.Success;
-
-        if (canResend)
-        {
-            _codeIssuer.Issue(pendingSignUp.Registration, language);
-        }
+        ResendVerificationCodeStatus resendStatus = pendingSignUp.IsEmpty
+            ? ResendVerificationCodeStatus.RegistrationNotFound
+            : _codeIssuer.IssueAfterCooldown(pendingSignUp.Registration, language);
 
         _logger.InfoFormat("A verification code resend finished. Status: {0}.", resendStatus);
         return resendStatus;
@@ -125,19 +113,6 @@ public sealed class SignUp : ISignUp
         {
             _logger.Info("A sign up request was rejected because the username or email is already in use.");
         }
-    }
-
-    private ResendVerificationCodeStatus GetResendStatus(PendingEmailCode pendingSignUp)
-    {
-        ResendVerificationCodeStatus resendStatus = ResendVerificationCodeStatus.RegistrationNotFound;
-
-        if (!pendingSignUp.IsEmpty)
-        {
-            bool isAvailable = _pendingSignUps.IsResendAvailable(pendingSignUp);
-            resendStatus = isAvailable ? ResendVerificationCodeStatus.Success : ResendVerificationCodeStatus.TooSoon;
-        }
-
-        return resendStatus;
     }
 
     private VerifyEmailStatus RegisterVerifiedPlayer(string email)

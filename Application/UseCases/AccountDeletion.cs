@@ -58,8 +58,8 @@ public sealed class AccountDeletion : IAccountDeletion
         else
         {
             _logger.InfoFormat(
-                "An account deletion was rejected because the password is incorrect or the account is inactive. " +
-                "PlayerId: {0}.",
+                "An account deletion was rejected because the password is incorrect or the account is inactive. "
+                + "PlayerId: {0}.",
                 playerId);
         }
     }

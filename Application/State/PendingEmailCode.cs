@@ -45,7 +45,7 @@ public sealed class PendingEmailCode
 
     public bool CanResend(DateTime currentTime)
     {
-        bool canResend = currentTime >= _resendAvailableAt;
+        bool canResend = IsEmpty || currentTime >= _resendAvailableAt;
         return canResend;
     }
 
@@ -56,7 +56,11 @@ public sealed class PendingEmailCode
         bool isExpired = currentTime >= _expiresAt;
         bool isCodeCorrect = string.Equals(verificationCode, _verificationCode, StringComparison.Ordinal);
 
-        if (hasTooManyAttempts)
+        if (IsEmpty)
+        {
+            emailStatus = VerifyEmailStatus.RegistrationNotFound;
+        }
+        else if (hasTooManyAttempts)
         {
             emailStatus = VerifyEmailStatus.TooManyAttempts;
         }

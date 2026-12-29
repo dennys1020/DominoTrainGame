@@ -22,7 +22,7 @@ public sealed class MatchUpdatedNotice
         int boneyardCount,
         Tile engineTile,
         IReadOnlyDictionary<int, int> scoresByPlayerId,
-        IReadOnlyList<TrainSnapshot> trains,
+        IReadOnlyList<TrainRecord> trains,
         IReadOnlyCollection<int> disconnectedPlayerIds)
     {
         RecipientPlayerIds = new List<int>(
@@ -46,7 +46,7 @@ public sealed class MatchUpdatedNotice
 
     public IReadOnlyDictionary<int, int> ScoresByPlayerId { get; }
 
-    public IReadOnlyList<TrainSnapshot> Trains { get; }
+    public IReadOnlyList<TrainRecord> Trains { get; }
 
     public bool IsPlayerDisconnected(int playerId)
     {

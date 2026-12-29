@@ -6,9 +6,9 @@ namespace DominoTrainGame.Server.Application.Ports;
 public interface IEmailSender
 {
     /// <summary>
-    /// Sends the email with the code that verifies a new account.
+    /// Sends the email with the code that verifies a new account or a password recovery.
     /// </summary>
-    /// <param name="recipientEmail">The email address of the new account.</param>
+    /// <param name="recipientEmail">The email address of the account.</param>
     /// <param name="verificationCode">The code that the player must enter.</param>
     /// <param name="language">
     /// The language of the client, such as <c>en-US</c>. A language that starts with <c>en</c> uses the

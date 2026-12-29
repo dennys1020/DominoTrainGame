@@ -12,6 +12,7 @@ public interface IPresence
     /// </summary>
     /// <param name="playerId">The player to check.</param>
     /// <returns>
+    /// <see cref="PlayerStatus.InMatch"/> when the player is connected to a match,
     /// <see cref="PlayerStatus.InLobby"/> when the player is in a lobby, <see cref="PlayerStatus.Online"/>
     /// when the player is connected, or <see cref="PlayerStatus.Offline"/>.
     /// </returns>

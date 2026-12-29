@@ -33,7 +33,8 @@ public sealed class LobbyCodeGenerator : ILobbyCodeGenerator
 
     public bool IsValid(string code)
     {
-        bool isValidCode = code.Length == CodeLength && code.All(IsAllowedCharacter);
+        string enteredCode = code ?? string.Empty;
+        bool isValidCode = enteredCode.Length == CodeLength && enteredCode.All(IsAllowedCharacter);
         return isValidCode;
     }
 

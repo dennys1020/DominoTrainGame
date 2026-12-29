@@ -71,7 +71,10 @@ public sealed class Friend : IFriend
             ? SendFriendRequestStatus.PlayerNotFound
             : EvaluateFriendRequest(requesterPlayerId, addressee.PlayerId);
 
-        LogFriendRequest(requesterPlayerId, sendFriendRequestStatus);
+        _logger.InfoFormat(
+            "A friend request finished. PlayerId: {0}. Status: {1}.",
+            requesterPlayerId,
+            sendFriendRequestStatus);
         return sendFriendRequestStatus;
     }
 
@@ -105,7 +108,7 @@ public sealed class Friend : IFriend
             ? RemoveFriendStatus.PlayerNotFound
             : RemoveExistingFriend(playerId, friend.PlayerId);
 
-        LogFriendRemoval(playerId, removeFriendStatus);
+        _logger.InfoFormat("A friend removal finished. PlayerId: {0}. Status: {1}.", playerId, removeFriendStatus);
         return removeFriendStatus;
     }
 
@@ -150,21 +153,6 @@ public sealed class Friend : IFriend
         return sendFriendRequestStatus;
     }
 
-    private static void LogFriendRequest(int requesterPlayerId, SendFriendRequestStatus sendFriendRequestStatus)
-    {
-        if (sendFriendRequestStatus == SendFriendRequestStatus.Success)
-        {
-            _logger.InfoFormat("A friend request was sent. PlayerId: {0}.", requesterPlayerId);
-        }
-        else
-        {
-            _logger.InfoFormat(
-                "A friend request was rejected. PlayerId: {0}. Status: {1}.",
-                requesterPlayerId,
-                sendFriendRequestStatus);
-        }
-    }
-
     private static void LogRequestDecision(int playerId, bool wasApplied)
     {
         if (wasApplied)
@@ -176,21 +164,6 @@ public sealed class Friend : IFriend
             _logger.InfoFormat(
                 "A friend request answer was rejected because the request was not found. PlayerId: {0}.",
                 playerId);
-        }
-    }
-
-    private static void LogFriendRemoval(int playerId, RemoveFriendStatus removeFriendStatus)
-    {
-        if (removeFriendStatus == RemoveFriendStatus.Success)
-        {
-            _logger.InfoFormat("A friend was removed. PlayerId: {0}.", playerId);
-        }
-        else
-        {
-            _logger.InfoFormat(
-                "A friend removal was rejected. PlayerId: {0}. Status: {1}.",
-                playerId,
-                removeFriendStatus);
         }
     }
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Errors;
 using DominoTrainGame.Server.Application.Ports;
@@ -15,11 +16,6 @@ public sealed class LeaderboardTests
 {
     private const int ExpectedCallCount = 1;
     private const int MaximumLeaderboardPlayers = 50;
-    private const int FirstEntryIndex = 0;
-    private const int SecondEntryIndex = 1;
-    private const int ThirdEntryIndex = 2;
-    private const int ExpectedEntryCount = 3;
-    private const int ExpectedFirstRank = 1;
     private const int ExpectedRankAfterTie = 3;
     private const int MostWins = 8;
     private const int FewerWins = 4;
@@ -68,7 +64,7 @@ public sealed class LeaderboardTests
     {
         IReadOnlyList<LeaderboardEntry> leaderboard = _leaderboard.GetLeaderboard();
 
-        Assert.That(leaderboard.Count, Is.EqualTo(ExpectedEntryCount));
+        Assert.That(leaderboard.Count, Is.EqualTo(_statisticsByMostWins.Count));
     }
 
     [Test]
@@ -76,7 +72,7 @@ public sealed class LeaderboardTests
     {
         IReadOnlyList<LeaderboardEntry> leaderboard = _leaderboard.GetLeaderboard();
 
-        Assert.That(leaderboard[ThirdEntryIndex].Statistics.Username, Is.EqualTo(ThirdUsername));
+        Assert.That(leaderboard.Last().Statistics.Username, Is.EqualTo(ThirdUsername));
     }
 
     [Test]
@@ -84,7 +80,7 @@ public sealed class LeaderboardTests
     {
         IReadOnlyList<LeaderboardEntry> leaderboard = _leaderboard.GetLeaderboard();
 
-        Assert.That(leaderboard[FirstEntryIndex].Rank, Is.EqualTo(ExpectedFirstRank));
+        Assert.That(FindRank(leaderboard, FirstUsername), Is.EqualTo(MatchRanking.FirstRank));
     }
 
     [Test]
@@ -92,7 +88,7 @@ public sealed class LeaderboardTests
     {
         IReadOnlyList<LeaderboardEntry> leaderboard = _leaderboard.GetLeaderboard();
 
-        Assert.That(leaderboard[SecondEntryIndex].Rank, Is.EqualTo(ExpectedFirstRank));
+        Assert.That(FindRank(leaderboard, SecondUsername), Is.EqualTo(MatchRanking.FirstRank));
     }
 
     [Test]
@@ -100,7 +96,7 @@ public sealed class LeaderboardTests
     {
         IReadOnlyList<LeaderboardEntry> leaderboard = _leaderboard.GetLeaderboard();
 
-        Assert.That(leaderboard[ThirdEntryIndex].Rank, Is.EqualTo(ExpectedRankAfterTie));
+        Assert.That(FindRank(leaderboard, ThirdUsername), Is.EqualTo(ExpectedRankAfterTie));
     }
 
     [Test]
@@ -120,6 +116,12 @@ public sealed class LeaderboardTests
             .Throws(new DatabaseUnavailableException(DatabaseErrorMessage));
 
         Assert.Throws<DatabaseUnavailableException>(GetArrangedLeaderboard);
+    }
+
+    private static int FindRank(IReadOnlyList<LeaderboardEntry> leaderboard, string username)
+    {
+        LeaderboardEntry playerEntry = leaderboard.Single(entry => entry.Statistics.Username == username);
+        return playerEntry.Rank;
     }
 
     private void CreateLeaderboard()

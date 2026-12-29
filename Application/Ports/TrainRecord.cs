@@ -5,16 +5,16 @@ using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Application.Ports;
 
-public sealed class TrainSnapshot
+public sealed class TrainRecord
 {
     private static readonly ITraceLog _logger;
 
-    static TrainSnapshot()
+    static TrainRecord()
     {
-        _logger = TraceLogManager.GetLogger(typeof(TrainSnapshot));
+        _logger = TraceLogManager.GetLogger(typeof(TrainRecord));
     }
 
-    public TrainSnapshot(int ownerId, bool isOpen, IReadOnlyList<Tile> tiles)
+    public TrainRecord(int ownerId, bool isOpen, IReadOnlyList<Tile> tiles)
     {
         OwnerId = ownerId;
         IsOpen = isOpen;

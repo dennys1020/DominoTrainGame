@@ -19,6 +19,7 @@ public sealed class SanctionRepositoryTests
     private const int MinutesUntilCheck = 5;
     private const int SanctionMinutes = 10;
     private const int GameBanMinutes = 30;
+    private const int ExpectedSingleSanctionCount = 1;
     private const int ExpectedSanctionCount = 2;
     private const int UnknownPlayerId = -1;
     private const string Username = "samuel";
@@ -74,21 +75,25 @@ public sealed class SanctionRepositoryTests
     }
 
     [Test]
-    public void Test_AddSanction_ChatMute_ReturnsTrue()
+    public void Test_AddSanction_ChatMute_SavesSanction()
     {
-        bool wasSaved = _sanctionRepository.AddSanction(_sanctionRecord);
+        _sanctionRepository.AddSanction(_sanctionRecord);
 
-        Assert.That(wasSaved, Is.True);
+        int sanctionCount = _sanctionRepository.CountSanctions(_playerId);
+
+        Assert.That(sanctionCount, Is.EqualTo(ExpectedSingleSanctionCount));
     }
 
     [Test]
-    public void Test_AddSanction_GameBan_ReturnsTrue()
+    public void Test_AddSanction_GameBan_SavesSanction()
     {
         _sanctionRecord = CreateSanctionRecord(SanctionType.GameBan, _gameBanExpiresAt);
 
-        bool wasSaved = _sanctionRepository.AddSanction(_sanctionRecord);
+        _sanctionRepository.AddSanction(_sanctionRecord);
 
-        Assert.That(wasSaved, Is.True);
+        int sanctionCount = _sanctionRepository.CountSanctions(_playerId);
+
+        Assert.That(sanctionCount, Is.EqualTo(ExpectedSingleSanctionCount));
     }
 
     [Test]

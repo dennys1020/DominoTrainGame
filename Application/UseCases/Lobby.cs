@@ -50,24 +50,10 @@ public sealed class Lobby : ILobby
     {
         ArgumentGuard.ThrowIfNull(host, nameof(host), _logger);
 
-        LobbyState lobby = LobbyState.Empty;
         PlayerIdentity activeHost = _playerRepository.FindActivePlayer(host.PlayerId);
-        CreateLobbyStatus createLobbyStatus = CreateLobbyStatus.AccountNotFound;
+        LobbyOutcome<CreateLobbyStatus> lobbyCreation = CreateForActivePlayer(activeHost);
 
-        if (!activeHost.IsEmpty)
-        {
-            createLobbyStatus = _chatSanction.IsBannedFromPlaying(activeHost.PlayerId)
-                ? CreateLobbyStatus.PlayerBanned
-                : CreateLobbyStatus.Success;
-        }
-
-        if (createLobbyStatus == CreateLobbyStatus.Success)
-        {
-            lobby = _lobbyRegistry.Create(activeHost);
-            createLobbyStatus = lobby.IsEmpty ? CreateLobbyStatus.AlreadyInLobby : CreateLobbyStatus.Success;
-        }
-
-        if (createLobbyStatus == CreateLobbyStatus.Success)
+        if (lobbyCreation.Status == CreateLobbyStatus.Success)
         {
             _logger.InfoFormat("A lobby was created. HostPlayerId: {0}.", host.PlayerId);
             _friend.PublishStatus(host.PlayerId);
@@ -77,10 +63,9 @@ public sealed class Lobby : ILobby
             _logger.InfoFormat(
                 "A lobby creation was rejected. PlayerId: {0}. Status: {1}.",
                 host.PlayerId,
-                createLobbyStatus);
+                lobbyCreation.Status);
         }
 
-        LobbyOutcome<CreateLobbyStatus> lobbyCreation = new LobbyOutcome<CreateLobbyStatus>(createLobbyStatus, lobby);
         return lobbyCreation;
     }
 
@@ -90,18 +75,7 @@ public sealed class Lobby : ILobby
 
         string normalizedCode = _lobbyRegistry.NormalizeCode(code);
         PlayerIdentity activeMember = _playerRepository.FindActivePlayer(member.PlayerId);
-        JoinLobbyStatus joinLobbyStatus = JoinLobbyStatus.AccountNotFound;
-
-        if (!activeMember.IsEmpty)
-        {
-            joinLobbyStatus = _chatSanction.IsBannedFromPlaying(activeMember.PlayerId)
-                ? JoinLobbyStatus.PlayerBanned
-                : JoinLobbyStatus.Success;
-        }
-
-        LobbyOutcome<JoinLobbyStatus> lobbyJoin = joinLobbyStatus == JoinLobbyStatus.Success
-            ? _lobbyRegistry.Join(activeMember, normalizedCode)
-            : new LobbyOutcome<JoinLobbyStatus>(joinLobbyStatus, LobbyState.Empty);
+        LobbyOutcome<JoinLobbyStatus> lobbyJoin = JoinActivePlayer(activeMember, normalizedCode);
 
         if (lobbyJoin.Status == JoinLobbyStatus.Success)
         {
@@ -276,6 +250,49 @@ public sealed class Lobby : ILobby
         }
 
         return sendMessageStatus;
+    }
+
+    private LobbyOutcome<CreateLobbyStatus> CreateForActivePlayer(PlayerIdentity activeHost)
+    {
+        LobbyState lobby = LobbyState.Empty;
+        CreateLobbyStatus createLobbyStatus;
+
+        if (activeHost.IsEmpty)
+        {
+            createLobbyStatus = CreateLobbyStatus.AccountNotFound;
+        }
+        else if (_chatSanction.IsBannedFromPlaying(activeHost.PlayerId))
+        {
+            createLobbyStatus = CreateLobbyStatus.PlayerBanned;
+        }
+        else
+        {
+            lobby = _lobbyRegistry.Create(activeHost);
+            createLobbyStatus = lobby.IsEmpty ? CreateLobbyStatus.AlreadyInLobby : CreateLobbyStatus.Success;
+        }
+
+        LobbyOutcome<CreateLobbyStatus> lobbyCreation = new LobbyOutcome<CreateLobbyStatus>(createLobbyStatus, lobby);
+        return lobbyCreation;
+    }
+
+    private LobbyOutcome<JoinLobbyStatus> JoinActivePlayer(PlayerIdentity activeMember, string code)
+    {
+        LobbyOutcome<JoinLobbyStatus> lobbyJoin;
+
+        if (activeMember.IsEmpty)
+        {
+            lobbyJoin = new LobbyOutcome<JoinLobbyStatus>(JoinLobbyStatus.AccountNotFound, LobbyState.Empty);
+        }
+        else if (_chatSanction.IsBannedFromPlaying(activeMember.PlayerId))
+        {
+            lobbyJoin = new LobbyOutcome<JoinLobbyStatus>(JoinLobbyStatus.PlayerBanned, LobbyState.Empty);
+        }
+        else
+        {
+            lobbyJoin = _lobbyRegistry.Join(activeMember, code);
+        }
+
+        return lobbyJoin;
     }
 
     private void NotifyPlayerJoined(PlayerIdentity member, LobbyState lobby)

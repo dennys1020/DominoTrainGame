@@ -95,7 +95,7 @@ public interface IGameNotifier
     /// <summary>
     /// Tells the players of a match that the match ended.
     /// </summary>
-    /// <param name="notice">The reason the match ended and the recipients.</param>
+    /// <param name="notice">The reason the match ended, the results, their save status and the recipients.</param>
     /// <exception cref="System.ArgumentNullException">
     /// Thrown when <paramref name="notice"/> is null.
     /// </exception>

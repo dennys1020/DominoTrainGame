@@ -8,19 +8,16 @@ public sealed class DatabaseUnavailableException : Exception
 
     public DatabaseUnavailableException()
     {
-        SqlErrorNumber = NoSqlErrorNumber;
     }
 
     public DatabaseUnavailableException(string message) : base(message)
     {
-        SqlErrorNumber = NoSqlErrorNumber;
     }
 
     public DatabaseUnavailableException(
         string message,
         Exception innerException) : base(message, innerException)
     {
-        SqlErrorNumber = NoSqlErrorNumber;
     }
 
     public DatabaseUnavailableException(
@@ -35,5 +32,5 @@ public sealed class DatabaseUnavailableException : Exception
 
     public DatabaseFailureKind FailureKind { get; }
 
-    public int SqlErrorNumber { get; }
+    public int SqlErrorNumber { get; } = NoSqlErrorNumber;
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NSubstitute;
+using NSubstitute.Core;
 using NSubstitute.ExceptionExtensions;
 using NUnit.Framework;
 using DominoTrainGame.Server.Application.Domain;
@@ -15,6 +16,7 @@ namespace DominoTrainGame.Server.Application.Tests.Unit.UseCases;
 public sealed class MatchResultSaverTests
 {
     private const int ExpectedCallCount = 1;
+    private const int ExpectedRetryCount = 2;
     private const int WinnerPlayerId = 7;
     private const int WinnerScore = 12;
     private const string MatchCode = "ABC123";
@@ -86,7 +88,7 @@ public sealed class MatchResultSaverTests
     {
         MatchResultSaveStatus saveStatus = _matchResultSaver.Save(_finishedMatch);
 
-        Assert.That(saveStatus, Is.EqualTo(MatchResultSaveStatus.Saved));
+        Assert.That(saveStatus, Is.EqualTo(MatchResultSaveStatus.Success));
     }
 
     [Test]
@@ -215,7 +217,8 @@ public sealed class MatchResultSaverTests
 
         _matchResultSaver.Save(_finishedMatch);
 
-        _retryScheduler.Received(ExpectedCallCount).Start(Arg.Is(TimeSpan.Zero), Arg.Any<TimeSpan>(), Arg.Any<Action>());
+        _retryScheduler.Received(ExpectedCallCount)
+            .Start(Arg.Is(TimeSpan.Zero), Arg.Any<TimeSpan>(), Arg.Any<Action>());
     }
 
     [Test]
@@ -306,9 +309,7 @@ public sealed class MatchResultSaverTests
     [Test]
     public void Test_RetryPendingResults_StorageUnreadable_DoesNotThrow()
     {
-        _pendingResultStore
-            .ReadAll()
-            .Throws(new PendingResultStorageUnavailableException(StorageErrorMessage));
+        ArrangeStorageUnreadable();
 
         Assert.DoesNotThrow(_matchResultSaver.RetryPendingResults);
     }
@@ -322,6 +323,87 @@ public sealed class MatchResultSaverTests
             .Throw(new PendingResultStorageUnavailableException(StorageErrorMessage));
 
         Assert.DoesNotThrow(_matchResultSaver.RetryPendingResults);
+    }
+
+    [Test]
+    public void Test_RetryPendingResults_AnotherRetryRunning_DoesNotSaveTwice()
+    {
+        ArrangePendingResultsUntilRetried();
+        _matchResultRepository.SaveMatchResults(Arg.Any<FinishedMatchRecord>()).Returns(RetryWhileSaving);
+
+        _matchResultSaver.RetryPendingResults();
+
+        _matchResultRepository.Received(ExpectedCallCount).SaveMatchResults(Arg.Any<FinishedMatchRecord>());
+    }
+
+    [Test]
+    public void Test_RetryPendingResults_PreviousRetryFinished_SavesAgain()
+    {
+        ArrangeOnePendingResult();
+        _matchResultSaver.RetryPendingResults();
+
+        _matchResultSaver.RetryPendingResults();
+
+        _matchResultRepository.Received(ExpectedRetryCount).SaveMatchResults(Arg.Any<FinishedMatchRecord>());
+    }
+
+    [Test]
+    public void Test_RetryPendingResults_NewResultKeptBeforeStopping_KeepsRetryScheduler()
+    {
+        ArrangePendingResults();
+        _matchResultSaver.StartRetrying();
+        ArrangeDatabaseUnavailable();
+        _pendingResultStore.ReadAll().Returns(KeepResultAfterReading);
+
+        _matchResultSaver.RetryPendingResults();
+
+        _retryScheduler.DidNotReceive().Stop();
+    }
+
+    [Test]
+    public void Test_RetryPendingResults_PendingResultSaved_ReadsStorageOnce()
+    {
+        ArrangeOnePendingResult();
+
+        _matchResultSaver.RetryPendingResults();
+
+        _pendingResultStore.Received(ExpectedCallCount).ReadAll();
+    }
+
+    [Test]
+    public void Test_RetryPendingResults_StorageUnreadable_KeepsRetryScheduler()
+    {
+        ArrangeOnePendingResult();
+        _matchResultSaver.StartRetrying();
+        ArrangeStorageUnreadable();
+
+        _matchResultSaver.RetryPendingResults();
+
+        _retryScheduler.DidNotReceive().Stop();
+    }
+
+    [Test]
+    public void Test_RetryPendingResults_PendingResultCannotBeRemoved_KeepsRetryScheduler()
+    {
+        ArrangeOnePendingResult();
+        _matchResultSaver.StartRetrying();
+        _pendingResultStore
+            .When(RemoveAnyPendingResult)
+            .Throw(new PendingResultStorageUnavailableException(StorageErrorMessage));
+
+        _matchResultSaver.RetryPendingResults();
+
+        _retryScheduler.DidNotReceive().Stop();
+    }
+
+    [Test]
+    public void Test_StartRetrying_StorageUnreadable_StartsRetryScheduler()
+    {
+        ArrangeStorageUnreadable();
+
+        _matchResultSaver.StartRetrying();
+
+        _retryScheduler.Received(ExpectedCallCount).Start(Arg.Any<TimeSpan>(), Arg.Any<TimeSpan>(), Arg.Any<Action>());
     }
 
     private static FinishedMatchRecord CreateFinishedMatch(string matchCode)
@@ -352,6 +434,31 @@ public sealed class MatchResultSaverTests
     private void SaveFinishedMatch()
     {
         _matchResultSaver.Save(_finishedMatch);
+    }
+
+    private bool RetryWhileSaving(CallInfo saveCall)
+    {
+        _matchResultSaver.RetryPendingResults();
+        return true;
+    }
+
+    private IReadOnlyList<PendingMatchResult> KeepResultAfterReading(CallInfo readCall)
+    {
+        List<PendingMatchResult> pendingResults = new List<PendingMatchResult>();
+        _matchResultSaver.Save(_finishedMatch);
+        return pendingResults;
+    }
+
+    private void ArrangeStorageUnreadable()
+    {
+        _pendingResultStore
+            .ReadAll()
+            .Throws(new PendingResultStorageUnavailableException(StorageErrorMessage));
+    }
+
+    private void ArrangeOnePendingResult()
+    {
+        _pendingResultStore.ReadAll().Returns(new List<PendingMatchResult> { _firstPendingResult });
     }
 
     private void ArrangePendingResults()

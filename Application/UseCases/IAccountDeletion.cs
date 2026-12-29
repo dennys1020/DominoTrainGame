@@ -17,7 +17,8 @@ public interface IAccountDeletion
     /// <param name="player">The player that deletes the account.</param>
     /// <param name="password">The password entered by the player to confirm the deletion.</param>
     /// <returns>
-    /// <c>true</c> when the account was deleted; <c>false</c> when the password is incorrect.
+    /// <c>true</c> when the account was deleted; <c>false</c> when the password is incorrect or the account
+    /// is no longer active.
     /// </returns>
     /// <exception cref="System.ArgumentNullException">
     /// Thrown when <paramref name="player"/> is null.

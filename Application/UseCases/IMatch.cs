@@ -9,7 +9,8 @@ namespace DominoTrainGame.Server.Application.UseCases;
 /// </summary>
 /// <remarks>
 /// The server keeps the only valid state of each match. After every accepted move the players receive the
-/// new board, and each player receives only the tiles of their own hand.
+/// new board, and each player receives only the tiles of their own hand. The friends of a player receive the
+/// new status when the player enters, leaves or comes back to a match, and when the match ends.
 /// </remarks>
 public interface IMatch
 {
@@ -26,6 +27,9 @@ public interface IMatch
     /// <exception cref="System.ArgumentNullException">
     /// Thrown when <paramref name="code"/>, <paramref name="playerIds"/> or <paramref name="dominoSet"/> is
     /// null.
+    /// </exception>
+    /// <exception cref="System.ArgumentException">
+    /// Thrown when <paramref name="code"/> is empty.
     /// </exception>
     /// <exception cref="System.ArgumentOutOfRangeException">
     /// Thrown when <paramref name="dominoSet"/> does not support the number of players.
@@ -66,9 +70,11 @@ public interface IMatch
     /// stays disconnected, each turn of that player is skipped after a short wait, as if the player passed
     /// without drawing.
     /// </summary>
+    /// <remarks>
+    /// Nothing changes when the player is not in a match.
+    /// </remarks>
     /// <param name="playerId">The player that lost the connection.</param>
-    /// <returns><c>true</c> when the player was marked; <c>false</c> when the player is not in a match.</returns>
-    bool MarkPlayerDisconnected(int playerId);
+    void MarkPlayerDisconnected(int playerId);
 
     /// <summary>
     /// Marks a disconnected player as connected again, stops the wait for the current turn of that player,

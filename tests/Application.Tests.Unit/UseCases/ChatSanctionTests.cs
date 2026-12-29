@@ -53,7 +53,6 @@ public sealed class ChatSanctionTests
         _clock.UtcNow.Returns(_now);
         _sanctionRepository.FindActiveSanction(Arg.Any<int>(), Arg.Any<DateTime>()).Returns(PlayerSanction.Empty);
         _sanctionRepository.CountSanctions(PlayerId).Returns(NoPreviousSanctions);
-        _sanctionRepository.AddSanction(Arg.Any<SanctionRecord>()).Returns(true);
 
         CreateChatSanction();
     }
@@ -369,8 +368,9 @@ public sealed class ChatSanctionTests
     [Test]
     public void Test_RegisterInfraction_DatabaseUnavailableOnAdd_ThrowsDatabaseUnavailableException()
     {
-        _sanctionRepository.AddSanction(Arg.Any<SanctionRecord>())
-            .Throws(new DatabaseUnavailableException(DatabaseErrorMessage));
+        _sanctionRepository
+            .When(AddAnySanction)
+            .Throw(new DatabaseUnavailableException(DatabaseErrorMessage));
         RegisterInfractions(PlayerId, InfractionsBeforeSanction);
 
         Assert.Throws<DatabaseUnavailableException>(RegisterPlayerInfraction);
@@ -452,6 +452,11 @@ public sealed class ChatSanctionTests
         {
             _chatSanction.RegisterInfraction(infractorPlayerId);
         }
+    }
+
+    private static void AddAnySanction(ISanctionRepository sanctionRepository)
+    {
+        sanctionRepository.AddSanction(Arg.Any<SanctionRecord>());
     }
 
     private void RegisterPlayerInfraction()

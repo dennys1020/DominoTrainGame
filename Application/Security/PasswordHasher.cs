@@ -96,9 +96,11 @@ public sealed class PasswordHasher : IPasswordHasher
     {
         int difference = firstValue.Length ^ secondValue.Length;
 
-        for (int index = CollectionIndex.First; index < firstValue.Length && index < secondValue.Length; index++)
+        for (int byteIndex = CollectionIndex.First;
+            byteIndex < firstValue.Length && byteIndex < secondValue.Length;
+            byteIndex++)
         {
-            difference |= firstValue[index] ^ secondValue[index];
+            difference |= firstValue[byteIndex] ^ secondValue[byteIndex];
         }
 
         bool areEqual = difference == NoDifference;

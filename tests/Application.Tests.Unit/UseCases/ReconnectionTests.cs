@@ -86,14 +86,6 @@ public sealed class ReconnectionTests
     }
 
     [Test]
-    public void Test_HoldSeat_PlayerInActiveMatch_ReturnsTrue()
-    {
-        bool isSeatHeld = _reconnection.HoldSeat(DisconnectedPlayerId);
-
-        Assert.That(isSeatHeld, Is.True);
-    }
-
-    [Test]
     public void Test_HoldSeat_PlayerInActiveMatch_StartsGracePeriodOnce()
     {
         _reconnection.HoldSeat(DisconnectedPlayerId);
@@ -130,14 +122,6 @@ public sealed class ReconnectionTests
     }
 
     [Test]
-    public void Test_HoldSeat_PlayerWithoutMatch_ReturnsFalse()
-    {
-        bool isSeatHeld = _reconnection.HoldSeat(PlayerWithoutMatchId);
-
-        Assert.That(isSeatHeld, Is.False);
-    }
-
-    [Test]
     public void Test_HoldSeat_PlayerWithoutMatch_DoesNotStartGracePeriod()
     {
         _reconnection.HoldSeat(PlayerWithoutMatchId);
@@ -151,16 +135,6 @@ public sealed class ReconnectionTests
         _reconnection.HoldSeat(PlayerWithoutMatchId);
 
         _match.DidNotReceive().MarkPlayerDisconnected(Arg.Any<int>());
-    }
-
-    [Test]
-    public void Test_HoldSeat_FinishedMatch_ReturnsFalse()
-    {
-        FinishAllRounds();
-
-        bool isSeatHeld = _reconnection.HoldSeat(DisconnectedPlayerId);
-
-        Assert.That(isSeatHeld, Is.False);
     }
 
     [Test]
@@ -182,29 +156,11 @@ public sealed class ReconnectionTests
     }
 
     [Test]
-    public void Test_AbandonMatch_PlayerInMatch_ReturnsTrue()
-    {
-        _match.LeaveMatch(DisconnectedPlayerId).Returns(true);
-
-        bool hasAbandoned = _reconnection.AbandonMatch(DisconnectedPlayerId);
-
-        Assert.That(hasAbandoned, Is.True);
-    }
-
-    [Test]
     public void Test_AbandonMatch_PlayerWithoutMatch_DoesNotLeaveMatch()
     {
         _reconnection.AbandonMatch(PlayerWithoutMatchId);
 
         _match.DidNotReceive().LeaveMatch(Arg.Any<int>());
-    }
-
-    [Test]
-    public void Test_AbandonMatch_PlayerWithoutMatch_ReturnsFalse()
-    {
-        bool hasAbandoned = _reconnection.AbandonMatch(PlayerWithoutMatchId);
-
-        Assert.That(hasAbandoned, Is.False);
     }
 
     [Test]

@@ -40,6 +40,7 @@ public sealed class LobbyCodeGeneratorTests
     [TestCase(ShortCode)]
     [TestCase(LongCode)]
     [TestCase(AmbiguousCharactersCode)]
+    [TestCase(null)]
     public void Test_IsValid_CodeOutsideFormat_ReturnsFalse(string invalidCode)
     {
         bool isValid = _lobbyCodeGenerator.IsValid(invalidCode);

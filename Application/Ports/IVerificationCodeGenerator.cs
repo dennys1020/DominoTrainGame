@@ -1,7 +1,7 @@
 namespace DominoTrainGame.Server.Application.Ports;
 
 /// <summary>
-/// Creates the codes sent by email to verify a new account.
+/// Creates the codes sent by email to verify a new account or a password recovery.
 /// </summary>
 public interface IVerificationCodeGenerator
 {

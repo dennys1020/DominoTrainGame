@@ -9,11 +9,11 @@ public interface IReconnection
     /// Keeps the seat and the hand of a disconnected player during the grace period.
     /// </summary>
     /// <remarks>
-    /// When the grace period ends before the player comes back, the player leaves the match.
+    /// When the grace period ends before the player comes back, the player leaves the match. Nothing changes
+    /// when the player is not in a match or the match is finished.
     /// </remarks>
     /// <param name="playerId">The player that lost the connection.</param>
-    /// <returns><c>true</c> when the player was in a match that is not finished; otherwise, <c>false</c>.</returns>
-    bool HoldSeat(int playerId);
+    void HoldSeat(int playerId);
 
     /// <summary>
     /// Gives a player back the seat that was kept and sends the current state of the match.
@@ -34,9 +34,9 @@ public interface IReconnection
     /// back.
     /// </summary>
     /// <remarks>
-    /// The match closes as when the player leaves it, so it ends when too few players remain.
+    /// The match closes as when the player leaves it, so it ends when too few players remain. Nothing changes
+    /// when the player is not in a match.
     /// </remarks>
     /// <param name="playerId">The player that logged out.</param>
-    /// <returns><c>true</c> when the player was in a match and left it; otherwise, <c>false</c>.</returns>
-    bool AbandonMatch(int playerId);
+    void AbandonMatch(int playerId);
 }

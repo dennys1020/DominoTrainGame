@@ -12,7 +12,7 @@ public sealed class Train
 
     private static readonly ITraceLog _logger;
 
-    private readonly List<Tile> _tiles;
+    private readonly List<Tile> _tiles = new List<Tile>();
 
     static Train()
     {
@@ -22,7 +22,6 @@ public sealed class Train
 
     public Train(int ownerId, int enginePips)
     {
-        _tiles = new List<Tile>();
         OwnerId = ownerId;
         EndPips = enginePips;
         IsOpen = IsMexicanTrain;
@@ -41,6 +40,8 @@ public sealed class Train
     public bool HasOpenDouble => _tiles.Any() && _tiles.Last().IsDouble;
 
     public IReadOnlyList<Tile> Tiles => _tiles;
+
+    public bool IsEmpty => ReferenceEquals(this, Empty);
 
     public bool CanAccept(Tile tile)
     {
@@ -68,7 +69,7 @@ public sealed class Train
 
     public void Open()
     {
-        IsOpen = true;
+        IsOpen = !IsEmpty;
     }
 
     public void Close()

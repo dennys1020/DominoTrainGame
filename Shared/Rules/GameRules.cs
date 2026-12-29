@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using DominoTrainGame.Shared.Common;
 
 namespace DominoTrainGame.Shared.Rules;
 
@@ -19,25 +20,25 @@ public static class GameRules
 
     public static bool IsUsernameTooLong(string username)
     {
-        bool isTooLong = username.Length > MaximumUsernameLength;
+        bool isTooLong = GetLength(username) > MaximumUsernameLength;
         return isTooLong;
     }
 
     public static bool IsEmailTooLong(string email)
     {
-        bool isTooLong = email.Length > MaximumEmailLength;
+        bool isTooLong = GetLength(email) > MaximumEmailLength;
         return isTooLong;
     }
 
     public static bool IsPasswordTooShort(string password)
     {
-        bool isTooShort = password.Length < MinimumPasswordLength;
+        bool isTooShort = GetLength(password) < MinimumPasswordLength;
         return isTooShort;
     }
 
     public static bool IsPasswordTooLong(string password)
     {
-        bool isTooLong = password.Length > MaximumPasswordLength;
+        bool isTooLong = GetLength(password) > MaximumPasswordLength;
         return isTooLong;
     }
 
@@ -53,13 +54,13 @@ public static class GameRules
 
     public static bool IsMessageTooLong(string message)
     {
-        bool isTooLong = message.Length > MaximumMessageLength;
+        bool isTooLong = GetLength(message) > MaximumMessageLength;
         return isTooLong;
     }
 
     public static bool IsVerificationCodeComplete(string verificationCode)
     {
-        bool isComplete = verificationCode.Length == VerificationCodeLength;
+        bool isComplete = GetLength(verificationCode) == VerificationCodeLength;
         return isComplete;
     }
 
@@ -82,6 +83,12 @@ public static class GameRules
     {
         DateTime resendAvailableAt = sentAt.AddSeconds(ResendCooldownSeconds);
         return resendAvailableAt;
+    }
+
+    private static int GetLength(string text)
+    {
+        int length = text?.Length ?? InputText.EmptyLength;
+        return length;
     }
 
     private static bool IsSpecialCharacter(char character)

@@ -37,41 +37,36 @@ public sealed class Invitation : IInvitation
 
         InviteFriendStatus inviteFriendStatus = inviter.IsGuest
             ? InviteFriendStatus.GuestNotAllowed
-            : InviteFromLobby(inviter, friendUsername);
+            : SendInvitation(inviter, friendUsername);
 
-        LogInvitation(inviter.PlayerId, inviteFriendStatus);
+        _logger.InfoFormat(
+            "A lobby invitation finished. InviterPlayerId: {0}. Status: {1}.",
+            inviter.PlayerId,
+            inviteFriendStatus);
         return inviteFriendStatus;
     }
 
-    private InviteFriendStatus InviteFromLobby(PlayerIdentity inviter, string friendUsername)
+    private InviteFriendStatus SendInvitation(PlayerIdentity inviter, string friendUsername)
     {
         string normalizedUsername = PlayerInputValidator.NormalizeUsername(friendUsername);
         LobbyState lobby = _lobbyRegistry.FindLobbyOfPlayer(inviter.PlayerId);
-        InviteFriendStatus inviteFriendStatus = lobby.IsEmpty
-            ? InviteFriendStatus.LobbyNotFound
-            : InviteToLobby(inviter, normalizedUsername, lobby);
+        InviteFriendStatus inviteFriendStatus;
 
-        return inviteFriendStatus;
-    }
-
-    private InviteFriendStatus InviteToLobby(PlayerIdentity inviter, string friendUsername, LobbyState lobby)
-    {
-        InviteFriendStatus inviteFriendStatus = InviteFriendStatus.LobbyFull;
-
-        if (!lobby.IsFull)
+        if (lobby.IsEmpty)
         {
-            inviteFriendStatus = InviteRegisteredPlayer(inviter, friendUsername, lobby.Code);
+            inviteFriendStatus = InviteFriendStatus.LobbyNotFound;
         }
-
-        return inviteFriendStatus;
-    }
-
-    private InviteFriendStatus InviteRegisteredPlayer(PlayerIdentity inviter, string friendUsername, string code)
-    {
-        PlayerIdentity friend = _friendshipRepository.FindRegisteredPlayer(friendUsername);
-        InviteFriendStatus inviteFriendStatus = friend.IsEmpty
-            ? InviteFriendStatus.PlayerNotFound
-            : InviteFriendPlayer(inviter, friend.PlayerId, code);
+        else if (lobby.IsFull)
+        {
+            inviteFriendStatus = InviteFriendStatus.LobbyFull;
+        }
+        else
+        {
+            PlayerIdentity friend = _friendshipRepository.FindRegisteredPlayer(normalizedUsername);
+            inviteFriendStatus = friend.IsEmpty
+                ? InviteFriendStatus.PlayerNotFound
+                : InviteFriendPlayer(inviter, friend.PlayerId, lobby.Code);
+        }
 
         return inviteFriendStatus;
     }
@@ -89,20 +84,5 @@ public sealed class Invitation : IInvitation
         }
 
         return inviteFriendStatus;
-    }
-
-    private static void LogInvitation(int inviterPlayerId, InviteFriendStatus inviteFriendStatus)
-    {
-        if (inviteFriendStatus == InviteFriendStatus.Success)
-        {
-            _logger.InfoFormat("A lobby invitation was sent. InviterPlayerId: {0}.", inviterPlayerId);
-        }
-        else
-        {
-            _logger.InfoFormat(
-                "A lobby invitation was rejected. InviterPlayerId: {0}. Status: {1}.",
-                inviterPlayerId,
-                inviteFriendStatus);
-        }
     }
 }
