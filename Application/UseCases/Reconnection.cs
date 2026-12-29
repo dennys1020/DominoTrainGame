@@ -33,7 +33,7 @@ public sealed class Reconnection : IReconnection
         _gracePeriodScheduler = ArgumentGuard.NotNull(gracePeriodScheduler, nameof(gracePeriodScheduler), _logger);
     }
 
-    public bool HoldSeat(int playerId)
+    public void HoldSeat(int playerId)
     {
         MatchState matchState = _matchRegistry.FindByPlayer(playerId);
         bool isSeatHeld = false;
@@ -55,8 +55,6 @@ public sealed class Reconnection : IReconnection
                 playerId,
                 MatchRules.ReconnectionGracePeriodSeconds);
         }
-
-        return isSeatHeld;
     }
 
     public bool Reconnect(int playerId, string matchCode)
@@ -87,18 +85,15 @@ public sealed class Reconnection : IReconnection
         return wasReconnected;
     }
 
-    public bool AbandonMatch(int playerId)
+    public void AbandonMatch(int playerId)
     {
         MatchState matchState = _matchRegistry.FindByPlayer(playerId);
-        bool hasAbandoned = false;
 
         if (!matchState.IsEmpty)
         {
             _logger.InfoFormat("A player logged out during a match and leaves it. PlayerId: {0}.", playerId);
-            hasAbandoned = _match.LeaveMatch(playerId);
+            _match.LeaveMatch(playerId);
         }
-
-        return hasAbandoned;
     }
 
     private void ExpireGracePeriod(int playerId)

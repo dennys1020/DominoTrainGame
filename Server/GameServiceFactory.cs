@@ -75,10 +75,10 @@ internal static class GameServiceFactory
         PlayerSessionRegistry<ISocialClientCallback> socialSessions =
             new PlayerSessionRegistry<ISocialClientCallback>();
         ISocialNotifier socialNotifier = new CallbackSocialNotifier(socialSessions);
-        IPresence presence = new Presence(socialSessions, lobbyRegistry);
+        MatchRegistry matchRegistry = new MatchRegistry();
+        IPresence presence = new Presence(socialSessions, lobbyRegistry, matchRegistry);
         IBackgroundTaskRunner backgroundTaskRunner = new BackgroundTaskRunner();
         IFriend friend = new Friend(friendshipRepository, presence, socialNotifier, backgroundTaskRunner);
-        MatchRegistry matchRegistry = new MatchRegistry();
         ITileShuffler tileShuffler = new TileShuffler();
         IMatchResultRepository matchResultRepository = new MatchResultRepository(databaseExecutor);
         IPendingMatchResultStore pendingResultStore = new FilePendingMatchResultStore(
@@ -95,7 +95,8 @@ internal static class GameServiceFactory
             tileShuffler,
             gameNotifier,
             matchResultSaver,
-            turnWaitScheduler);
+            turnWaitScheduler,
+            friend);
         ILeaderboard leaderboard = new Leaderboard(matchResultRepository);
         IGracePeriodScheduler gracePeriodScheduler = new GracePeriodScheduler();
         IReconnection reconnection = new Reconnection(

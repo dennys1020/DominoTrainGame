@@ -12,25 +12,35 @@ public sealed class Presence : IPresence
 
     private readonly IPresenceTracker _presenceTracker;
     private readonly LobbyRegistry _lobbyRegistry;
+    private readonly MatchRegistry _matchRegistry;
 
     static Presence()
     {
         _logger = TraceLogManager.GetLogger(typeof(Presence));
     }
 
-    public Presence(IPresenceTracker presenceTracker, LobbyRegistry lobbyRegistry)
+    public Presence(
+        IPresenceTracker presenceTracker,
+        LobbyRegistry lobbyRegistry,
+        MatchRegistry matchRegistry)
     {
         _presenceTracker = ArgumentGuard.NotNull(presenceTracker, nameof(presenceTracker), _logger);
         _lobbyRegistry = ArgumentGuard.NotNull(lobbyRegistry, nameof(lobbyRegistry), _logger);
+        _matchRegistry = ArgumentGuard.NotNull(matchRegistry, nameof(matchRegistry), _logger);
     }
 
     public PlayerStatus GetStatus(int playerId)
     {
+        bool isInMatch = IsConnectedToMatch(playerId);
         bool isInLobby = !_lobbyRegistry.FindLobbyOfPlayer(playerId).IsEmpty;
         bool isOnline = _presenceTracker.IsOnline(playerId);
         PlayerStatus playerStatus = PlayerStatus.Offline;
 
-        if (isInLobby)
+        if (isInMatch)
+        {
+            playerStatus = PlayerStatus.InMatch;
+        }
+        else if (isInLobby)
         {
             playerStatus = PlayerStatus.InLobby;
         }
@@ -40,5 +50,18 @@ public sealed class Presence : IPresence
         }
 
         return playerStatus;
+    }
+
+    private bool IsConnectedToMatch(int playerId)
+    {
+        MatchState matchState = _matchRegistry.FindByPlayer(playerId);
+        bool isConnected;
+
+        lock (matchState.SyncRoot)
+        {
+            isConnected = matchState.IsPlayerConnected(playerId);
+        }
+
+        return isConnected;
     }
 }

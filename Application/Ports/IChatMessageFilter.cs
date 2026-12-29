@@ -17,5 +17,8 @@ public interface IChatMessageFilter
     /// The censored text with the same length as <paramref name="text"/>, or the same text when it has no
     /// forbidden words.
     /// </returns>
+    /// <exception cref="System.ArgumentNullException">
+    /// Thrown when <paramref name="text"/> is null.
+    /// </exception>
     string Filter(string text);
 }

@@ -32,6 +32,8 @@ public sealed class Tile
 
     public int PipCount => LeftPips + RightPips;
 
+    public bool IsEmpty => ReferenceEquals(this, Empty);
+
     public bool HasPips(int pips)
     {
         bool hasPips = LeftPips == pips || RightPips == pips;

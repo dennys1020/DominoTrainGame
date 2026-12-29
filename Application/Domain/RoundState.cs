@@ -10,13 +10,13 @@ namespace DominoTrainGame.Server.Application.Domain;
 
 public sealed class RoundState
 {
-    private const int TurnStep = 1;
+    private const int SingleTileCount = 1;
 
     private static readonly ITraceLog _logger;
 
     private readonly List<int> _playerIds;
-    private readonly Dictionary<int, List<Tile>> _handsByPlayerId;
-    private readonly Dictionary<int, Train> _trainsByOwnerId;
+    private readonly Dictionary<int, List<Tile>> _handsByPlayerId = new Dictionary<int, List<Tile>>();
+    private readonly Dictionary<int, Train> _trainsByOwnerId = new Dictionary<int, Train>();
     private readonly HashSet<int> _consecutivePasserIds = new HashSet<int>();
     private int _currentTurnIndex;
     private bool _hasDrawnThisTurn;
@@ -33,8 +33,8 @@ public sealed class RoundState
         ArgumentGuard.ThrowIfNull(shuffledTiles, nameof(shuffledTiles), _logger);
 
         EngineTile = new Tile(enginePips, enginePips);
-        List<Tile> remainingTiles = GetTilesWithoutEngine(shuffledTiles);
-        bool hasSingleEngineTile = HasSingleEngineTile(shuffledTiles);
+        List<Tile> remainingTiles = shuffledTiles.Where(tile => !tile.IsSameTile(EngineTile)).ToList();
+        bool hasSingleEngineTile = shuffledTiles.Count(tile => tile.IsSameTile(EngineTile)) == SingleTileCount;
 
         ArgumentGuard.ThrowIfInvalid(
             !hasSingleEngineTile,
@@ -49,8 +49,6 @@ public sealed class RoundState
             "The tile set does not have enough tiles to deal that hand size.");
 
         _playerIds = new List<int>(playerIds);
-        _handsByPlayerId = new Dictionary<int, List<Tile>>();
-        _trainsByOwnerId = new Dictionary<int, Train>();
 
         DealHands(remainingTiles, handSize);
         Boneyard = new Boneyard(remainingTiles.Skip(_playerIds.Count * handSize));
@@ -60,8 +58,6 @@ public sealed class RoundState
     private RoundState()
     {
         _playerIds = new List<int>();
-        _handsByPlayerId = new Dictionary<int, List<Tile>>();
-        _trainsByOwnerId = new Dictionary<int, Train>();
         EngineTile = Tile.Empty;
         Boneyard = new Boneyard(new List<Tile>());
     }
@@ -79,6 +75,8 @@ public sealed class RoundState
     public RoundEndReason EndReason { get; private set; } = RoundEndReason.InProgress;
 
     public bool IsFinished => EndReason != RoundEndReason.InProgress;
+
+    public bool IsEmpty => ReferenceEquals(this, Empty);
 
     private List<Tile> CurrentHand => _handsByPlayerId[CurrentPlayerId];
 
@@ -198,14 +196,13 @@ public sealed class RoundState
 
         if (leavingIndex < _currentTurnIndex)
         {
-            _currentTurnIndex -= TurnStep;
+            _currentTurnIndex--;
         }
         else if (wasPlayerTurn && hasPlayersLeft)
         {
             _currentTurnIndex %= _playerIds.Count;
             _hasDrawnThisTurn = false;
         }
-
     }
 
     private PlayTileStatus ValidatePlay(int playerId, int tileIndex, Train train)
@@ -213,8 +210,9 @@ public sealed class RoundState
         bool isPlayerTurn = playerId == CurrentPlayerId;
         bool hasTile = CollectionIndex.IsFound(tileIndex);
         bool isOpenDoubleTrain = train.HasOpenDouble;
-        bool mustSatisfyDouble = !isOpenDoubleTrain && HasAnyOpenDouble();
-        bool canUseTrain = isOpenDoubleTrain || train.CanBePlayedBy(playerId);
+        bool mustSatisfyDouble = !isOpenDoubleTrain
+            && _trainsByOwnerId.Values.Any(ownedTrain => ownedTrain.HasOpenDouble);
+        bool canUseTrain = !train.IsEmpty && (isOpenDoubleTrain || train.CanBePlayedBy(playerId));
         PlayTileStatus playTileStatus = PlayTileStatus.Success;
 
         if (!isPlayerTurn)
@@ -239,21 +237,6 @@ public sealed class RoundState
         }
 
         return playTileStatus;
-    }
-
-    private bool HasAnyOpenDouble()
-    {
-        bool hasAnyOpenDouble = false;
-
-        foreach (Train train in _trainsByOwnerId.Values)
-        {
-            if (train.HasOpenDouble)
-            {
-                hasAnyOpenDouble = true;
-            }
-        }
-
-        return hasAnyOpenDouble;
     }
 
     private static int FindTileIndex(List<Tile> hand, Tile tile)
@@ -282,41 +265,9 @@ public sealed class RoundState
 
     private void AdvanceTurn()
     {
-        _currentTurnIndex = (_currentTurnIndex + TurnStep) % _playerIds.Count;
+        _currentTurnIndex++;
+        _currentTurnIndex %= _playerIds.Count;
         _hasDrawnThisTurn = false;
-    }
-
-    private bool HasSingleEngineTile(IReadOnlyList<Tile> tiles)
-    {
-        bool hasEngineTile = false;
-        bool hasRepeatedEngineTile = false;
-
-        foreach (Tile tile in tiles)
-        {
-            if (tile.IsSameTile(EngineTile))
-            {
-                hasRepeatedEngineTile = hasEngineTile;
-                hasEngineTile = true;
-            }
-        }
-
-        bool hasSingleEngineTile = hasEngineTile && !hasRepeatedEngineTile;
-        return hasSingleEngineTile;
-    }
-
-    private List<Tile> GetTilesWithoutEngine(IReadOnlyList<Tile> tiles)
-    {
-        List<Tile> remainingTiles = new List<Tile>();
-
-        foreach (Tile tile in tiles)
-        {
-            if (!tile.IsSameTile(EngineTile))
-            {
-                remainingTiles.Add(tile);
-            }
-        }
-
-        return remainingTiles;
     }
 
     private void DealHands(List<Tile> tiles, int handSize)

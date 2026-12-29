@@ -20,8 +20,8 @@ public sealed class ChatMessageFilterTests
     private const string UppercaseText = "PROHIBIDO";
     private const string AccentedText = "prohíbído";
     private const string LookAlikeText = "pr0h1b1d0";
-    private const string RepeatedLettersText = "prohiiiibido";
-    private const string CensoredRepeatedLettersText = "############";
+    private const string RepeatedLettersText = "prohiiiiibido";
+    private const string CensoredRepeatedLettersText = "#############";
     private const string StretchedDoubleLetterText = "zorrrrro";
     private const string CensoredStretchedDoubleLetterText = "########";
     private const string SymbolText = "b@$ta";
@@ -59,6 +59,12 @@ public sealed class ChatMessageFilterTests
         _forbiddenWordSource = null;
 
         Assert.Throws<ArgumentNullException>(CreateChatMessageFilter);
+    }
+
+    [Test]
+    public void Test_Filter_NullText_ThrowsArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>(FilterNullText);
     }
 
     [Test]
@@ -155,6 +161,11 @@ public sealed class ChatMessageFilterTests
         string filteredText = _chatMessageFilter.Filter(SentenceText);
 
         Assert.That(filteredText, Is.EqualTo(CensoredSentenceText));
+    }
+
+    private void FilterNullText()
+    {
+        _chatMessageFilter.Filter(null);
     }
 
     private void CreateChatMessageFilter()

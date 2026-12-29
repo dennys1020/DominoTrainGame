@@ -37,6 +37,7 @@ public sealed class MatchTests
     private IGameNotifier _gameNotifier;
     private IMatchResultSaver _matchResultSaver;
     private IGracePeriodScheduler _turnWaitScheduler;
+    private IFriend _friend;
     private Match _match;
 
     static MatchTests()
@@ -52,9 +53,10 @@ public sealed class MatchTests
         _gameNotifier = Substitute.For<IGameNotifier>();
         _matchResultSaver = Substitute.For<IMatchResultSaver>();
         _turnWaitScheduler = Substitute.For<IGracePeriodScheduler>();
+        _friend = Substitute.For<IFriend>();
 
         _tileShuffler.Shuffle(Arg.Any<IReadOnlyList<Tile>>()).Returns(DominoSet.DoubleSix.CreateTiles());
-        _matchResultSaver.Save(Arg.Any<FinishedMatchRecord>()).Returns(MatchResultSaveStatus.Saved);
+        _matchResultSaver.Save(Arg.Any<FinishedMatchRecord>()).Returns(MatchResultSaveStatus.Success);
 
         CreateMatch();
         _match.StartMatch(
@@ -62,6 +64,7 @@ public sealed class MatchTests
             new List<int> { FirstPlayerId, SecondPlayerId, ThirdPlayerId },
             DominoSet.DoubleSix);
         _gameNotifier.ClearReceivedCalls();
+        _friend.ClearReceivedCalls();
     }
 
     [Test]
@@ -102,6 +105,60 @@ public sealed class MatchTests
         _turnWaitScheduler = null;
 
         Assert.Throws<ArgumentNullException>(CreateMatch);
+    }
+
+    [Test]
+    public void Test_Constructor_NullFriend_ThrowsArgumentNullException()
+    {
+        _friend = null;
+
+        Assert.Throws<ArgumentNullException>(CreateMatch);
+    }
+
+    [Test]
+    public void Test_StartMatch_NewMatch_PublishesStatusOfEveryPlayer()
+    {
+        _matchRegistry.RemoveMatch(_matchRegistry.FindByPlayer(FirstPlayerId));
+
+        _match.StartMatch(MatchCode, new List<int> { FirstPlayerId, SecondPlayerId }, DominoSet.DoubleSix);
+
+        Assert.That(FindPublishedPlayerIds(), Is.EqualTo(new[] { FirstPlayerId, SecondPlayerId }));
+    }
+
+    [Test]
+    public void Test_StartMatch_MatchAlreadyStarted_DoesNotPublishStatus()
+    {
+        _match.StartMatch(MatchCode, new List<int> { FirstPlayerId, SecondPlayerId }, DominoSet.DoubleSix);
+
+        Assert.That(FindPublishedPlayerIds(), Is.Empty);
+    }
+
+    [Test]
+    public void Test_LeaveMatch_EnoughPlayersRemain_PublishesStatusOfLeavingPlayer()
+    {
+        _match.LeaveMatch(ThirdPlayerId);
+
+        Assert.That(FindPublishedPlayerIds(), Is.EqualTo(new[] { ThirdPlayerId }));
+    }
+
+    [Test]
+    public void Test_LeaveMatch_TooFewPlayersRemain_PublishesStatusOfRemainingPlayer()
+    {
+        _match.LeaveMatch(ThirdPlayerId);
+
+        _match.LeaveMatch(SecondPlayerId);
+
+        Assert.That(FindPublishedPlayerIds(), Is.EqualTo(new[] { ThirdPlayerId, SecondPlayerId, FirstPlayerId }));
+    }
+
+    [Test]
+    public void Test_MarkPlayerReconnected_PlayerInMatch_PublishesStatus()
+    {
+        _match.MarkPlayerDisconnected(SecondPlayerId);
+
+        _match.MarkPlayerReconnected(SecondPlayerId);
+
+        Assert.That(FindPublishedPlayerIds(), Is.EqualTo(new[] { SecondPlayerId }));
     }
 
     [Test]
@@ -262,7 +319,7 @@ public sealed class MatchTests
 
         MatchEndedNotice endNotice = ReceivedArguments.FindAll<MatchEndedNotice>(_gameNotifier).Single();
 
-        Assert.That(endNotice.SaveStatus, Is.EqualTo(MatchResultSaveStatus.Saved));
+        Assert.That(endNotice.SaveStatus, Is.EqualTo(MatchResultSaveStatus.Success));
     }
 
     [Test]
@@ -743,14 +800,6 @@ public sealed class MatchTests
     }
 
     [Test]
-    public void Test_MarkPlayerDisconnected_PlayerInTurn_ReturnsTrue()
-    {
-        bool wasMarked = _match.MarkPlayerDisconnected(FirstPlayerId);
-
-        Assert.That(wasMarked, Is.True);
-    }
-
-    [Test]
     public void Test_MarkPlayerDisconnected_PlayerInTurn_StartsTurnWaitOnce()
     {
         _match.MarkPlayerDisconnected(FirstPlayerId);
@@ -789,11 +838,11 @@ public sealed class MatchTests
     }
 
     [Test]
-    public void Test_MarkPlayerDisconnected_PlayerWithoutMatch_ReturnsFalse()
+    public void Test_MarkPlayerDisconnected_PlayerWithoutMatch_DoesNotNotifyBoard()
     {
-        bool wasMarked = _match.MarkPlayerDisconnected(PlayerWithoutMatchId);
+        _match.MarkPlayerDisconnected(PlayerWithoutMatchId);
 
-        Assert.That(wasMarked, Is.False);
+        _gameNotifier.DidNotReceive().NotifyMatchUpdated(Arg.Any<MatchUpdatedNotice>());
     }
 
     [Test]
@@ -1067,7 +1116,17 @@ public sealed class MatchTests
             _tileShuffler,
             _gameNotifier,
             _matchResultSaver,
-            _turnWaitScheduler);
+            _turnWaitScheduler,
+            _friend);
+    }
+
+    private List<int> FindPublishedPlayerIds()
+    {
+        List<int> publishedPlayerIds = _friend.ReceivedCalls()
+            .SelectMany(publishCall => publishCall.GetArguments())
+            .OfType<int>()
+            .ToList();
+        return publishedPlayerIds;
     }
 
     private Action<int> FindTurnWaitAction()

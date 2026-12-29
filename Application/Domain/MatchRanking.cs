@@ -67,16 +67,8 @@ public static class MatchRanking
 
     private static int CalculateRank(IReadOnlyDictionary<int, int> totalScoresByPlayerId, int totalScore)
     {
-        int finalRank = FirstRank;
-
-        foreach (int otherTotalScore in totalScoresByPlayerId.Values)
-        {
-            if (otherTotalScore < totalScore)
-            {
-                finalRank++;
-            }
-        }
-
+        int betterScoreCount = totalScoresByPlayerId.Values.Count(otherTotalScore => otherTotalScore < totalScore);
+        int finalRank = FirstRank + betterScoreCount;
         return finalRank;
     }
 

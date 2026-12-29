@@ -2,7 +2,7 @@ namespace DominoTrainGame.Server.Application.Results;
 
 public enum MatchResultSaveStatus
 {
-    Saved,
+    Success,
     Pending,
     NotSaved
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Shared.Guards;
@@ -86,16 +87,7 @@ public sealed class MatchRegistry
     private bool CanAdd(MatchState match)
     {
         bool isCodeAvailable = !_matchesByCode.ContainsKey(match.Code);
-        bool arePlayersAvailable = true;
-
-        foreach (int playerId in match.PlayerIds)
-        {
-            if (_matchesByPlayerId.ContainsKey(playerId))
-            {
-                arePlayersAvailable = false;
-            }
-        }
-
+        bool arePlayersAvailable = !match.PlayerIds.Any(playerId => _matchesByPlayerId.ContainsKey(playerId));
         bool canAdd = isCodeAvailable && arePlayersAvailable;
         return canAdd;
     }

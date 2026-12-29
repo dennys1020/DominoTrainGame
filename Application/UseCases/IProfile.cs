@@ -16,6 +16,9 @@ public interface IProfile
     /// The profile of the player, or <see cref="PlayerProfileSummary.Empty"/> when no registered player
     /// has that username.
     /// </returns>
+    /// <exception cref="System.ArgumentException">
+    /// Thrown when <paramref name="username"/> is empty or longer than the maximum username length.
+    /// </exception>
     PlayerProfileSummary FindProfileByUsername(string username);
 
     /// <summary>
@@ -43,6 +46,9 @@ public interface IProfile
     /// <param name="playerId">The player whose biography changes.</param>
     /// <param name="biography">The new biography.</param>
     /// <returns><c>true</c> when the biography was saved; <c>false</c> when the player is a guest.</returns>
+    /// <exception cref="System.ArgumentException">
+    /// Thrown when <paramref name="biography"/> is longer than the maximum length.
+    /// </exception>
     bool UpdateProfileBiography(int playerId, string biography);
 
     /// <summary>
@@ -51,6 +57,9 @@ public interface IProfile
     /// <param name="playerId">The player whose username changes.</param>
     /// <param name="newUsername">The new username.</param>
     /// <returns>The result of the change, or the reason it was rejected.</returns>
+    /// <exception cref="System.ArgumentException">
+    /// Thrown when <paramref name="newUsername"/> does not have a valid length or format.
+    /// </exception>
     ChangeUsernameStatus ChangeProfileUsername(int playerId, string newUsername);
 
     /// <summary>
@@ -59,6 +68,12 @@ public interface IProfile
     /// <param name="playerId">The player whose social links change.</param>
     /// <param name="socialLinks">The new social network usernames. An empty username removes that network.</param>
     /// <returns><c>true</c> when the links were saved; <c>false</c> when the player is a guest.</returns>
+    /// <exception cref="System.ArgumentNullException">
+    /// Thrown when <paramref name="socialLinks"/> is null.
+    /// </exception>
+    /// <exception cref="System.ArgumentException">
+    /// Thrown when one of the usernames does not have a valid length or format.
+    /// </exception>
     bool UpdateProfileSocialLinks(int playerId, SocialLinks socialLinks);
 
     /// <summary>
@@ -67,5 +82,8 @@ public interface IProfile
     /// <param name="playerId">The player whose avatar changes.</param>
     /// <param name="imageBytes">The content of a PNG or JPG image of at most 1 MB.</param>
     /// <returns><c>true</c> when the avatar was saved; <c>false</c> when the player is a guest.</returns>
+    /// <exception cref="System.ArgumentException">
+    /// Thrown when <paramref name="imageBytes"/> is empty, too large or not a PNG or JPG image.
+    /// </exception>
     bool UpdateProfileAvatar(int playerId, byte[] imageBytes);
 }

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;

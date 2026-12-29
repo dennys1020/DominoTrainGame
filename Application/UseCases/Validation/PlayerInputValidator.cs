@@ -48,11 +48,9 @@ public static class PlayerInputValidator
 
     public static void ValidateStrongPassword(string password)
     {
-        string enteredPassword = password ?? string.Empty;
+        ValidatePassword(password, GameRules.MinimumPasswordLength);
 
-        ValidatePassword(enteredPassword, GameRules.MinimumPasswordLength);
-
-        bool isStrong = GameRules.IsPasswordStrong(enteredPassword);
+        bool isStrong = GameRules.IsPasswordStrong(password);
 
         if (!isStrong)
         {

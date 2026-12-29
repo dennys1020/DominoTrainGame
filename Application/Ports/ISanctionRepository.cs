@@ -36,7 +36,6 @@ public interface ISanctionRepository
     /// Saves a new sanction of a player.
     /// </summary>
     /// <param name="sanctionRecord">The player, the type and end of the sanction, and when it started.</param>
-    /// <returns><c>true</c> when the sanction was saved; otherwise, <c>false</c>.</returns>
     /// <exception cref="System.ArgumentNullException">
     /// Thrown when <paramref name="sanctionRecord"/> is null.
     /// </exception>
@@ -46,5 +45,5 @@ public interface ISanctionRepository
     /// <exception cref="Errors.DataIntegrityException">
     /// Thrown when the changes violate a database constraint.
     /// </exception>
-    bool AddSanction(SanctionRecord sanctionRecord);
+    void AddSanction(SanctionRecord sanctionRecord);
 }

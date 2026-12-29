@@ -79,7 +79,7 @@ public sealed class Profile : IProfile
         string normalizedUsername = ProfileInputValidator.NormalizeNewUsername(newUsername);
         ChangeUsernameStatus usernameStatus = SaveNewUsername(playerId, normalizedUsername);
 
-        LogUsernameChange(playerId, usernameStatus);
+        _logger.InfoFormat("A username change finished. PlayerId: {0}. Status: {1}.", playerId, usernameStatus);
 
         return usernameStatus;
     }
@@ -117,21 +117,6 @@ public sealed class Profile : IProfile
                 "A profile {0} update was rejected because the player has no profile. PlayerId: {1}.",
                 fieldName,
                 playerId);
-        }
-    }
-
-    private static void LogUsernameChange(int playerId, ChangeUsernameStatus changeUsernameStatus)
-    {
-        if (changeUsernameStatus == ChangeUsernameStatus.Success)
-        {
-            _logger.InfoFormat("A username was changed. PlayerId: {0}.", playerId);
-        }
-        else
-        {
-            _logger.InfoFormat(
-                "A username change was rejected. PlayerId: {0}. Status: {1}.",
-                playerId,
-                changeUsernameStatus);
         }
     }
 

@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Server.Application.Results;
+using DominoTrainGame.Shared.Common;
 using DominoTrainGame.Shared.Guards;
+using DominoTrainGame.Shared.Rules;
 using DominoTrainGame.Shared.Time;
 
 namespace DominoTrainGame.Server.Application.State;
@@ -42,25 +44,23 @@ public sealed class PendingEmailCodeRegistry
     public VerifyEmailStatus VerifyPendingCode(string email, string verificationCode)
     {
         DateTime currentTime = _clock.UtcNow;
-        VerifyEmailStatus verifyEmailStatus = VerifyEmailStatus.RegistrationNotFound;
+        string normalizedCode = InputText.Normalize(verificationCode);
+        VerifyEmailStatus verifyEmailStatus = VerifyEmailStatus.InvalidCode;
 
-        lock (_pendingCodesLock)
+        if (GameRules.IsVerificationCodeValid(normalizedCode))
         {
-            PendingEmailCode pendingCode = GetPendingSignUpOrEmpty(email);
-
-            if (!pendingCode.IsEmpty)
+            lock (_pendingCodesLock)
             {
-                verifyEmailStatus = pendingCode.VerifyCode(verificationCode, currentTime);
+                verifyEmailStatus = FindPendingCode(email).VerifyCode(normalizedCode, currentTime);
             }
         }
 
         return verifyEmailStatus;
     }
 
-    public bool IsResendAvailable(PendingEmailCode pendingCode)
+    public bool IsResendAvailable(string email)
     {
-        ArgumentGuard.ThrowIfNull(pendingCode, nameof(pendingCode), _logger);
-
+        PendingEmailCode pendingCode = FindPendingCodeByEmail(email);
         bool isAvailable = pendingCode.CanResend(_clock.UtcNow);
         return isAvailable;
     }
@@ -71,7 +71,7 @@ public sealed class PendingEmailCodeRegistry
 
         lock (_pendingCodesLock)
         {
-            pendingCode = GetPendingSignUpOrEmpty(email);
+            pendingCode = FindPendingCode(email);
         }
 
         return pendingCode;
@@ -85,7 +85,7 @@ public sealed class PendingEmailCodeRegistry
         }
     }
 
-    private PendingEmailCode GetPendingSignUpOrEmpty(string email)
+    private PendingEmailCode FindPendingCode(string email)
     {
         PendingEmailCode pendingCode = _pendingCodesByEmail.ContainsKey(email)
             ? _pendingCodesByEmail[email]

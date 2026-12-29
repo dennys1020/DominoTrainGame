@@ -17,7 +17,7 @@ public sealed class FriendPresence
         ArgumentGuard.ThrowIfNull(friend, nameof(friend), _logger);
 
         PlayerId = friend.PlayerId;
-        Username = friend.Username ?? string.Empty;
+        Username = friend.Username;
         Status = status;
     }
 

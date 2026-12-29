@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
@@ -20,6 +21,7 @@ public sealed class Match : IMatch
     private readonly IGameNotifier _gameNotifier;
     private readonly IMatchResultSaver _matchResultSaver;
     private readonly IGracePeriodScheduler _turnWaitScheduler;
+    private readonly IFriend _friend;
 
     static Match()
     {
@@ -32,13 +34,15 @@ public sealed class Match : IMatch
         ITileShuffler tileShuffler,
         IGameNotifier gameNotifier,
         IMatchResultSaver matchResultSaver,
-        IGracePeriodScheduler turnWaitScheduler)
+        IGracePeriodScheduler turnWaitScheduler,
+        IFriend friend)
     {
         _matchRegistry = ArgumentGuard.NotNull(matchRegistry, nameof(matchRegistry), _logger);
         _tileShuffler = ArgumentGuard.NotNull(tileShuffler, nameof(tileShuffler), _logger);
         _gameNotifier = ArgumentGuard.NotNull(gameNotifier, nameof(gameNotifier), _logger);
         _matchResultSaver = ArgumentGuard.NotNull(matchResultSaver, nameof(matchResultSaver), _logger);
         _turnWaitScheduler = ArgumentGuard.NotNull(turnWaitScheduler, nameof(turnWaitScheduler), _logger);
+        _friend = ArgumentGuard.NotNull(friend, nameof(friend), _logger);
     }
 
     public bool StartMatch(string code, IReadOnlyList<int> playerIds, DominoSet dominoSet)
@@ -46,22 +50,18 @@ public sealed class Match : IMatch
         ArgumentGuard.ThrowIfNull(dominoSet, nameof(dominoSet), _logger);
 
         MatchState matchState = new MatchState(code, playerIds, dominoSet, ShuffleTiles(dominoSet));
-        bool wasStarted;
-
-        lock (matchState.SyncRoot)
-        {
-            wasStarted = _matchRegistry.TryAdd(matchState);
-        }
+        bool wasStarted = _matchRegistry.TryAdd(matchState);
 
         if (wasStarted)
         {
             _logger.InfoFormat("A match started. MatchCode: {0}. HighestDouble: {1}.", code, dominoSet.HighestDouble);
-            _gameNotifier.NotifyMatchStarting(new MatchStartingNotice(matchState.PlayerIds, code));
-            NotifyUpdates(matchState, matchState.PlayerIds, matchState.PlayerIds);
+            _gameNotifier.NotifyMatchStarting(new MatchStartingNotice(playerIds, code));
+            NotifyUpdates(matchState, matchState.PlayerIds);
+            PublishStatuses(playerIds);
         }
         else
         {
-            _logger.WarnFormat(
+            _logger.InfoFormat(
                 "A match start was rejected because the code or a player is already in a match. MatchCode: {0}.",
                 code);
         }
@@ -73,19 +73,14 @@ public sealed class Match : IMatch
     {
         ArgumentGuard.ThrowIfNull(tile, nameof(tile), _logger);
 
-        PlayTileStatus playTileStatus = PlayTileStatus.MatchNotFound;
         MatchState matchState = _matchRegistry.FindByPlayer(playerId);
-        bool hasEndedRound = false;
+        PlayTileStatus playTileStatus;
+        bool hasEndedRound;
 
-        if (!matchState.IsEmpty)
+        lock (matchState.SyncRoot)
         {
-            lock (matchState.SyncRoot)
-            {
-                playTileStatus = matchState.IsFinished
-                    ? PlayTileStatus.MatchNotFound
-                    : matchState.CurrentRound.PlayTile(playerId, tile, trainOwnerId);
-                hasEndedRound = playTileStatus == PlayTileStatus.Success && CloseRoundIfFinished(matchState);
-            }
+            playTileStatus = matchState.PlayTile(playerId, tile, trainOwnerId);
+            hasEndedRound = playTileStatus == PlayTileStatus.Success && CloseRoundIfFinished(matchState);
         }
 
         if (playTileStatus == PlayTileStatus.Success)
@@ -102,22 +97,17 @@ public sealed class Match : IMatch
 
     public DrawTileStatus DrawTile(int playerId)
     {
-        DrawTileStatus drawTileStatus = DrawTileStatus.MatchNotFound;
         MatchState matchState = _matchRegistry.FindByPlayer(playerId);
+        DrawTileStatus drawTileStatus;
 
-        if (!matchState.IsEmpty)
+        lock (matchState.SyncRoot)
         {
-            lock (matchState.SyncRoot)
-            {
-                drawTileStatus = matchState.IsFinished
-                    ? DrawTileStatus.MatchNotFound
-                    : matchState.CurrentRound.DrawTile(playerId);
-            }
+            drawTileStatus = matchState.DrawTile(playerId);
         }
 
         if (drawTileStatus == DrawTileStatus.Success)
         {
-            NotifyUpdates(matchState, matchState.PlayerIds, new List<int> { playerId });
+            NotifyUpdates(matchState, new List<int> { playerId });
         }
         else
         {
@@ -129,19 +119,14 @@ public sealed class Match : IMatch
 
     public PassTurnStatus PassTurn(int playerId)
     {
-        PassTurnStatus passTurnStatus = PassTurnStatus.MatchNotFound;
         MatchState matchState = _matchRegistry.FindByPlayer(playerId);
-        bool hasEndedRound = false;
+        PassTurnStatus passTurnStatus;
+        bool hasEndedRound;
 
-        if (!matchState.IsEmpty)
+        lock (matchState.SyncRoot)
         {
-            lock (matchState.SyncRoot)
-            {
-                passTurnStatus = matchState.IsFinished
-                    ? PassTurnStatus.MatchNotFound
-                    : matchState.CurrentRound.PassTurn(playerId);
-                hasEndedRound = passTurnStatus == PassTurnStatus.Success && CloseRoundIfFinished(matchState);
-            }
+            passTurnStatus = matchState.PassTurn(playerId);
+            hasEndedRound = passTurnStatus == PassTurnStatus.Success && CloseRoundIfFinished(matchState);
         }
 
         if (passTurnStatus == PassTurnStatus.Success)
@@ -156,23 +141,20 @@ public sealed class Match : IMatch
         return passTurnStatus;
     }
 
-    public bool MarkPlayerDisconnected(int playerId)
+    public void MarkPlayerDisconnected(int playerId)
     {
         MatchState matchState = _matchRegistry.FindByPlayer(playerId);
-        bool isInMatch = !matchState.IsEmpty;
 
-        if (isInMatch)
+        if (!matchState.IsEmpty)
         {
             lock (matchState.SyncRoot)
             {
                 matchState.MarkDisconnected(playerId);
             }
 
-            NotifyUpdates(matchState, matchState.PlayerIds, new List<int>());
+            NotifyUpdates(matchState, new List<int>());
             ScheduleDisconnectedTurnSkip(matchState);
         }
-
-        return isInMatch;
     }
 
     public bool MarkPlayerReconnected(int playerId)
@@ -187,7 +169,8 @@ public sealed class Match : IMatch
                 matchState.MarkConnected(playerId);
             }
 
-            NotifyUpdates(matchState, matchState.PlayerIds, new List<int> { playerId });
+            NotifyUpdates(matchState, new List<int> { playerId });
+            _friend.PublishStatus(playerId);
         }
 
         _turnWaitScheduler.Cancel(playerId);
@@ -215,25 +198,24 @@ public sealed class Match : IMatch
         }
         else
         {
-            _logger.InfoFormat("A match leave was rejected because the player is not in a match. PlayerId: {0}.",
+            _logger.InfoFormat(
+                "A match leave was rejected because the player is not in a match. PlayerId: {0}.",
                 playerId);
         }
 
         return wasRemoved;
     }
 
-    private static MatchUpdatedNotice CreateMatchUpdatedNotice(
-        MatchState matchState,
-        IReadOnlyList<int> recipientPlayerIds)
+    private static MatchUpdatedNotice CreateMatchUpdatedNotice(MatchState matchState)
     {
         RoundState round = matchState.CurrentRound;
         MatchUpdatedNotice notice = new MatchUpdatedNotice(
-            recipientPlayerIds,
+            matchState.PlayerIds,
             round.CurrentPlayerId,
             round.Boneyard.Count,
             round.EngineTile,
             CollectScoresByPlayer(matchState.PlayerIds, matchState.ScoresByPlayerId),
-            CreateTrainSnapshots(round),
+            CreateTrainRecords(round),
             matchState.DisconnectedPlayerIds);
         return notice;
     }
@@ -242,25 +224,17 @@ public sealed class Match : IMatch
         IReadOnlyList<int> playerIds,
         IReadOnlyDictionary<int, int> scoresByPlayerId)
     {
-        Dictionary<int, int> collectedScoresByPlayerId = new Dictionary<int, int>();
-
-        foreach (int playerId in playerIds)
-        {
-            collectedScoresByPlayerId.Add(playerId, scoresByPlayerId[playerId]);
-        }
-
+        Dictionary<int, int> collectedScoresByPlayerId = playerIds.ToDictionary(
+            playerId => playerId,
+            playerId => scoresByPlayerId[playerId]);
         return collectedScoresByPlayerId;
     }
 
-    private static List<TrainSnapshot> CreateTrainSnapshots(RoundState roundState)
+    private static List<TrainRecord> CreateTrainRecords(RoundState roundState)
     {
-        List<TrainSnapshot> trains = new List<TrainSnapshot>();
-
-        foreach (Train train in roundState.Trains)
-        {
-            trains.Add(new TrainSnapshot(train.OwnerId, train.IsOpen, train.Tiles));
-        }
-
+        List<TrainRecord> trains = roundState.Trains
+            .Select(train => new TrainRecord(train.OwnerId, train.IsOpen, train.Tiles))
+            .ToList();
         return trains;
     }
 
@@ -293,6 +267,21 @@ public sealed class Match : IMatch
         return notice;
     }
 
+    private static void LogRoundEnd(RoundEndedNotice notice, bool isMatchFinished)
+    {
+        if (isMatchFinished)
+        {
+            _logger.InfoFormat("A match ended. RoundEndReason: {0}.", notice.EndReason);
+        }
+        else
+        {
+            _logger.InfoFormat(
+                "A round ended. EnginePips: {0}. RoundEndReason: {1}.",
+                notice.EnginePips,
+                notice.EndReason);
+        }
+    }
+
     private IReadOnlyList<Tile> ShuffleTiles(DominoSet dominoSet)
     {
         IReadOnlyList<Tile> shuffledTiles = _tileShuffler.Shuffle(dominoSet.CreateTiles());
@@ -307,14 +296,9 @@ public sealed class Match : IMatch
         if (matchState.IsFinished)
         {
             _matchRegistry.RemoveMatch(matchState);
-            _logger.InfoFormat("A match ended. RoundEndReason: {0}.", matchState.CurrentRound.EndReason);
         }
         else if (hasEndedRound)
         {
-            _logger.InfoFormat(
-                "A round ended. EnginePips: {0}. RoundEndReason: {1}.",
-                matchState.CurrentRound.EngineTile.LeftPips,
-                matchState.CurrentRound.EndReason);
             matchState.StartNextRound(ShuffleTiles(matchState.DominoSet));
         }
 
@@ -341,7 +325,8 @@ public sealed class Match : IMatch
     private void CompleteLeave(MatchState matchState, int playerId, bool hasEnoughPlayers)
     {
         _turnWaitScheduler.Cancel(playerId);
-        NotifyUpdates(matchState, matchState.PlayerIds, new List<int>());
+        NotifyUpdates(matchState, new List<int>());
+        _friend.PublishStatus(playerId);
 
         if (hasEnoughPlayers)
         {
@@ -358,7 +343,7 @@ public sealed class Match : IMatch
     private void CompleteTurn(MatchState matchState, IReadOnlyList<int> turnHandOwnerIds, bool hasEndedRound)
     {
         IReadOnlyList<int> handOwnerIds = hasEndedRound ? matchState.PlayerIds : turnHandOwnerIds;
-        NotifyUpdates(matchState, matchState.PlayerIds, handOwnerIds);
+        NotifyUpdates(matchState, handOwnerIds);
 
         if (hasEndedRound)
         {
@@ -418,6 +403,7 @@ public sealed class Match : IMatch
             isMatchFinished = matchState.IsFinished;
         }
 
+        LogRoundEnd(roundNotice, isMatchFinished);
         _gameNotifier.NotifyRoundEnded(roundNotice);
 
         if (isMatchFinished)
@@ -443,19 +429,25 @@ public sealed class Match : IMatch
             endReason,
             finishedMatch.PlayerResults,
             saveStatus));
+        PublishStatuses(recipientPlayerIds);
     }
 
-    private void NotifyUpdates(
-        MatchState matchState,
-        IReadOnlyList<int> boardRecipientIds,
-        IReadOnlyList<int> handOwnerIds)
+    private void PublishStatuses(IReadOnlyList<int> playerIds)
+    {
+        foreach (int playerId in playerIds)
+        {
+            _friend.PublishStatus(playerId);
+        }
+    }
+
+    private void NotifyUpdates(MatchState matchState, IReadOnlyList<int> handOwnerIds)
     {
         MatchUpdatedNotice matchNotice;
         List<HandUpdatedNotice> handNotices = new List<HandUpdatedNotice>();
 
         lock (matchState.SyncRoot)
         {
-            matchNotice = CreateMatchUpdatedNotice(matchState, boardRecipientIds);
+            matchNotice = CreateMatchUpdatedNotice(matchState);
 
             foreach (int handOwnerId in handOwnerIds)
             {

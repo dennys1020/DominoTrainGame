@@ -63,7 +63,7 @@ public sealed class ChatSanction : IChatSanction
             chatInfractionStatus = ChatInfractionStatus.Warned;
         }
 
-        _logger.WarnFormat(
+        _logger.InfoFormat(
             "A chat infraction was registered. PlayerId: {0}. Count: {1}. Status: {2}.",
             playerId,
             infractionCount,
@@ -125,7 +125,7 @@ public sealed class ChatSanction : IChatSanction
 
         _sanctionRepository.AddSanction(new SanctionRecord(playerId, sanction, startedAt));
         _infractionRegistry.Reset(playerId);
-        _logger.WarnFormat(
+        _logger.InfoFormat(
             "A player was sanctioned for offensive chat messages. PlayerId: {0}. Type: {1}.",
             playerId,
             sanction.Type);

@@ -8,19 +8,16 @@ public sealed class EmailUnavailableException : Exception
 
     public EmailUnavailableException()
     {
-        FailureReason = UnknownFailureReason;
     }
 
     public EmailUnavailableException(string message) : base(message)
     {
-        FailureReason = UnknownFailureReason;
     }
 
     public EmailUnavailableException(
         string message,
         Exception innerException) : base(message, innerException)
     {
-        FailureReason = UnknownFailureReason;
     }
 
     public EmailUnavailableException(
@@ -31,5 +28,5 @@ public sealed class EmailUnavailableException : Exception
         FailureReason = failureReason;
     }
 
-    public string FailureReason { get; }
+    public string FailureReason { get; } = UnknownFailureReason;
 }

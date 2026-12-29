@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using log4net.Ext.Trace;
@@ -39,6 +38,8 @@ public sealed class LobbyRoster
     public bool AreAllPlayersReady => Players.All(player => player.IsReady);
 
     public bool HasPlayers => Players.Any();
+
+    public bool IsEmpty => ReferenceEquals(this, Empty);
 
     public int HostPlayerId => HasPlayers ? Players[CollectionIndex.First].PlayerId : StateIdentifiers.EmptyPlayerId;
 

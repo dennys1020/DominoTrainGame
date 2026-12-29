@@ -24,5 +24,7 @@ public sealed class AccountDeactivation
 
     public IReadOnlyList<int> RelatedPlayerIds { get; }
 
-    public bool IsDeactivated => !ReferenceEquals(this, Empty);
+    public bool IsEmpty => ReferenceEquals(this, Empty);
+
+    public bool IsDeactivated => !IsEmpty;
 }

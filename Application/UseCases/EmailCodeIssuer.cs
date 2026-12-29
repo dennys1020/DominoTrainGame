@@ -1,5 +1,6 @@
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Ports;
+using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Server.Application.State;
 using DominoTrainGame.Shared.Guards;
 
@@ -30,9 +31,28 @@ internal sealed class EmailCodeIssuer
 
     public void Issue(PlayerRegistration registration, string language)
     {
+        ArgumentGuard.ThrowIfNull(registration, nameof(registration), _logger);
+
         string verificationCode = _codeGenerator.Generate();
 
         _emailSender.SendVerificationCode(registration.Email, verificationCode, language);
         _pendingCodes.StorePendingCode(registration, verificationCode);
+    }
+
+    public ResendVerificationCodeStatus IssueAfterCooldown(PlayerRegistration registration, string language)
+    {
+        ArgumentGuard.ThrowIfNull(registration, nameof(registration), _logger);
+
+        bool isAvailable = _pendingCodes.IsResendAvailable(registration.Email);
+
+        if (isAvailable)
+        {
+            Issue(registration, language);
+        }
+
+        ResendVerificationCodeStatus issueStatus = isAvailable
+            ? ResendVerificationCodeStatus.Success
+            : ResendVerificationCodeStatus.TooSoon;
+        return issueStatus;
     }
 }

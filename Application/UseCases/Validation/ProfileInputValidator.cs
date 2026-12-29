@@ -84,9 +84,9 @@ public static class ProfileInputValidator
         string normalizedUsername = hasPrefix
             ? trimmedUsername.Substring(SocialUsernamePrefix.Length)
             : trimmedUsername;
-        bool isRemoved = normalizedUsername.Length == InputText.EmptyLength;
+        bool isBlank = normalizedUsername.Length == InputText.EmptyLength;
 
-        if (!isRemoved && !IsFormatValid(normalizedUsername, usernameRegex, maximumLength))
+        if (!isBlank && !IsFormatValid(normalizedUsername, usernameRegex, maximumLength))
         {
             _logger.Warn("A social network username with an invalid length or format was rejected.");
             throw new ArgumentException(

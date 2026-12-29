@@ -35,13 +35,13 @@ internal static class ChatTextNormalizer
         StringBuilder currentToken = new StringBuilder();
         int tokenStart = CollectionIndex.First;
 
-        for (int index = CollectionIndex.First; index < text.Length; index++)
+        for (int characterIndex = CollectionIndex.First; characterIndex < text.Length; characterIndex++)
         {
-            char character = text[index];
+            char character = text[characterIndex];
 
             if (IsWordCharacter(character))
             {
-                tokenStart = currentToken.Length == InputText.EmptyLength ? index : tokenStart;
+                tokenStart = currentToken.Length == InputText.EmptyLength ? characterIndex : tokenStart;
                 currentToken.Append(character);
             }
             else
@@ -77,10 +77,10 @@ internal static class ChatTextNormalizer
         int repetitions = FirstRepetition;
         char previousCharacter = char.MinValue;
 
-        for (int index = CollectionIndex.First; index < word.Length; index++)
+        for (int characterIndex = CollectionIndex.First; characterIndex < word.Length; characterIndex++)
         {
-            char character = word[index];
-            bool isRepeated = index > CollectionIndex.First && character == previousCharacter;
+            char character = word[characterIndex];
+            bool isRepeated = characterIndex > CollectionIndex.First && character == previousCharacter;
 
             if (isRepeated)
             {

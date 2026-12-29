@@ -159,7 +159,7 @@
     <Compile Include="Ports\PlayerReadyChangedNotice.cs" />
     <Compile Include="Ports\LobbyMessageNotice.cs" />
     <Compile Include="Ports\MatchStartingNotice.cs" />
-    <Compile Include="Ports\TrainSnapshot.cs" />
+    <Compile Include="Ports\TrainRecord.cs" />
     <Compile Include="Ports\MatchUpdatedNotice.cs" />
     <Compile Include="Ports\HandUpdatedNotice.cs" />
     <Compile Include="Ports\RoundEndedNotice.cs" />
@@ -192,7 +192,7 @@
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Ports\PendingFriendshipSummary.cs" />
+    <Compile Include="Domain\PendingFriendshipSummary.cs" />
     <Compile Include="Ports\FriendshipState.cs" />
     <Compile Include="Ports\IFriendshipRepository.cs" />
     <Compile Include="Results\RemoveFriendStatus.cs" />

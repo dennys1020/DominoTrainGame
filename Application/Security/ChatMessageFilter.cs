@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Ports;
@@ -37,6 +38,8 @@ public sealed class ChatMessageFilter : IChatMessageFilter
 
     public string Filter(string text)
     {
+        ArgumentGuard.ThrowIfNull(text, nameof(text), _logger);
+
         StringBuilder filteredText = new StringBuilder(text);
 
         foreach (ChatToken token in ChatTextNormalizer.Tokenize(text))
@@ -55,9 +58,9 @@ public sealed class ChatMessageFilter : IChatMessageFilter
     {
         int tokenEnd = token.Start + token.Text.Length;
 
-        for (int index = token.Start; index < tokenEnd; index++)
+        for (int characterIndex = token.Start; characterIndex < tokenEnd; characterIndex++)
         {
-            text[index] = CensorCharacter;
+            text[characterIndex] = CensorCharacter;
         }
     }
 
@@ -94,9 +97,8 @@ public sealed class ChatMessageFilter : IChatMessageFilter
 
     private bool MatchesForbiddenEntry(string normalizedWord)
     {
-        bool isExactMatch = _forbiddenWords.Contains(normalizedWord);
-        bool isPrefixMatch = _forbiddenPrefixes.Exists(
-            prefix => normalizedWord.StartsWith(prefix, StringComparison.Ordinal));
-        return isExactMatch || isPrefixMatch;
+        bool matchesEntry = _forbiddenWords.Contains(normalizedWord)
+            || _forbiddenPrefixes.Any(prefix => normalizedWord.StartsWith(prefix, StringComparison.Ordinal));
+        return matchesEntry;
     }
 }

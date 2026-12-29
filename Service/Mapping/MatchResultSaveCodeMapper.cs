@@ -11,7 +11,7 @@ internal static class MatchResultSaveCodeMapper
 
         switch (saveStatus)
         {
-            case MatchResultSaveStatus.Saved:
+            case MatchResultSaveStatus.Success:
                 saveCode = MatchResultSaveCode.Saved;
                 break;
             case MatchResultSaveStatus.Pending:

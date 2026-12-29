@@ -7,12 +7,8 @@ public sealed class ChatInfractionRegistry
 {
     private const int SingleInfraction = 1;
 
-    private readonly ConcurrentDictionary<int, int> _infractionsByPlayerId;
-
-    public ChatInfractionRegistry()
-    {
-        _infractionsByPlayerId = new ConcurrentDictionary<int, int>();
-    }
+    private readonly ConcurrentDictionary<int, int> _infractionsByPlayerId =
+        new ConcurrentDictionary<int, int>();
 
     public int Add(int playerId)
     {

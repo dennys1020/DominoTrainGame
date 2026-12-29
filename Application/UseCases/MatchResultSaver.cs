@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Errors;
 using DominoTrainGame.Server.Application.Ports;
@@ -11,7 +12,6 @@ namespace DominoTrainGame.Server.Application.UseCases;
 public sealed class MatchResultSaver : IMatchResultSaver
 {
     private const int RetryIntervalSeconds = 90;
-    private const int NoPendingResults = 0;
 
     private static readonly ITraceLog _logger;
     private static readonly TimeSpan _retryInterval;
@@ -19,9 +19,10 @@ public sealed class MatchResultSaver : IMatchResultSaver
     private readonly IMatchResultRepository _matchResultRepository;
     private readonly IPendingMatchResultStore _pendingResultStore;
     private readonly IRetryScheduler _retryScheduler;
-    private readonly object _retryLock = new object();
-    private readonly object _schedulerLock = new object();
+    private readonly object _retriesLock = new object();
     private bool _isRetrying;
+    private bool _isRetryRunning;
+    private bool _hasPendingResults;
 
     static MatchResultSaver()
     {
@@ -41,14 +42,11 @@ public sealed class MatchResultSaver : IMatchResultSaver
 
     public void StartRetrying()
     {
-        lock (_schedulerLock)
-        {
-            bool hasPendingResults = CountPendingResults() > NoPendingResults;
+        bool mustRetry = HasStoredResults();
 
-            if (hasPendingResults)
-            {
-                StartRetryingIfStopped();
-            }
+        if (mustRetry)
+        {
+            StartRetryingIfStopped();
         }
     }
 
@@ -81,23 +79,26 @@ public sealed class MatchResultSaver : IMatchResultSaver
 
     public void RetryPendingResults()
     {
-        lock (_retryLock)
+        bool canRun = TryBeginRetryRun();
+
+        if (canRun)
         {
-            bool isDatabaseAvailable = true;
-
-            foreach (PendingMatchResult pendingResult in ReadPendingResults())
+            try
             {
-                isDatabaseAvailable = isDatabaseAvailable && RetryPendingResult(pendingResult);
+                RetryEachPendingResult();
+                StopRetryingIfNothingPending();
             }
-
-            StopRetryingIfNothingPending();
+            finally
+            {
+                EndRetryRun();
+            }
         }
     }
 
     private MatchResultSaveStatus SaveInDatabase(FinishedMatchRecord finishedMatch)
     {
         bool wasSaved = _matchResultRepository.SaveMatchResults(finishedMatch);
-        MatchResultSaveStatus saveStatus = wasSaved ? MatchResultSaveStatus.Saved : MatchResultSaveStatus.NotSaved;
+        MatchResultSaveStatus saveStatus = wasSaved ? MatchResultSaveStatus.Success : MatchResultSaveStatus.NotSaved;
 
         _logger.InfoFormat(
             "The match results were processed. MatchCode: {0}. SaveStatus: {1}.",
@@ -126,19 +127,61 @@ public sealed class MatchResultSaver : IMatchResultSaver
 
     private void KeepPendingAndStartRetrying(FinishedMatchRecord finishedMatch)
     {
-        lock (_schedulerLock)
+        _pendingResultStore.Add(finishedMatch);
+        MarkPendingResults();
+        StartRetryingIfStopped();
+    }
+
+    private void MarkPendingResults()
+    {
+        lock (_retriesLock)
         {
-            _pendingResultStore.Add(finishedMatch);
-            StartRetryingIfStopped();
+            _hasPendingResults = true;
+        }
+    }
+
+    private bool TryBeginRetryRun()
+    {
+        bool canRun;
+
+        lock (_retriesLock)
+        {
+            canRun = !_isRetryRunning;
+            _isRetryRunning = true;
+
+            if (canRun)
+            {
+                _hasPendingResults = false;
+            }
+        }
+
+        return canRun;
+    }
+
+    private void EndRetryRun()
+    {
+        lock (_retriesLock)
+        {
+            _isRetryRunning = false;
+        }
+    }
+
+    private void RetryEachPendingResult()
+    {
+        bool isDatabaseAvailable = true;
+
+        foreach (PendingMatchResult pendingResult in ReadPendingResults())
+        {
+            isDatabaseAvailable = isDatabaseAvailable && RetryPendingResult(pendingResult);
         }
     }
 
     private void RetryAtOnceIfSaved(MatchResultSaveStatus saveStatus)
     {
-        lock (_schedulerLock)
-        {
-            bool wasSaved = saveStatus == MatchResultSaveStatus.Saved;
+        bool wasSaved = saveStatus == MatchResultSaveStatus.Success;
 
+        lock (_retriesLock)
+        {
             if (wasSaved && _isRetrying)
             {
                 ScheduleRetry(TimeSpan.Zero);
@@ -148,29 +191,60 @@ public sealed class MatchResultSaver : IMatchResultSaver
 
     private void StartRetryingIfStopped()
     {
-        if (!_isRetrying)
+        bool wasStarted = TryStartRetrying();
+
+        if (wasStarted)
         {
-            ScheduleRetry(_retryInterval);
-            _isRetrying = true;
             _logger.InfoFormat(
                 "The pending match results will be retried every {0} seconds until they are saved.",
                 RetryIntervalSeconds);
         }
     }
 
+    private bool TryStartRetrying()
+    {
+        bool canStart;
+
+        lock (_retriesLock)
+        {
+            canStart = !_isRetrying;
+
+            if (canStart)
+            {
+                ScheduleRetry(_retryInterval);
+                _isRetrying = true;
+            }
+        }
+
+        return canStart;
+    }
+
     private void StopRetryingIfNothingPending()
     {
-        lock (_schedulerLock)
-        {
-            bool canStopRetrying = _isRetrying && CountPendingResults() == NoPendingResults;
+        bool wasStopped = TryStopRetrying();
 
-            if (canStopRetrying)
+        if (wasStopped)
+        {
+            _logger.Info("No match results are pending anymore, so the retries stopped.");
+        }
+    }
+
+    private bool TryStopRetrying()
+    {
+        bool canStop;
+
+        lock (_retriesLock)
+        {
+            canStop = _isRetrying && !_hasPendingResults;
+
+            if (canStop)
             {
                 _retryScheduler.Stop();
                 _isRetrying = false;
-                _logger.Info("No match results are pending anymore, so the retries stopped.");
             }
         }
+
+        return canStop;
     }
 
     private void ScheduleRetry(TimeSpan delay)
@@ -178,10 +252,20 @@ public sealed class MatchResultSaver : IMatchResultSaver
         _retryScheduler.Start(delay, _retryInterval, RetryPendingResults);
     }
 
-    private int CountPendingResults()
+    private bool HasStoredResults()
     {
-        int pendingResultCount = ReadPendingResults().Count;
-        return pendingResultCount;
+        bool hasStoredResults = true;
+
+        try
+        {
+            hasStoredResults = _pendingResultStore.ReadAll().Any();
+        }
+        catch (PendingResultStorageUnavailableException exception)
+        {
+            _logger.Error("The pending match results could not be read, so they will be retried later.", exception);
+        }
+
+        return hasStoredResults;
     }
 
     private IReadOnlyList<PendingMatchResult> ReadPendingResults()
@@ -195,6 +279,7 @@ public sealed class MatchResultSaver : IMatchResultSaver
         catch (PendingResultStorageUnavailableException exception)
         {
             _logger.Error("The pending match results could not be read.", exception);
+            MarkPendingResults();
         }
 
         return pendingResults;
@@ -215,9 +300,10 @@ public sealed class MatchResultSaver : IMatchResultSaver
         }
         catch (DatabaseUnavailableException exception)
         {
-            _logger.Info(
+            _logger.Error(
                 "The pending match results stay pending because the database is still unavailable.",
                 exception);
+            MarkPendingResults();
             isDatabaseAvailable = false;
         }
         catch (DataIntegrityException exception)
@@ -240,6 +326,7 @@ public sealed class MatchResultSaver : IMatchResultSaver
             _logger.Error(
                 "A processed pending match result could not be removed and may be saved again.",
                 exception);
+            MarkPendingResults();
         }
     }
 }

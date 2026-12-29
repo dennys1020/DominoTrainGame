@@ -1,6 +1,7 @@
 using System;
 using System.Text.RegularExpressions;
 using log4net.Ext.Trace;
+using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Shared.Common;
 
@@ -32,6 +33,8 @@ public static class InputText
 
     public static bool MatchesWithinTimeout(Regex formatRegex, string value)
     {
+        ArgumentGuard.ThrowIfNull(formatRegex, nameof(formatRegex), _logger);
+
         bool isMatch;
 
         try

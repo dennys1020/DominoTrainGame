@@ -18,7 +18,7 @@ public interface IMatchResultSaver
     /// </remarks>
     /// <param name="finishedMatch">The lobby code and the results of each player.</param>
     /// <returns>
-    /// <see cref="MatchResultSaveStatus.Saved"/> when the results were saved,
+    /// <see cref="MatchResultSaveStatus.Success"/> when the results were saved,
     /// <see cref="MatchResultSaveStatus.Pending"/> when they will be saved when the database comes back,
     /// or <see cref="MatchResultSaveStatus.NotSaved"/> when they could not be saved or kept.
     /// </returns>
@@ -28,17 +28,14 @@ public interface IMatchResultSaver
     MatchResultSaveStatus Save(FinishedMatchRecord finishedMatch);
 
     /// <summary>
-    /// Starts the retry when results kept by an earlier run of the server are still pending. When there
-    /// are none, nothing is scheduled.
-    /// </summary>
-    void StartRetrying();
-
-    /// <summary>
-    /// Tries to save every pending result and removes the ones that were saved or can never be saved.
+    /// Starts the retry when results kept by an earlier run of the server are still pending or cannot be read.
+    /// When there are none, nothing is scheduled.
     /// </summary>
     /// <remarks>
-    /// The retry stops at the first pending result that finds the database unavailable, and the rest
-    /// stay pending for the next retry. When no result is left pending, the scheduled retries stop.
+    /// Each retry saves the pending results and removes the ones that were saved or can never be saved. It stops
+    /// at the first result that finds the database unavailable, and the rest wait for the next retry. When no
+    /// result is left pending, the scheduled retries stop. A retry that starts while another one is running does
+    /// nothing.
     /// </remarks>
-    void RetryPendingResults();
+    void StartRetrying();
 }

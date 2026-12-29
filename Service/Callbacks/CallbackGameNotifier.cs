@@ -309,11 +309,11 @@ public sealed class CallbackGameNotifier : IGameNotifier
         return tileData;
     }
 
-    private static List<TrainData> ToTrainData(IReadOnlyList<TrainSnapshot> trains)
+    private static List<TrainData> ToTrainData(IReadOnlyList<TrainRecord> trains)
     {
         List<TrainData> convertedTrains = new List<TrainData>();
 
-        foreach (TrainSnapshot train in trains)
+        foreach (TrainRecord train in trains)
         {
             TrainData trainData = new TrainData
             {

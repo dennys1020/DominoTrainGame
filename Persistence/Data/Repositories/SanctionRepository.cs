@@ -43,12 +43,11 @@ public sealed class SanctionRepository : ISanctionRepository
         return sanctionCount;
     }
 
-    public bool AddSanction(SanctionRecord sanctionRecord)
+    public void AddSanction(SanctionRecord sanctionRecord)
     {
         ArgumentGuard.ThrowIfNull(sanctionRecord, nameof(sanctionRecord), _logger);
 
-        bool wasSaved = _databaseExecutor.Execute(context => InsertBan(context, sanctionRecord));
-        return wasSaved;
+        _databaseExecutor.Execute(context => InsertBan(context, sanctionRecord));
     }
 
     private static List<Ban> FindActiveBans(DominoGameDBEntities context, int playerId, DateTime now)

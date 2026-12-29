@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using log4net.Ext.Trace;
+using DominoTrainGame.Server.Application.Results;
 using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Rules;
 
@@ -42,7 +43,6 @@ public sealed class MatchState
         Code = ArgumentGuard.NotNull(code, nameof(code), _logger);
         DominoSet = dominoSet;
         _playerIds = new List<int>(playerIds);
-        SyncRoot = new object();
         CurrentRound = new RoundState(
             _playerIds,
             shuffledTiles,
@@ -56,7 +56,6 @@ public sealed class MatchState
         _playerIds = new List<int>();
         Code = string.Empty;
         DominoSet = DominoSet.DoubleTwelve;
-        SyncRoot = new object();
         CurrentRound = RoundState.Empty;
     }
 
@@ -64,7 +63,7 @@ public sealed class MatchState
 
     public bool IsEmpty => ReferenceEquals(this, Empty);
 
-    public object SyncRoot { get; }
+    public object SyncRoot { get; } = new object();
 
     public string Code { get; }
 
@@ -93,7 +92,33 @@ public sealed class MatchState
     public IReadOnlyList<int> AbandonedPlayerIds => _abandonedPlayerIds;
 
     public bool IsWaitingForDisconnectedPlayer =>
-        !IsFinished && _disconnectedPlayerIds.Contains(CurrentRound.CurrentPlayerId);
+        IsPlayable && _disconnectedPlayerIds.Contains(CurrentRound.CurrentPlayerId);
+
+    private bool IsPlayable => !IsEmpty && !IsFinished;
+
+    public PlayTileStatus PlayTile(int playerId, Tile tile, int trainOwnerId)
+    {
+        PlayTileStatus playTileStatus = IsPlayable
+            ? CurrentRound.PlayTile(playerId, tile, trainOwnerId)
+            : PlayTileStatus.MatchNotFound;
+        return playTileStatus;
+    }
+
+    public DrawTileStatus DrawTile(int playerId)
+    {
+        DrawTileStatus drawTileStatus = IsPlayable
+            ? CurrentRound.DrawTile(playerId)
+            : DrawTileStatus.MatchNotFound;
+        return drawTileStatus;
+    }
+
+    public PassTurnStatus PassTurn(int playerId)
+    {
+        PassTurnStatus passTurnStatus = IsPlayable
+            ? CurrentRound.PassTurn(playerId)
+            : PassTurnStatus.MatchNotFound;
+        return passTurnStatus;
+    }
 
     public bool RemovePlayer(int playerId)
     {
@@ -112,12 +137,23 @@ public sealed class MatchState
 
     public void MarkDisconnected(int playerId)
     {
-        _disconnectedPlayerIds.Add(playerId);
+        bool isMember = _playerIds.Contains(playerId);
+
+        if (isMember)
+        {
+            _disconnectedPlayerIds.Add(playerId);
+        }
     }
 
     public void MarkConnected(int playerId)
     {
         _disconnectedPlayerIds.Remove(playerId);
+    }
+
+    public bool IsPlayerConnected(int playerId)
+    {
+        bool isConnected = _playerIds.Contains(playerId) && !_disconnectedPlayerIds.Contains(playerId);
+        return isConnected;
     }
 
     public bool SkipDisconnectedTurn(int playerId)
@@ -154,25 +190,13 @@ public sealed class MatchState
 
             foreach (int playerId in _playerIds)
             {
-                int roundScore = CountHandPips(CurrentRound.GetHand(playerId));
+                int roundScore = CurrentRound.GetHand(playerId).Sum(tile => tile.PipCount);
                 _lastRoundScoresByPlayerId.Add(playerId, roundScore);
                 _scoresByPlayerId[playerId] += roundScore;
             }
 
             LastScoredRound = CurrentRound;
         }
-    }
-
-    private static int CountHandPips(IReadOnlyList<Tile> hand)
-    {
-        int handPips = InitialScore;
-
-        foreach (Tile tile in hand)
-        {
-            handPips += tile.PipCount;
-        }
-
-        return handPips;
     }
 
     private void AddInitialScores()

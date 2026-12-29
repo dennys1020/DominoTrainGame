@@ -32,7 +32,8 @@ public interface IPasswordRecovery
     /// <see cref="VerifyEmailStatus.Success"/> when the password was changed, or the reason it was rejected.
     /// </returns>
     /// <exception cref="System.ArgumentException">
-    /// Thrown when <paramref name="newPassword"/> is empty, too short or too long.
+    /// Thrown when <paramref name="newPassword"/> is empty, too short, too long or does not meet the strength
+    /// requirements.
     /// </exception>
     VerifyEmailStatus ResetPassword(string identifier, string verificationCode, string newPassword);
 }
