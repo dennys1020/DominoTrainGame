@@ -245,7 +245,7 @@ public sealed class LobbyChannel
         {
             attemptCount++;
             await Task.Delay(_reconnectDelay);
-            reconnectResult = await TryReconnectOnceAsync();
+            reconnectResult = await ReconnectOnceAsync();
         }
 
         if (reconnectResult == ReconnectResult.Connected)
@@ -326,7 +326,7 @@ public sealed class LobbyChannel
         }
     }
 
-    private Task<ReconnectResult> TryReconnectOnceAsync()
+    private Task<ReconnectResult> ReconnectOnceAsync()
     {
         string sessionToken = _session.SessionToken;
         Task<ReconnectResult> reconnectTask = RemoteCallGuard.ExecuteAsync(

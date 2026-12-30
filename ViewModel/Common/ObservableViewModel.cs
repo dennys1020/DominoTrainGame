@@ -14,13 +14,13 @@ public abstract class ObservableViewModel : INotifyPropertyChanged
 
     private static readonly ITraceLog _logger;
 
+    private int _activeOperationCount;
+    private bool _isBusy;
+
     static ObservableViewModel()
     {
         _logger = TraceLogManager.GetLogger(typeof(ObservableViewModel));
     }
-
-    private int _activeOperationCount;
-    private bool _isBusy;
 
     public event PropertyChangedEventHandler PropertyChanged;
 

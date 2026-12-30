@@ -326,7 +326,7 @@ public sealed class ProfileViewModel : ScreenViewModel
     {
         _loadedProfile = profile;
         Avatar.Image = profile.AvatarImage;
-        MemberSince = profile.MemberSince.ToString(MemberSinceDateFormat, CultureInfo.CurrentUICulture);
+        MemberSince = profile.MemberSince.ToLocalTime().ToString(MemberSinceDateFormat, CultureInfo.CurrentUICulture);
         GamesPlayed = profile.Statistics.GamesPlayed;
         Wins = profile.Statistics.Wins;
         TotalPoints = profile.Statistics.TotalPoints;
