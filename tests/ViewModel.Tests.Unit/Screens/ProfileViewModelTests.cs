@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Threading.Tasks;
 using NSubstitute;
 using NUnit.Framework;
@@ -28,6 +29,7 @@ public sealed class ProfileViewModelTests
     private const string InstagramAddress = "https://www.instagram.com/denisse.uv";
     private const string XAddress = "https://x.com/denisse_x";
     private const string DeletionPassword = "Secret123";
+    private const string MemberSinceDateFormat = "d";
 
     private IWindowService _windowService;
     private IRemoteProfileServices _profileServices;
@@ -92,7 +94,12 @@ public sealed class ProfileViewModelTests
     [Test]
     public void Test_Constructor_ProfileLoaded_ShowsMemberSince()
     {
-        Assert.That(_profile.MemberSince, Is.Not.Empty);
+        DateTime memberSince = new DateTime(MemberSinceYear,
+            MemberSinceMonth, MemberSinceDay);
+        string expectedDate = memberSince.ToLocalTime().ToString(
+            MemberSinceDateFormat, CultureInfo.CurrentUICulture);
+
+        Assert.That(_profile.MemberSince, Is.EqualTo(expectedDate));
     }
 
     [Test]
