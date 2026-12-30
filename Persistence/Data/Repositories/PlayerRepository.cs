@@ -1,11 +1,9 @@
 using System.Collections.Generic;
-using System.Data.Entity;
 using System.Linq;
 using System.Transactions;
 using log4net;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
-using DominoTrainGame.Shared.Common;
 using DominoTrainGame.Shared.Guards;
 using DominoTrainGame.Shared.Time;
 
@@ -13,8 +11,6 @@ namespace DominoTrainGame.Server.Persistence.Data.Repositories;
 
 public sealed class PlayerRepository : IPlayerRepository
 {
-    private const int MaximumMatches = 1;
-
     private static readonly ILog _logger;
 
     private readonly DatabaseExecutor _databaseExecutor;
@@ -33,10 +29,8 @@ public sealed class PlayerRepository : IPlayerRepository
 
     public PlayerCredentials FindCredentials(string identifier)
     {
-        List<PlayerCredentials> matches = _databaseExecutor.Execute(
-            context => QueryCredentials(context, identifier));
-        bool isFound = matches.Count == MaximumMatches;
-        PlayerCredentials credentials = isFound ? matches[CollectionIndex.First] : PlayerCredentials.Empty;
+        List<PlayerCredentials> matches = _databaseExecutor.Execute(QueryCredentials, identifier);
+        PlayerCredentials credentials = matches.Any() ? matches.First() : PlayerCredentials.Empty;
 
         return credentials;
     }
@@ -45,20 +39,15 @@ public sealed class PlayerRepository : IPlayerRepository
     {
         ArgumentGuard.ThrowIfNull(registration, nameof(registration), _logger);
 
-        bool isRegistered = _databaseExecutor.Execute(
-            context => RegisterPlayer(context, registration));
+        bool isRegistered = _databaseExecutor.Execute(RegisterPlayer, registration);
         return isRegistered;
     }
 
     public PlayerIdentity CreateGuest(string username)
     {
-        ArgumentGuard.ThrowIfInvalid(
-            string.IsNullOrWhiteSpace(username),
-            nameof(username),
-            "The guest username cannot be empty.");
+        ArgumentGuard.ThrowIfEmpty(username, nameof(username), _logger);
 
-        GuestPlayerCreation guestCreation = new GuestPlayerCreation(username);
-        PlayerIdentity guest = _databaseExecutor.Execute(guestCreation.Create);
+        PlayerIdentity guest = _databaseExecutor.Execute(RegisterGuest, username);
         return guest;
     }
 
@@ -72,34 +61,28 @@ public sealed class PlayerRepository : IPlayerRepository
     {
         ArgumentGuard.ThrowIfNull(credentials, nameof(credentials), _logger);
 
-        bool isUpdated = _databaseExecutor.Execute<PlayerCredentials, bool>(SavePasswordHash, credentials);
+        bool isUpdated = _databaseExecutor.Execute(SavePasswordHash, credentials);
         return isUpdated;
     }
 
     public AccountDeactivation DeactivatePlayer(int playerId)
     {
-        AccountDeactivation deactivation = _databaseExecutor.Execute<int, AccountDeactivation>(
-            MarkPlayerAsDeleted,
-            playerId);
+        AccountDeactivation deactivation = _databaseExecutor.Execute(MarkPlayerAsDeleted, playerId);
         return deactivation;
     }
 
     public PlayerIdentity FindActivePlayer(int playerId)
     {
-        PlayerIdentity player = _databaseExecutor.Execute<int, PlayerIdentity>(QueryActivePlayer, playerId);
+        PlayerIdentity player = _databaseExecutor.Execute(QueryActivePlayer, playerId);
         return player;
     }
 
     private static PlayerIdentity QueryActivePlayer(DominoGameDBEntities context, int playerId)
     {
-        IQueryable<Player> matchingPlayers =
-            from player in PlayerTypeFlags.OnlyActive(context.Players.AsNoTracking())
-            where player.PlayerId == playerId
-            select player;
-        List<Player> activePlayers = matchingPlayers.ToList();
-        PlayerIdentity identity = activePlayers.Any()
-            ? ToIdentity(activePlayers[CollectionIndex.First])
-            : PlayerIdentity.Empty;
+        List<Player> activePlayers = PlayerTypeFlags.OnlyActive(context.Players.AsNoTracking())
+            .Where(player => player.PlayerId == playerId)
+            .ToList();
+        PlayerIdentity identity = activePlayers.Any() ? ToIdentity(activePlayers.First()) : PlayerIdentity.Empty;
 
         return identity;
     }
@@ -123,7 +106,7 @@ public sealed class PlayerRepository : IPlayerRepository
 
             if (activePlayers.Any())
             {
-                deactivation = DeletePlayerAndFriendships(context, activePlayers[CollectionIndex.First]);
+                deactivation = DeletePlayerAndFriendships(context, activePlayers.First());
             }
 
             transaction.Complete();
@@ -134,11 +117,9 @@ public sealed class PlayerRepository : IPlayerRepository
 
     private static List<Player> QueryActiveRegisteredPlayer(DominoGameDBEntities context, int playerId)
     {
-        IQueryable<Player> matchingPlayers =
-            from player in PlayerTypeFlags.OnlyActiveRegistered(context.Players)
-            where player.PlayerId == playerId
-            select player;
-        List<Player> activePlayers = matchingPlayers.ToList();
+        List<Player> activePlayers = PlayerTypeFlags.OnlyActiveRegistered(context.Players)
+            .Where(player => player.PlayerId == playerId)
+            .ToList();
         return activePlayers;
     }
 
@@ -157,37 +138,40 @@ public sealed class PlayerRepository : IPlayerRepository
 
     private static List<FriendshipRequest> QueryFriendshipsOf(DominoGameDBEntities context, int playerId)
     {
-        IQueryable<FriendshipRequest> friendshipQuery =
-            from request in context.FriendshipRequests
-            where request.RequesterPlayerId == playerId || request.AddresseePlayerId == playerId
-            select request;
-        List<FriendshipRequest> friendships = friendshipQuery.ToList();
+        List<FriendshipRequest> friendships = context.FriendshipRequests
+            .Where(request => request.RequesterPlayerId == playerId || request.AddresseePlayerId == playerId)
+            .ToList();
         return friendships;
     }
 
     private static List<int> FindOtherPlayerIds(List<FriendshipRequest> friendships, int playerId)
     {
-        IEnumerable<int> otherPlayerIds =
-            from request in friendships
-            select request.RequesterPlayerId == playerId ? request.AddresseePlayerId : request.RequesterPlayerId;
-        List<int> distinctPlayerIds = otherPlayerIds.Distinct().ToList();
-        return distinctPlayerIds;
+        List<int> otherPlayerIds = friendships
+            .Select(request => FindOtherPlayerId(request, playerId))
+            .Distinct()
+            .ToList();
+        return otherPlayerIds;
+    }
+
+    private static int FindOtherPlayerId(FriendshipRequest friendship, int playerId)
+    {
+        bool isRequester = friendship.RequesterPlayerId == playerId;
+        int otherPlayerId = isRequester ? friendship.AddresseePlayerId : friendship.RequesterPlayerId;
+        return otherPlayerId;
     }
 
     private static bool SavePasswordHash(DominoGameDBEntities context, PlayerCredentials credentials)
     {
-        Player player = context.Players.Find(credentials.PlayerId);
-        bool isRegisteredPlayer = player != null
-            && player.IsGuest == PlayerTypeFlags.Registered
-            && !player.IsDeleted;
+        List<Player> activePlayers = QueryActiveRegisteredPlayer(context, credentials.PlayerId);
+        bool isFound = activePlayers.Any();
 
-        if (isRegisteredPlayer)
+        if (isFound)
         {
-            player.PasswordHash = credentials.PasswordHash;
+            activePlayers.First().PasswordHash = credentials.PasswordHash;
             context.SaveChanges();
         }
 
-        return isRegisteredPlayer;
+        return isFound;
     }
 
     private static List<PlayerCredentials> QueryCredentials(DominoGameDBEntities context, string identifier)
@@ -195,11 +179,45 @@ public sealed class PlayerRepository : IPlayerRepository
         List<PlayerCredentials> matches = PlayerTypeFlags.OnlyActiveRegistered(context.Players.AsNoTracking())
             .Where(player => player.Username == identifier || player.Email == identifier)
             .Select(player => new { player.PlayerId, player.Username, player.Email, player.PasswordHash })
-            .Take(MaximumMatches)
             .AsEnumerable()
             .Select(row => new PlayerCredentials(row.PlayerId, row.Username, row.Email, row.PasswordHash))
             .ToList();
         return matches;
+    }
+
+    private static PlayerIdentity RegisterGuest(DominoGameDBEntities context, string username)
+    {
+        PlayerIdentity guest = PlayerIdentity.Empty;
+
+        using (TransactionScope transaction = SerializableTransaction.Begin())
+        {
+            bool isUsernameTaken = PlayerTypeFlags.OnlyActive(context.Players)
+                .Any(player => player.Username == username);
+
+            if (!isUsernameTaken)
+            {
+                guest = InsertGuest(context, username);
+            }
+
+            transaction.Complete();
+        }
+
+        return guest;
+    }
+
+    private static PlayerIdentity InsertGuest(DominoGameDBEntities context, string username)
+    {
+        Player player = new Player
+        {
+            Username = username,
+            IsGuest = PlayerTypeFlags.Guest
+        };
+
+        context.Players.Add(player);
+        context.SaveChanges();
+
+        PlayerIdentity guest = ToIdentity(player);
+        return guest;
     }
 
     private bool RegisterPlayer(DominoGameDBEntities context, PlayerRegistration registration)

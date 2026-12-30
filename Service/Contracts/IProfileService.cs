@@ -16,8 +16,11 @@ public interface IProfileService
     /// <param name="profileRequest">The session token of the caller and the username of the profile owner.</param>
     /// <returns>The profile of the player.</returns>
     /// <exception cref="FaultException{GameServiceFault}">
-    /// Thrown with <c>SessionNotFound</c>, <c>GuestNotAllowed</c>, <c>PlayerNotFound</c>, <c>InvalidInput</c>
-    /// or <c>DatabaseUnavailable</c>.
+    /// Thrown with <see cref="GameServiceFaultCode.SessionNotFound"/> when the session token is unknown or expired,
+    /// <see cref="GameServiceFaultCode.GuestNotAllowed"/> when the caller is a guest,
+    /// <see cref="GameServiceFaultCode.InvalidInput"/> when the username is empty or too long,
+    /// <see cref="GameServiceFaultCode.PlayerNotFound"/> when no registered player has that username, or
+    /// <see cref="GameServiceFaultCode.DatabaseUnavailable"/> when the database cannot be reached.
     /// </exception>
     [OperationContract]
     [FaultContract(typeof(GameServiceFault))]
@@ -28,8 +31,11 @@ public interface IProfileService
     /// </summary>
     /// <param name="updateBiographyRequest">The session token of the caller and the new biography.</param>
     /// <exception cref="FaultException{GameServiceFault}">
-    /// Thrown with <c>SessionNotFound</c>, <c>GuestNotAllowed</c>, <c>InvalidInput</c>
-    /// or <c>DatabaseUnavailable</c>.
+    /// Thrown with <see cref="GameServiceFaultCode.SessionNotFound"/> when the session token is unknown or expired,
+    /// <see cref="GameServiceFaultCode.GuestNotAllowed"/> when the caller is a guest,
+    /// <see cref="GameServiceFaultCode.InvalidInput"/> when the biography is too long,
+    /// <see cref="GameServiceFaultCode.PlayerNotFound"/> when the caller has no profile, or
+    /// <see cref="GameServiceFaultCode.DatabaseUnavailable"/> when the database cannot be reached.
     /// </exception>
     [OperationContract]
     [FaultContract(typeof(GameServiceFault))]
@@ -40,8 +46,11 @@ public interface IProfileService
     /// </summary>
     /// <param name="changeUsernameRequest">The session token of the caller and the new username.</param>
     /// <exception cref="FaultException{GameServiceFault}">
-    /// Thrown with <c>SessionNotFound</c>, <c>GuestNotAllowed</c>, <c>UsernameAlreadyTaken</c>,
-    /// <c>InvalidInput</c> or <c>DatabaseUnavailable</c>.
+    /// Thrown with <see cref="GameServiceFaultCode.SessionNotFound"/> when the session token is unknown or expired,
+    /// <see cref="GameServiceFaultCode.GuestNotAllowed"/> when the caller is a guest,
+    /// <see cref="GameServiceFaultCode.InvalidInput"/> when the username does not have a valid length or format,
+    /// <see cref="GameServiceFaultCode.UsernameAlreadyTaken"/> when another player uses the username, or
+    /// <see cref="GameServiceFaultCode.DatabaseUnavailable"/> when the database cannot be reached.
     /// </exception>
     [OperationContract]
     [FaultContract(typeof(GameServiceFault))]
@@ -50,10 +59,13 @@ public interface IProfileService
     /// <summary>
     /// Replaces the social network usernames of the caller.
     /// </summary>
-    /// <param name="socialLinksRequest">The session token of the caller and the three social network usernames.</param>
+    /// <param name="socialLinksRequest">The session token of the caller and the social network usernames.</param>
     /// <exception cref="FaultException{GameServiceFault}">
-    /// Thrown with <c>SessionNotFound</c>, <c>GuestNotAllowed</c>, <c>InvalidInput</c>
-    /// or <c>DatabaseUnavailable</c>.
+    /// Thrown with <see cref="GameServiceFaultCode.SessionNotFound"/> when the session token is unknown or expired,
+    /// <see cref="GameServiceFaultCode.GuestNotAllowed"/> when the caller is a guest,
+    /// <see cref="GameServiceFaultCode.InvalidInput"/> when a username does not have the format of its social network,
+    /// <see cref="GameServiceFaultCode.PlayerNotFound"/> when the caller has no profile, or
+    /// <see cref="GameServiceFaultCode.DatabaseUnavailable"/> when the database cannot be reached.
     /// </exception>
     [OperationContract]
     [FaultContract(typeof(GameServiceFault))]
@@ -64,8 +76,12 @@ public interface IProfileService
     /// </summary>
     /// <param name="updateAvatarRequest">The session token of the caller and the content of the image.</param>
     /// <exception cref="FaultException{GameServiceFault}">
-    /// Thrown with <c>SessionNotFound</c>, <c>GuestNotAllowed</c>, <c>InvalidInput</c>,
-    /// <c>DatabaseUnavailable</c> or <c>AvatarStorageUnavailable</c>.
+    /// Thrown with <see cref="GameServiceFaultCode.SessionNotFound"/> when the session token is unknown or expired,
+    /// <see cref="GameServiceFaultCode.GuestNotAllowed"/> when the caller is a guest,
+    /// <see cref="GameServiceFaultCode.InvalidInput"/> when the image is empty, too large or not a PNG or JPG file,
+    /// <see cref="GameServiceFaultCode.PlayerNotFound"/> when the caller has no profile,
+    /// <see cref="GameServiceFaultCode.AvatarStorageUnavailable"/> when the image cannot be saved, or
+    /// <see cref="GameServiceFaultCode.DatabaseUnavailable"/> when the database cannot be reached.
     /// </exception>
     [OperationContract]
     [FaultContract(typeof(GameServiceFault))]
@@ -82,8 +98,10 @@ public interface IProfileService
     /// <param name="deleteAccountRequest">The session token and the password of the caller.</param>
     /// <returns><c>true</c> when the account was deleted; <c>false</c> when the password is incorrect.</returns>
     /// <exception cref="FaultException{GameServiceFault}">
-    /// Thrown with <c>SessionNotFound</c>, <c>GuestNotAllowed</c>, <c>InvalidInput</c>
-    /// or <c>DatabaseUnavailable</c>.
+    /// Thrown with <see cref="GameServiceFaultCode.SessionNotFound"/> when the session token is unknown or expired,
+    /// <see cref="GameServiceFaultCode.GuestNotAllowed"/> when the caller is a guest,
+    /// <see cref="GameServiceFaultCode.InvalidInput"/> when the password is empty or too long, or
+    /// <see cref="GameServiceFaultCode.DatabaseUnavailable"/> when the database cannot be reached.
     /// </exception>
     [OperationContract]
     [FaultContract(typeof(GameServiceFault))]

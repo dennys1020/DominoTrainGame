@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
@@ -36,33 +35,28 @@ public sealed class FriendshipRepository : IFriendshipRepository
 
     public PlayerIdentity FindRegisteredPlayer(string username)
     {
-        List<int> playerIds = _databaseExecutor.Execute(
-            context => FindRegisteredPlayerIds(context, username));
-        PlayerIdentity player = playerIds.Any()
-            ? new PlayerIdentity(playerIds.First(), username)
-            : PlayerIdentity.Empty;
+        List<PlayerIdentity> players = _databaseExecutor.Execute(FindPlayersByUsername, username);
+        PlayerIdentity player = players.Any() ? players.First() : PlayerIdentity.Empty;
 
         return player;
     }
 
     public IReadOnlyList<PlayerIdentity> GetFriends(int playerId)
     {
-        List<PlayerIdentity> friends = _databaseExecutor.Execute(
-            context => FindFriends(context, playerId));
+        List<PlayerIdentity> friends = _databaseExecutor.Execute(FindFriends, playerId);
         return friends;
     }
 
     public IReadOnlyList<PendingFriendshipSummary> GetPendingRequests(int playerId)
     {
-        List<PendingFriendshipSummary> friendRequests = _databaseExecutor.Execute(
-            context => FindPendingRequests(context, playerId));
+        List<PendingFriendshipSummary> friendRequests = _databaseExecutor.Execute(FindPendingRequests, playerId);
         return friendRequests;
     }
 
     public IReadOnlyList<PlayerIdentity> SearchRegisteredPlayers(int playerId, string usernameFragment)
     {
         List<PlayerIdentity> players = _databaseExecutor.Execute(
-            context => FindPlayersByUsername(context, playerId, usernameFragment));
+            context => FindPlayersByUsernameFragment(context, playerId, usernameFragment));
         return players;
     }
 
@@ -85,16 +79,13 @@ public sealed class FriendshipRepository : IFriendshipRepository
 
     public IReadOnlyList<int> AcceptRequest(int requestId, int addresseePlayerId)
     {
-        List<int> requesterPlayerIds = _databaseExecutor.Execute(
-            context => AcceptPendingRequest(context, requestId, addresseePlayerId));
-
+        List<int> requesterPlayerIds = AnswerRequest(requestId, addresseePlayerId, AcceptedStatusId);
         return requesterPlayerIds;
     }
 
     public bool RejectRequest(int requestId, int addresseePlayerId)
     {
-        List<int> requesterPlayerIds = _databaseExecutor.Execute(
-            context => RejectPendingRequest(context, requestId, addresseePlayerId));
+        List<int> requesterPlayerIds = AnswerRequest(requestId, addresseePlayerId, RejectedStatusId);
         bool isRejected = requesterPlayerIds.Any();
 
         return isRejected;
@@ -108,29 +99,25 @@ public sealed class FriendshipRepository : IFriendshipRepository
         return isRemoved;
     }
 
-    private static List<int> FindRegisteredPlayerIds(DominoGameDBEntities context, string username)
+    private static List<PlayerIdentity> FindPlayersByUsername(DominoGameDBEntities context, string username)
     {
-        List<int> playerIds = PlayerTypeFlags.OnlyActiveRegistered(context.Players.AsNoTracking())
-            .Where(player => player.Username == username)
-            .Select(player => player.PlayerId)
-            .ToList();
-        return playerIds;
+        IQueryable<Player> matchingPlayers = PlayerTypeFlags.OnlyActiveRegistered(context.Players)
+            .Where(player => player.Username == username);
+        List<PlayerIdentity> players = ToIdentities(matchingPlayers);
+        return players;
     }
 
-    private static List<PlayerIdentity> FindPlayersByUsername(
+    private static List<PlayerIdentity> FindPlayersByUsernameFragment(
         DominoGameDBEntities context,
         int playerId,
         string usernameFragment)
     {
-        List<PlayerIdentity> players = PlayerTypeFlags.OnlyActiveRegistered(context.Players.AsNoTracking())
+        IQueryable<Player> matchingPlayers = PlayerTypeFlags.OnlyActiveRegistered(context.Players)
             .Where(player => player.PlayerId != playerId)
             .Where(player => player.Username.Contains(usernameFragment))
             .OrderBy(player => player.Username)
-            .Take(MaximumSearchResults)
-            .Select(player => new { player.PlayerId, player.Username })
-            .AsEnumerable()
-            .Select(row => new PlayerIdentity(row.PlayerId, row.Username))
-            .ToList();
+            .Take(MaximumSearchResults);
+        List<PlayerIdentity> players = ToIdentities(matchingPlayers);
         return players;
     }
 
@@ -147,14 +134,21 @@ public sealed class FriendshipRepository : IFriendshipRepository
             .Where(request => request.AddresseePlayerId == playerId)
             .Select(request => request.Player1);
 
-        List<PlayerIdentity> friends = friendsAddedByPlayer
+        IQueryable<Player> orderedFriends = friendsAddedByPlayer
             .Concat(friendsWhoAddedPlayer)
-            .OrderBy(friend => friend.Username)
-            .Select(friend => new { friend.PlayerId, friend.Username })
+            .OrderBy(friend => friend.Username);
+        List<PlayerIdentity> friends = ToIdentities(orderedFriends);
+        return friends;
+    }
+
+    private static List<PlayerIdentity> ToIdentities(IQueryable<Player> players)
+    {
+        List<PlayerIdentity> identities = players
+            .Select(player => new { player.PlayerId, player.Username })
             .AsEnumerable()
             .Select(row => new PlayerIdentity(row.PlayerId, row.Username))
             .ToList();
-        return friends;
+        return identities;
     }
 
     private static List<PendingFriendshipSummary> FindPendingRequests(DominoGameDBEntities context, int playerId)
@@ -193,110 +187,17 @@ public sealed class FriendshipRepository : IFriendshipRepository
         return pair;
     }
 
-    private bool InsertOrReopenRequest(
-        DominoGameDBEntities context,
-        int requesterPlayerId,
-        int addresseePlayerId)
-    {
-        bool isCreated;
-
-        using (TransactionScope transaction = SerializableTransaction.Begin())
-        {
-            List<FriendshipRequest> existingRequests = FindPair(context, requesterPlayerId, addresseePlayerId)
-                .ToList();
-            bool hasExistingRequest = existingRequests.Any();
-
-            if (hasExistingRequest)
-            {
-                isCreated = ReopenRejectedRequest(
-                    existingRequests.First(),
-                    requesterPlayerId,
-                    addresseePlayerId);
-            }
-            else
-            {
-                context.FriendshipRequests.Add(CreatePendingRequest(requesterPlayerId, addresseePlayerId));
-                isCreated = true;
-            }
-
-            context.SaveChanges();
-            transaction.Complete();
-        }
-
-        return isCreated;
-    }
-
-    private bool ReopenRejectedRequest(
-        FriendshipRequest request,
-        int requesterPlayerId,
-        int addresseePlayerId)
-    {
-        bool isRejected = request.IdStatus == RejectedStatusId;
-
-        if (isRejected)
-        {
-            request.RequesterPlayerId = requesterPlayerId;
-            request.AddresseePlayerId = addresseePlayerId;
-            request.IdStatus = PendingStatusId;
-            request.RequestedAt = _clock.UtcNow;
-        }
-
-        return isRejected;
-    }
-
-    private FriendshipRequest CreatePendingRequest(int requesterPlayerId, int addresseePlayerId)
-    {
-        FriendshipRequest friendshipRequest = new FriendshipRequest
-        {
-            RequesterPlayerId = requesterPlayerId,
-            AddresseePlayerId = addresseePlayerId,
-            IdStatus = PendingStatusId,
-            RequestedAt = _clock.UtcNow
-        };
-        return friendshipRequest;
-    }
-
-    private static List<int> AcceptPendingRequest(
-        DominoGameDBEntities context,
-        int requestId,
-        int addresseePlayerId)
-    {
-        List<FriendshipRequest> pendingRequests = FindRequestsToAnswer(context, requestId, addresseePlayerId);
-        List<int> requesterPlayerIds = ChangeStatus(context, pendingRequests, AcceptedStatusId);
-        return requesterPlayerIds;
-    }
-
-    private static List<int> RejectPendingRequest(
-        DominoGameDBEntities context,
-        int requestId,
-        int addresseePlayerId)
-    {
-        List<FriendshipRequest> pendingRequests = FindRequestsToAnswer(context, requestId, addresseePlayerId);
-        List<int> requesterPlayerIds = ChangeStatus(context, pendingRequests, RejectedStatusId);
-        return requesterPlayerIds;
-    }
-
-    private static List<FriendshipRequest> FindRequestsToAnswer(
-        DominoGameDBEntities context,
-        int requestId,
-        int addresseePlayerId)
+    private static List<int> SaveAnswer(DominoGameDBEntities context, FriendshipRequest answer)
     {
         List<FriendshipRequest> pendingRequests = context.FriendshipRequests
-            .Where(request => request.FriendshipRequestsID == requestId)
-            .Where(request => request.AddresseePlayerId == addresseePlayerId)
+            .Where(request => request.FriendshipRequestsID == answer.FriendshipRequestsID)
+            .Where(request => request.AddresseePlayerId == answer.AddresseePlayerId)
             .Where(request => request.IdStatus == PendingStatusId)
             .ToList();
-        return pendingRequests;
-    }
 
-    private static List<int> ChangeStatus(
-        DominoGameDBEntities context,
-        List<FriendshipRequest> pendingRequests,
-        int newStatusId)
-    {
         foreach (FriendshipRequest pendingRequest in pendingRequests)
         {
-            pendingRequest.IdStatus = newStatusId;
+            pendingRequest.IdStatus = answer.IdStatus;
         }
 
         context.SaveChanges();
@@ -344,5 +245,44 @@ public sealed class FriendshipRepository : IFriendshipRepository
         }
 
         return state;
+    }
+
+    private List<int> AnswerRequest(int requestId, int addresseePlayerId, int answerStatusId)
+    {
+        FriendshipRequest answer = new FriendshipRequest
+        {
+            FriendshipRequestsID = requestId,
+            AddresseePlayerId = addresseePlayerId,
+            IdStatus = answerStatusId
+        };
+        List<int> requesterPlayerIds = _databaseExecutor.Execute(SaveAnswer, answer);
+        return requesterPlayerIds;
+    }
+
+    private bool InsertOrReopenRequest(DominoGameDBEntities context, int requesterPlayerId, int addresseePlayerId)
+    {
+        bool isCreated;
+
+        using (TransactionScope transaction = SerializableTransaction.Begin())
+        {
+            List<FriendshipRequest> existingRequests = FindPair(context, requesterPlayerId, addresseePlayerId)
+                .ToList();
+            isCreated = existingRequests.All(request => request.IdStatus == RejectedStatusId);
+
+            if (isCreated)
+            {
+                FriendshipRequest pendingRequest = existingRequests.FirstOrDefault()
+                    ?? context.FriendshipRequests.Add(new FriendshipRequest());
+                pendingRequest.RequesterPlayerId = requesterPlayerId;
+                pendingRequest.AddresseePlayerId = addresseePlayerId;
+                pendingRequest.IdStatus = PendingStatusId;
+                pendingRequest.RequestedAt = _clock.UtcNow;
+                context.SaveChanges();
+            }
+
+            transaction.Complete();
+        }
+
+        return isCreated;
     }
 }

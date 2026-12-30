@@ -17,13 +17,9 @@ public static class TokenCallerResolver
     public static PlayerIdentity ResolveSignedInCaller(SessionTokenRegistry sessionTokens, string sessionToken)
     {
         ArgumentGuard.ThrowIfNull(sessionTokens, nameof(sessionTokens), _logger);
+
         PlayerIdentity caller = sessionTokens.Resolve(sessionToken);
-
-        if (caller.IsEmpty)
-        {
-            throw GameFaultFactory.Create(GameServiceFaultCode.SessionNotFound);
-        }
-
+        GameFaultFactory.ThrowIfRejected(!caller.IsEmpty, GameServiceFaultCode.SessionNotFound);
         sessionTokens.Renew(sessionToken);
 
         return caller;
@@ -32,15 +28,18 @@ public static class TokenCallerResolver
     public static PlayerIdentity ResolveRegisteredCaller(SessionTokenRegistry sessionTokens, string sessionToken)
     {
         PlayerIdentity caller = ResolveSignedInCaller(sessionTokens, sessionToken);
+        RejectGuest(caller);
+        return caller;
+    }
 
-        if (caller.IsGuest)
+    internal static void RejectGuest(PlayerIdentity player)
+    {
+        if (player.IsGuest)
         {
-            _logger.InfoFormat(
-                "An account-only request was rejected because the player is a guest. PlayerId: {0}.",
-                caller.PlayerId);
+            _logger.WarnFormat(
+                "An account-only operation was rejected because the player is a guest. PlayerId: {0}.",
+                player.PlayerId);
             throw GameFaultFactory.Create(GameServiceFaultCode.GuestNotAllowed);
         }
-
-        return caller;
     }
 }

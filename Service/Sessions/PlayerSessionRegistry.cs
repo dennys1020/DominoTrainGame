@@ -14,20 +14,15 @@ public sealed class PlayerSessionRegistry<TCallback> : IPresenceTracker
 {
     private static readonly ITraceLog _logger;
 
-    private readonly Dictionary<int, PlayerSession<TCallback>> _sessionsByPlayerId;
-    private readonly Dictionary<string, int> _playerIdsBySessionId;
-    private readonly object _sessionsLock;
+    private readonly Dictionary<int, PlayerSession<TCallback>> _sessionsByPlayerId =
+        new Dictionary<int, PlayerSession<TCallback>>();
+    private readonly Dictionary<string, int> _playerIdsBySessionId =
+        new Dictionary<string, int>(StringComparer.Ordinal);
+    private readonly object _sessionsLock = new object();
 
     static PlayerSessionRegistry()
     {
         _logger = TraceLogManager.GetLogger(typeof(PlayerSessionRegistry<TCallback>));
-    }
-
-    public PlayerSessionRegistry()
-    {
-        _sessionsByPlayerId = new Dictionary<int, PlayerSession<TCallback>>();
-        _playerIdsBySessionId = new Dictionary<string, int>(StringComparer.Ordinal);
-        _sessionsLock = new object();
     }
 
     public bool TryAdd(PlayerSession<TCallback> session)
@@ -94,6 +89,16 @@ public sealed class PlayerSessionRegistry<TCallback> : IPresenceTracker
         return isConnected;
     }
 
+    public void Broadcast(IReadOnlyList<int> playerIds, Action<TCallback> send)
+    {
+        ArgumentGuard.ThrowIfNull(playerIds, nameof(playerIds), _logger);
+
+        foreach (int playerId in playerIds)
+        {
+            TrySend(playerId, send);
+        }
+    }
+
     public bool TryDisconnect(int playerId)
     {
         List<PlayerSession<TCallback>> removedSessions = new List<PlayerSession<TCallback>>();
@@ -103,8 +108,7 @@ public sealed class PlayerSessionRegistry<TCallback> : IPresenceTracker
             if (_sessionsByPlayerId.ContainsKey(playerId))
             {
                 PlayerSession<TCallback> removedSession = _sessionsByPlayerId[playerId];
-                _sessionsByPlayerId.Remove(playerId);
-                ForgetSessionId(removedSession);
+                ForgetSession(removedSession);
                 removedSessions.Add(removedSession);
             }
         }
@@ -130,8 +134,7 @@ public sealed class PlayerSessionRegistry<TCallback> : IPresenceTracker
 
             if (wasRemoved)
             {
-                _sessionsByPlayerId.Remove(session.Player.PlayerId);
-                ForgetSessionId(session);
+                ForgetSession(session);
             }
         }
 
@@ -210,8 +213,9 @@ public sealed class PlayerSessionRegistry<TCallback> : IPresenceTracker
         return isStoredSession;
     }
 
-    private void ForgetSessionId(PlayerSession<TCallback> session)
+    private void ForgetSession(PlayerSession<TCallback> session)
     {
+        _sessionsByPlayerId.Remove(session.Player.PlayerId);
         bool isMappedToPlayer = _playerIdsBySessionId.ContainsKey(session.SessionId)
             && _playerIdsBySessionId[session.SessionId] == session.Player.PlayerId;
 

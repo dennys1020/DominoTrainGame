@@ -21,7 +21,7 @@ public sealed class RetryScheduler : IRetryScheduler, IDisposable
 
     public RetryScheduler()
     {
-        _timer = new Timer(HandleTimerElapsed, null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        _timer = new Timer(HandleTimerElapsed);
     }
 
     public void Start(TimeSpan delay, TimeSpan interval, Action retry)

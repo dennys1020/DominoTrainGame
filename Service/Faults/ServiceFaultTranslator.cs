@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Linq;
 using System.ServiceModel;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Errors;
@@ -9,8 +10,6 @@ namespace DominoTrainGame.Server.Service.Faults;
 
 public sealed class ServiceFaultTranslator
 {
-    private const string InvalidInputMessageFormat =
-        "A request was rejected because its input is invalid. Operation: {0}.";
     private const string DatabaseUnreachableMessageFormat =
         "A request failed because the database server could not be reached. Operation: {0}. SqlErrorNumber: {1}.";
     private const string DatabaseAccessDeniedMessageFormat =
@@ -47,85 +46,43 @@ public sealed class ServiceFaultTranslator
         return result;
     }
 
+    public TResult Execute<TRequest, TResult>(Func<TRequest, TResult> operation, TRequest request)
+    {
+        ArgumentGuard.ThrowIfNull(operation, nameof(operation), _logger);
+
+        TResult result = TranslateFailures(operation, request, GameServiceFaultCode.InvalidInput);
+        return result;
+    }
+
     public TResult ExecuteRejectingInvalidInputAs<TResult>(
         Func<TResult> operation,
         GameServiceFaultCode invalidInputFaultCode)
     {
         ArgumentGuard.ThrowIfNull(operation, nameof(operation), _logger);
 
-        TResult result;
-
-        try
-        {
-            result = operation();
-        }
-        catch (ArgumentException exception)
-        {
-            throw TranslateInvalidInput(exception, invalidInputFaultCode);
-        }
-        catch (DatabaseUnavailableException exception)
-        {
-            throw TranslateDatabaseUnavailable(exception);
-        }
-        catch (EmailUnavailableException exception)
-        {
-            throw TranslateEmailUnavailable(exception);
-        }
-        catch (DataIntegrityException exception)
-        {
-            throw CreateLoggedFault(DataIntegrityMessageFormat, exception, invalidInputFaultCode);
-        }
-        catch (AvatarStorageUnavailableException exception)
-        {
-            throw CreateLoggedFault(
-                AvatarStorageUnavailableMessageFormat,
-                exception,
-                GameServiceFaultCode.AvatarStorageUnavailable);
-        }
-
+        TResult result = TranslateFailures(RunOperation, operation, invalidInputFaultCode);
         return result;
-    }
-
-    public FaultException<GameServiceFault> TranslateInvalidInput(
-        ArgumentException exception,
-        GameServiceFaultCode invalidInputFaultCode)
-    {
-        ArgumentGuard.ThrowIfNull(exception, nameof(exception), _logger);
-
-        _logger.Warn(CreateLogMessage(InvalidInputMessageFormat), exception);
-        FaultException<GameServiceFault> fault = GameFaultFactory.Create(invalidInputFaultCode);
-
-        return fault;
     }
 
     public FaultException<GameServiceFault> TranslateDatabaseUnavailable(DatabaseUnavailableException exception)
     {
         ArgumentGuard.ThrowIfNull(exception, nameof(exception), _logger);
 
-        string logMessage = string.Format(
-            CultureInfo.InvariantCulture,
+        string logMessage = CreateLogMessage(
             SelectDatabaseMessageFormat(exception.FailureKind),
-            FindOperationName(),
             exception.SqlErrorNumber);
-        _logger.Error(logMessage, exception);
-        FaultException<GameServiceFault> fault = GameFaultFactory.Create(GameServiceFaultCode.DatabaseUnavailable);
+        FaultException<GameServiceFault> fault = CreateLoggedFault(
+            logMessage,
+            exception,
+            GameServiceFaultCode.DatabaseUnavailable);
 
         return fault;
     }
 
-    private static FaultException<GameServiceFault> TranslateEmailUnavailable(EmailUnavailableException exception)
+    private static TResult RunOperation<TResult>(Func<TResult> operation)
     {
-        ArgumentGuard.ThrowIfNull(exception, nameof(exception), _logger);
-
-        string logMessage = string.Format(
-            CultureInfo.InvariantCulture,
-            EmailUnavailableMessageFormat,
-            FindOperationName(),
-            exception.FailureReason);
-        _logger.Error(logMessage, exception);
-        FaultException<GameServiceFault> fault = GameFaultFactory.Create(GameServiceFaultCode.EmailUnavailable);
-
-        return fault;
+        TResult result = operation();
+        return result;
     }
 
     private static string SelectDatabaseMessageFormat(DatabaseFailureKind failureKind)
@@ -158,25 +115,67 @@ public sealed class ServiceFaultTranslator
     }
 
     private static FaultException<GameServiceFault> CreateLoggedFault(
-        string messageFormat,
+        string logMessage,
         Exception exception,
         GameServiceFaultCode faultCode)
     {
-        _logger.Error(CreateLogMessage(messageFormat), exception);
+        _logger.Error(logMessage, exception);
         FaultException<GameServiceFault> fault = GameFaultFactory.Create(faultCode);
 
         return fault;
     }
 
-    private static string CreateLogMessage(string messageFormat)
+    private static string CreateLogMessage(string messageFormat, params object[] failureDetails)
     {
-        string message = string.Format(CultureInfo.InvariantCulture, messageFormat, FindOperationName());
-        return message;
+        object[] messageArguments = failureDetails.Prepend(FindOperationName()).ToArray();
+        string logMessage = string.Format(CultureInfo.InvariantCulture, messageFormat, messageArguments);
+        return logMessage;
     }
 
     private static string FindOperationName()
     {
         string operationName = OperationContext.Current?.IncomingMessageHeaders.Action ?? string.Empty;
         return operationName;
+    }
+
+    private TResult TranslateFailures<TRequest, TResult>(
+        Func<TRequest, TResult> operation,
+        TRequest request,
+        GameServiceFaultCode invalidInputFaultCode)
+    {
+        TResult result;
+
+        try
+        {
+            result = operation(request);
+        }
+        catch (ArgumentException)
+        {
+            throw GameFaultFactory.Create(invalidInputFaultCode);
+        }
+        catch (DatabaseUnavailableException exception)
+        {
+            throw TranslateDatabaseUnavailable(exception);
+        }
+        catch (EmailUnavailableException exception)
+        {
+            throw CreateLoggedFault(
+                CreateLogMessage(EmailUnavailableMessageFormat, exception.FailureReason),
+                exception,
+                GameServiceFaultCode.EmailUnavailable);
+        }
+        catch (DataIntegrityException exception)
+        {
+            throw CreateLoggedFault(CreateLogMessage(DataIntegrityMessageFormat), exception, invalidInputFaultCode);
+        }
+        catch (AvatarStorageUnavailableException exception)
+        {
+            throw CreateLoggedFault(
+                CreateLogMessage(AvatarStorageUnavailableMessageFormat),
+                exception,
+                GameServiceFaultCode.AvatarStorageUnavailable);
+        }
+
+        return result;
     }
 }

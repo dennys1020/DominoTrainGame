@@ -1,5 +1,6 @@
 using System;
 using System.Configuration;
+using DominoTrainGame.Shared.Common;
 
 namespace DominoTrainGame.Server.Persistence.Data;
 
@@ -29,7 +30,7 @@ internal static class DatabaseContextFactory
     private static string ResolveConnectionName()
     {
         ConnectionStringSettings selection = ConfigurationManager.ConnectionStrings[ActiveProfileKey];
-        string profileName = selection?.ConnectionString?.Trim() ?? string.Empty;
+        string profileName = InputText.Normalize(selection?.ConnectionString);
 
         if (string.IsNullOrWhiteSpace(profileName))
         {
@@ -44,13 +45,12 @@ internal static class DatabaseContextFactory
 
     private static bool IsEntityProfile(ConnectionStringSettings profile)
     {
-        string connectionString = profile?.ConnectionString ?? string.Empty;
-        string providerName = profile?.ProviderName ?? string.Empty;
-        bool hasConnectionString = !string.IsNullOrWhiteSpace(connectionString);
-        bool isEntityProfile = hasConnectionString && string.Equals(
-            providerName,
+        bool hasConnectionString = !string.IsNullOrWhiteSpace(profile?.ConnectionString);
+        bool isEntityClient = string.Equals(
+            profile?.ProviderName,
             EntityClientProviderName,
             StringComparison.OrdinalIgnoreCase);
+        bool isEntityProfile = hasConnectionString && isEntityClient;
         return isEntityProfile;
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Security.Cryptography;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
@@ -18,9 +19,10 @@ public sealed class SessionTokenRegistry
 
     private readonly IClock _clock;
     private readonly IPresenceTracker _connectedPlayers;
-    private readonly Dictionary<string, IssuedSession> _sessionsByToken;
-    private readonly Dictionary<int, string> _tokensByPlayerId;
-    private readonly object _sessionsLock;
+    private readonly Dictionary<string, IssuedSession> _sessionsByToken =
+        new Dictionary<string, IssuedSession>(StringComparer.Ordinal);
+    private readonly Dictionary<int, string> _tokensByPlayerId = new Dictionary<int, string>();
+    private readonly object _sessionsLock = new object();
 
     static SessionTokenRegistry()
     {
@@ -31,9 +33,6 @@ public sealed class SessionTokenRegistry
     {
         _clock = ArgumentGuard.NotNull(clock, nameof(clock), _logger);
         _connectedPlayers = ArgumentGuard.NotNull(connectedPlayers, nameof(connectedPlayers), _logger);
-        _sessionsByToken = new Dictionary<string, IssuedSession>(StringComparer.Ordinal);
-        _tokensByPlayerId = new Dictionary<int, string>();
-        _sessionsLock = new object();
     }
 
     public string Issue(PlayerIdentity player)
@@ -116,15 +115,10 @@ public sealed class SessionTokenRegistry
         return token;
     }
 
-    private DateTime CalculateExpiration()
-    {
-        DateTime expiresAtUtc = _clock.UtcNow.AddMinutes(TokenLifetimeMinutes);
-        return expiresAtUtc;
-    }
-
     private void StoreRenewedSession(string token, PlayerIdentity player)
     {
-        _sessionsByToken[token] = new IssuedSession(player, CalculateExpiration());
+        DateTime expiresAtUtc = _clock.UtcNow.AddMinutes(TokenLifetimeMinutes);
+        _sessionsByToken[token] = new IssuedSession(player, expiresAtUtc);
     }
 
     private bool IsActive(string token)
@@ -142,15 +136,10 @@ public sealed class SessionTokenRegistry
 
     private void ForgetAbandonedSessions()
     {
-        List<int> abandonedPlayerIds = new List<int>();
-
-        foreach (KeyValuePair<int, string> playerToken in _tokensByPlayerId)
-        {
-            if (IsAbandoned(playerToken.Key, playerToken.Value))
-            {
-                abandonedPlayerIds.Add(playerToken.Key);
-            }
-        }
+        List<int> abandonedPlayerIds = _tokensByPlayerId
+            .Where(playerToken => IsAbandoned(playerToken.Key, playerToken.Value))
+            .Select(playerToken => playerToken.Key)
+            .ToList();
 
         foreach (int abandonedPlayerId in abandonedPlayerIds)
         {

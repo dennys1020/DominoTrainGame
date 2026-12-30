@@ -5,6 +5,7 @@ using System.Net;
 using System.Net.Mail;
 using System.Net.Sockets;
 using System.Resources;
+using log4net;
 using DominoTrainGame.Server.Application.Errors;
 using DominoTrainGame.Server.Application.Ports;
 using DominoTrainGame.Shared.Common;
@@ -23,23 +24,19 @@ public sealed class SmtpEmailSender : IEmailSender
 
     private static readonly ResourceManager _emailTemplates;
     private static readonly CultureInfo _englishCulture;
+    private static readonly ILog _logger;
 
     static SmtpEmailSender()
     {
         _emailTemplates = new ResourceManager(TemplatesBaseName, typeof(SmtpEmailSender).Assembly);
         _englishCulture = CultureInfo.GetCultureInfo(GameLanguage.EnglishCode);
+        _logger = LogManager.GetLogger(typeof(SmtpEmailSender));
     }
 
     public void SendVerificationCode(string recipientEmail, string verificationCode, string language)
     {
-        ArgumentGuard.ThrowIfInvalid(
-            string.IsNullOrWhiteSpace(recipientEmail),
-            nameof(recipientEmail),
-            "The recipient email cannot be empty.");
-        ArgumentGuard.ThrowIfInvalid(
-            string.IsNullOrWhiteSpace(verificationCode),
-            nameof(verificationCode),
-            "The verification code cannot be empty.");
+        ArgumentGuard.ThrowIfEmpty(recipientEmail, nameof(recipientEmail), _logger);
+        ArgumentGuard.ThrowIfEmpty(verificationCode, nameof(verificationCode), _logger);
 
         CultureInfo emailCulture = ResolveCulture(language);
 
@@ -115,7 +112,7 @@ public sealed class SmtpEmailSender : IEmailSender
 
     private static string DescribeNetworkFailure(Exception innerException)
     {
-        string networkFailure = NoNetworkDetail;
+        string networkFailure = innerException?.GetType().Name ?? NoNetworkDetail;
 
         if (innerException is WebException webException)
         {
@@ -124,10 +121,6 @@ public sealed class SmtpEmailSender : IEmailSender
         else if (innerException is SocketException socketException)
         {
             networkFailure = socketException.SocketErrorCode.ToString();
-        }
-        else if (innerException != null)
-        {
-            networkFailure = innerException.GetType().Name;
         }
 
         return networkFailure;

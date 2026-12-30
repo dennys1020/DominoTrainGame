@@ -9,8 +9,10 @@ public sealed class RoundEndedMessage
 {
     [DataMember]
     public int EnginePips { get; set; }
+
     [DataMember]
     public RoundEndReasonCode EndReason { get; set; }
+
     [DataMember]
     public List<PlayerScoreData> RoundScores { get; set; }
 }

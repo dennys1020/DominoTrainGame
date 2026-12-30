@@ -59,13 +59,13 @@ public sealed class PlayerSessionManager<TCallback>
     public void ConnectRegisteredPlayer(string sessionToken)
     {
         PlayerIdentity player = ResolveToken(sessionToken);
-        RejectGuest(player);
+        TokenCallerResolver.RejectGuest(player);
         ConnectPlayer(player, sessionToken);
     }
 
     public PlayerIdentity EndSession()
     {
-        PlayerIdentity player = _sessions.FindPlayer(OperationContext.Current.SessionId);
+        PlayerIdentity player = FindChannelPlayer();
 
         if (player.IsEmpty)
         {
@@ -87,34 +87,22 @@ public sealed class PlayerSessionManager<TCallback>
 
     public PlayerIdentity ResolveCaller()
     {
-        string sessionId = OperationContext.Current.SessionId;
-        PlayerIdentity player = _sessions.FindPlayer(sessionId);
-
-        if (player.IsEmpty)
-        {
-            throw GameFaultFactory.Create(GameServiceFaultCode.SessionNotFound);
-        }
-
+        PlayerIdentity player = FindChannelPlayer();
+        GameFaultFactory.ThrowIfRejected(!player.IsEmpty, GameServiceFaultCode.SessionNotFound);
         return player;
     }
 
     public PlayerIdentity ResolveRegisteredCaller()
     {
         PlayerIdentity player = ResolveCaller();
-        RejectGuest(player);
+        TokenCallerResolver.RejectGuest(player);
         return player;
     }
 
-    private static void RejectGuest(PlayerIdentity player)
+    private PlayerIdentity FindChannelPlayer()
     {
-        if (player.IsGuest)
-        {
-            _logger.WarnFormat(
-                "An account-only operation was rejected because the player is a guest. Channel: {0}. PlayerId: {1}.",
-                _channelName,
-                player.PlayerId);
-            throw GameFaultFactory.Create(GameServiceFaultCode.GuestNotAllowed);
-        }
+        PlayerIdentity player = _sessions.FindPlayer(OperationContext.Current.SessionId);
+        return player;
     }
 
     private PlayerIdentity ResolveToken(string sessionToken)
@@ -134,7 +122,7 @@ public sealed class PlayerSessionManager<TCallback>
 
     private void RejectBoundChannel()
     {
-        PlayerIdentity boundPlayer = _sessions.FindPlayer(OperationContext.Current.SessionId);
+        PlayerIdentity boundPlayer = FindChannelPlayer();
 
         if (!boundPlayer.IsEmpty)
         {
@@ -181,11 +169,9 @@ public sealed class PlayerSessionManager<TCallback>
             throw GameFaultFactory.Create(GameServiceFaultCode.AlreadyConnected);
         }
 
-        ICommunicationObject channel = context.Channel;
-
         ChannelDisconnectionWatcher disconnectionWatcher = new ChannelDisconnectionWatcher(this, session, sessionToken);
-        channel.Closed += disconnectionWatcher.OnChannelEnded;
-        channel.Faulted += disconnectionWatcher.OnChannelEnded;
+        context.Channel.Closed += disconnectionWatcher.HandleChannelEnded;
+        context.Channel.Faulted += disconnectionWatcher.HandleChannelEnded;
         _logger.InfoFormat("A player connected. Channel: {0}. PlayerId: {1}.", _channelName, player.PlayerId);
     }
 
@@ -230,7 +216,7 @@ public sealed class PlayerSessionManager<TCallback>
             _sessionToken = sessionToken;
         }
 
-        public void OnChannelEnded(object sender, EventArgs eventArgs)
+        public void HandleChannelEnded(object sender, EventArgs eventArgs)
         {
             _sessionManager.HandleDisconnection(_session, _sessionToken);
         }

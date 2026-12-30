@@ -8,8 +8,10 @@ public sealed class MatchResultData
 {
     [DataMember]
     public int PlayerId { get; set; }
+
     [DataMember]
     public int FinalRank { get; set; }
+
     [DataMember]
     public int TotalScore { get; set; }
 }

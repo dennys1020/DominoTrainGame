@@ -8,8 +8,10 @@ public sealed class MatchPlayerData
 {
     [DataMember]
     public int PlayerId { get; set; }
+
     [DataMember]
     public int Score { get; set; }
+
     [DataMember]
     public bool IsDisconnected { get; set; }
 }

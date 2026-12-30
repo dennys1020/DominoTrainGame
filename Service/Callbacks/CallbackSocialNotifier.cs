@@ -34,10 +34,9 @@ public sealed class CallbackSocialNotifier : ISocialNotifier
             Status = PlayerStatusCodeMapper.ToStatusCode(notice.Status)
         };
 
-        foreach (int recipientPlayerId in notice.RecipientPlayerIds)
-        {
-            _socialSessions.TrySend(recipientPlayerId, callback => callback.ReceiveFriendStatusChanged(message));
-        }
+        _socialSessions.Broadcast(
+            notice.RecipientPlayerIds,
+            callback => callback.ReceiveFriendStatusChanged(message));
     }
 
     public void NotifyFriendsChanged(int playerId)

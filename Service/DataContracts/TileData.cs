@@ -8,6 +8,7 @@ public sealed class TileData
 {
     [DataMember]
     public int RightPips { get; set; }
+
     [DataMember]
     public int LeftPips { get; set; }
 }

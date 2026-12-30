@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
 using DominoTrainGame.Server.Application.Ports;
@@ -44,7 +45,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
             Version = notice.Version
         };
 
-        Broadcast(notice.RecipientPlayerIds, callback => callback.ReceivePlayerJoined(message));
+        _lobbySessions.Broadcast(notice.RecipientPlayerIds, callback => callback.ReceivePlayerJoined(message));
     }
 
     public void NotifyPlayerLeft(PlayerLeftNotice notice)
@@ -58,7 +59,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
             HostPlayerId = notice.HostPlayerId
         };
 
-        Broadcast(notice.RecipientPlayerIds, callback => callback.ReceivePlayerLeft(message));
+        _lobbySessions.Broadcast(notice.RecipientPlayerIds, callback => callback.ReceivePlayerLeft(message));
     }
 
     public void NotifyPlayerReadyChanged(PlayerReadyChangedNotice notice)
@@ -72,7 +73,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
             IsReady = notice.Player.IsReady
         };
 
-        Broadcast(notice.RecipientPlayerIds, callback => callback.ReceivePlayerReadyChanged(message));
+        _lobbySessions.Broadcast(notice.RecipientPlayerIds, callback => callback.ReceivePlayerReadyChanged(message));
     }
 
     public void NotifyDominoSetChanged(DominoSetChangedNotice notice)
@@ -86,7 +87,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
             MaximumPlayers = notice.DominoSet.MaximumPlayerCount
         };
 
-        Broadcast(notice.RecipientPlayerIds, callback => callback.ReceiveDominoSetChanged(message));
+        _lobbySessions.Broadcast(notice.RecipientPlayerIds, callback => callback.ReceiveDominoSetChanged(message));
     }
 
     public void NotifyLobbyMessage(LobbyMessageNotice notice)
@@ -100,7 +101,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
             Text = notice.Text
         };
 
-        Broadcast(notice.RecipientPlayerIds, callback => callback.ReceiveLobbyMessage(message));
+        _lobbySessions.Broadcast(notice.RecipientPlayerIds, callback => callback.ReceiveLobbyMessage(message));
     }
 
     public void NotifyMatchStarting(MatchStartingNotice notice)
@@ -112,7 +113,7 @@ public sealed class CallbackGameNotifier : IGameNotifier
             Code = notice.Code
         };
 
-        Broadcast(notice.RecipientPlayerIds, callback => callback.ReceiveMatchStarting(message));
+        _lobbySessions.Broadcast(notice.RecipientPlayerIds, callback => callback.ReceiveMatchStarting(message));
     }
 
     public bool TryNotifyLobbyInvitation(LobbyInvitationNotice notice)
@@ -141,12 +142,11 @@ public sealed class CallbackGameNotifier : IGameNotifier
             CurrentPlayerId = notice.CurrentPlayerId,
             BoneyardCount = notice.BoneyardCount,
             EngineTile = ToTileData(notice.EngineTile),
-            Players = ToPlayerData(notice),
-            Trains = ToTrainData(notice.Trains)
+            Players = notice.ScoresByPlayerId.Select(playerScore => ToPlayerData(notice, playerScore)).ToList(),
+            Trains = notice.Trains.Select(ToTrainData).ToList()
         };
 
-        Broadcast(notice.RecipientPlayerIds,
-            callback => callback.ReceiveMatchUpdate(message));
+        _lobbySessions.Broadcast(notice.RecipientPlayerIds, callback => callback.ReceiveMatchUpdate(message));
     }
 
     public void NotifyHandUpdated(HandUpdatedNotice notice)
@@ -155,11 +155,10 @@ public sealed class CallbackGameNotifier : IGameNotifier
 
         HandMessage message = new HandMessage
         {
-            Tiles = ToTileData(notice.Tiles)
+            Tiles = notice.Tiles.Select(ToTileData).ToList()
         };
 
-        _lobbySessions.TrySend(notice.RecipientPlayerId,
-            callback => callback.ReceiveHand(message));
+        _lobbySessions.TrySend(notice.RecipientPlayerId, callback => callback.ReceiveHand(message));
     }
 
     public void NotifyRoundEnded(RoundEndedNotice notice)
@@ -170,10 +169,10 @@ public sealed class CallbackGameNotifier : IGameNotifier
         {
             EnginePips = notice.EnginePips,
             EndReason = ToRoundEndReasonCode(notice.EndReason),
-            RoundScores = ToPlayerScoreData(notice.RoundScoresByPlayerId)
+            RoundScores = notice.RoundScoresByPlayerId.Select(ToPlayerScoreData).ToList()
         };
 
-        Broadcast(notice.RecipientPlayerIds, callback => callback.ReceiveRoundEnded(message));
+        _lobbySessions.Broadcast(notice.RecipientPlayerIds, callback => callback.ReceiveRoundEnded(message));
     }
 
     public void NotifyMatchEnded(MatchEndedNotice notice)
@@ -183,11 +182,11 @@ public sealed class CallbackGameNotifier : IGameNotifier
         MatchEndedMessage message = new MatchEndedMessage
         {
             EndReason = ToMatchEndReasonCode(notice.EndReason),
-            Results = ToResultData(notice.PlayerResults),
+            Results = notice.PlayerResults.Select(ToResultData).ToList(),
             SaveCode = MatchResultSaveCodeMapper.ToSaveCode(notice.SaveStatus)
         };
 
-        Broadcast(notice.RecipientPlayerIds, callback => callback.ReceiveMatchEnded(message));
+        _lobbySessions.Broadcast(notice.RecipientPlayerIds, callback => callback.ReceiveMatchEnded(message));
     }
 
     private static RoundEndReasonCode ToRoundEndReasonCode(RoundEndReason endReason)
@@ -230,22 +229,15 @@ public sealed class CallbackGameNotifier : IGameNotifier
         return endReasonCode;
     }
 
-    private static List<PlayerScoreData> ToPlayerScoreData(IReadOnlyDictionary<int, int> scoresByPlayerId)
+    private static PlayerScoreData ToPlayerScoreData(KeyValuePair<int, int> playerScore)
     {
-        List<PlayerScoreData> scores = new List<PlayerScoreData>();
-
-        foreach (KeyValuePair<int, int> score in scoresByPlayerId)
+        PlayerScoreData scoreData = new PlayerScoreData
         {
-            PlayerScoreData scoreData = new PlayerScoreData
-            {
-                PlayerId = score.Key,
-                Score = score.Value
-            };
+            PlayerId = playerScore.Key,
+            Score = playerScore.Value
+        };
 
-            scores.Add(scoreData);
-        }
-
-        return scores;
+        return scoreData;
     }
 
     private static TileData ToTileData(Tile tile)
@@ -259,80 +251,39 @@ public sealed class CallbackGameNotifier : IGameNotifier
         return tileData;
     }
 
-    private static List<MatchResultData> ToResultData(IReadOnlyList<PlayerMatchResult> playerResults)
+    private static MatchResultData ToResultData(PlayerMatchResult playerResult)
     {
-        List<MatchResultData> results = new List<MatchResultData>();
-
-        foreach (PlayerMatchResult playerResult in playerResults)
+        MatchResultData resultData = new MatchResultData
         {
-            MatchResultData result = new MatchResultData
-            {
-                PlayerId = playerResult.PlayerId,
-                FinalRank = playerResult.FinalRank,
-                TotalScore = playerResult.TotalScore
-            };
+            PlayerId = playerResult.PlayerId,
+            FinalRank = playerResult.FinalRank,
+            TotalScore = playerResult.TotalScore
+        };
 
-            results.Add(result);
-        }
-
-        return results;
+        return resultData;
     }
 
-    private static List<MatchPlayerData> ToPlayerData(MatchUpdatedNotice notice)
+    private static MatchPlayerData ToPlayerData(MatchUpdatedNotice notice, KeyValuePair<int, int> playerScore)
     {
-        List<MatchPlayerData> players = new List<MatchPlayerData>();
-
-        foreach (KeyValuePair<int, int> playerScore in notice.ScoresByPlayerId)
+        MatchPlayerData playerData = new MatchPlayerData
         {
-            MatchPlayerData player = new MatchPlayerData
-            {
-                PlayerId = playerScore.Key,
-                Score = playerScore.Value,
-                IsDisconnected = notice.IsPlayerDisconnected(playerScore.Key)
-            };
+            PlayerId = playerScore.Key,
+            Score = playerScore.Value,
+            IsDisconnected = notice.IsPlayerDisconnected(playerScore.Key)
+        };
 
-            players.Add(player);
-        }
-
-        return players;
+        return playerData;
     }
 
-    private static List<TileData> ToTileData(IReadOnlyList<Tile> tiles)
+    private static TrainData ToTrainData(TrainRecord train)
     {
-        List<TileData> tileData = new List<TileData>();
-
-        foreach (Tile tile in tiles)
+        TrainData trainData = new TrainData
         {
-            tileData.Add(ToTileData(tile));
-        }
+            OwnerId = train.OwnerId,
+            IsOpen = train.IsOpen,
+            Tiles = train.Tiles.Select(ToTileData).ToList()
+        };
 
-        return tileData;
-    }
-
-    private static List<TrainData> ToTrainData(IReadOnlyList<TrainRecord> trains)
-    {
-        List<TrainData> convertedTrains = new List<TrainData>();
-
-        foreach (TrainRecord train in trains)
-        {
-            TrainData trainData = new TrainData
-            {
-                OwnerId = train.OwnerId,
-                IsOpen = train.IsOpen,
-                Tiles = ToTileData(train.Tiles)
-            };
-
-            convertedTrains.Add(trainData);
-        }
-
-        return convertedTrains;
-    }
-
-    private void Broadcast(IReadOnlyList<int> recipientPlayerIds, Action<IGameClientCallback> send)
-    {
-        foreach (int recipientPlayerId in recipientPlayerIds)
-        {
-            _lobbySessions.TrySend(recipientPlayerId, send);
-        }
+        return trainData;
     }
 }

@@ -19,9 +19,6 @@ public interface IMatchService
     /// Plays a tile from the hand of the player on a train.
     /// </summary>
     /// <param name="playTileRequest">The session token, the tile and the owner of the target train.</param>
-    /// <exception cref="System.ArgumentNullException">
-    /// Thrown when <paramref name="playTileRequest"/> is null.
-    /// </exception>
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <see cref="GameServiceFaultCode.InvalidInput"/> when the tile is missing,
     /// <see cref="GameServiceFaultCode.MatchNotFound"/> when the player is not in a match,
