@@ -9,16 +9,13 @@ using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Persistence.Storage;
 
-public sealed class FileSystemAvatarStorage : IAvatarStorage
+public sealed class FileSystemAvatarStorage : FileStorage, IAvatarStorage
 {
     private const string AvatarFileNamePattern = @"^[0-9a-f]+\.(png|jpg)$";
-    private const string GuidFileNameFormat = "N";
     private const int AvatarFileNameLength = 36;
 
     private static readonly ILog _logger;
     private static readonly Regex _avatarFileNameRegex;
-
-    private readonly string _avatarFolderPath;
 
     static FileSystemAvatarStorage()
     {
@@ -27,19 +24,18 @@ public sealed class FileSystemAvatarStorage : IAvatarStorage
     }
 
     public FileSystemAvatarStorage(string avatarFolderPath)
+        : base(avatarFolderPath)
     {
-        ArgumentGuard.ThrowIfEmpty(avatarFolderPath, nameof(avatarFolderPath), _logger);
-        _avatarFolderPath = Path.GetFullPath(
-            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, avatarFolderPath));
     }
 
     public string SaveAvatarImage(byte[] imageBytes, string fileExtension)
     {
         ArgumentGuard.ThrowIfNull(imageBytes, nameof(imageBytes), _logger);
-        string newFileName = Guid.NewGuid().ToString(GuidFileNameFormat) + fileExtension;
-        string avatarFilePath = BuildAvatarFilePath(newFileName);
+
+        string avatarFilePath = BuildAvatarFilePath(CreateUniqueFileName(fileExtension));
         string avatarFileName = RunFileOperation(
-            () => WriteAvatarFile(avatarFilePath, imageBytes),
+            filePath => WriteAvatarFile(filePath, imageBytes),
+            avatarFilePath,
             "The avatar image could not be saved.");
 
         return avatarFileName;
@@ -49,7 +45,8 @@ public sealed class FileSystemAvatarStorage : IAvatarStorage
     {
         string avatarFilePath = BuildAvatarFilePath(avatarFileName);
         byte[] avatarImage = RunFileOperation(
-            () => ReadAvatarFile(avatarFilePath),
+            ReadAvatarFile,
+            avatarFilePath,
             "The avatar image could not be loaded.");
 
         return avatarImage;
@@ -58,9 +55,7 @@ public sealed class FileSystemAvatarStorage : IAvatarStorage
     public void DeleteAvatarImage(string avatarFileName)
     {
         string avatarFilePath = BuildAvatarFilePath(avatarFileName);
-        bool wasDeleted = RunFileOperation(
-            () => RemoveAvatarFile(avatarFilePath),
-            "The avatar image could not be deleted.");
+        bool wasDeleted = RunFileOperation(DeleteFile, avatarFilePath, "The avatar image could not be deleted.");
 
         if (!wasDeleted)
         {
@@ -68,24 +63,11 @@ public sealed class FileSystemAvatarStorage : IAvatarStorage
         }
     }
 
-    private static TResult RunFileOperation<TResult>(Func<TResult> fileOperation, string failureMessage)
+    protected override Exception CreateUnavailableException(string failureMessage, Exception exception)
     {
-        TResult result;
-
-        try
-        {
-            result = fileOperation();
-        }
-        catch (IOException exception)
-        {
-            throw new AvatarStorageUnavailableException(failureMessage, exception);
-        }
-        catch (UnauthorizedAccessException exception)
-        {
-            throw new AvatarStorageUnavailableException(failureMessage, exception);
-        }
-
-        return result;
+        AvatarStorageUnavailableException unavailableException =
+            new AvatarStorageUnavailableException(failureMessage, exception);
+        return unavailableException;
     }
 
     private static byte[] ReadAvatarFile(string avatarFilePath)
@@ -96,21 +78,9 @@ public sealed class FileSystemAvatarStorage : IAvatarStorage
         return avatarImage;
     }
 
-    private static bool RemoveAvatarFile(string avatarFilePath)
-    {
-        bool fileExists = File.Exists(avatarFilePath);
-
-        if (fileExists)
-        {
-            File.Delete(avatarFilePath);
-        }
-
-        return fileExists;
-    }
-
     private string WriteAvatarFile(string avatarFilePath, byte[] imageBytes)
     {
-        Directory.CreateDirectory(_avatarFolderPath);
+        Directory.CreateDirectory(FolderPath);
         File.WriteAllBytes(avatarFilePath, imageBytes);
         string avatarFileName = Path.GetFileName(avatarFilePath);
 
@@ -131,7 +101,7 @@ public sealed class FileSystemAvatarStorage : IAvatarStorage
                 nameof(avatarFileName));
         }
 
-        string avatarFilePath = Path.Combine(_avatarFolderPath, fileName);
+        string avatarFilePath = Path.Combine(FolderPath, fileName);
         return avatarFilePath;
     }
 }

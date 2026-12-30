@@ -39,7 +39,7 @@ public sealed class SanctionRepository : ISanctionRepository
 
     public int CountSanctions(int playerId)
     {
-        int sanctionCount = _databaseExecutor.Execute(context => CountChatSanctions(context, playerId));
+        int sanctionCount = _databaseExecutor.Execute(CountChatSanctions, playerId);
         return sanctionCount;
     }
 
@@ -47,7 +47,7 @@ public sealed class SanctionRepository : ISanctionRepository
     {
         ArgumentGuard.ThrowIfNull(sanctionRecord, nameof(sanctionRecord), _logger);
 
-        _databaseExecutor.Execute(context => InsertBan(context, sanctionRecord));
+        _databaseExecutor.Execute(InsertBan, sanctionRecord);
     }
 
     private static List<Ban> FindActiveBans(DominoGameDBEntities context, int playerId, DateTime now)
@@ -67,7 +67,7 @@ public sealed class SanctionRepository : ISanctionRepository
         return sanctionCount;
     }
 
-    private static bool InsertBan(DominoGameDBEntities context, SanctionRecord sanctionRecord)
+    private static int InsertBan(DominoGameDBEntities context, SanctionRecord sanctionRecord)
     {
         string banType = ToBanType(sanctionRecord.Sanction.Type);
         Ban ban = new Ban
@@ -80,8 +80,8 @@ public sealed class SanctionRepository : ISanctionRepository
         };
 
         context.Bans.Add(ban);
-        bool wasSaved = ContextChanges.Save(context);
-        return wasSaved;
+        int savedRows = context.SaveChanges();
+        return savedRows;
     }
 
     private static string ToBanType(SanctionType sanctionType)
@@ -98,16 +98,9 @@ public sealed class SanctionRepository : ISanctionRepository
 
     private static PlayerSanction ToSanction(List<Ban> activeBans)
     {
-        DateTime expiresAt = DateTime.MinValue;
-        SanctionType sanctionType = SanctionType.ChatMute;
-
-        foreach (Ban activeBan in activeBans)
-        {
-            DateTime banExpiresAt = activeBan.ExpiresAt ?? DateTime.MaxValue;
-            expiresAt = banExpiresAt > expiresAt ? banExpiresAt : expiresAt;
-            sanctionType = activeBan.BanType == GameBanType ? SanctionType.GameBan : sanctionType;
-        }
-
+        bool hasGameBan = activeBans.Any(activeBan => activeBan.BanType == GameBanType);
+        SanctionType sanctionType = hasGameBan ? SanctionType.GameBan : SanctionType.ChatMute;
+        DateTime expiresAt = activeBans.Max(activeBan => activeBan.ExpiresAt ?? DateTime.MaxValue);
         PlayerSanction sanction = new PlayerSanction(sanctionType, expiresAt);
         return sanction;
     }

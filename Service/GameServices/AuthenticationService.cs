@@ -1,4 +1,3 @@
-using System;
 using System.ServiceModel;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
@@ -46,7 +45,6 @@ public sealed class AuthenticationService : IAuthenticationService
     {
         PlayerIdentity player = _faultTranslator.Execute(
             () => _login.LogIn(logInRequest?.Identifier, logInRequest?.Password));
-
         LoginResponse loginResponse = CreateLoginResponse(player);
         return loginResponse;
     }
@@ -92,33 +90,12 @@ public sealed class AuthenticationService : IAuthenticationService
             VerificationFaultCodeMapper.ToResendFaultCode);
     }
 
-    private static LoginResponse CreateRejectedLoginResponse()
-    {
-        LoginResponse loginResponse = new LoginResponse
-        {
-            IsAuthenticated = false,
-            SessionToken = string.Empty,
-            Username = string.Empty
-        };
-
-        return loginResponse;
-    }
-
     private LoginResponse CreateLoginResponse(PlayerIdentity player)
     {
-        LoginResponse loginResponse = player.IsEmpty
-            ? CreateRejectedLoginResponse()
-            : CreateAcceptedLoginResponse(player);
-
-        return loginResponse;
-    }
-
-    private LoginResponse CreateAcceptedLoginResponse(PlayerIdentity player)
-    {
-        string sessionToken = _lobbySessionManager.IssueToken(player);
+        string sessionToken = player.IsEmpty ? string.Empty : _lobbySessionManager.IssueToken(player);
         LoginResponse loginResponse = new LoginResponse
         {
-            IsAuthenticated = true,
+            IsAuthenticated = !player.IsEmpty,
             PlayerId = player.PlayerId,
             SessionToken = sessionToken,
             Username = player.Username

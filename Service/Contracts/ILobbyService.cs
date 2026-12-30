@@ -36,6 +36,7 @@ public interface ILobbyService
     /// <exception cref="FaultException{GameServiceFault}">
     /// Thrown with <see cref="GameServiceFaultCode.LobbyConflict"/> when the player is already in a lobby,
     /// <see cref="GameServiceFaultCode.PlayerBanned"/> when the player has an active game ban,
+    /// <see cref="GameServiceFaultCode.AccountNotFound"/> when the account of the player was deleted,
     /// <see cref="GameServiceFaultCode.SessionNotFound"/> when the channel has no connected player, or
     /// <see cref="GameServiceFaultCode.DatabaseUnavailable"/> when the database cannot be reached.
     /// </exception>
@@ -54,6 +55,7 @@ public interface ILobbyService
     /// <see cref="GameServiceFaultCode.LobbyFull"/> when the lobby has no free seats,
     /// <see cref="GameServiceFaultCode.LobbyConflict"/> when the player is already in a lobby,
     /// <see cref="GameServiceFaultCode.PlayerBanned"/> when the player has an active game ban,
+    /// <see cref="GameServiceFaultCode.AccountNotFound"/> when the account of the player was deleted,
     /// <see cref="GameServiceFaultCode.SessionNotFound"/> when the channel has no connected player, or
     /// <see cref="GameServiceFaultCode.DatabaseUnavailable"/> when the database cannot be reached.
     /// </exception>
@@ -122,8 +124,10 @@ public interface ILobbyService
     /// Thrown with <see cref="GameServiceFaultCode.LobbyNotFound"/> when the player is not in a lobby,
     /// <see cref="GameServiceFaultCode.NotLobbyHost"/> when the player is not the host,
     /// <see cref="GameServiceFaultCode.PlayersNotReady"/> when there are not enough players or a player is not ready,
-    /// <see cref="GameServiceFaultCode.MatchAlreadyStarted"/> when the match of the lobby already started, or
-    /// <see cref="GameServiceFaultCode.SessionNotFound"/> when the channel has no connected player.
+    /// <see cref="GameServiceFaultCode.MatchAlreadyStarted"/> when the match of the lobby already started,
+    /// <see cref="GameServiceFaultCode.AccountNotFound"/> when the account of the player was deleted,
+    /// <see cref="GameServiceFaultCode.SessionNotFound"/> when the channel has no connected player, or
+    /// <see cref="GameServiceFaultCode.DatabaseUnavailable"/> when the database cannot be reached.
     /// </exception>
     [OperationContract(IsInitiating = false)]
     [FaultContract(typeof(GameServiceFault))]
@@ -185,5 +189,6 @@ public interface ILobbyService
     /// the match and told the other players.
     /// </remarks>
     [OperationContract(IsInitiating = false)]
+    [FaultContract(typeof(GameServiceFault))]
     void LogOut();
 }

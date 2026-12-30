@@ -37,7 +37,7 @@ public interface IGameClientCallback
     /// <summary>
     /// Receives the domino set that the host selected.
     /// </summary>
-    /// <param name="message">The highest double of the set and the roster version.</param>
+    /// <param name="message">The highest double of the set, the maximum of players and the roster version.</param>
     [OperationContract(IsOneWay = true)]
     void ReceiveDominoSetChanged(DominoSetChangedMessage message);
 

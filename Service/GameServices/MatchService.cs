@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.ServiceModel;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
@@ -19,7 +20,7 @@ public sealed class MatchService : IMatchService
 
     private readonly IMatch _match;
     private readonly ILeaderboard _leaderboard;
-    private readonly SessionTokenRegistry _sessionToken;
+    private readonly SessionTokenRegistry _sessionTokens;
     private readonly ServiceFaultTranslator _faultTranslator;
 
     static MatchService()
@@ -35,15 +36,13 @@ public sealed class MatchService : IMatchService
     {
         _match = ArgumentGuard.NotNull(match, nameof(match), _logger);
         _leaderboard = ArgumentGuard.NotNull(leaderboard, nameof(leaderboard), _logger);
-        _sessionToken = ArgumentGuard.NotNull(sessionTokenRegistry, nameof(sessionTokenRegistry), _logger);
+        _sessionTokens = ArgumentGuard.NotNull(sessionTokenRegistry, nameof(sessionTokenRegistry), _logger);
         _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator), _logger);
     }
 
     public void PlayTile(PlayTileRequest playTileRequest)
     {
-        ArgumentGuard.ThrowIfNull(playTileRequest, nameof(playTileRequest), _logger);
-
-        PlayerIdentity caller = ResolveCaller(playTileRequest.SessionToken);
+        PlayerIdentity caller = ResolveCaller(playTileRequest?.SessionToken);
         PlayTileStatus playTileStatus = _faultTranslator.Execute(
             () => _match.PlayTile(caller.PlayerId, ToTile(playTileRequest.Tile), playTileRequest.TrainOwnerId));
 
@@ -78,7 +77,7 @@ public sealed class MatchService : IMatchService
     {
         ResolveCaller(leaderboardRequest?.SessionToken);
         IReadOnlyList<LeaderboardEntry> leaderboard = _faultTranslator.Execute(_leaderboard.GetLeaderboard);
-        List<LeaderboardEntryData> leaderboardData = ToLeaderboardData(leaderboard);
+        List<LeaderboardEntryData> leaderboardData = leaderboard.Select(ToLeaderboardEntryData).ToList();
 
         return leaderboardData;
     }
@@ -92,22 +91,17 @@ public sealed class MatchService : IMatchService
         return tile;
     }
 
-    private static List<LeaderboardEntryData> ToLeaderboardData(IReadOnlyList<LeaderboardEntry> leaderboard)
+    private static LeaderboardEntryData ToLeaderboardEntryData(LeaderboardEntry leaderboardEntry)
     {
-        List<LeaderboardEntryData> leaderboardData = new List<LeaderboardEntryData>();
-
-        foreach (LeaderboardEntry leaderboardEntry in leaderboard)
+        LeaderboardEntryData entryData = new LeaderboardEntryData
         {
-            leaderboardData.Add(new LeaderboardEntryData
-            {
-                Rank = leaderboardEntry.Rank,
-                Username = leaderboardEntry.Statistics.Username,
-                Wins = leaderboardEntry.Statistics.Wins,
-                GamesPlayed = leaderboardEntry.Statistics.GamesPlayed
-            });
-        }
+            Rank = leaderboardEntry.Rank,
+            Username = leaderboardEntry.Statistics.Username,
+            Wins = leaderboardEntry.Statistics.Wins,
+            GamesPlayed = leaderboardEntry.Statistics.GamesPlayed
+        };
 
-        return leaderboardData;
+        return entryData;
     }
 
     private static GameServiceFaultCode MapPlayTileFaultCode(PlayTileStatus playTileStatus)
@@ -193,7 +187,7 @@ public sealed class MatchService : IMatchService
 
     private PlayerIdentity ResolveCaller(string sessionToken)
     {
-        PlayerIdentity caller = TokenCallerResolver.ResolveSignedInCaller(_sessionToken, sessionToken);
+        PlayerIdentity caller = TokenCallerResolver.ResolveSignedInCaller(_sessionTokens, sessionToken);
         return caller;
     }
 }

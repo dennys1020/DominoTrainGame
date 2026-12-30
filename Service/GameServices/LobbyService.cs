@@ -1,5 +1,4 @@
-using System;
-using System.Collections.Generic;
+using System.Linq;
 using System.ServiceModel;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
@@ -144,16 +143,8 @@ public sealed class LobbyService : ILobbyService
     public void Reconnect(ReconnectRequest reconnectRequest)
     {
         PlayerIdentity caller = _lobbySessionManager.ResolveCaller();
-        bool wasReconnected;
-
-        try
-        {
-            wasReconnected = _reconnection.Reconnect(caller.PlayerId, reconnectRequest?.MatchCode);
-        }
-        catch (ArgumentException exception)
-        {
-            throw _faultTranslator.TranslateInvalidInput(exception, GameServiceFaultCode.InvalidInput);
-        }
+        bool wasReconnected = _faultTranslator.Execute(
+            () => _reconnection.Reconnect(caller.PlayerId, reconnectRequest?.MatchCode));
 
         GameFaultFactory.ThrowIfRejected(wasReconnected, GameServiceFaultCode.MatchNotFound);
     }
@@ -211,31 +202,29 @@ public sealed class LobbyService : ILobbyService
 
     private static LobbyResponse ToLobbyResponse(LobbyState lobby)
     {
-        List<LobbyPlayer> players = new List<LobbyPlayer>();
-
-        foreach (LobbyPlayerState player in lobby.Roster.Players)
-        {
-            LobbyPlayer lobbyPlayer = new LobbyPlayer
-            {
-                PlayerId = player.PlayerId,
-                Username = player.Username,
-                IsReady = player.IsReady
-            };
-
-            players.Add(lobbyPlayer);
-        }
-
         LobbyResponse lobbyResponse = new LobbyResponse
         {
             Code = lobby.Code,
             MaximumPlayers = lobby.MaximumPlayers,
             Version = lobby.Roster.Version,
             HostPlayerId = lobby.Roster.HostPlayerId,
-            Players = players,
+            Players = lobby.Roster.Players.Select(ToLobbyPlayer).ToList(),
             HighestDouble = lobby.DominoSet.HighestDouble
         };
 
         return lobbyResponse;
+    }
+
+    private static LobbyPlayer ToLobbyPlayer(LobbyPlayerState player)
+    {
+        LobbyPlayer lobbyPlayer = new LobbyPlayer
+        {
+            PlayerId = player.PlayerId,
+            Username = player.Username,
+            IsReady = player.IsReady
+        };
+
+        return lobbyPlayer;
     }
 
     private static GameServiceFaultCode MapCreateFaultCode(CreateLobbyStatus createLobbyStatus)

@@ -52,14 +52,13 @@ public static class SqlErrorMapper
     {
         Exception currentException = exception;
 
-        while (!IsSqlExceptionOrChainEnd(currentException))
+        while (currentException != null && !(currentException is SqlException))
         {
             currentException = currentException.InnerException;
         }
 
-        int errorNumber = currentException is SqlException sqlException
-            ? sqlException.Number
-            : DatabaseUnavailableException.NoSqlErrorNumber;
+        SqlException sqlException = currentException as SqlException;
+        int errorNumber = sqlException?.Number ?? DatabaseUnavailableException.NoSqlErrorNumber;
         return errorNumber;
     }
 
@@ -75,13 +74,5 @@ public static class SqlErrorMapper
     {
         bool isRetryableFailure = _retryableErrorNumbers.Contains(FindSqlErrorNumber(exception));
         return isRetryableFailure;
-    }
-
-    private static bool IsSqlExceptionOrChainEnd(Exception exception)
-    {
-        bool isChainEnd = exception == null;
-        bool isSqlException = exception is SqlException;
-        bool isSqlExceptionOrChainEnd = isChainEnd || isSqlException;
-        return isSqlExceptionOrChainEnd;
     }
 }

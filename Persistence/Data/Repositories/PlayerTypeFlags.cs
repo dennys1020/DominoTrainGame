@@ -9,10 +9,7 @@ internal static class PlayerTypeFlags
 
     public static IQueryable<Player> OnlyActive(IQueryable<Player> players)
     {
-        IQueryable<Player> activePlayers =
-            from player in players
-            where !player.IsDeleted
-            select player;
+        IQueryable<Player> activePlayers = players.Where(player => !player.IsDeleted);
         return activePlayers;
     }
 

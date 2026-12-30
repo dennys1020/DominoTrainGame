@@ -34,19 +34,15 @@ public sealed class ProfileService : IProfileService
         ServiceFaultTranslator faultTranslator)
     {
         _profile = ArgumentGuard.NotNull(profile, nameof(profile), _logger);
-        _accountDeletion = ArgumentGuard.NotNull(
-            accountDeletion,
-            nameof(accountDeletion),
-            _logger);
+        _accountDeletion = ArgumentGuard.NotNull(accountDeletion, nameof(accountDeletion), _logger);
         _sessionTokens = ArgumentGuard.NotNull(sessionTokenRegistry, nameof(sessionTokenRegistry), _logger);
         _faultTranslator = ArgumentGuard.NotNull(faultTranslator, nameof(faultTranslator), _logger);
     }
 
     public ProfileResponse GetProfile(ProfileRequest profileRequest)
     {
-        string username = profileRequest?.Username;
-        TokenCallerResolver.ResolveRegisteredCaller(_sessionTokens, profileRequest?.SessionToken);
-        ProfileResponse profileResponse = FindProfileResponseByUsername(username);
+        ResolveCaller(profileRequest?.SessionToken);
+        ProfileResponse profileResponse = FindProfileResponseByUsername(profileRequest?.Username);
 
         return profileResponse;
     }
@@ -54,9 +50,7 @@ public sealed class ProfileService : IProfileService
     public void UpdateBiography(BiographyUpdateRequest updateBiographyRequest)
     {
         string biography = updateBiographyRequest?.Biography;
-        PlayerIdentity caller = TokenCallerResolver.ResolveRegisteredCaller(
-            _sessionTokens,
-            updateBiographyRequest?.SessionToken);
+        PlayerIdentity caller = ResolveCaller(updateBiographyRequest?.SessionToken);
         bool isUpdated = _faultTranslator.Execute(
             () => _profile.UpdateProfileBiography(caller.PlayerId, biography));
 
@@ -66,9 +60,7 @@ public sealed class ProfileService : IProfileService
     public void ChangeUsername(UsernameChangeRequest changeUsernameRequest)
     {
         string newUsername = InputText.Normalize(changeUsernameRequest?.NewUsername);
-        PlayerIdentity caller = TokenCallerResolver.ResolveRegisteredCaller(
-            _sessionTokens,
-            changeUsernameRequest?.SessionToken);
+        PlayerIdentity caller = ResolveCaller(changeUsernameRequest?.SessionToken);
         ChangeUsernameStatus changeUsernameStatus = _faultTranslator.Execute(
             () => _profile.ChangeProfileUsername(caller.PlayerId, newUsername));
 
@@ -81,9 +73,7 @@ public sealed class ProfileService : IProfileService
 
     public void UpdateSocialLinks(SocialLinksUpdateRequest socialLinksRequest)
     {
-        PlayerIdentity caller = TokenCallerResolver.ResolveRegisteredCaller(
-            _sessionTokens,
-            socialLinksRequest?.SessionToken);
+        PlayerIdentity caller = ResolveCaller(socialLinksRequest?.SessionToken);
         SocialLinks socialLinks = new SocialLinks(
             socialLinksRequest?.InstagramUsername,
             socialLinksRequest?.TwitterUsername);
@@ -96,9 +86,7 @@ public sealed class ProfileService : IProfileService
     public void UpdateAvatar(AvatarUpdateRequest updateAvatarRequest)
     {
         byte[] imageBytes = updateAvatarRequest?.ImageBytes;
-        PlayerIdentity caller = TokenCallerResolver.ResolveRegisteredCaller(
-            _sessionTokens,
-            updateAvatarRequest?.SessionToken);
+        PlayerIdentity caller = ResolveCaller(updateAvatarRequest?.SessionToken);
         bool isUpdated = _faultTranslator.Execute(
             () => _profile.UpdateProfileAvatar(caller.PlayerId, imageBytes));
 
@@ -108,9 +96,7 @@ public sealed class ProfileService : IProfileService
     public bool DeleteAccount(AccountDeletionRequest deleteAccountRequest)
     {
         string password = deleteAccountRequest?.Password;
-        PlayerIdentity caller = TokenCallerResolver.ResolveRegisteredCaller(
-            _sessionTokens,
-            deleteAccountRequest?.SessionToken);
+        PlayerIdentity caller = ResolveCaller(deleteAccountRequest?.SessionToken);
         bool isDeleted = _faultTranslator.Execute(() => _accountDeletion.DeleteAccount(caller, password));
 
         if (isDeleted)
@@ -119,6 +105,12 @@ public sealed class ProfileService : IProfileService
         }
 
         return isDeleted;
+    }
+
+    private PlayerIdentity ResolveCaller(string sessionToken)
+    {
+        PlayerIdentity caller = TokenCallerResolver.ResolveRegisteredCaller(_sessionTokens, sessionToken);
+        return caller;
     }
 
     private ProfileResponse FindProfileResponseByUsername(string username)

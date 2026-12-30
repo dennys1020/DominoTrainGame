@@ -8,6 +8,7 @@ public sealed class PlayerScoreData
 {
     [DataMember]
     public int PlayerId { get; set; }
+
     [DataMember]
     public int Score { get; set; }
 }

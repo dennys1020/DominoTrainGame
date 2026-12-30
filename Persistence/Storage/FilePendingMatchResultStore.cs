@@ -11,13 +11,12 @@ using DominoTrainGame.Shared.Guards;
 
 namespace DominoTrainGame.Server.Persistence.Storage;
 
-public sealed class FilePendingMatchResultStore : IPendingMatchResultStore
+public sealed class FilePendingMatchResultStore : FileStorage, IPendingMatchResultStore
 {
     private const string PendingFileExtension = ".xml";
-    private const string PendingFileSearchPattern = "*.xml";
+    private const string PendingFileSearchPattern = "*" + PendingFileExtension;
     private const string TemporaryFileExtension = ".tmp";
     private const string InvalidFileExtension = ".invalid";
-    private const string GuidFileNameFormat = "N";
     private const string MatchElementName = "PendingMatchResult";
     private const string PlayerElementName = "Player";
     private const string LobbyCodeAttributeName = "LobbyCode";
@@ -27,19 +26,14 @@ public sealed class FilePendingMatchResultStore : IPendingMatchResultStore
 
     private static readonly ILog _logger;
 
-    private readonly string _pendingFolderPath;
-    private readonly object _filesLock = new object();
-
     static FilePendingMatchResultStore()
     {
         _logger = LogManager.GetLogger(typeof(FilePendingMatchResultStore));
     }
 
     public FilePendingMatchResultStore(string pendingFolderPath)
+        : base(pendingFolderPath)
     {
-        ArgumentGuard.ThrowIfEmpty(pendingFolderPath, nameof(pendingFolderPath), _logger);
-        _pendingFolderPath = Path.GetFullPath(
-            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, pendingFolderPath));
     }
 
     public void Add(FinishedMatchRecord finishedMatch)
@@ -47,26 +41,18 @@ public sealed class FilePendingMatchResultStore : IPendingMatchResultStore
         ArgumentGuard.ThrowIfNull(finishedMatch, nameof(finishedMatch), _logger);
 
         PendingResultFile pendingFile = new PendingResultFile(
-            BuildPendingFilePath(Guid.NewGuid().ToString(GuidFileNameFormat)),
+            Path.Combine(FolderPath, CreateUniqueFileName(PendingFileExtension)),
             ToDocument(finishedMatch));
 
-        lock (_filesLock)
-        {
-            RunFileOperation(WritePendingFile, pendingFile, "The pending match result could not be written.");
-        }
+        RunFileOperation(WritePendingFile, pendingFile, "The pending match result could not be written.");
     }
 
     public IReadOnlyList<PendingMatchResult> ReadAll()
     {
-        IReadOnlyList<PendingMatchResult> pendingResults;
-
-        lock (_filesLock)
-        {
-            pendingResults = RunFileOperation(
-                ReadPendingFiles,
-                _pendingFolderPath,
-                "The pending match results could not be read.");
-        }
+        IReadOnlyList<PendingMatchResult> pendingResults = RunFileOperation(
+            ReadPendingFiles,
+            FolderPath,
+            "The pending match results could not be read.");
 
         return pendingResults;
     }
@@ -75,36 +61,15 @@ public sealed class FilePendingMatchResultStore : IPendingMatchResultStore
     {
         ArgumentGuard.ThrowIfEmpty(pendingResultId, nameof(pendingResultId), _logger);
 
-        lock (_filesLock)
-        {
-            RunFileOperation(
-                DeletePendingFile,
-                BuildPendingFilePath(pendingResultId),
-                "The pending match result could not be removed.");
-        }
+        string pendingFilePath = Path.Combine(FolderPath, pendingResultId + PendingFileExtension);
+        RunFileOperation(DeleteFile, pendingFilePath, "The pending match result could not be removed.");
     }
 
-    private static TResult RunFileOperation<TInput, TResult>(
-        Func<TInput, TResult> fileOperation,
-        TInput input,
-        string failureMessage)
+    protected override Exception CreateUnavailableException(string failureMessage, Exception exception)
     {
-        TResult result;
-
-        try
-        {
-            result = fileOperation(input);
-        }
-        catch (IOException exception)
-        {
-            throw new PendingResultStorageUnavailableException(failureMessage, exception);
-        }
-        catch (UnauthorizedAccessException exception)
-        {
-            throw new PendingResultStorageUnavailableException(failureMessage, exception);
-        }
-
-        return result;
+        PendingResultStorageUnavailableException unavailableException =
+            new PendingResultStorageUnavailableException(failureMessage, exception);
+        return unavailableException;
     }
 
     private static XDocument ToDocument(FinishedMatchRecord finishedMatch)
@@ -134,18 +99,6 @@ public sealed class FilePendingMatchResultStore : IPendingMatchResultStore
         pendingFile.Document.Save(temporaryFilePath);
         File.Move(temporaryFilePath, pendingFile.FilePath);
         return true;
-    }
-
-    private static bool DeletePendingFile(string pendingFilePath)
-    {
-        bool fileExists = File.Exists(pendingFilePath);
-
-        if (fileExists)
-        {
-            File.Delete(pendingFilePath);
-        }
-
-        return fileExists;
     }
 
     private static List<PendingMatchResult> ReadPendingFiles(string pendingFolderPath)
@@ -235,12 +188,6 @@ public sealed class FilePendingMatchResultStore : IPendingMatchResultStore
     {
         int number = XmlConvert.ToInt32(ReadRequiredText(element, attributeName));
         return number;
-    }
-
-    private string BuildPendingFilePath(string pendingResultId)
-    {
-        string pendingFilePath = Path.Combine(_pendingFolderPath, pendingResultId + PendingFileExtension);
-        return pendingFilePath;
     }
 
     private sealed class PendingResultFile

@@ -12,6 +12,8 @@ namespace DominoTrainGame.Server.Persistence.Data.Repositories;
 
 public sealed class MatchResultRepository : IMatchResultRepository
 {
+    private const int NoSavedRows = 0;
+
     private static readonly ILog _logger;
 
     private readonly DatabaseExecutor _databaseExecutor;
@@ -96,7 +98,7 @@ public sealed class MatchResultRepository : IMatchResultRepository
             }
 
             context.Matches.Add(match);
-            wasSaved = ContextChanges.Save(context);
+            wasSaved = context.SaveChanges() > NoSavedRows;
             transaction.Complete();
         }
 
@@ -105,21 +107,9 @@ public sealed class MatchResultRepository : IMatchResultRepository
 
     private static Lobby FindOrCreateLobby(DominoGameDBEntities context, string lobbyCode)
     {
-        List<Lobby> savedLobbies = context.Lobbies
-            .Where(lobby => lobby.Token == lobbyCode)
-            .ToList();
-        Lobby matchLobby = savedLobbies.Any() ? savedLobbies.First() : CreateLobby(lobbyCode);
-
+        Lobby matchLobby = context.Lobbies.FirstOrDefault(lobby => lobby.Token == lobbyCode)
+            ?? new Lobby { Token = lobbyCode };
         return matchLobby;
-    }
-
-    private static Lobby CreateLobby(string lobbyCode)
-    {
-        Lobby lobby = new Lobby
-        {
-            Token = lobbyCode
-        };
-        return lobby;
     }
 
     private static MatchResult CreateMatchResult(PlayerMatchResult playerResult)

@@ -1,4 +1,3 @@
-using System;
 using System.ServiceModel;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Results;
@@ -33,11 +32,7 @@ public sealed class PasswordRecoveryService : IPasswordRecoveryService
 
     public void SendRecoveryCode(PasswordRecoveryCodeRequest recoveryCodeRequest)
     {
-        RecoveryAttempt<PasswordRecoveryCodeRequest, ResendVerificationCodeStatus> recoveryAttempt =
-            new RecoveryAttempt<PasswordRecoveryCodeRequest, ResendVerificationCodeStatus>(
-                recoveryCodeRequest,
-                RequestRecoveryCode);
-        ResendVerificationCodeStatus sendStatus = _faultTranslator.Execute(recoveryAttempt.Run);
+        ResendVerificationCodeStatus sendStatus = _faultTranslator.Execute(RequestRecoveryCode, recoveryCodeRequest);
 
         GameFaultFactory.ThrowIfRejected(
             sendStatus,
@@ -47,9 +42,7 @@ public sealed class PasswordRecoveryService : IPasswordRecoveryService
 
     public void ResetPassword(PasswordResetRequest resetPasswordRequest)
     {
-        RecoveryAttempt<PasswordResetRequest, VerifyEmailStatus> recoveryAttempt =
-            new RecoveryAttempt<PasswordResetRequest, VerifyEmailStatus>(resetPasswordRequest, RequestReset);
-        VerifyEmailStatus resetStatus = _faultTranslator.Execute(recoveryAttempt.Run);
+        VerifyEmailStatus resetStatus = _faultTranslator.Execute(RequestReset, resetPasswordRequest);
 
         GameFaultFactory.ThrowIfRejected(
             resetStatus,
@@ -72,23 +65,5 @@ public sealed class PasswordRecoveryService : IPasswordRecoveryService
             passwordResetRequest?.VerificationCode,
             passwordResetRequest?.NewPassword);
         return resetStatus;
-    }
-
-    private sealed class RecoveryAttempt<TRequest, TStatus>
-    {
-        private readonly TRequest _request;
-        private readonly Func<TRequest, TStatus> _operation;
-
-        public RecoveryAttempt(TRequest request, Func<TRequest, TStatus> operation)
-        {
-            _request = request;
-            _operation = operation;
-        }
-
-        public TStatus Run()
-        {
-            TStatus status = _operation(_request);
-            return status;
-        }
     }
 }
