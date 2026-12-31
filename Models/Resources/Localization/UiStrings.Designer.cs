@@ -2303,6 +2303,15 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a El nombre de usuario debe tener al menos 3 carácteres.
+        /// </summary>
+        public static string UsernameTooShortMessage {
+            get {
+                return ResourceManager.GetString("UsernameTooShortMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a El código venció. Pide uno nuevo con &quot;Reenviar código&quot;..
         /// </summary>
         public static string VerificationCodeExpiredMessage {

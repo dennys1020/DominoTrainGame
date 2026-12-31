@@ -8,6 +8,7 @@ public static class SignUpMessageKeys
 {
     public const string IncompleteCodeMessageKey = nameof(UiStrings.VerificationCodeIncompleteMessage);
 
+    private const string UsernameTooShortMessageKey = nameof(UiStrings.UsernameTooShortMessage);
     private const string UsernameTooLongMessageKey = nameof(UiStrings.UsernameTooLongMessage);
     private const string EmailTooLongMessageKey = nameof(UiStrings.EmailTooLongMessage);
     private const string EmailInvalidMessageKey = nameof(UiStrings.EmailInvalidMessage);
@@ -29,6 +30,9 @@ public static class SignUpMessageKeys
 
         switch (inputStatus)
         {
+            case SignUpInputStatus.UsernameTooShort:
+                messageKey = UsernameTooShortMessageKey;
+                break;
             case SignUpInputStatus.UsernameTooLong:
                 messageKey = UsernameTooLongMessageKey;
                 break;
