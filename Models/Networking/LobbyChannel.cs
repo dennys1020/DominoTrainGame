@@ -201,12 +201,12 @@ public sealed class LobbyChannel
 
         if (reconnectionPlan.CanReconnect)
         {
-            _logger.Warn("The lobby channel ended. Trying to reconnect with the session token.");
+            _logger.Warn("The connection with the server was lost. Trying to reconnect with the session token.");
             PostToCallerContext(StartReconnection, reconnectionPlan.LobbyCode);
         }
         else
         {
-            _logger.Warn("The lobby channel ended and there is no session token to reconnect.");
+            _logger.Warn("The connection with the server was lost and there is no session token to reconnect.");
             PostToCallerContext(ReportPostedConnectionState, ConnectionState.Lost);
         }
     }
