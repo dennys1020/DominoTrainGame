@@ -320,5 +320,4 @@ public sealed class RoomViewModel : ScreenViewModel, ISubscribingViewModel
             LobbyRejectionNotices.ShowRejection(WindowService, requestResult);
         }
     }
-
 }
