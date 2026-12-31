@@ -313,7 +313,7 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a El servidor no pudo consultar la base de datos, así que lo que hiciste podría no haberse guardado. Inténtalo de nuevo en unos minutos..
+        ///   Busca una cadena traducida similar a El servidor no puede consultar la información en este momento. Si estabas haciendo un cambio, podría no haberse guardado. Inténtalo de nuevo en unos minutos..
         /// </summary>
         public static string DatabaseErrorMessage {
             get {
@@ -1232,7 +1232,7 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Los resultados de esta partida todavía no se guardaron. Se guardarán cuando el servidor recupere la conexión con la base de datos..
+        ///   Busca una cadena traducida similar a Los resultados de esta partida todavía no se guardaron. Se guardarán cuando el servidor recupere la conexión..
         /// </summary>
         public static string MatchResultsPendingMessage {
             get {
