@@ -9,6 +9,7 @@ public static class GameRules
     public const int MaximumUsernameLength = 45;
     public const int MaximumEmailLength = 255;
     public const int MinimumPasswordLength = 12;
+    public const int MinimumUsernameLength = 3;
     public const int MaximumPasswordLength = 128;
     public const int MaximumMessageLength = 200;
     public const int VerificationCodeLength = 6;
@@ -22,6 +23,12 @@ public static class GameRules
     {
         bool isTooLong = GetLength(username) > MaximumUsernameLength;
         return isTooLong;
+    }
+
+    public static bool IsUsernameTooShort(string username)
+    {
+        bool isTooShort = GetLength(username) < MinimumUsernameLength;
+        return isTooShort;
     }
 
     public static bool IsEmailTooLong(string email)

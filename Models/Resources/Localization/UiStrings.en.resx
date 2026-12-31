@@ -910,4 +910,7 @@ on the train</value>
   <data name="DataLoadFailedMessage" xml:space="preserve">
     <value>Your data could not be shown. Try again later.</value>
   </data>
+  <data name="UsernameTooShortMessage" xml:space="preserve">
+    <value>The username must have at least 3 characters</value>
+  </data>
 </root>

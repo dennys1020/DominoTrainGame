@@ -11,7 +11,6 @@ namespace DominoTrainGame.Server.Application.UseCases.Validation;
 public static class ProfileInputValidator
 {
     public const int MaximumBiographyLength = 255;
-    public const int MinimumUsernameLength = 3;
     public const int MaximumInstagramUsernameLength = 30;
     public const int MaximumTwitterUsernameLength = 15;
 
@@ -46,7 +45,7 @@ public static class ProfileInputValidator
     public static string NormalizeNewUsername(string newUsername)
     {
         string normalizedUsername = InputText.Normalize(newUsername);
-        bool isLongEnough = normalizedUsername.Length >= MinimumUsernameLength;
+        bool isLongEnough = !GameRules.IsUsernameTooShort(normalizedUsername);
         bool isFormatValid = IsFormatValid(
             normalizedUsername,
             _lettersDigitsUnderscoreRegex,

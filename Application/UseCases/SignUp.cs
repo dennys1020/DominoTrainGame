@@ -41,7 +41,7 @@ public sealed class SignUp : ISignUp
     {
         ArgumentGuard.ThrowIfNull(details, nameof(details), _logger);
 
-        string normalizedUsername = PlayerInputValidator.NormalizeUsername(details.Username);
+        string normalizedUsername = ProfileInputValidator.NormalizeNewUsername(details.Username);
         string normalizedEmail = InputText.Normalize(details.Email);
 
         ValidateEmail(normalizedEmail);

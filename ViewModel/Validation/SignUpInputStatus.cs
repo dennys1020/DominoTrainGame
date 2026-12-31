@@ -5,6 +5,7 @@ public enum SignUpInputStatus
     Valid,
     EmptyFields,
     UsernameTooLong,
+    UsernameTooShort,
     EmailTooLong,
     EmailInvalid,
     PasswordTooShort,

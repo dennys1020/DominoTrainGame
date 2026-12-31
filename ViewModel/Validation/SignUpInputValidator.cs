@@ -16,6 +16,10 @@ public static class SignUpInputValidator
         {
             inputStatus = SignUpInputStatus.EmptyFields;
         }
+        else if (GameRules.IsUsernameTooShort(normalizedUsername))
+        {
+            inputStatus = SignUpInputStatus.UsernameTooShort;
+        }
         else if (GameRules.IsUsernameTooLong(normalizedUsername))
         {
             inputStatus = SignUpInputStatus.UsernameTooLong;
