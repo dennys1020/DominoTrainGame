@@ -322,7 +322,7 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a No se pudieron mostrar tus datos. Inténtalo más tarde..
+        ///   Busca una cadena traducida similar a No pudimos cargar la información porque el servidor no puede consultarla en este momento. Inténtalo de nuevo en unos minutos..
         /// </summary>
         public static string DataLoadFailedMessage {
             get {
@@ -2303,7 +2303,7 @@ namespace DominoTrainGame.Client.Models.Resources.Localization {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a El nombre de usuario debe tener al menos 3 carácteres.
+        ///   Busca una cadena traducida similar a El nombre de usuario debe tener al menos 3 caracteres..
         /// </summary>
         public static string UsernameTooShortMessage {
             get {

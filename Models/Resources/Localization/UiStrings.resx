@@ -908,9 +908,9 @@ en el tren</value>
     <value>No encontramos tu cuenta. Es posible que haya sido eliminada.</value>
   </data>
   <data name="DataLoadFailedMessage" xml:space="preserve">
-    <value>No se pudieron mostrar tus datos. Inténtalo más tarde.</value>
+    <value>No pudimos cargar la información porque el servidor no puede consultarla en este momento. Inténtalo de nuevo en unos minutos.</value>
   </data>
   <data name="UsernameTooShortMessage" xml:space="preserve">
-    <value>El nombre de usuario debe tener al menos 3 carácteres</value>
+    <value>El nombre de usuario debe tener al menos 3 caracteres.</value>
   </data>
 </root>

@@ -908,9 +908,9 @@ on the train</value>
     <value>We could not find your account. It may have been deleted.</value>
   </data>
   <data name="DataLoadFailedMessage" xml:space="preserve">
-    <value>Your data could not be shown. Try again later.</value>
+    <value>We could not load the information because the server cannot access it right now. Please try again in a few minutes.</value>
   </data>
   <data name="UsernameTooShortMessage" xml:space="preserve">
-    <value>The username must have at least 3 characters</value>
+    <value>The username must have at least 3 characters.</value>
   </data>
 </root>

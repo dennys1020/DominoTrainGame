@@ -9,6 +9,7 @@ namespace DominoTrainGame.Client.ViewModel.Tests.Unit.Localization;
 [TestFixture]
 public sealed class SignUpMessageKeysTests
 {
+    [TestCase(SignUpInputStatus.UsernameTooShort, nameof(UiStrings.UsernameTooShortMessage))]
     [TestCase(SignUpInputStatus.UsernameTooLong, nameof(UiStrings.UsernameTooLongMessage))]
     [TestCase(SignUpInputStatus.EmailTooLong, nameof(UiStrings.EmailTooLongMessage))]
     [TestCase(SignUpInputStatus.EmailInvalid, nameof(UiStrings.EmailInvalidMessage))]
