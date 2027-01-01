@@ -7,6 +7,7 @@ namespace DominoTrainGame.Client.ViewModel.Tests.Unit.Validation;
 [TestFixture]
 public sealed class SignUpInputValidatorTests
 {
+    private const int TooShortUsernameLength = GameRules.MinimumUsernameLength - 1;
     private const int TooLongUsernameLength = GameRules.MaximumUsernameLength + 1;
     private const int TooLongEmailLength = GameRules.MaximumEmailLength + 1;
     private const int TooLongPasswordLength = GameRules.MaximumPasswordLength + 1;
@@ -35,6 +36,16 @@ public sealed class SignUpInputValidatorTests
         SignUpInputStatus inputStatus = SignUpInputValidator.Validate(username, email, password);
 
         Assert.That(inputStatus, Is.EqualTo(SignUpInputStatus.EmptyFields));
+    }
+
+    [Test]
+    public void Test_Validate_TooShortUsername_ReturnsUsernameTooShort()
+    {
+        string tooShortUsername = new string(FillerCharacter, TooShortUsernameLength);
+
+        SignUpInputStatus inputStatus = SignUpInputValidator.Validate(tooShortUsername, Email, StrongPassword);
+
+        Assert.That(inputStatus, Is.EqualTo(SignUpInputStatus.UsernameTooShort));
     }
 
     [Test]
