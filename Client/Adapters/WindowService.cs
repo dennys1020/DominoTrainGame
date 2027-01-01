@@ -14,6 +14,8 @@ using DominoTrainGame.Client.ViewModel.Contracts;
 using DominoTrainGame.Client.ViewModel.Localization;
 using DominoTrainGame.Client.ViewModel.Navigation;
 using DominoTrainGame.Shared.Guards;
+using DominoTrainGame.Client.View.Views;
+using DominoTrainGame.Client.ViewModel;
 
 namespace DominoTrainGame.Client.View.Adapters;
 
@@ -114,7 +116,12 @@ internal sealed class WindowService : IWindowService
     public void ShowMessageError(string messageKey)
     {
         string message = _localization[messageKey];
-        ShowMessageWindow(message, MessageKind.Error);
+        bool isAlreadyShown = IsMessageShown(message);
+
+        if (!isAlreadyShown)
+        {
+            ShowMessageWindow(message, MessageKind.Error);
+        }
     }
 
     public void ShowMessageErrorWith(string messageKey, string messageArgument)
@@ -181,6 +188,16 @@ internal sealed class WindowService : IWindowService
     public void Close()
     {
         _window.Close();
+    }
+
+    private static bool IsMessageShown(string message)
+    {
+        bool isShown = Application.Current.Windows
+            .OfType<MessageWindow>()
+            .Select(messageWindow => messageWindow.DataContext)
+            .OfType<MessageViewModel>()
+            .Any(openMessage => openMessage.Message == message);
+        return isShown;
     }
 
     private static byte[] ReadAvatarImageFile(string imageFilePath)
