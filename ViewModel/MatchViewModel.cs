@@ -490,7 +490,10 @@ public sealed class MatchViewModel : ScreenViewModel, ISubscribingViewModel
             IsSendingMove = false;
         }
 
-        if (moveResult != MatchMoveResult.Success)
+        bool shouldShowError = moveResult != MatchMoveResult.Success
+            && moveResult != MatchMoveResult.ServerUnavailable;
+
+        if (shouldShowError)
         {
             WindowService.ShowMessageError(MatchMessageKeys.GetMessageKey(moveResult));
         }
