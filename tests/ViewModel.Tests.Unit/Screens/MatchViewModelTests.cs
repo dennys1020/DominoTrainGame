@@ -340,6 +340,16 @@ public sealed class MatchViewModelTests
     }
 
     [Test]
+    public void Test_DrawTileCommand_ServerUnavailable_LeavesNoticeToReconnection()
+    {
+        _matchServices.DrawTileAsync().Returns(Task.FromResult(MatchMoveResult.ServerUnavailable));
+
+        _match.DrawTileCommand.Execute(null);
+
+        _windowService.DidNotReceiveWithAnyArgs().ShowMessageError(default);
+    }
+
+    [Test]
     public void Test_DrawTileCommand_BoneyardEmpty_ShowsBoneyardEmpty()
     {
         _matchServices.DrawTileAsync().Returns(Task.FromResult(MatchMoveResult.BoneyardEmpty));
