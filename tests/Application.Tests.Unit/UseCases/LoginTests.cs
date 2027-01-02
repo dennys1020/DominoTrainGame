@@ -24,6 +24,7 @@ public sealed class LoginTests
     private const string ExistingEmail = "samuel@uv.mx";
     private const string PaddedUsername = "  samuel  ";
     private const string UnknownUsername = "nobody";
+    private const string RenamedUsername = "samuel26";
     private const string EmptyText = "";
     private const string WhitespaceIdentifier = "   ";
     private const string PaddingText = " ";
@@ -55,6 +56,8 @@ public sealed class LoginTests
         _playerRepository.FindCredentials(Arg.Any<string>()).Returns(PlayerCredentials.Empty);
         _playerRepository.FindCredentials(ExistingUsername).Returns(credentials);
         _playerRepository.FindCredentials(ExistingEmail).Returns(credentials);
+        _playerRepository.FindCredentialsByPlayerId(Arg.Any<int>()).Returns(PlayerCredentials.Empty);
+        _playerRepository.FindCredentialsByPlayerId(ExistingPlayerId).Returns(credentials);
         _passwordHasher.Verify(StoredPasswordHash, ValidPassword).Returns(true);
 
         _identifier = ExistingUsername;
@@ -266,19 +269,19 @@ public sealed class LoginTests
     }
 
     [Test]
-    public void Test_VerifyPassword_UsernameOfOtherPlayer_ReturnsFalse()
+    public void Test_VerifyPassword_UsernameChangedAfterLogin_ReturnsTrue()
     {
-        _player = new PlayerIdentity(OtherPlayerId, ExistingUsername);
+        _player = new PlayerIdentity(ExistingPlayerId, RenamedUsername);
 
         bool isPasswordCorrect = _login.VerifyPassword(_player, _password);
 
-        Assert.That(isPasswordCorrect, Is.False);
+        Assert.That(isPasswordCorrect, Is.True);
     }
 
     [Test]
     public void Test_VerifyPassword_UnknownPlayer_ReturnsFalse()
     {
-        _player = new PlayerIdentity(ExistingPlayerId, UnknownUsername);
+        _player = new PlayerIdentity(OtherPlayerId, ExistingUsername);
 
         bool isPasswordCorrect = _login.VerifyPassword(_player, _password);
 

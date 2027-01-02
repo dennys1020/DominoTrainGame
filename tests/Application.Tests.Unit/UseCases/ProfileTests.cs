@@ -68,6 +68,7 @@ public sealed class ProfileTests
     private PlayerProfileStatistics _statistics;
     private PlayerProfileSummary _profileSummary;
     private int _playerId;
+    private PlayerIdentity _player;
     private string _username;
     private string _biography;
     private string _newUsername;
@@ -111,6 +112,7 @@ public sealed class ProfileTests
         _avatarStorage.LoadAvatarImage(CurrentAvatarFileName).Returns(_storedAvatarImage);
 
         _playerId = PlayerId;
+        _player = new PlayerIdentity(PlayerId, Username);
         _username = Username;
         _biography = Biography;
         _newUsername = NewUsername;
@@ -208,6 +210,51 @@ public sealed class ProfileTests
             .Throws(new DatabaseUnavailableException(DatabaseErrorMessage));
 
         Assert.Throws<DatabaseUnavailableException>(FindProfileWithArrangedUsername);
+    }
+
+    [Test]
+    public void Test_FindOwnProfile_SameUsername_ReturnsStoredProfile()
+    {
+        PlayerProfileSummary profile = _profile.FindOwnProfile(_player);
+
+        Assert.That(profile, Is.SameAs(_existingProfile));
+    }
+
+    [Test]
+    public void Test_FindOwnProfile_UsernameChangedAfterLogin_ReturnsStoredUsername()
+    {
+        _player = new PlayerIdentity(PlayerId, UnknownUsername);
+
+        PlayerProfileSummary profile = _profile.FindOwnProfile(_player);
+
+        Assert.That(profile.Player.Username, Is.EqualTo(Username));
+    }
+
+    [Test]
+    public void Test_FindOwnProfile_DeletedAccount_ReturnsEmptyProfile()
+    {
+        _profileRepository.FindProfileByPlayerId(PlayerId).Returns(PlayerProfileSummary.Empty);
+
+        PlayerProfileSummary profile = _profile.FindOwnProfile(_player);
+
+        Assert.That(profile.IsEmpty, Is.True);
+    }
+
+    [Test]
+    public void Test_FindOwnProfile_NullPlayer_ThrowsArgumentNullException()
+    {
+        _player = null;
+
+        Assert.Throws<ArgumentNullException>(FindOwnProfileOfArrangedPlayer);
+    }
+
+    [Test]
+    public void Test_FindOwnProfile_DatabaseUnavailable_ThrowsDatabaseUnavailableException()
+    {
+        _profileRepository.FindProfileByPlayerId(PlayerId)
+            .Throws(new DatabaseUnavailableException(DatabaseErrorMessage));
+
+        Assert.Throws<DatabaseUnavailableException>(FindOwnProfileOfArrangedPlayer);
     }
 
     [Test]
@@ -741,6 +788,11 @@ public sealed class ProfileTests
     private void FindProfileWithArrangedUsername()
     {
         _profile.FindProfileByUsername(_username);
+    }
+
+    private void FindOwnProfileOfArrangedPlayer()
+    {
+        _profile.FindOwnProfile(_player);
     }
 
     private void GetStatisticsOfArrangedPlayer()

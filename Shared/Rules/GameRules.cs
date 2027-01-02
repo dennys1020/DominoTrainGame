@@ -1,5 +1,5 @@
 using System;
-using System.Linq;
+using System.Text.RegularExpressions;
 using DominoTrainGame.Shared.Common;
 
 namespace DominoTrainGame.Shared.Rules;
@@ -16,8 +16,17 @@ public static class GameRules
     public const int ResendCooldownSeconds = 60;
     public const int PermanentSanctionSeconds = int.MaxValue;
 
-    private const char FirstVerificationDigit = '0';
-    private const char LastVerificationDigit = '9';
+    private const string StrongPasswordPattern = @"^(?=.*\p{Lu})(?=.*\p{Nd})(?=.*[^\p{L}\p{Nd}\s]).+\z";
+    private const string VerificationDigitsPattern = @"^[0-9]+\z";
+
+    private static readonly Regex _strongPasswordRegex;
+    private static readonly Regex _verificationDigitsRegex;
+
+    static GameRules()
+    {
+        _strongPasswordRegex = InputText.CreateRegex(StrongPasswordPattern);
+        _verificationDigitsRegex = InputText.CreateRegex(VerificationDigitsPattern);
+    }
 
     public static bool IsUsernameTooLong(string username)
     {
@@ -51,11 +60,7 @@ public static class GameRules
 
     public static bool IsPasswordStrong(string password)
     {
-        string enteredPassword = password ?? string.Empty;
-        bool hasUpperCaseLetter = enteredPassword.Any(char.IsUpper);
-        bool hasDigit = enteredPassword.Any(char.IsDigit);
-        bool hasSpecialCharacter = enteredPassword.Any(IsSpecialCharacter);
-        bool isStrong = hasUpperCaseLetter && hasDigit && hasSpecialCharacter;
+        bool isStrong = InputText.MatchesWithinTimeout(_strongPasswordRegex, password ?? string.Empty);
         return isStrong;
     }
 
@@ -73,17 +78,14 @@ public static class GameRules
 
     public static bool IsVerificationCodeValid(string verificationCode)
     {
-        string enteredCode = verificationCode ?? string.Empty;
-        bool hasExpectedLength = IsVerificationCodeComplete(enteredCode);
-        bool hasOnlyDigits = enteredCode.All(IsVerificationDigit);
-        bool isValid = hasExpectedLength && hasOnlyDigits;
+        bool isValid = IsVerificationCodeComplete(verificationCode) && HasOnlyVerificationDigits(verificationCode);
         return isValid;
     }
 
-    public static bool IsVerificationDigit(char character)
+    public static bool HasOnlyVerificationDigits(string text)
     {
-        bool isDigit = character >= FirstVerificationDigit && character <= LastVerificationDigit;
-        return isDigit;
+        bool hasOnlyDigits = InputText.MatchesWithinTimeout(_verificationDigitsRegex, text ?? string.Empty);
+        return hasOnlyDigits;
     }
 
     public static DateTime CalculateResendAvailableAt(DateTime sentAt)
@@ -96,11 +98,5 @@ public static class GameRules
     {
         int length = text?.Length ?? InputText.EmptyLength;
         return length;
-    }
-
-    private static bool IsSpecialCharacter(char character)
-    {
-        bool isSpecialCharacter = !char.IsLetterOrDigit(character) && !char.IsWhiteSpace(character);
-        return isSpecialCharacter;
     }
 }

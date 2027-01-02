@@ -9,6 +9,7 @@ namespace DominoTrainGame.Server.Application.Domain;
 public sealed class Train
 {
     private const int EmptyOwnerId = -1;
+    private const bool IsOpenState = true;
 
     private static readonly ITraceLog _logger;
 
@@ -69,11 +70,11 @@ public sealed class Train
 
     public void Open()
     {
-        IsOpen = !IsEmpty;
+        IsOpen = IsOpenState;
     }
 
     public void Close()
     {
-        IsOpen = IsMexicanTrain;
+        IsOpen = !IsOpenState;
     }
 }

@@ -1,3 +1,4 @@
+using System;
 using System.ServiceModel;
 using log4net.Ext.Trace;
 using DominoTrainGame.Server.Application.Domain;
@@ -41,8 +42,12 @@ public sealed class ProfileService : IProfileService
 
     public ProfileResponse GetProfile(ProfileRequest profileRequest)
     {
-        ResolveCaller(profileRequest?.SessionToken);
-        ProfileResponse profileResponse = FindProfileResponseByUsername(profileRequest?.Username);
+        PlayerIdentity caller = ResolveCaller(profileRequest?.SessionToken);
+        PlayerProfileSummary profile = FindRequestedProfile(caller, InputText.Normalize(profileRequest?.Username));
+
+        GameFaultFactory.ThrowIfRejected(!profile.IsEmpty, GameServiceFaultCode.PlayerNotFound);
+
+        ProfileResponse profileResponse = LoadProfileResponse(profile);
 
         return profileResponse;
     }
@@ -113,12 +118,18 @@ public sealed class ProfileService : IProfileService
         return caller;
     }
 
-    private ProfileResponse FindProfileResponseByUsername(string username)
+    private PlayerProfileSummary FindRequestedProfile(PlayerIdentity caller, string username)
     {
-        PlayerProfileSummary profile = _faultTranslator.Execute(() => _profile.FindProfileByUsername(username));
+        bool isOwnProfile = string.Equals(username, caller.Username, StringComparison.OrdinalIgnoreCase);
+        PlayerProfileSummary profile = isOwnProfile
+            ? _faultTranslator.Execute(() => _profile.FindOwnProfile(caller))
+            : _faultTranslator.Execute(() => _profile.FindProfileByUsername(username));
 
-        GameFaultFactory.ThrowIfRejected(!profile.IsEmpty, GameServiceFaultCode.PlayerNotFound);
+        return profile;
+    }
 
+    private ProfileResponse LoadProfileResponse(PlayerProfileSummary profile)
+    {
         PlayerProfileStatistics statistics = _faultTranslator.Execute(
             () => _profile.GetProfileStatistics(profile.Player.PlayerId));
         byte[] avatarImage = _faultTranslator.Execute(() => _profile.LoadProfileAvatarImage(profile));

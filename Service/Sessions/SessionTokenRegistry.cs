@@ -68,6 +68,19 @@ public sealed class SessionTokenRegistry
         return player;
     }
 
+    public bool IsIssued(string token)
+    {
+        string normalizedToken = token ?? string.Empty;
+        bool isIssued;
+
+        lock (_sessionsLock)
+        {
+            isIssued = _sessionsByToken.ContainsKey(normalizedToken);
+        }
+
+        return isIssued;
+    }
+
     public void Renew(string token)
     {
         string normalizedToken = token ?? string.Empty;

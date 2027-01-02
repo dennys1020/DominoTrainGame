@@ -94,6 +94,17 @@ public sealed class ProfileRepositoryTests
     }
 
     [Test]
+    public void Test_FindProfileByPlayerId_DeletedPlayer_ReturnsEmptyProfile()
+    {
+        int playerId = RegisterPlayer(Username, Email);
+        _playerRepository.DeactivatePlayer(playerId);
+
+        PlayerProfileSummary profile = _profileRepository.FindProfileByPlayerId(playerId);
+
+        Assert.That(profile.IsEmpty, Is.True);
+    }
+
+    [Test]
     public void Test_UpdateBiography_RegisteredPlayer_StoresBiography()
     {
         int playerId = RegisterPlayer(Username, Email);

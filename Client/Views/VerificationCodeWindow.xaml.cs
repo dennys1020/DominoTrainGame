@@ -38,7 +38,7 @@ public sealed partial class VerificationCodeWindow : Window
         bool hasFocusedTextBox = index >= CollectionIndex.First;
         bool canAcceptInput = hasFocusedTextBox && eventArgs.Text.Length == SingleDigit;
 
-        if (canAcceptInput && GameRules.IsVerificationDigit(eventArgs.Text[CollectionIndex.First]))
+        if (canAcceptInput && GameRules.HasOnlyVerificationDigits(eventArgs.Text))
         {
             SetDigit(index, eventArgs.Text);
             FocusDigitTextBox(index + SingleDigit);
@@ -107,7 +107,7 @@ public sealed partial class VerificationCodeWindow : Window
 
     private void PasteDigits(int focusedIndex, string pastedText)
     {
-        string digits = new string(pastedText.Where(GameRules.IsVerificationDigit).ToArray());
+        string digits = string.Concat(pastedText.Select(char.ToString).Where(GameRules.HasOnlyVerificationDigits));
         int firstIndex = digits.Length >= GameRules.VerificationCodeLength ? CollectionIndex.First : focusedIndex;
 
         for (int offset = CollectionIndex.First;

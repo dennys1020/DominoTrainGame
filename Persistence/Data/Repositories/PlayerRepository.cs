@@ -35,6 +35,12 @@ public sealed class PlayerRepository : IPlayerRepository
         return credentials;
     }
 
+    public PlayerCredentials FindCredentialsByPlayerId(int playerId)
+    {
+        PlayerCredentials credentials = _databaseExecutor.Execute(QueryCredentialsByPlayerId, playerId);
+        return credentials;
+    }
+
     public bool CreatePlayer(PlayerRegistration registration)
     {
         ArgumentGuard.ThrowIfNull(registration, nameof(registration), _logger);
@@ -183,6 +189,26 @@ public sealed class PlayerRepository : IPlayerRepository
             .Select(row => new PlayerCredentials(row.PlayerId, row.Username, row.Email, row.PasswordHash))
             .ToList();
         return matches;
+    }
+
+    private static PlayerCredentials QueryCredentialsByPlayerId(DominoGameDBEntities context, int playerId)
+    {
+        List<Player> activePlayers = QueryActiveRegisteredPlayer(context, playerId);
+        PlayerCredentials credentials = activePlayers.Any()
+            ? ToCredentials(activePlayers.First())
+            : PlayerCredentials.Empty;
+
+        return credentials;
+    }
+
+    private static PlayerCredentials ToCredentials(Player player)
+    {
+        PlayerCredentials credentials = new PlayerCredentials(
+            player.PlayerId,
+            player.Username,
+            player.Email,
+            player.PasswordHash);
+        return credentials;
     }
 
     private static PlayerIdentity RegisterGuest(DominoGameDBEntities context, string username)
