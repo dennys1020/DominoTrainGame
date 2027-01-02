@@ -19,11 +19,13 @@ namespace DominoTrainGame.Server.Service.Tests.Unit.GameServices;
 public sealed class ProfileServiceTests
 {
     private const int PlayerId = 7;
+    private const int OtherPlayerId = 8;
     private const int GuestPlayerId = 21;
     private const int GamesPlayed = 31;
     private const int Wins = 12;
     private const int TotalPoints = 240;
     private const string Username = "samuel";
+    private const string OtherUsername = "denisse";
     private const string GuestUsername = "Guest123456";
     private const string NewUsername = "samuel26";
     private const string NewUsernameWithSpaces = "  samuel26  ";
@@ -114,9 +116,42 @@ public sealed class ProfileServiceTests
     [Test]
     public void Test_GetProfile_UnknownPlayer_ThrowsPlayerNotFoundFault()
     {
-        _profile.FindProfileByUsername(Username).Returns(PlayerProfileSummary.Empty);
+        _profileRequest.Username = OtherUsername;
+        _profile.FindProfileByUsername(OtherUsername).Returns(PlayerProfileSummary.Empty);
 
         Assert.That(GetArrangedProfile, ThrowsFaultWithCode(GameServiceFaultCode.PlayerNotFound));
+    }
+
+    [Test]
+    public void Test_GetProfile_OwnDeletedAccount_ThrowsPlayerNotFoundFault()
+    {
+        _profile.FindOwnProfile(_player).Returns(PlayerProfileSummary.Empty);
+
+        Assert.That(GetArrangedProfile, ThrowsFaultWithCode(GameServiceFaultCode.PlayerNotFound));
+    }
+
+    [Test]
+    public void Test_GetProfile_OwnUsernameChangedAfterLogin_ReturnsStoredUsername()
+    {
+        PlayerProfileSummary renamedProfile = CreateStoredProfile(new PlayerIdentity(PlayerId, NewUsername));
+        _profile.FindOwnProfile(_player).Returns(renamedProfile);
+
+        ProfileResponse response = _profileService.GetProfile(_profileRequest);
+
+        Assert.That(response.Username, Is.EqualTo(NewUsername));
+    }
+
+    [Test]
+    public void Test_GetProfile_OtherPlayer_ReturnsUsernameOfThatPlayer()
+    {
+        PlayerProfileSummary otherProfile = CreateStoredProfile(new PlayerIdentity(OtherPlayerId, OtherUsername));
+        _profileRequest.Username = OtherUsername;
+        _profile.FindProfileByUsername(OtherUsername).Returns(otherProfile);
+        _profile.GetProfileStatistics(OtherPlayerId).Returns(PlayerProfileStatistics.Empty);
+
+        ProfileResponse response = _profileService.GetProfile(_profileRequest);
+
+        Assert.That(response.Username, Is.EqualTo(OtherUsername));
     }
 
     [Test]
@@ -211,14 +246,20 @@ public sealed class ProfileServiceTests
         return faultConstraint;
     }
 
-    private void ArrangeStoredProfile()
+    private static PlayerProfileSummary CreateStoredProfile(PlayerIdentity player)
     {
         PlayerProfileSummary storedProfile = new PlayerProfileSummary(
-            _player,
+            player,
             new ProfileDetails(Biography, string.Empty, DateTime.MinValue),
             SocialLinks.Empty);
+        return storedProfile;
+    }
 
-        _profile.FindProfileByUsername(Username).Returns(storedProfile);
+    private void ArrangeStoredProfile()
+    {
+        PlayerProfileSummary storedProfile = CreateStoredProfile(_player);
+
+        _profile.FindOwnProfile(_player).Returns(storedProfile);
         _profile.GetProfileStatistics(PlayerId).Returns(new PlayerProfileStatistics(GamesPlayed, Wins, TotalPoints));
     }
 

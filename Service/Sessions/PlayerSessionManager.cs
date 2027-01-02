@@ -170,23 +170,39 @@ public sealed class PlayerSessionManager<TCallback>
         }
 
         ChannelDisconnectionWatcher disconnectionWatcher = new ChannelDisconnectionWatcher(this, session, sessionToken);
-        context.Channel.Closed += disconnectionWatcher.HandleChannelEnded;
-        context.Channel.Faulted += disconnectionWatcher.HandleChannelEnded;
+        context.Channel.Closed += disconnectionWatcher.HandleChannelClosed;
+        context.Channel.Faulted += disconnectionWatcher.HandleChannelFaulted;
         _logger.InfoFormat("A player connected. Channel: {0}. PlayerId: {1}.", _channelName, player.PlayerId);
     }
 
-    private void HandleDisconnection(PlayerSession<TCallback> session, string sessionToken)
+    private void HandleDisconnection(PlayerSession<TCallback> session, string sessionToken, bool hasFaulted)
     {
         bool wasConnected = _sessions.Remove(session);
 
         if (wasConnected)
         {
-            _logger.InfoFormat(
-                "A player disconnected. Channel: {0}. PlayerId: {1}.",
-                _channelName,
-                session.Player.PlayerId);
+            bool isConnectionLost = hasFaulted && _sessionTokens.IsIssued(sessionToken);
+            LogDisconnection(session.Player.PlayerId, isConnectionLost);
             _sessionTokens.Renew(sessionToken);
             OnPlayerDisconnected(new PlayerSessionEventArgs(session.Player.PlayerId));
+        }
+    }
+
+    private static void LogDisconnection(int playerId, bool isConnectionLost)
+    {
+        if (isConnectionLost)
+        {
+            _logger.WarnFormat(
+                "The connection with a player was lost. Channel: {0}. PlayerId: {1}.",
+                _channelName,
+                playerId);
+        }
+        else
+        {
+            _logger.InfoFormat(
+                "A player left and closed the connection. Channel: {0}. PlayerId: {1}.",
+                _channelName,
+                playerId);
         }
     }
 
@@ -216,9 +232,14 @@ public sealed class PlayerSessionManager<TCallback>
             _sessionToken = sessionToken;
         }
 
-        public void HandleChannelEnded(object sender, EventArgs eventArgs)
+        public void HandleChannelClosed(object sender, EventArgs eventArgs)
         {
-            _sessionManager.HandleDisconnection(_session, _sessionToken);
+            _sessionManager.HandleDisconnection(_session, _sessionToken, hasFaulted: false);
+        }
+
+        public void HandleChannelFaulted(object sender, EventArgs eventArgs)
+        {
+            _sessionManager.HandleDisconnection(_session, _sessionToken, hasFaulted: true);
         }
     }
 }

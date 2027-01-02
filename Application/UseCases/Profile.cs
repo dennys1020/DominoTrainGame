@@ -44,6 +44,16 @@ public sealed class Profile : IProfile
         return profile;
     }
 
+    public PlayerProfileSummary FindOwnProfile(PlayerIdentity player)
+    {
+        ArgumentGuard.ThrowIfNull(player, nameof(player), _logger);
+        PlayerProfileSummary profile = _profileRepository.FindProfileByPlayerId(player.PlayerId);
+
+        LogExternalUsernameChange(player, profile);
+
+        return profile;
+    }
+
     public PlayerProfileStatistics GetProfileStatistics(int playerId)
     {
         PlayerProfileStatistics profileStatistics = _matchResultRepository.GetProfileStatisticsByPlayerId(playerId);
@@ -103,6 +113,21 @@ public sealed class Profile : IProfile
         LogProfileUpdate(AvatarFieldName, playerId, isUpdated);
 
         return isUpdated;
+    }
+
+    private static void LogExternalUsernameChange(PlayerIdentity player, PlayerProfileSummary storedProfile)
+    {
+        bool isSameUsername = string.Equals(
+            player.Username,
+            storedProfile.Player.Username,
+            StringComparison.Ordinal);
+
+        if (!storedProfile.IsEmpty && !isSameUsername)
+        {
+            _logger.WarnFormat(
+                "The stored username does not match the session, so it was changed outside the game. PlayerId: {0}.",
+                player.PlayerId);
+        }
     }
 
     private static void LogProfileUpdate(string fieldName, int playerId, bool isUpdated)

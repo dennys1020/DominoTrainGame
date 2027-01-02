@@ -26,7 +26,8 @@ public interface IProfileRepository
     /// </summary>
     /// <param name="playerId">The player whose profile is read.</param>
     /// <returns>
-    /// The profile of the player, or <see cref="PlayerProfileSummary.Empty"/> when the player is a guest.
+    /// The profile of the player, or <see cref="PlayerProfileSummary.Empty"/> when the player is a guest or the
+    /// account was deleted.
     /// </returns>
     /// <exception cref="Errors.DatabaseUnavailableException">
     /// Thrown when the database cannot be reached.

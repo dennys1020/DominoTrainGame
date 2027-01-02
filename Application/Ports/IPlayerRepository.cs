@@ -21,6 +21,19 @@ public interface IPlayerRepository
     PlayerCredentials FindCredentials(string identifier);
 
     /// <summary>
+    /// Finds the login data of a registered player by identifier.
+    /// </summary>
+    /// <param name="playerId">The identifier of the player.</param>
+    /// <returns>
+    /// The identifier, username, email and password hash of the player,
+    /// or <see cref="PlayerCredentials.Empty"/> when no active registered player matches.
+    /// </returns>
+    /// <exception cref="Errors.DatabaseUnavailableException">
+    /// Thrown when the database cannot be reached.
+    /// </exception>
+    PlayerCredentials FindCredentialsByPlayerId(int playerId);
+
+    /// <summary>
     /// Creates a registered player and an empty profile in the same transaction.
     /// </summary>
     /// <param name="registration">The normalized username, the email and the password hash.</param>

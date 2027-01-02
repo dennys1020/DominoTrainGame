@@ -45,8 +45,8 @@ public sealed class Login : ILogin
         ArgumentGuard.ThrowIfNull(player, nameof(player), _logger);
         PlayerInputValidator.ValidatePassword(password, MinimumLoginPasswordLength);
 
-        PlayerCredentials credentials = _playerRepository.FindCredentials(player.Username);
-        bool isPasswordCorrect = credentials.PlayerId == player.PlayerId && IsPasswordCorrect(credentials, password);
+        PlayerCredentials credentials = _playerRepository.FindCredentialsByPlayerId(player.PlayerId);
+        bool isPasswordCorrect = IsPasswordCorrect(credentials, password);
 
         return isPasswordCorrect;
     }

@@ -22,6 +22,18 @@ public interface IProfile
     PlayerProfileSummary FindProfileByUsername(string username);
 
     /// <summary>
+    /// Finds the profile of the signed-in player by identifier.
+    /// </summary>
+    /// <param name="player">The identity stored in the session of the player.</param>
+    /// <returns>
+    /// The profile of the player, or <see cref="PlayerProfileSummary.Empty"/> when the account was deleted.
+    /// </returns>
+    /// <exception cref="System.ArgumentNullException">
+    /// Thrown when <paramref name="player"/> is null.
+    /// </exception>
+    PlayerProfileSummary FindOwnProfile(PlayerIdentity player);
+
+    /// <summary>
     /// Gets the games played, wins and total points of a player.
     /// </summary>
     /// <param name="playerId">The player whose statistics are read.</param>

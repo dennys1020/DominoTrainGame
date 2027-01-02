@@ -178,6 +178,34 @@ public sealed class SessionTokenRegistryTests
     }
 
     [Test]
+    public void Test_IsIssued_ExpiredToken_ReturnsTrue()
+    {
+        _clock.UtcNow.Returns(_issuedAt.AddMinutes(TokenLifetimeMinutes));
+
+        bool isIssued = _sessionTokens.IsIssued(_sessionToken);
+
+        Assert.That(isIssued, Is.True);
+    }
+
+    [Test]
+    public void Test_IsIssued_RevokedToken_ReturnsFalse()
+    {
+        _sessionTokens.RevokePlayer(PlayerId);
+
+        bool isIssued = _sessionTokens.IsIssued(_sessionToken);
+
+        Assert.That(isIssued, Is.False);
+    }
+
+    [Test]
+    public void Test_IsIssued_NullToken_ReturnsFalse()
+    {
+        bool isIssued = _sessionTokens.IsIssued(null);
+
+        Assert.That(isIssued, Is.False);
+    }
+
+    [Test]
     public void Test_Resolve_RevokedToken_ReturnsEmptyIdentity()
     {
         _sessionTokens.RevokePlayer(PlayerId);

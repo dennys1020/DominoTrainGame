@@ -168,6 +168,26 @@ public sealed class PlayerRepositoryTests
     }
 
     [Test]
+    public void Test_FindCredentialsByPlayerId_RegisteredPlayer_ReturnsStoredPasswordHash()
+    {
+        _playerRepository.CreatePlayer(_registration);
+
+        PlayerCredentials credentials = _playerRepository.FindCredentialsByPlayerId(FindRegisteredPlayerId());
+
+        Assert.That(credentials.PasswordHash, Is.EqualTo(PasswordHash));
+    }
+
+    [Test]
+    public void Test_FindCredentialsByPlayerId_Guest_ReturnsEmptyCredentials()
+    {
+        PlayerIdentity guest = _playerRepository.CreateGuest(_guestUsername);
+
+        PlayerCredentials credentials = _playerRepository.FindCredentialsByPlayerId(guest.PlayerId);
+
+        Assert.That(credentials.IsEmpty, Is.True);
+    }
+
+    [Test]
     public void Test_CreateGuest_FreeUsername_ReturnsGuestIdentity()
     {
         PlayerIdentity guest = _playerRepository.CreateGuest(_guestUsername);

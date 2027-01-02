@@ -81,7 +81,8 @@ public sealed class ProfileRepository : IProfileRepository
 
     private static PlayerProfileSummary QueryProfileByPlayerId(DominoGameDBEntities context, int playerId)
     {
-        IQueryable<PlayerProfile> profileQuery = FilterProfilesByPlayerId(context, playerId);
+        IQueryable<PlayerProfile> profileQuery = FilterProfilesByPlayerId(context, playerId)
+            .Where(profile => !profile.Player.IsDeleted);
         PlayerProfileSummary profile = ReadFirstProfile(profileQuery);
 
         return profile;
